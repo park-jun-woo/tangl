@@ -13,12 +13,13 @@ import (
 
 // TestEmitSupersede drives emitSupersede's two undeclared-node hard errors
 // (superseder, then superseded) and the success path where both resolve through
-// nodeByCase.
+// nodeByCase, plus a chain head that emits its whole pair expansion.
 func TestEmitSupersede(t *testing.T) {
 	e := testEnc(&tidTable{
 		nodeByCase: map[string]toulmin.TID{
 			nodeKey(0, "a"): 7,
 			nodeKey(0, "b"): 8,
+			nodeKey(0, "c"): 9,
 		},
 	})
 	ref := doc.StmtRef{Sec: 5, Path: []int{0, 4, 0}}
@@ -32,6 +33,8 @@ func TestEmitSupersede(t *testing.T) {
 		{"undeclared superseder", ast.Supersede{Superseder: "missing", Superseded: "b"}, true},
 		{"undeclared superseded", ast.Supersede{Superseder: "a", Superseded: "missing"}, true},
 		{"success", ast.Supersede{Superseder: "a", Superseded: "b"}, false},
+		{"chain head", ast.Supersede{Superseder: "a", Superseded: "b", Chain: []string{"a", "b", "c"}}, false},
+		{"chain with undeclared name", ast.Supersede{Superseder: "a", Superseded: "b", Chain: []string{"a", "b", "missing"}}, true},
 	}
 	for _, c := range cases {
 		got, err := emitSupersede(e, ref, c.s, span)

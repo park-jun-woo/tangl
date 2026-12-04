@@ -15,9 +15,13 @@ import (
 // 문서): DOC-*, the HEAD Meta, BODY, the SOURCE and statement records, END.
 // The SPAN width is the narrowest that holds the source length; Edge Ids and
 // REFs are LOCAL Reference records in minimal words, so no id width is declared.
+// A supersede chain head not followed by its expansion is refused (checkChains).
 func WriteDoc(d *doc.Doc) ([]byte, error) {
 	if d == nil || d.AST == nil {
 		return nil, errors.New("tangeul/stream: WriteDoc on nil Doc or AST")
+	}
+	if err := checkChains(d.AST); err != nil {
+		return nil, err
 	}
 	tt, err := assignTIDs(d)
 	if err != nil {

@@ -15,9 +15,13 @@ import (
 // buildFromEdge handles a statement whose only relation is a single edge (attack,
 // supersede, exec, endpoint run/check, internal run/check) and returns its
 // StmtRef. Attacks, supersedes and execs belong to the open case; runs and checks
-// route through their owner's TID. Exec building (with its forward `run` fixup) is
+// route through their owner's TID. A statement with several relation edges is a
+// supersede priority chain (buildSupersedeChain). Exec building (with its forward `run` fixup) is
 // delegated to buildExecEdge.
 func buildFromEdge(d *dec, rel []toulmin.EdgePacket) (doc.StmtRef, error) {
+	if len(rel) > 1 {
+		return buildSupersedeChain(d, rel)
+	}
 	if len(rel) != 1 {
 		return doc.StmtRef{}, fmt.Errorf("tangeul/stream: edge statement must have exactly one relation edge, got %d", len(rel))
 	}

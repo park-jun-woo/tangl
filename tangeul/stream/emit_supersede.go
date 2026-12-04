@@ -1,10 +1,8 @@
-//ff:func feature=tangl type=util control=sequence
-//ff:what emitSupersede — encode a `` `superseder` supersedes `superseded` `` exclusion edge
+//ff:func feature=tangl type=util control=iteration dimension=1
+//ff:what emitSupersede — encode a supersede edge, or every expanded edge of a priority chain head
 package stream
 
 import (
-	"fmt"
-
 	"github.com/geul-org/gogeul/pkg/toulmin"
 
 	"github.com/geul-org/gogeul/pkg/core"
@@ -13,20 +11,24 @@ import (
 )
 
 // emitSupersede encodes a supersede edge (superseder -> superseded, §6.2) whose
-// endpoints are in-case rule nodes resolved through the pass-1 name map. It
-// mirrors emitAttack — Src is the active side (Superseder), DstTID the excluded
-// side (Superseded), with no order reversal. An undeclared node is a hard error.
+// endpoints are in-case rule nodes resolved through the pass-1 name map. A
+// chain head (non-empty Chain, the `supersede in order:` sugar) owns the whole
+// source line, so its statement carries every expanded pair edge in canonical
+// order under one span; the reader rebuilds the chain from that edge run. An
+// undeclared node is a hard error.
 func emitSupersede(e *enc, ref doc.StmtRef, s ast.Supersede, span toulmin.Span) ([]core.Word, error) {
 	caseIdx := ref.Path[0]
-	superseder, ok := e.tt.nodeByCase[nodeKey(caseIdx, s.Superseder)]
-	if !ok {
-		return nil, fmt.Errorf("tangeul/stream: supersede references undeclared node %q", s.Superseder)
-	}
-	superseded, ok := e.tt.nodeByCase[nodeKey(caseIdx, s.Superseded)]
-	if !ok {
-		return nil, fmt.Errorf("tangeul/stream: supersede references undeclared node %q", s.Superseded)
+	edges := []ast.Supersede{s}
+	if len(s.Chain) > 0 {
+		edges = expandChain(s.Chain)
 	}
 	var body []core.Word
-	appendEdge(e, &body, toulmin.EdgePacket{Prop: toulmin.PropSupersedes, Src: toulmin.TID(superseder), DstTID: toulmin.TID(superseded), Span: span})
+	for _, x := range edges {
+		pkt, err := supersedePacket(e, caseIdx, caseLabel(e, caseIdx), x, span)
+		if err != nil {
+			return nil, err
+		}
+		appendEdge(e, &body, pkt)
+	}
 	return body, nil
 }

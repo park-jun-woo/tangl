@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=sequence
-//ff:what TestBuildFromEdge_Supersedes — buildFromEdge routes PropSupersedes into a case, or errors outside one
+//ff:what TestBuildFromEdge_Supersedes — buildFromEdge routes PropSupersedes into a case, or errors outside one; several edges are a chain
 package stream
 
 import (
@@ -14,6 +14,21 @@ func TestBuildFromEdge_Supersedes(t *testing.T) {
 	t.Run("supersedes outside any case", func(t *testing.T) {
 		if _, err := buildFromEdge(newDec(testWire), []toulmin.EdgePacket{{Prop: toulmin.PropSupersedes}}); err == nil {
 			t.Fatalf("want error, got nil")
+		}
+	})
+
+	t.Run("chain statement", func(t *testing.T) {
+		d := newDec(testWire)
+		d.curCase = 0
+		d.ast.Cases = []ast.Case{{}}
+		d.nodeName[1], d.nodeName[2], d.nodeName[3] = "a", "b", "c"
+		sup := toulmin.PropSupersedes
+		rel := []toulmin.EdgePacket{{Prop: sup, Src: 1, DstTID: 2}, {Prop: sup, Src: 1, DstTID: 3}, {Prop: sup, Src: 2, DstTID: 3}}
+		if _, err := buildFromEdge(d, rel); err != nil {
+			t.Fatalf("buildFromEdge(chain): %v", err)
+		}
+		if got := d.ast.Cases[0].Supersedes; len(got) != 3 || len(got[0].Chain) != 3 {
+			t.Errorf("Supersedes = %+v, want a 3-edge chain", got)
 		}
 	})
 

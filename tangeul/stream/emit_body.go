@@ -15,7 +15,7 @@ import (
 // A record that fails to encode is recorded on e and reported once the walk
 // ends.
 func emitBody(d *doc.Doc, tt *tidTable, w toulmin.Wire) ([]core.Word, error) {
-	e := &enc{tt: tt, wire: w, next: tt.primaryEnd}
+	e := &enc{tt: tt, wire: w, next: tt.primaryEnd, ast: d.AST}
 	out, err := toulmin.EncodeSource(toulmin.TextPacket{TID: issueID(e), Bytes: d.Source}, w)
 	if err != nil {
 		return nil, err
