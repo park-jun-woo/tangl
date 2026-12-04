@@ -25,7 +25,7 @@ func TestNodeFn(t *testing.T) {
 			name: "using ref with alias",
 			gc:   &genContext{},
 			n:    ast.Node{Name: "myNode", Using: &ast.Ref{Alias: "pkg", Name: "otherFn"}},
-			want: "pkg.otherFn",
+			want: "pkg.OtherFn",
 		},
 		{
 			name: "checking wrapper found",

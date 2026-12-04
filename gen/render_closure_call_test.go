@@ -15,7 +15,7 @@ func TestRenderClosureCall(t *testing.T) {
 		t.Errorf("bare call closure: %q", got)
 	}
 	got = renderClosureCall(ast.Call{Fn: ast.Ref{Alias: "nlp", Name: "score"}})
-	if !strings.Contains(got, "b, ev := nlp.score(ctx, specs)") || !strings.Contains(got, `tanglHolds(b, ev, "nlp.score")`) {
+	if !strings.Contains(got, "b, ev := nlp.Score(ctx, specs)") || !strings.Contains(got, `tanglHolds(b, ev, "nlp.score")`) {
 		t.Errorf("aliased call closure: %q", got)
 	}
 }

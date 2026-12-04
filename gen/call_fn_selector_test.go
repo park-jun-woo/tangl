@@ -9,7 +9,7 @@ import (
 )
 
 func TestCallFnSelector(t *testing.T) {
-	if got := callFnSelector(ast.Call{Fn: ast.Ref{Alias: "nlp", Name: "score"}}); got != "nlp.score" {
+	if got := callFnSelector(ast.Call{Fn: ast.Ref{Alias: "nlp", Name: "score"}}); got != "nlp.Score" {
 		t.Errorf("aliased call: got %q", got)
 	}
 	if got := callFnSelector(ast.Call{Fn: ast.Ref{Name: "is spam"}}); got != "isSpam" {

@@ -16,6 +16,7 @@ func TestRefSelector(t *testing.T) {
 	}{
 		{"nil ref", nil, ""},
 		{"aliased ref", &ast.Ref{Alias: "pkg", Name: "Fn"}, "pkg.Fn"},
+		{"aliased lower-case ref is exported", &ast.Ref{Alias: "bank", Name: "withdraw"}, "bank.Withdraw"},
 		{"unaliased ref", &ast.Ref{Name: "Fn"}, "Fn"},
 	}
 	for _, tt := range tests {

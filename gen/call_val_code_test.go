@@ -13,7 +13,7 @@ func TestCallValCode(t *testing.T) {
 	c := ast.Call{Fn: ast.Ref{Alias: "nlp", Name: "score"}}
 
 	vc := callValCode(c, "l", true, true)
-	if !strings.Contains(vc.Setup, "lv, lerr := nlp.score(ctx, specs)") ||
+	if !strings.Contains(vc.Setup, "lv, lerr := nlp.Score(ctx, specs)") ||
 		!strings.Contains(vc.Setup, "lok := lerr == nil") ||
 		!strings.Contains(vc.Setup, "lv, lactual = nil, lerr") ||
 		vc.V != "lv" || vc.OK != "lok" || vc.Actual != "lactual" {

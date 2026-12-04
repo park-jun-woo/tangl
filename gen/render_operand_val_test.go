@@ -19,7 +19,7 @@ func TestRenderOperandVal(t *testing.T) {
 		t.Errorf("spec-ref dispatch: %+v (%v)", vc, err)
 	}
 	vc, err = renderOperandVal(ast.Call{Fn: ast.Ref{Alias: "nlp", Name: "score"}}, nil, "l", true, true)
-	if err != nil || !strings.Contains(vc.Setup, "nlp.score(ctx, specs)") {
+	if err != nil || !strings.Contains(vc.Setup, "nlp.Score(ctx, specs)") {
 		t.Errorf("call dispatch: %+v (%v)", vc, err)
 	}
 	if _, err := renderOperandVal(struct{ ast.Path }{}, nil, "l", true, false); err == nil {

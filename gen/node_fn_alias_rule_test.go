@@ -16,7 +16,7 @@ func TestNodeFnAliasAndRule(t *testing.T) {
 	if got, err := nodeFn(gc, ast.Node{Name: "n", Checking: &ast.Ref{Alias: "gate", Name: "can pass"}}); err != nil || got != "gate.CheckingCanPass" {
 		t.Fatalf("alias checking = %q, %v", got, err)
 	}
-	if got, err := nodeFn(gc, ast.Node{Name: "tries exhausted"}); err != nil || got != "ratchet.triesExhausted" {
+	if got, err := nodeFn(gc, ast.Node{Name: "tries exhausted"}); err != nil || got != "ratchet.TriesExhausted" {
 		t.Fatalf("bound host rule = %q, %v", got, err)
 	}
 	if got, err := nodeFn(gc, ast.Node{Name: "expr"}); err != nil || got != "expr" {

@@ -27,7 +27,7 @@ func TestGenerateHostRuleBinding(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, "g.Counter(ratchet.triesExhausted).With(maxAttemptsSpec).Level(toulmin.Fail)") {
+	if !strings.Contains(out, "g.Counter(ratchet.TriesExhausted).With(maxAttemptsSpec).Level(toulmin.Fail)") {
 		t.Fatalf("generated binding missing:\n%s", out)
 	}
 }
