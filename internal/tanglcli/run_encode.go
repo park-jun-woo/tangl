@@ -1,62 +1,16 @@
 //ff:func feature=cli type=command control=sequence
-//ff:what runEncode — detect locale, encode a .md surface via its codec, verify tiling, and save the .geul
+//ff:what runEncode — encode a .md surface into .geul via the registered codec for its locale
 package tanglcli
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
-	"strings"
-
-	"github.com/park-jun-woo/tangl/tangeul"
 	"github.com/park-jun-woo/tangl/tangeul/doc"
-	"github.com/park-jun-woo/tangl/validate"
 	"github.com/spf13/cobra"
 )
 
-// runEncode reads the .md surface at args[0], detects its authoring locale from
-// the first section header, looks up that locale's codec, and encodes the source
-// into a Doc. Every dangling reference (undeclared node, case or alias) is then
-// reported at once with its .md line (validate.ValidateReferences) — the .geul
-// stream cannot hold one and has no lines to report it with. The result's tiling is verified (the encoder-output gate, README §4)
-// and the authoring locale is stamped on the Doc before it is saved as .geul.
-// With no codec registered for the detected locale (EN/KO land in tangl-en /
-// tangl-ko) it fails with "no codec registered for locale". The output path is
-// args[0] with a .geul extension unless -o/--out overrides it.
+// runEncode is the `tangl encode` RunE: runEncodeWith over the process-wide
+// codec registry (doc.LookupCodec). The lookup is injected so every branch of
+// runEncodeWith — including a locale with no codec and a codec emitting a
+// broken tiling — is testable in the default build.
 func runEncode(cmd *cobra.Command, args []string) error {
-	in := args[0]
-	if filepath.Ext(in) != ".md" {
-		return fmt.Errorf("encode expects a .md file, got %q", in)
-	}
-	src, err := os.ReadFile(in)
-	if err != nil {
-		return err
-	}
-	locale, err := detectLocale(src)
-	if err != nil {
-		return err
-	}
-	codec, ok := doc.LookupCodec(locale)
-	if !ok {
-		return fmt.Errorf("no codec registered for locale %q", locale)
-	}
-	d, err := codec.Encode(src, in)
-	if err != nil {
-		return err
-	}
-	if err := validate.ValidateReferences(d.AST); err != nil {
-		return err
-	}
-	d.Locale = locale
-	if err := doc.VerifyTiling(d); err != nil {
-		return err
-	}
-	out, err := cmd.Flags().GetString("out")
-	if err != nil {
-		return err
-	}
-	if out == "" {
-		out = strings.TrimSuffix(in, filepath.Ext(in)) + ".geul"
-	}
-	return tangeul.Save(d, out)
+	return runEncodeWith(cmd, args, doc.LookupCodec)
 }
