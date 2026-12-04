@@ -5,15 +5,13 @@ package validate
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // doArgErrs reports, for one execution edge of case caseName: arguments or an
-// output on an undo/run edge, an empty argument or output name, and an argument
-// name repeated within the edge.
+// output on an undo/run edge, an empty argument name, and an argument name
+// repeated within the edge. An output name may be empty: the EN surface names
+// no function output.
 func doArgErrs(path, caseName string, e ast.Exec) []error {
 	var errs []error
 	if e.Kind != ast.DoExec && (len(e.Args) > 0 || e.Output != nil) {
 		errs = append(errs, errAt(path, e.Line, "case %q: %s edge carries arguments/output; only a do edge takes them", caseName, e.Kind))
-	}
-	if e.Output != nil && e.Output.Name == "" {
-		errs = append(errs, errAt(path, e.Line, "case %q: do output has an empty name", caseName))
 	}
 	seen := make(map[string]bool)
 	for _, a := range e.Args {

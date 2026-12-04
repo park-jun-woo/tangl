@@ -13,7 +13,8 @@ import (
 // TestRenderDoStmtKo checks the canonical spacing of the do statement — 한 번만
 // right after the condition, '{name: value, …} 로', 해서 맥락["k"] 에 name 을/를 쓴다
 // with 을/를 chosen by the name's 받침 — that each rendering parses back to the
-// same edge, and that an unrenderable output key or argument is an error.
+// same edge, and that an unrenderable output key or argument, and an unnamed (EN-authored)
+// output, are errors.
 func TestRenderDoStmtKo(t *testing.T) {
 	f := &ast.Ref{Alias: "math", Name: "Sum"}
 	args := []ast.DoArg{{Name: "list", Kind: ast.CtxArg, Value: "list"}, {Name: "key", Kind: ast.StringArg, Value: "money"}, {Name: "n", Kind: ast.NumberArg, Value: "3"}}
@@ -49,6 +50,7 @@ func TestRenderDoStmtKo(t *testing.T) {
 		{Kind: ast.DoExec, Func: f, Node: "X", Args: []ast.DoArg{{Name: "a", Kind: ast.StringArg, Value: "x\"y"}}},
 		{Kind: ast.DoExec, Func: f, Node: "X", Output: &ast.DoOutput{Key: "a\"b", Name: "n"}},
 		{Kind: ast.DoExec, Func: f, Node: "X", Certainty: &ast.Certainty{Op: "bogus"}},
+		{Kind: ast.DoExec, Func: f, Node: "X", Output: &ast.DoOutput{Key: "total"}},
 	} {
 		if _, err := renderDoStmtKo(e); err == nil {
 			t.Errorf("%+v: expected error", e)

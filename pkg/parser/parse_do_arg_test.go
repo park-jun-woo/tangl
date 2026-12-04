@@ -1,0 +1,35 @@
+//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:what TestParseDoArg — ctx, string, and number arguments, and the name/colon/value errors
+package parser
+
+import (
+	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
+
+// TestParseDoArg checks that parseDoArg reads `name: value` with each value
+// kind and rejects a missing or digit-led name, a missing ':', unsupported
+// literals, an unterminated string, and a decimal point.
+func TestParseDoArg(t *testing.T) {
+	ok := []struct {
+		in   string
+		want ast.DoArg
+		rest string
+	}{
+		{"list: ctx[\"list\"], x", ast.DoArg{Name: "list", Kind: ast.CtxArg, Value: "list"}, ", x"},
+		{" 열쇠 :\"money\"}", ast.DoArg{Name: "열쇠", Kind: ast.StringArg, Value: "money"}, "}"},
+		{"n_2: 42 }", ast.DoArg{Name: "n_2", Kind: ast.NumberArg, Value: "42"}, " }"},
+	}
+	for _, c := range ok {
+		got, rest, err := parseDoArg(c.in, 1, "t.md")
+		if err != nil || got != c.want || rest != c.rest {
+			t.Errorf("%q = %+v, %q, %v", c.in, got, rest, err)
+		}
+	}
+	for _, in := range []string{": 1", "2a: 1", "a 1", "a: true", "a: null", "a: -1", "a: 1.5", "a: money", "a: \"money"} {
+		if _, _, err := parseDoArg(in, 1, "t.md"); err == nil {
+			t.Errorf("%q: expected error", in)
+		}
+	}
+}

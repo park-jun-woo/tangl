@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestCheckDoArgs — duplicate/empty argument names, empty output name, and arguments on undo/run are rejected
+//ff:what TestCheckDoArgs — duplicate/empty argument names and arguments on undo/run are rejected; an unnamed output passes
 package validate
 
 import (
@@ -23,13 +23,15 @@ func TestCheckDoArgs(t *testing.T) {
 	if errs := checkDoArgs(doc(ok)); len(errs) != 0 {
 		t.Fatalf("valid do rejected: %v", errs)
 	}
+	if errs := checkDoArgs(doc(ast.Exec{Kind: ast.DoExec, Func: f, Output: &ast.DoOutput{Key: "k"}})); len(errs) != 0 {
+		t.Fatalf("unnamed (EN) output rejected: %v", errs)
+	}
 	bad := []struct {
 		e    ast.Exec
 		want string
 	}{
 		{ast.Exec{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{arg("a"), arg("a")}}, `duplicate do argument name "a"`},
 		{ast.Exec{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{arg("")}}, "do argument has an empty name"},
-		{ast.Exec{Kind: ast.DoExec, Func: f, Output: &ast.DoOutput{Key: "k"}}, "do output has an empty name"},
 		{ast.Exec{Kind: ast.UndoExec, Func: f, Args: []ast.DoArg{arg("a")}}, "UndoExec edge carries arguments/output"},
 		{ast.Exec{Kind: ast.RunExec, Case: "d", Output: &ast.DoOutput{Key: "k", Name: "n"}}, "RunExec edge carries arguments/output"},
 	}

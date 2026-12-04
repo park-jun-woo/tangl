@@ -1,20 +1,51 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestParseDoExecArgs — the EN do edge has no argument/output form; any such text is an error
+//ff:what TestParseDoExecArgs — do edges with once/with/into, and the misplaced-clause and malformed-clause errors
 package parser
 
-import "testing"
+import (
+	"reflect"
+	"testing"
 
-// TestParseDoExecArgs checks that the EN do edge rejects text between the ref
-// (or once) and "when" — a KO-style argument block, ctx reference, or the
-// retired from/into clauses — since the EN form for arguments/output is not
-// decided yet, and that a leading once is not a do form.
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
+
+// TestParseDoExecArgs checks the EN do edge's with/into clauses after the
+// optional once, with and without a certainty clause, and rejects a leading
+// once, once after with/into, into before with, the retired from clause, the KO
+// spelling 맥락[...], and a quoted output key without ctx[...].
 func TestParseDoExecArgs(t *testing.T) {
+	sum := &ast.Ref{Alias: "math", Name: "Sum"}
+	args := []ast.DoArg{{Name: "list", Kind: ast.CtxArg, Value: "list"}, {Name: "key", Kind: ast.StringArg, Value: "money"}}
+	ok := []struct {
+		in   string
+		want ast.Exec
+	}{
+		{"`math`.`Sum` with {list: ctx[\"list\"], key: \"money\"} into ctx[\"total\"] when `X`",
+			ast.Exec{Func: sum, Args: args, Output: &ast.DoOutput{Key: "total"}}},
+		{"`math`.`Sum` once with {list:ctx[\"list\"],key:\"money\"} when `X` if at least 75% certain",
+			ast.Exec{Func: sum, Once: true, Args: args, Certainty: &ast.Certainty{Op: "at least", Percent: 75}}},
+		{"`math`.`Sum` into ctx[\"now\"] when `X`", ast.Exec{Func: sum, Output: &ast.DoOutput{Key: "now"}}},
+	}
+	for _, c := range ok {
+		got, matched, err := parseDoExec(c.in, 3, "t.md")
+		if !matched || err != nil {
+			t.Errorf("%q: matched=%v err=%v", c.in, matched, err)
+			continue
+		}
+		c.want.Kind, c.want.Node, c.want.Line = ast.DoExec, "X", 3
+		if !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%q = %+v, want %+v", c.in, got, c.want)
+		}
+	}
 	for _, in := range []string{
-		"`F` {list: ctx[\"list\"]} when `X`",
-		"`F` from \"a\" when `X`",
-		"`F` into \"k\" when `X`",
-		"`F` once into ctx[\"k\"] when `X`",
 		"once `F` when `X`",
+		"`F` with {a: 1} once when `X`",
+		"`F` into ctx[\"k\"] with {a: 1} when `X`",
+		"`F` from \"a\" when `X`",
+		"`F` with {a: 맥락[\"a\"]} when `X`",
+		"`F` into \"k\" when `X`",
+		"`F` into ctx[\"a\"][\"b\"] when `X`",
+		"`F` with {a: 1} into when `X`",
 	} {
 		if _, matched, err := parseDoExec(in, 1, "t.md"); !matched || err == nil {
 			t.Errorf("%q: expected matched error, got matched=%v err=%v", in, matched, err)

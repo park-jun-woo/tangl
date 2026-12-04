@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what parseDoExec — parse "FUNC_REF [once] when NAME [certainty_clause]"
+//ff:what parseDoExec — parse "FUNC_REF [once] [with {…}] [into ctx["k"]] when NAME [certainty_clause]"
 package parser
 
 import (
@@ -9,17 +9,26 @@ import (
 )
 
 // parseDoExec parses do_edge (the "do" keyword already consumed by the caller):
-// "do F [once] when `X` [gate]". The EN surface has no form for do arguments or
-// an output yet, so anything else between the ref and "when" is an error.
+// "do F [once] [with {name: value, …}] [into ctx["key"]] when `X` [gate]". once
+// comes right after the function ref; the with clause carries named arguments
+// (parseDoWith) and the into clause the output ctx key (parseDoInto).
 func parseDoExec(rest string, line int, path string) (ast.Exec, bool, error) {
 	ref, rest, ok := parseRef(rest)
 	if !ok {
 		return ast.Exec{}, true, errAt(path, line, "expected function reference after 'do'")
 	}
 	rest, once := takeKeyword(rest, "once")
+	args, rest, err := parseDoWith(rest, line, path)
+	if err != nil {
+		return ast.Exec{}, true, err
+	}
+	out, rest, err := parseDoInto(rest, line, path)
+	if err != nil {
+		return ast.Exec{}, true, err
+	}
 	rest, ok = takeKeyword(rest, "when")
 	if !ok {
-		return ast.Exec{}, true, errAt(path, line, "expected 'when' in do edge (do arguments/output have no EN form yet)")
+		return ast.Exec{}, true, errAt(path, line, "expected 'when' in do edge")
 	}
 	node, rest, ok := takeBacktick(rest)
 	if !ok {
@@ -27,11 +36,9 @@ func parseDoExec(rest string, line int, path string) (ast.Exec, bool, error) {
 	}
 	var cert *ast.Certainty
 	if rest = strings.TrimSpace(rest); rest != "" {
-		c, err := parseCertaintyClause(rest, path, line)
-		if err != nil {
+		if cert, err = parseCertaintyClause(rest, path, line); err != nil {
 			return ast.Exec{}, true, err
 		}
-		cert = c
 	}
-	return ast.Exec{Kind: ast.DoExec, Func: &ref, Node: node, Once: once, Certainty: cert, Line: line}, true, nil
+	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Output: out, Node: node, Once: once, Certainty: cert, Line: line}, true, nil
 }
