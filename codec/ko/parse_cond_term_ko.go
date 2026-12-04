@@ -17,7 +17,9 @@ import (
 // 의-chain path rides in Lhs, so KO and EN parse to the same AST. The exists, 참이면,
 // path Lhs, and operand Rhs branches all gate on tokens absent from pre-existing
 // documents, so those keep a byte-identical AST. Only the 다음 중 and nested exists heads take
-// nested items; any other term with children is an error.
+// nested items; any other term with children is an error. A term that ends in a
+// comparison operator reports the comparison's own error (e.g. a stray word in
+// its literal) rather than "unrecognized condition".
 func parseCondTermKo(text string, children []scan.Item, line int, path string) (ast.Expr, error) {
 	text = strings.TrimSpace(text)
 	if rest, ok := takeKeywordKo(text, "다음 중"); ok && strings.TrimSpace(rest) == "" {
@@ -44,8 +46,9 @@ func parseCondTermKo(text string, children []scan.Item, line int, path string) (
 	if expr, ok, err := parseCallPredKo(text, line, path); ok || err != nil {
 		return expr, err
 	}
-	if expr, err := parseCompareKo(text, line, path); err == nil {
-		return expr, nil
+	expr, err := parseCompareKo(text, line, path)
+	if err == nil || hasCompareSuffixKo(text) {
+		return expr, err
 	}
 	if steps, r, ok := parsePathKo(text); ok && strings.TrimSpace(skipParticlesKo(r)) == "" {
 		return boolCompareKo(steps), nil

@@ -1,33 +1,34 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what parseEveryClauseKo — parse '<간격>마다[, `C` 까지]' into a canonical interval and until case
+//ff:what parseEveryClauseKo — parse the interval and optional `C` 까지 until clause after 매
 package ko
 
 import "strings"
 
-// parseEveryClauseKo parses the every-tick clause after 매: the interval (its 마다
-// suffix stripped, then normalized to the English canonical form by
-// normalizeIntervalKo) and an optional ", `C` 까지" until clause. The comma splits
-// the interval from the until clause; 까지 is a keyword (not a particle).
+// parseEveryClauseKo parses the every-tick clause after 매: the interval (split
+// off by splitEveryKo at its 마다, then normalized to the English canonical form
+// by normalizeIntervalKo — an unknown unit is an error here, at the line) and an
+// optional "`C` 까지" until clause, with or without the separating comma. 까지 is a
+// keyword (not a particle).
 func parseEveryClauseKo(s string, line int, path string) (interval string, until string, err error) {
-	parts := strings.SplitN(s, ",", 2)
-	raw := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(parts[0]), "마다"))
+	raw, rest := splitEveryKo(s)
 	iv, ok := normalizeIntervalKo(raw)
 	if !ok {
-		return "", "", errAtKo(path, line, "unrecognized interval %q", raw)
+		return "", "", errAtKo(path, line, "unrecognized interval %q (want <수>초, <수>분, <수>시간, or a clock time like 7:00)", raw)
 	}
-	if len(parts) < 2 {
+	rest = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(rest), ","))
+	if rest == "" {
 		return iv, "", nil
 	}
-	untilBody, ok := takeSuffixKo(strings.TrimSpace(parts[1]), "까지")
+	untilBody, ok := takeSuffixKo(rest, "까지")
 	if !ok {
-		return "", "", errAtKo(path, line, "expected '까지' in until clause, got %q", parts[1])
+		return "", "", errAtKo(path, line, "expected '까지' in until clause, got %q", rest)
 	}
-	name, rest, ok := takeBacktick(untilBody)
+	name, tail, ok := takeBacktick(untilBody)
 	if !ok {
 		return "", "", errAtKo(path, line, "expected backtick-quoted case name before '까지'")
 	}
-	if strings.TrimSpace(skipParticlesKo(rest)) != "" {
-		return "", "", errAtKo(path, line, "unexpected trailing text: %q", rest)
+	if strings.TrimSpace(skipParticlesKo(tail)) != "" {
+		return "", "", errAtKo(path, line, "unexpected trailing text: %q", tail)
 	}
 	return iv, name, nil
 }
