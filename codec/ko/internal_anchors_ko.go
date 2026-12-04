@@ -1,9 +1,12 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what internalAnchorsKo — parse the 내부 section, anchoring each trigger head and delegating its body
+//ff:what internalAnchorsKo — parse 내부 triggers (head + body) and anchor them
 package ko
 
 import (
+	"errors"
+
 	"github.com/geul-org/gogeul/pkg/toulmin"
+
 	"github.com/park-jun-woo/tangl/ast"
 	"github.com/park-jun-woo/tangl/codec/scan"
 	"github.com/park-jun-woo/tangl/tangeul/doc"
@@ -11,26 +14,28 @@ import (
 
 // internalAnchorsKo parses each non-struck 내부 item into an ast.Internal: the
 // trigger head anchors as {Internal, [ii]} and internalBodyAnchorsKo walks the
-// run/check body children. Struck items become prose via mergeProseKo.
+// run/check body children. A trigger needs a body (internal_body+) of leaf
+// statements; every problem is collected. Struck items become prose.
 func internalAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block, error) {
 	var anchors []doc.Block
-	ii := 0
+	var errs []error
 	for _, it := range items {
 		if it.Struck {
 			continue
 		}
+		errs = append(errs, needChildrenKo(it.Children, it.No, "body item (진행한다/판정한다)", path))
+		errs = append(errs, leafChildrenKo(it.Children, path)...)
 		in, err := parseInternalHeadKo(it, path)
 		if err != nil {
-			return nil, err
+			errs = append(errs, err)
+			continue
 		}
-		anchors = append(anchors, doc.Block{Kind: doc.StmtBlock, Span: it.Span.Doc(), Ref: doc.StmtRef{Sec: toulmin.SectionInternal, Path: []int{ii}}})
+		ii := len(a.Internals)
 		body, err := internalBodyAnchorsKo(&in, ii, it.Children, path)
-		if err != nil {
-			return nil, err
-		}
+		errs = append(errs, err)
+		anchors = append(anchors, doc.Block{Kind: doc.StmtBlock, Span: it.Span.Doc(), Ref: doc.StmtRef{Sec: toulmin.SectionInternal, Path: []int{ii}}})
 		anchors = append(anchors, body...)
 		a.Internals = append(a.Internals, in)
-		ii++
 	}
-	return anchors, nil
+	return anchors, errors.Join(errs...)
 }

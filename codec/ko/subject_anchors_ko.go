@@ -1,9 +1,12 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what subjectAnchorsKo — parse the 주제 section and anchor its declaration as {Subject,nil}
+//ff:what subjectAnchorsKo — parse the single 주제 statement and anchor it as {Subject}
 package ko
 
 import (
+	"errors"
+
 	"github.com/geul-org/gogeul/pkg/toulmin"
+
 	"github.com/park-jun-woo/tangl/ast"
 	"github.com/park-jun-woo/tangl/codec/scan"
 	"github.com/park-jun-woo/tangl/tangeul/doc"
@@ -11,19 +14,26 @@ import (
 
 // subjectAnchorsKo parses each non-struck 주제 item into a.Subject and anchors it as
 // a StmtBlock with the position-assigned ref {Subject, nil} (Subject has no Line).
-// Struck items are left for mergeProseKo to cover as prose.
+// The section holds exactly one statement and it takes no nested items; every
+// problem is collected. Struck items are left for mergeProseKo to cover as prose.
 func subjectAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block, error) {
 	var anchors []doc.Block
+	var errs []error
 	for _, it := range items {
 		if it.Struck {
 			continue
 		}
+		if len(anchors) > 0 {
+			errs = append(errs, errAtKo(path, it.No, "tangl:주제 allows only one statement"))
+			continue
+		}
 		name, err := parseSubjectKo(it, path)
+		errs = append(errs, err, noChildrenKo(it.Children, path))
 		if err != nil {
-			return nil, err
+			continue
 		}
 		a.Subject = name
 		anchors = append(anchors, doc.Block{Kind: doc.StmtBlock, Span: it.Span.Doc(), Ref: doc.StmtRef{Sec: toulmin.SectionSubject}})
 	}
-	return anchors, nil
+	return anchors, errors.Join(errs...)
 }

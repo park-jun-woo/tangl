@@ -12,14 +12,14 @@ import (
 
 func TestParseCondListKo(t *testing.T) {
 	t.Run("Empty", func(t *testing.T) {
-		if _, err := parseCondListKo(nil, "t.md"); err == nil {
+		if _, err := parseCondListKo(nil, 9, "t.md"); err == nil {
 			t.Fatal("expected error for empty list")
 		}
 	})
 
 	t.Run("SingleSeed", func(t *testing.T) {
 		items := []scan.Item{{Text: "`a` 가 비어 있으면", No: 1}}
-		expr, err := parseCondListKo(items, "t.md")
+		expr, err := parseCondListKo(items, 9, "t.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -33,7 +33,7 @@ func TestParseCondListKo(t *testing.T) {
 			{Text: "`a` 가 비어 있으면", No: 1},
 			{Text: "그리고 `b` 가 비어 있으면", No: 2},
 		}
-		expr, err := parseCondListKo(items, "t.md")
+		expr, err := parseCondListKo(items, 9, "t.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -48,7 +48,7 @@ func TestParseCondListKo(t *testing.T) {
 			{Text: "`a` 가 비어 있으면", No: 1},
 			{Text: "또는 `직원` 이면", No: 2},
 		}
-		expr, err := parseCondListKo(items, "t.md")
+		expr, err := parseCondListKo(items, 9, "t.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -63,7 +63,7 @@ func TestParseCondListKo(t *testing.T) {
 			{Text: "`a` 가 비어 있으면", No: 1},
 			{Text: "`b` 가 비어 있으면", No: 2},
 		}
-		_, err := parseCondListKo(items, "t.md")
+		_, err := parseCondListKo(items, 9, "t.md")
 		if err == nil || !strings.Contains(err.Error(), "그리고") {
 			t.Fatalf("expected missing-prefix error, got %v", err)
 		}
@@ -71,7 +71,7 @@ func TestParseCondListKo(t *testing.T) {
 
 	t.Run("SeedError", func(t *testing.T) {
 		items := []scan.Item{{Text: "바나나", No: 1}}
-		if _, err := parseCondListKo(items, "t.md"); err == nil {
+		if _, err := parseCondListKo(items, 9, "t.md"); err == nil {
 			t.Fatal("expected error from a malformed seed term")
 		}
 	})
@@ -81,7 +81,7 @@ func TestParseCondListKo(t *testing.T) {
 			{Text: "`a` 가 비어 있으면", No: 1},
 			{Text: "그리고 바나나", No: 2},
 		}
-		if _, err := parseCondListKo(items, "t.md"); err == nil {
+		if _, err := parseCondListKo(items, 9, "t.md"); err == nil {
 			t.Fatal("expected error from a malformed chained term")
 		}
 	})

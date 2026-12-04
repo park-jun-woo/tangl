@@ -12,7 +12,8 @@ import (
 // parseInlineRuleKo parses a tangl:규칙 entry. The sentence-final 이다 and the
 // trailing backtick rule name are consumed first; the remaining head is the
 // condition. A "다음이면" head opens a nested condition tree (the item's children);
-// any other head is a single inline condition ending in ~면.
+// any other head is a single inline condition ending in ~면 and takes no nested
+// items.
 func parseInlineRuleKo(it scan.Item, path string) (ast.InlineRule, error) {
 	if rule, ok, err := parseHostRuleKo(it, path); ok || err != nil {
 		return rule, err
@@ -29,8 +30,8 @@ func parseInlineRuleKo(it scan.Item, path string) (ast.InlineRule, error) {
 	var cond ast.Expr
 	var err error
 	if prefix == "다음이면" {
-		cond, err = parseCondListKo(it.Children, path)
-	} else {
+		cond, err = parseCondListKo(it.Children, it.No, path)
+	} else if err = noChildrenKo(it.Children, path); err == nil {
 		cond, err = parseCondTermKo(prefix, nil, it.No, path)
 	}
 	if err != nil {

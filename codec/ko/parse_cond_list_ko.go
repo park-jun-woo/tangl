@@ -10,10 +10,12 @@ import (
 // parseCondListKo parses a sibling list of condition items: the first item is the
 // seed expression, and each following item must be prefixed with 그리고 or 또는,
 // chaining onto the running result as an ast.Logic ("and"/"or"). It mirrors
-// parser.parseCondList.
-func parseCondListKo(items []scan.Item, path string) (ast.Expr, error) {
+// parser.parseCondList. line is the owning head's line, used when the list is
+// empty so the diagnostic never points at line 0. line is the owning head's line, used when the list is
+// empty so the diagnostic never points at line 0.
+func parseCondListKo(items []scan.Item, line int, path string) (ast.Expr, error) {
 	if len(items) == 0 {
-		return nil, errAtKo(path, 0, "expected at least one condition")
+		return nil, errAtKo(path, line, "expected at least one condition")
 	}
 	result, err := parseCondTermKo(items[0].Text, items[0].Children, items[0].No, path)
 	if err != nil {

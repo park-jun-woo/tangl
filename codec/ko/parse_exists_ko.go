@@ -15,7 +15,7 @@ import (
 // error is swallowed here — a bare dot-chain, for instance, is really a 참이면 call or
 // a plain comparison and reports its error there). Once committed, the 것이 있으면 tail
 // is required; a body of exactly 다음인 opens the nested child condition list, and any
-// other body is one attributive comparison. It is the KO mirror of
+// other body is one attributive comparison and takes no nested items. It is the KO mirror of
 // parser.parseExistsTerm.
 func parseExistsKo(text string, children []scan.Item, line int, path string) (ast.Expr, bool, error) {
 	src, rest, ok, err := parseOperandKo(text, line, path)
@@ -35,11 +35,14 @@ func parseExistsKo(text string, children []scan.Item, line int, path string) (as
 		return nil, true, errAtKo(path, line, "expected '것이 있으면' to close the exists term in %q", text)
 	}
 	if strings.TrimSpace(body) == "다음인" {
-		cond, err := parseCondListKo(children, path)
+		cond, err := parseCondListKo(children, line, path)
 		if err != nil {
 			return nil, true, err
 		}
 		return ast.Exists{Source: src, Binder: binder, Cond: cond}, true, nil
+	}
+	if err := noChildrenKo(children, path); err != nil {
+		return nil, true, err
 	}
 	cond, err := parseCompareAdnKo(body, line, path)
 	if err != nil {

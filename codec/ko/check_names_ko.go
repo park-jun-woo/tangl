@@ -1,0 +1,22 @@
+//ff:func feature=tangl type=parser control=iteration dimension=1 pattern=recursive
+//ff:what checkNamesKo — report malformed backtick names in every non-struck item of a tree
+package ko
+
+import "github.com/park-jun-woo/tangl/codec/scan"
+
+// checkNamesKo walks the non-struck items of a section tree (a struck item's
+// whole subtree is a comment) and reports each statement whose backtick names
+// are malformed (backtickNameProblemKo), at the item's line.
+func checkNamesKo(items []scan.Item, path string) []error {
+	var errs []error
+	for _, it := range items {
+		if it.Struck {
+			continue
+		}
+		if p := backtickNameProblemKo(it.Text); p != "" {
+			errs = append(errs, errAtKo(path, it.No, "%s", p))
+		}
+		errs = append(errs, checkNamesKo(it.Children, path)...)
+	}
+	return errs
+}

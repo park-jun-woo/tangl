@@ -3,8 +3,6 @@
 package ko
 
 import (
-	"fmt"
-
 	"github.com/geul-org/gogeul/pkg/toulmin"
 
 	"github.com/park-jun-woo/tangl/ast"
@@ -15,28 +13,27 @@ import (
 // collectAnchorsKo walks the scanned `## tangl:` sections in document order, mapping
 // each Korean heading to its canonical name (koSectionNames) and codebook code. It
 // emits a SectionBlock per heading, enforces the required section order (codes rise
-// 1..7), and delegates item parsing/anchoring to sectionAnchorsKo, which fills the
-// Document. An unknown heading or an out-of-order section is a drift error.
-func collectAnchorsKo(a *ast.Document, secs []scan.Section, path string) ([]doc.Block, error) {
+// 1..7, each at most once), reports structural problems (sectionDiagsKo), and
+// delegates item parsing/anchoring to sectionAnchorsKo, which fills the Document.
+// Every diagnostic is collected with its header or item line (skip holds the
+// malformed-header lines Encode reports itself) and returned joined.
+func collectAnchorsKo(a *ast.Document, secs []scan.Section, path string, skip map[int]bool) ([]doc.Block, error) {
 	var anchors []doc.Block
+	var errs []error
 	maxCode := toulmin.SectionCode(0)
 	for _, sec := range secs {
-		canon, ok := koSectionNames(sec.Name)
-		if !ok {
-			return nil, fmt.Errorf("%s: unknown tangl section %q", path, sec.Name)
-		}
-		code, _ := sectionCodeKo(canon)
-		if code < maxCode {
-			return nil, fmt.Errorf("%s: tangl:%s appears out of order", path, sec.Name)
+		code, err := sectionOrderKo(sec, maxCode, path)
+		if err != nil {
+			errs = append(errs, err)
+			continue
 		}
 		maxCode = code
 		anchors = append(anchors, doc.Block{Kind: doc.SectionBlock, Span: sec.HeaderSpan.Doc(), Ref: doc.StmtRef{Sec: code}})
 		items, _ := scan.ScanItems(sec.Lines)
+		errs = append(errs, sectionDiagsKo(sec, items, skip, path)...)
 		sub, err := sectionAnchorsKo(a, code, items, path)
-		if err != nil {
-			return nil, err
-		}
+		errs = append(errs, err)
 		anchors = append(anchors, sub...)
 	}
-	return anchors, nil
+	return anchors, joinErrorsKo(errs)
 }

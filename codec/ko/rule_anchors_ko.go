@@ -1,9 +1,12 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what ruleAnchorsKo — parse the 규칙 section, anchoring each inline rule subtree as one StmtBlock
+//ff:what ruleAnchorsKo — parse 규칙 entries and anchor each whole subtree as {Rules, [ri]}
 package ko
 
 import (
+	"errors"
+
 	"github.com/geul-org/gogeul/pkg/toulmin"
+
 	"github.com/park-jun-woo/tangl/ast"
 	"github.com/park-jun-woo/tangl/codec/scan"
 	"github.com/park-jun-woo/tangl/tangeul/doc"
@@ -11,27 +14,27 @@ import (
 
 // ruleAnchorsKo parses each non-struck 규칙 item into an ast.InlineRule and anchors
 // the whole head-plus-nested-condition subtree as a single StmtBlock with ref
-// {Rules, [ri]} (README contract §2 — the subtree never anchors deeper). Struck
-// items become prose via mergeProseKo.
+// {Rules, [ri]} (README contract §2 — the subtree never anchors deeper). Every
+// problem is collected. Struck items become prose via mergeProseKo.
 func ruleAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block, error) {
 	var anchors []doc.Block
-	ri := 0
+	var errs []error
 	for _, it := range items {
 		if it.Struck {
 			continue
 		}
 		rule, err := parseInlineRuleKo(it, path)
 		if err != nil {
-			return nil, err
+			errs = append(errs, err)
+			continue
 		}
-		a.Rules = append(a.Rules, rule)
 		endOff := absorbRuleSubtreeKo(it)
 		anchors = append(anchors, doc.Block{
 			Kind: doc.StmtBlock,
 			Span: doc.Span{Off: it.Span.Off, Len: endOff - it.Span.Off},
-			Ref:  doc.StmtRef{Sec: toulmin.SectionRules, Path: []int{ri}},
+			Ref:  doc.StmtRef{Sec: toulmin.SectionRules, Path: []int{len(a.Rules)}},
 		})
-		ri++
+		a.Rules = append(a.Rules, rule)
 	}
-	return anchors, nil
+	return anchors, errors.Join(errs...)
 }

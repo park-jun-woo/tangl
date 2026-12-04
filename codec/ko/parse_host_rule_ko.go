@@ -13,7 +13,7 @@ import (
 // bool reports whether the entry is a host declaration at all (false leaves it to
 // the condition-rule parser). The declaration carries the host function (쓰는),
 // optional criteria (기준으로) and grounds (근거로); weight and level are rejected
-// because they belong to a case binding.
+// because they belong to a case binding. A declaration takes no nested items.
 func parseHostRuleKo(it scan.Item, path string) (ast.InlineRule, bool, error) {
 	body, ok := takeSuffixKo(it.Text, "규칙이다")
 	if !ok {
@@ -44,6 +44,9 @@ func parseHostRuleKo(it scan.Item, path string) (ast.InlineRule, bool, error) {
 	}
 	if n.Qualified != nil || n.Level != ast.LevelUnset {
 		return ast.InlineRule{}, true, errAtKo(path, it.No, "weight and level belong to a case binding")
+	}
+	if err := noChildrenKo(it.Children, path); err != nil {
+		return ast.InlineRule{}, true, err
 	}
 	return ast.InlineRule{Name: name, Using: n.Using, With: n.With, Grounds: n.Grounds, Line: it.No}, true, nil
 }
