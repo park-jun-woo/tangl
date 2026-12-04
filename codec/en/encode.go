@@ -20,7 +20,7 @@ func (ENCodec) Encode(src []byte, path string) (*doc.Doc, error) {
 		return nil, err
 	}
 	lines := scan.ScanLines(src)
-	_, secs := scan.ScanSections(lines)
+	_, secs := scan.ScanSections(maskScanLines(lines))
 	refByLine := buildRefIndex(a)
 	if err := matchBodyRefs(a, secs, refByLine); err != nil {
 		return nil, err

@@ -14,7 +14,7 @@ func nonItemLineReason(trimmed string) string {
 		return "unsupported list marker (use \"- \" or \"N. \" followed by a space)"
 	case strings.HasPrefix(trimmed, "#"):
 		return "not a heading ('#' must be followed by a space) and not a list item"
-	case strings.HasPrefix(trimmed, "```") || strings.HasPrefix(trimmed, "~~~"):
+	case isFenceLine(trimmed):
 		return "fenced code block inside a tangl section (move it outside the section)"
 	}
 	return "not a list item (text inside a tangl section must be \"- \" or \"N. \" items)"

@@ -8,7 +8,7 @@ import "github.com/park-jun-woo/tangl/ast"
 // path is used only for error messages ("path:line: message"). Parsing
 // stops and returns the first error encountered (no error collection).
 func ParseSource(src, path string) (*ast.Document, error) {
-	lines := splitLines(src)
+	lines := maskFenceBodies(splitLines(src))
 	secs, err := splitSections(lines, path)
 	if err != nil {
 		return nil, err
