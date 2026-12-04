@@ -17,8 +17,7 @@ func checkDuplicateNodeNames(doc *ast.Document) []error {
 		for i, n := range c.Nodes {
 			locs[i] = nameLoc{Name: n.Name, Line: n.Line}
 		}
-		kind := fmt.Sprintf("node name in case %q", c.Name)
-		errs = append(errs, checkDuplicates(doc.Path, kind, locs)...)
+		errs = append(errs, checkDuplicates(doc.Path, fmt.Sprintf("case %q: ", c.Name), "node name", locs)...)
 	}
 	return errs
 }

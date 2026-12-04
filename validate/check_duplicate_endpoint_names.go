@@ -11,5 +11,5 @@ func checkDuplicateEndpointNames(doc *ast.Document) []error {
 	for i, ep := range doc.Provides {
 		locs[i] = nameLoc{Name: ep.Name, Line: ep.Line}
 	}
-	return checkDuplicates(doc.Path, "Endpoint name", locs)
+	return checkDuplicates(doc.Path, "", "Endpoint name", locs)
 }

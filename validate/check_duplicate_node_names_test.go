@@ -3,7 +3,6 @@
 package validate
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/ast"
@@ -58,8 +57,8 @@ func TestCheckDuplicateNodeNames(t *testing.T) {
 		if len(errs) != 1 {
 			t.Fatalf("expected 1 error, got %v", errs)
 		}
-		if !strings.Contains(errs[0].Error(), `node name in case "x"`) {
-			t.Errorf("expected node name in case error, got %v", errs[0])
+		if got, want := errs[0].Error(), `:3: case "x": duplicate node name "a" (first declared at line 1)`; got != want {
+			t.Errorf("got %q, want %q", got, want)
 		}
 	})
 }

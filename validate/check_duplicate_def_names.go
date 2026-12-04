@@ -11,5 +11,5 @@ func checkDuplicateDefNames(doc *ast.Document) []error {
 	for i, d := range doc.Defs {
 		locs[i] = nameLoc{Name: d.Name, Line: d.Line}
 	}
-	return checkDuplicates(doc.Path, "Definitions term", locs)
+	return checkDuplicates(doc.Path, "", "Definitions term", locs)
 }

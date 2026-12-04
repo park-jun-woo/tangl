@@ -10,5 +10,5 @@ func checkDuplicateSeeAlias(doc *ast.Document) []error {
 	for i, s := range doc.Sees {
 		locs[i] = nameLoc{Name: s.Alias, Line: s.Line}
 	}
-	return checkDuplicates(doc.Path, "See alias", locs)
+	return checkDuplicates(doc.Path, "", "See alias", locs)
 }

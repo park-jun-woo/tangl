@@ -11,5 +11,5 @@ func checkDuplicateCaseNames(doc *ast.Document) []error {
 	for i, c := range doc.Cases {
 		locs[i] = nameLoc{Name: c.Name, Line: c.Line}
 	}
-	return checkDuplicates(doc.Path, "case name", locs)
+	return checkDuplicates(doc.Path, "", "case name", locs)
 }

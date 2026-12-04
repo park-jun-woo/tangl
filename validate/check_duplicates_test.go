@@ -9,7 +9,7 @@ import (
 
 func TestCheckDuplicates(t *testing.T) {
 	t.Run("Empty", func(t *testing.T) {
-		errs := checkDuplicates("test.md", "thing", nil)
+		errs := checkDuplicates("test.md", "", "thing", nil)
 		if len(errs) != 0 {
 			t.Fatalf("expected no errors, got %v", errs)
 		}
@@ -20,7 +20,7 @@ func TestCheckDuplicates(t *testing.T) {
 			{Name: "a", Line: 1},
 			{Name: "b", Line: 2},
 		}
-		errs := checkDuplicates("test.md", "thing", locs)
+		errs := checkDuplicates("test.md", "", "thing", locs)
 		if len(errs) != 0 {
 			t.Fatalf("expected no errors, got %v", errs)
 		}
@@ -31,7 +31,7 @@ func TestCheckDuplicates(t *testing.T) {
 			{Name: "a", Line: 1},
 			{Name: "a", Line: 3},
 		}
-		errs := checkDuplicates("test.md", "thing", locs)
+		errs := checkDuplicates("test.md", "", "thing", locs)
 		if len(errs) != 1 {
 			t.Fatalf("expected 1 error, got %v", errs)
 		}
@@ -46,9 +46,16 @@ func TestCheckDuplicates(t *testing.T) {
 			{Name: "a", Line: 3},
 			{Name: "a", Line: 5},
 		}
-		errs := checkDuplicates("test.md", "thing", locs)
+		errs := checkDuplicates("test.md", "", "thing", locs)
 		if len(errs) != 1 {
 			t.Fatalf("expected exactly 1 error (not one per repeat), got %v", errs)
+		}
+	})
+	t.Run("LineZeroDropsTailAndScopePrefixes", func(t *testing.T) {
+		locs := []nameLoc{{Name: "a"}, {Name: "a"}}
+		errs := checkDuplicates("x.geul", `case "c1": `, "node name", locs)
+		if len(errs) != 1 || errs[0].Error() != `x.geul:0: case "c1": duplicate node name "a"` {
+			t.Fatalf("got %v", errs)
 		}
 	})
 }

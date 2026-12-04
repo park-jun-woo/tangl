@@ -13,5 +13,5 @@ func checkDuplicateRuleNames(doc *ast.Document) []error {
 	for i, r := range doc.Rules {
 		locs[i] = nameLoc{Name: r.Name, Line: r.Line}
 	}
-	return checkDuplicates(doc.Path, "Rules entry", locs)
+	return checkDuplicates(doc.Path, "", "Rules entry", locs)
 }
