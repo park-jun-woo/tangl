@@ -19,11 +19,11 @@ func buildTrigger(d *dec, tid toulmin.TID, name string, role toulmin.RoleCode, r
 	} else {
 		in.Interval = name
 	}
-	if e, ok := findRel(rel, toulmin.PropUntil); ok {
-		in.Until = d.nodeName[toulmin.TID(e.DstTID)]
-	}
 	idx := len(d.ast.Internals)
 	d.ast.Internals = append(d.ast.Internals, in)
+	if e, ok := findRel(rel, toulmin.PropUntil); ok {
+		deferName(d, toulmin.TID(e.DstTID), "internal until", func(n string) { d.ast.Internals[idx].Until = n })
+	}
 	d.trByTID[tid] = idx
 	return doc.StmtRef{Sec: toulmin.SectionInternal, Path: []int{idx}}, nil
 }

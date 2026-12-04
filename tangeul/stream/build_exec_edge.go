@@ -24,7 +24,7 @@ func buildExecEdge(d *dec, e toulmin.EdgePacket) (doc.StmtRef, error) {
 	if err != nil {
 		return doc.StmtRef{}, err
 	}
-	x := ast.Exec{Kind: kind, Node: d.nodeName[toulmin.TID(e.Src)], Once: e.Flags&toulmin.EdgeFlagOnce != 0}
+	x := ast.Exec{Kind: kind, Once: e.Flags&toulmin.EdgeFlagOnce != 0}
 	if e.Gate != nil {
 		op, err := codebook.GateOpToAST(e.Gate.Op)
 		if err != nil {
@@ -46,6 +46,8 @@ func buildExecEdge(d *dec, e toulmin.EdgePacket) (doc.StmtRef, error) {
 	case ast.RunExec:
 		d.execCaseFixups = append(d.execCaseFixups, nameFixup{caseIdx: d.curCase, slotIdx: ei, tid: toulmin.TID(e.DstTID)})
 	}
-	d.ast.Cases[d.curCase].Execs = append(d.ast.Cases[d.curCase].Execs, x)
-	return doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{d.curCase, 3, ei}}, nil
+	ci := d.curCase
+	d.ast.Cases[ci].Execs = append(d.ast.Cases[ci].Execs, x)
+	deferName(d, toulmin.TID(e.Src), "exec", func(n string) { d.ast.Cases[ci].Execs[ei].Node = n })
+	return doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{ci, 3, ei}}, nil
 }

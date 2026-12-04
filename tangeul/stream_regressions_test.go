@@ -10,7 +10,7 @@ import (
 // TestStreamRegressions pins .geul round trips that used to lose structure:
 // a supersede priority chain kept only its first expanded edge (B1), and a
 // case statement after a blank line or prose inside the case fell out of the
-// case (B2). Each row encodes with the named codec, saves, loads and requires
+// case (B2), and edges written before their nodes lost the node names. Each row encodes with the named codec, saves, loads and requires
 // the loaded AST to equal the parser AST up to Line.
 func TestStreamRegressions(t *testing.T) {
 	const enHead = "## tangl:Subject\n- this document is `x`\n\n## tangl:See\n- see `s` from `a/s`\n\n## tangl:Cases\n- in case of `c`\n"
@@ -30,6 +30,7 @@ func TestStreamRegressions(t *testing.T) {
 		{"en empty item inside case", "en", enHead + "  - `k` is required\n  - \n  - `a` is a general rule using `s`.`a`\n  - do `s`.`h` when `a`\n"},
 		{"en blank then second case", "en", enHead + "  - `a` is a general rule using `s`.`a`\n\n- in case of `c2`\n  - `b` is a general rule using `s`.`b`\n\n  - do `s`.`h` when `b`\n"},
 		{"ko blank line before node and exec", "ko", koHead + "  - `a` 는 `s`.`a` 쓰는 일반 규칙이다\n\n  - `b` 는 `s`.`b` 쓰는 일반 규칙이다\n  - `a` 이면 `s`.`h` 실행한다\n"},
+		{"en edges before their nodes", "en", enHead + "  - do `s`.`h` when `a`\n  - don't `a` when `b`\n  - `b` supersedes `a`\n  - supersede in order: `b` > `a` > `d`\n  - `a` is a general rule using `s`.`a`\n  - `b` is a counter rule using `s`.`b`\n  - `d` is a general rule using `s`.`d`\n"},
 		{"ko nested item inside case", "ko", koHead + "  - `k` 는 필수다\n    - `m` 는 필수다\n  - `a` 는 `s`.`a` 쓰는 일반 규칙이다\n  - `a` 이면 `s`.`h` 실행한다\n"},
 	}
 	for _, r := range rows {

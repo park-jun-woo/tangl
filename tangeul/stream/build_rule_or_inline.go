@@ -16,7 +16,11 @@ func buildRuleOrInline(d *dec, p toulmin.NodePacket, name string, labels map[tou
 	if d.curCase >= 0 {
 		return appendCaseNode(d, p, name, labels)
 	}
-	r := ast.InlineRule{Name: name, Cond: cond, With: textsOf(d, p.With), Grounds: textsOf(d, p.Grounds)}
+	with, grounds, err := nodeTexts(d, p)
+	if err != nil {
+		return doc.StmtRef{}, err
+	}
+	r := ast.InlineRule{Name: name, Cond: cond, With: with, Grounds: grounds}
 	if p.Func != nil {
 		ref, err := resolveFuncRef(d, p.Func.Alias)
 		if err != nil {

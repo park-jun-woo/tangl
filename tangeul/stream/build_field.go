@@ -4,6 +4,7 @@ package stream
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/geul-org/gogeul/pkg/toulmin"
 
@@ -20,7 +21,10 @@ func buildField(d *dec, tid toulmin.TID, name string, labels map[toulmin.TID][]s
 		typ = ls[1]
 	}
 	if e, ok := findRel(rel, toulmin.PropHas); ok {
-		di := d.defByTID[toulmin.TID(e.Src)]
+		di, ok := d.defByTID[toulmin.TID(e.Src)]
+		if !ok {
+			return doc.StmtRef{}, fmt.Errorf("tangeul/stream: field %q has-edge owner %d is not a declared definition", name, e.Src)
+		}
 		fi := len(d.ast.Defs[di].Fields)
 		d.ast.Defs[di].Fields = append(d.ast.Defs[di].Fields, ast.Field{Name: name, Type: typ})
 		return doc.StmtRef{Sec: toulmin.SectionDefinitions, Path: []int{di, fi}}, nil

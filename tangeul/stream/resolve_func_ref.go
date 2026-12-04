@@ -21,7 +21,11 @@ func resolveFuncRef(d *dec, fTID toulmin.TID) (ast.Ref, error) {
 	}
 	var alias string
 	if fi.alias != 0 {
-		alias = d.nodeName[fi.alias]
+		name, err := nodeNameOf(d, fi.alias)
+		if err != nil {
+			return ast.Ref{}, err
+		}
+		alias = name
 	}
 	return ast.Ref{Alias: alias, Name: fi.name}, nil
 }

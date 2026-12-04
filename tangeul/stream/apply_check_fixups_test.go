@@ -46,7 +46,9 @@ func TestApplyCheckFixups(t *testing.T) {
 			checkFixups: c.checkFixups,
 		}
 
-		applyCheckFixups(d)
+		if err := applyCheckFixups(d); err != nil {
+			t.Fatalf("applyCheckFixups: %v", err)
+		}
 
 		for j, want := range c.wantChecks {
 			got := d.ast.Cases[0].Nodes[j].Checking

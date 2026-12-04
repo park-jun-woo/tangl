@@ -6,17 +6,36 @@ import (
 	"testing"
 
 	"github.com/geul-org/gogeul/pkg/toulmin"
+
+	"github.com/park-jun-woo/tangl/ast"
 )
 
+// TestBuildAttack covers the outside-a-case error, the omitted-force and
+// explicit-force forms, and a forward attack whose names arrive later.
 func TestBuildAttack(t *testing.T) {
-	d := &dec{nodeName: map[toulmin.TID]string{7: "block ip", 8: "authenticate"}}
-	a := buildAttack(d, toulmin.EdgePacket{Prop: toulmin.PropAttacks, Src: 7, DstTID: 8})
-	if a.Attacker != "block ip" || a.Target != "authenticate" || a.Force != nil {
+	if _, err := buildAttack(newDec(testWire), toulmin.EdgePacket{Prop: toulmin.PropAttacks}); err == nil {
+		t.Fatal("outside a case: want error")
+	}
+	d := newDec(testWire)
+	d.curCase = 0
+	d.ast.Cases = []ast.Case{{}}
+	d.nodeName[7], d.nodeName[8] = "block ip", "authenticate"
+	if _, err := buildAttack(d, toulmin.EdgePacket{Prop: toulmin.PropAttacks, Src: 7, DstTID: 8}); err != nil {
+		t.Fatal(err)
+	}
+	if a := d.ast.Cases[0].Attacks[0]; a.Attacker != "block ip" || a.Target != "authenticate" || a.Force != nil {
 		t.Fatalf("omitted: got %+v", a)
 	}
 	one := toulmin.VFix(10000)
-	a = buildAttack(d, toulmin.EdgePacket{Prop: toulmin.PropAttacks, Src: 7, DstTID: 8, Flags: toulmin.EdgeFlagForce, Force: &one})
-	if a.Force == nil || *a.Force != 1 {
-		t.Fatalf("explicit 1 must stay explicit: got %+v", a)
+	ref, err := buildAttack(d, toulmin.EdgePacket{Prop: toulmin.PropAttacks, Src: 9, DstTID: 8, Flags: toulmin.EdgeFlagForce, Force: &one})
+	if err != nil || ref.Path[2] != 1 {
+		t.Fatalf("explicit: ref %+v, err %v", ref, err)
+	}
+	d.nodeName[9] = "later"
+	if err := applyLateNames(d); err != nil {
+		t.Fatal(err)
+	}
+	if a := d.ast.Cases[0].Attacks[1]; a.Force == nil || *a.Force != 1 || a.Attacker != "later" {
+		t.Fatalf("explicit 1 must stay explicit, forward name filled: got %+v", a)
 	}
 }

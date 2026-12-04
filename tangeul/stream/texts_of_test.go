@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=sequence
-//ff:what TestTextsOf — TEXT ids resolve to their strings in order; an empty list is nil
+//ff:what TestTextsOf — TEXT ids resolve to their strings in order; an empty list is nil; an unknown id errors
 package stream
 
 import (
@@ -12,10 +12,13 @@ import (
 func TestTextsOf(t *testing.T) {
 	d := newDec(testWire)
 	d.texts[3], d.texts[4] = "a", "b"
-	if got := textsOf(d, []toulmin.TID{4, 3}); !reflect.DeepEqual(got, []string{"b", "a"}) {
-		t.Fatalf("got %v", got)
+	if got, err := textsOf(d, []toulmin.TID{4, 3}); err != nil || !reflect.DeepEqual(got, []string{"b", "a"}) {
+		t.Fatalf("got %v, %v", got, err)
 	}
-	if got := textsOf(d, nil); got != nil {
-		t.Fatalf("empty: %v", got)
+	if got, err := textsOf(d, nil); err != nil || got != nil {
+		t.Fatalf("empty: %v, %v", got, err)
+	}
+	if _, err := textsOf(d, []toulmin.TID{3, 5}); err == nil {
+		t.Fatal("unknown Text id: want error")
 	}
 }

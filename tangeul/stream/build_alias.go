@@ -3,6 +3,8 @@
 package stream
 
 import (
+	"fmt"
+
 	"github.com/geul-org/gogeul/pkg/toulmin"
 	"github.com/park-jun-woo/tangl/ast"
 	"github.com/park-jun-woo/tangl/tangeul/doc"
@@ -13,7 +15,11 @@ import (
 func buildAlias(d *dec, name string, rel []toulmin.EdgePacket) (doc.StmtRef, error) {
 	see := ast.See{Alias: name}
 	if e, ok := findRel(rel, toulmin.PropImportedFrom); ok {
-		see.Package = d.texts[toulmin.TID(e.DstTID)]
+		pkg, known := d.texts[toulmin.TID(e.DstTID)]
+		if !known {
+			return doc.StmtRef{}, fmt.Errorf("tangeul/stream: see %q package references unknown Text %d", name, e.DstTID)
+		}
+		see.Package = pkg
 	}
 	idx := len(d.ast.Sees)
 	d.ast.Sees = append(d.ast.Sees, see)

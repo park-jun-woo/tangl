@@ -45,7 +45,14 @@ func ReadDoc(b []byte) (*doc.Doc, error) {
 			return nil, err
 		}
 	}
-	applyExecFixups(d)
-	applyCheckFixups(d)
+	if err := applyExecFixups(d); err != nil {
+		return nil, err
+	}
+	if err := applyCheckFixups(d); err != nil {
+		return nil, err
+	}
+	if err := applyLateNames(d); err != nil {
+		return nil, err
+	}
 	return &doc.Doc{AST: d.ast, Source: src.Bytes, Blocks: d.blocks, Locale: h.locale}, nil
 }

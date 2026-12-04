@@ -32,7 +32,9 @@ func appendCaseNode(d *dec, p toulmin.NodePacket, name string, labels map[toulmi
 		}
 		n.Using = &ref
 	}
-	n.With, n.Grounds = textsOf(d, p.With), textsOf(d, p.Grounds)
+	if n.With, n.Grounds, err = nodeTexts(d, p); err != nil {
+		return doc.StmtRef{}, err
+	}
 	if p.Qual != nil {
 		q := p.Qual.Float()
 		n.Qualified = &q

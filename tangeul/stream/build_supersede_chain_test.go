@@ -12,8 +12,8 @@ import (
 )
 
 // TestBuildSupersedeChain rebuilds a three-name chain into the open case and
-// rejects a non-triangular edge count, a non-supersede run, a run outside a
-// case, an unknown endpoint, and a run that is not the canonical expansion.
+// rejects a non-triangular edge count, a run outside a case, and runs that are
+// not the canonical expansion. A node not yet read is filled by applyLateNames.
 func TestBuildSupersedeChain(t *testing.T) {
 	sup := toulmin.PropSupersedes
 	good := []toulmin.EdgePacket{{Prop: sup, Src: 1, DstTID: 2}, {Prop: sup, Src: 1, DstTID: 3}, {Prop: sup, Src: 2, DstTID: 3}}
@@ -27,22 +27,24 @@ func TestBuildSupersedeChain(t *testing.T) {
 		{"two edges", 0, good[:2], true},
 		{"not supersedes", 0, []toulmin.EdgePacket{{Prop: toulmin.PropAttacks}, {}, {}}, true},
 		{"outside case", -1, good, true},
-		{"unknown endpoint", 0, []toulmin.EdgePacket{{Prop: sup, Src: 9, DstTID: 2}, {Prop: sup, Src: 9, DstTID: 3}, {Prop: sup, Src: 2, DstTID: 3}}, true},
 		{"wrong pair", 0, []toulmin.EdgePacket{good[0], good[1], {Prop: sup, Src: 3, DstTID: 2}}, true},
-		{"unknown later endpoint", 0, []toulmin.EdgePacket{good[0], good[1], {Prop: sup, Src: 2, DstTID: 9}}, true},
 		{"later non-supersede", 0, []toulmin.EdgePacket{good[0], good[1], {Prop: toulmin.PropAttacks, Src: 2, DstTID: 3}}, true},
 	}
 	for _, r := range rows {
 		d := newDec(testWire)
 		d.ast.Cases = []ast.Case{{Name: "c", Supersedes: []ast.Supersede{{Superseder: "x", Superseded: "y"}}}}
 		d.curCase = r.curCase
-		d.nodeName[1], d.nodeName[2], d.nodeName[3] = "a", "b", "c"
+		d.nodeName[1], d.nodeName[2] = "a", "b"
 		ref, err := buildSupersedeChain(d, r.rel)
 		if r.wantErr && err == nil {
 			t.Errorf("%s: want error", r.name)
 		}
 		if r.wantErr {
 			continue
+		}
+		d.nodeName[3] = "c"
+		if err == nil {
+			err = applyLateNames(d)
 		}
 		if err != nil {
 			t.Fatalf("%s: %v", r.name, err)

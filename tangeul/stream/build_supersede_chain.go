@@ -12,31 +12,28 @@ import (
 
 // buildSupersedeChain decodes a statement holding several relation edges: the
 // only such statement is a `supersede in order:` chain head, whose edges are
-// the chain's full pair expansion in canonical order. It recovers the names,
-// requires every edge to be a supersede edge matching the expansion, appends
-// the expanded edges to the open case (the head carrying Chain, as the parser
-// produces) and returns the head's StmtRef.
+// the chain's full pair expansion in canonical order. It recovers the chain's
+// nodes, requires the edges to be exactly that expansion, appends every edge
+// to the open case (the head carrying Chain, as the parsers produce) and
+// returns the head's StmtRef. Names are resolved by Edge Id, so the chain may
+// precede its nodes.
 func buildSupersedeChain(d *dec, rel []toulmin.EdgePacket) (doc.StmtRef, error) {
 	n := chainSize(len(rel))
-	if n == 0 || rel[0].Prop != toulmin.PropSupersedes {
+	if n == 0 {
 		return doc.StmtRef{}, fmt.Errorf("tangeul/stream: edge statement must have exactly one relation edge, got %d", len(rel))
 	}
 	if d.curCase < 0 {
 		return doc.StmtRef{}, errors.New("tangeul/stream: supersede chain outside any case")
 	}
-	names, err := chainNames(d, rel, n)
-	if err != nil {
+	tids := chainTIDs(rel, n)
+	if err := checkChainEdges(rel, tids); err != nil {
 		return doc.StmtRef{}, err
 	}
-	want := expandChain(names)
-	for i, e := range rel {
-		src, srcOK := d.nodeName[toulmin.TID(e.Src)]
-		dst, dstOK := d.nodeName[toulmin.TID(e.DstTID)]
-		if !srcOK || !dstOK || e.Prop != toulmin.PropSupersedes || src != want[i].Superseder || dst != want[i].Superseded {
-			return doc.StmtRef{}, fmt.Errorf("tangeul/stream: supersede chain edge %d is not `%s` supersedes `%s`", i, want[i].Superseder, want[i].Superseded)
-		}
+	ci := d.curCase
+	si := len(d.ast.Cases[ci].Supersedes)
+	for _, e := range rel {
+		supersedeAt(d, ci, toulmin.TID(e.Src), toulmin.TID(e.DstTID))
 	}
-	si := len(d.ast.Cases[d.curCase].Supersedes)
-	d.ast.Cases[d.curCase].Supersedes = append(d.ast.Cases[d.curCase].Supersedes, want...)
-	return doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{d.curCase, 4, si}}, nil
+	deferChain(d, ci, si, tids)
+	return doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{ci, 4, si}}, nil
 }

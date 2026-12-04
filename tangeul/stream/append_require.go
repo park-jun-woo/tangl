@@ -13,17 +13,18 @@ import (
 
 // appendRequire appends r to the Requires slice of the owner identified by the
 // requires-edge src TID — a Case or an Endpoint — and returns the matching
-// StmtRef (slotKind 0). The owner's recorded node type routes the field without
-// any section context, restoring the document order the split AST slices lose.
+// StmtRef (slotKind 0). The owner's declared case or endpoint index routes the
+// field without any section context, restoring the document order the split AST
+// slices lose; an owner that is neither is an error.
 func appendRequire(d *dec, owner toulmin.TID, r ast.Require) (doc.StmtRef, error) {
-	switch d.nodeType[owner] {
-	case toulmin.NodeCase:
-		ci := d.caseByTID[owner]
+	ci, isCase := d.caseByTID[owner]
+	ei, isEndpoint := d.epByTID[owner]
+	switch {
+	case isCase:
 		fi := len(d.ast.Cases[ci].Requires)
 		d.ast.Cases[ci].Requires = append(d.ast.Cases[ci].Requires, r)
 		return doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{ci, 0, fi}}, nil
-	case toulmin.NodeEndpoint:
-		ei := d.epByTID[owner]
+	case isEndpoint:
 		fi := len(d.ast.Provides[ei].Requires)
 		d.ast.Provides[ei].Requires = append(d.ast.Provides[ei].Requires, r)
 		return doc.StmtRef{Sec: toulmin.SectionProvides, Path: []int{ei, 0, fi}}, nil

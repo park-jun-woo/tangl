@@ -3,6 +3,8 @@
 package stream
 
 import (
+	"fmt"
+
 	"github.com/geul-org/gogeul/pkg/toulmin"
 
 	"github.com/park-jun-woo/tangl/ast"
@@ -15,7 +17,11 @@ import (
 func buildTerm(d *dec, tid toulmin.TID, name string, role toulmin.RoleCode, rel []toulmin.EdgePacket) (doc.StmtRef, error) {
 	def := ast.Definition{Name: name, Kind: ast.DefKind(role)}
 	if e, ok := findRel(rel, toulmin.PropMeans); ok {
-		if err := applyTermValue(&def, d.texts[e.DstTID]); err != nil {
+		value, known := d.texts[e.DstTID]
+		if !known {
+			return doc.StmtRef{}, fmt.Errorf("tangeul/stream: definition %q value references unknown Text %d", name, e.DstTID)
+		}
+		if err := applyTermValue(&def, value); err != nil {
 			return doc.StmtRef{}, err
 		}
 	}

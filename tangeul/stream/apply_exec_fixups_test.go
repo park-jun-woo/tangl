@@ -45,7 +45,9 @@ func TestApplyExecFixups(t *testing.T) {
 			execCaseFixups: c.fixups,
 		}
 
-		applyExecFixups(d)
+		if err := applyExecFixups(d); err != nil {
+			t.Fatalf("applyExecFixups: %v", err)
+		}
 
 		for j, want := range c.wantExe {
 			if got := d.ast.Cases[0].Execs[j].Case; got != want {

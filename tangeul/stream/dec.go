@@ -16,7 +16,8 @@ import (
 // caseByTID/epByTID/trByTID/defByTID map a declaring node's Edge Id to its AST
 // index for routing body statements. curCase is the open case index (-1 outside
 // a case). checkFixups/execCaseFixups defer the two forward case-name
-// references (`checking`, `run`) until every case name is known.
+// references (`checking`, `run`) until every case name is known; late defers
+// every other node-name reference (edges may precede their nodes in a case).
 type dec struct {
 	ast    *ast.Document
 	blocks []doc.Block
@@ -36,4 +37,5 @@ type dec struct {
 	curCase        int
 	checkFixups    []nameFixup
 	execCaseFixups []nameFixup
+	late           []lateName
 }
