@@ -4,16 +4,18 @@ package parser
 
 import "github.com/park-jun-woo/tangl/ast"
 
-// parseDefinitionFields parses each StructDef child field in order, stopping
-// at the first error.
+// parseDefinitionFields parses each StructDef child field in order,
+// collecting the error of every bad field.
 func parseDefinitionFields(children []item, path string) ([]ast.Field, error) {
 	fields := make([]ast.Field, 0, len(children))
+	var errs []error
 	for _, child := range children {
 		f, err := parseFieldItem(child, path)
 		if err != nil {
-			return nil, err
+			errs = appendError(errs, err)
+			continue
 		}
 		fields = append(fields, f)
 	}
-	return fields, nil
+	return fields, joinErrors(errs)
 }

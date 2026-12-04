@@ -4,19 +4,19 @@ package parser
 
 import "github.com/park-jun-woo/tangl/ast"
 
-// parseProvidesSection parses each "provides `name`" endpoint entry.
+// parseProvidesSection parses each "provides `name`" endpoint entry. Errors are collected per item (each item is
+// independent), so one run reports every bad item in line order.
 func parseProvidesSection(sec section, path string) ([]ast.Endpoint, error) {
 	items, err := parseItems(sec.Lines, sec.LineOffset, path)
-	if err != nil {
-		return nil, err
-	}
+	errs := appendError(nil, err)
 	eps := make([]ast.Endpoint, 0, len(items))
 	for _, it := range items {
 		ep, err := parseEndpointItem(it, path)
 		if err != nil {
-			return nil, err
+			errs = appendError(errs, err)
+			continue
 		}
 		eps = append(eps, ep)
 	}
-	return eps, nil
+	return eps, joinErrors(errs)
 }

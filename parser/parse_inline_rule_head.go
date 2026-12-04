@@ -11,7 +11,7 @@ import "github.com/park-jun-woo/tangl/ast"
 // non-quantifier, non-call heads keep a byte-identical AST.
 func parseInlineRuleHead(rest string, it item, path string) (ast.Expr, error) {
 	if rest == "" {
-		return parseCondList(it.Children, path)
+		return parseCondList(it.Children, it.Line, path)
 	}
 	if _, _, ok := takeQuantifier(rest); ok {
 		return parseExistsTerm(rest, it, path)

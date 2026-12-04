@@ -8,7 +8,7 @@ package parser
 // section. A line that looks like a tangl header but is not exactly
 // `## tangl:<Name>` is an error at its line (malformedHeaderErrors).
 func splitSections(lines []string, path string) ([]section, error) {
-	if err := firstError(malformedHeaderErrors(lines, path)); err != nil {
+	if err := joinErrors(malformedHeaderErrors(lines, path)); err != nil {
 		return nil, err
 	}
 	var secs []section

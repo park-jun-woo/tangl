@@ -4,7 +4,7 @@ package parser
 
 // checkItemNames reports the first ill-formed backtick-quoted name in a
 // non-struck item (struck items are comments and are not checked). An empty
-// name (``), surrounding or doubled spaces, control characters or invalid
+// name (“), surrounding or doubled spaces, control characters or invalid
 // UTF-8 would otherwise flow into the AST and the .geul stream unnoticed.
 func checkItemNames(it item, path string) error {
 	if it.Struck {

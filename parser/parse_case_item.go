@@ -10,7 +10,8 @@ import (
 
 // parseCaseItem parses "in case of `<name>`" and dispatches its children to
 // requires, node registrations, attack edges, or exec edges, preserving the
-// document declaration order of exec edges (§실행 순서 결정론).
+// document declaration order of exec edges (§실행 순서 결정론). Errors in
+// the children are collected, so every bad child is reported.
 func parseCaseItem(it item, path string) (ast.Case, error) {
 	rest, ok := takeKeyword(it.Text, "in case of")
 	if !ok {
@@ -24,13 +25,10 @@ func parseCaseItem(it item, path string) (ast.Case, error) {
 		return ast.Case{}, errAt(path, it.Line, "unexpected trailing text: %q", rest)
 	}
 	c := ast.Case{Name: name, Line: it.Line}
+	var errs []error
 	for _, child := range it.Children {
-		if err := applyCaseChild(&c, child, path); err != nil {
-			return ast.Case{}, err
-		}
-		if err := rejectChildren(child, path); err != nil {
-			return ast.Case{}, err
-		}
+		errs = appendError(errs, applyCaseChild(&c, child, path))
+		errs = appendError(errs, rejectChildren(child, path))
 	}
-	return c, nil
+	return c, joinErrors(errs)
 }

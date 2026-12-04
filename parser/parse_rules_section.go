@@ -4,19 +4,19 @@ package parser
 
 import "github.com/park-jun-woo/tangl/ast"
 
-// parseRulesSection parses each "`name` when <condition>" inline rule.
+// parseRulesSection parses each "`name` when <condition>" / "`name` uses" rule. Errors are collected per item (each item is
+// independent), so one run reports every bad item in line order.
 func parseRulesSection(sec section, path string) ([]ast.InlineRule, error) {
 	items, err := parseItems(sec.Lines, sec.LineOffset, path)
-	if err != nil {
-		return nil, err
-	}
+	errs := appendError(nil, err)
 	rules := make([]ast.InlineRule, 0, len(items))
 	for _, it := range items {
 		r, err := parseInlineRuleItem(it, path)
 		if err != nil {
-			return nil, err
+			errs = appendError(errs, err)
+			continue
 		}
 		rules = append(rules, r)
 	}
-	return rules, nil
+	return rules, joinErrors(errs)
 }

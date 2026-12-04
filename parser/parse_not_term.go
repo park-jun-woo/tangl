@@ -13,7 +13,7 @@ import (
 // alone, with children).
 func parseNotTerm(rest string, it item, path string) (ast.Expr, error) {
 	if strings.TrimSpace(rest) == "" {
-		return parseCondList(it.Children, path)
+		return parseCondList(it.Children, it.Line, path)
 	}
 	if err := rejectChildren(it, path); err != nil {
 		return nil, err

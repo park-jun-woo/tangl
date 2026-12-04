@@ -46,7 +46,7 @@ func parseExistsTerm(text string, it item, path string) (ast.Expr, error) {
 	}
 	var cond ast.Expr
 	if strings.TrimSpace(rest) == "" {
-		cond, err = parseCondList(it.Children, path)
+		cond, err = parseCondList(it.Children, it.Line, path)
 	} else if err = rejectChildren(it, path); err == nil {
 		cond, err = parseCompare(rest, it.Line, path)
 	}

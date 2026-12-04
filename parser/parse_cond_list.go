@@ -6,10 +6,12 @@ import "github.com/park-jun-woo/tangl/ast"
 
 // parseCondList parses a sibling list of condition items: the first item is
 // the seed expression, and each following item must be prefixed with "and"
-// or "or", chaining onto the running result.
-func parseCondList(items []item, path string) (ast.Expr, error) {
+// or "or", chaining onto the running result. parentLine is the line of the
+// item that owns the list ("`r` when", "either", "not", "... satisfies"); an
+// empty list is reported there.
+func parseCondList(items []item, parentLine int, path string) (ast.Expr, error) {
 	if len(items) == 0 {
-		return nil, errAt(path, 0, "expected at least one condition")
+		return nil, errAt(path, parentLine, "expected at least one nested condition item")
 	}
 	result, err := parseCondTerm(items[0], path)
 	if err != nil {

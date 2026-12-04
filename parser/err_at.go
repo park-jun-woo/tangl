@@ -4,8 +4,8 @@ package parser
 
 import "fmt"
 
-// errAt formats an error consistently as "path:line: message".
+// errAt formats an error consistently as "path:line: message". The result is
+// a *lineError so collected errors can be sorted by line.
 func errAt(path string, line int, format string, args ...any) error {
-	msg := fmt.Sprintf(format, args...)
-	return fmt.Errorf("%s:%d: %s", path, line, msg)
+	return &lineError{Path: path, Line: line, Msg: fmt.Sprintf(format, args...)}
 }

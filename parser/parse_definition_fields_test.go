@@ -1,8 +1,11 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestParseDefinitionFields — tests parseDefinitionFields for empty input, all-success accumulation, and first-error short-circuit
+//ff:what TestParseDefinitionFields — tests parseDefinitionFields for empty input, all-success accumulation, and error collection across fields
 package parser
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestParseDefinitionFields(t *testing.T) {
 	t.Run("Empty", func(t *testing.T) {
@@ -29,18 +32,20 @@ func TestParseDefinitionFields(t *testing.T) {
 		}
 	})
 
-	t.Run("ErrorStopsAtFirstFailure", func(t *testing.T) {
+	t.Run("ErrorsCollected", func(t *testing.T) {
 		children := []item{
 			{Text: "has `name` as String", Line: 1},
 			{Text: "bogus field", Line: 2},
 			{Text: "has `age` as Int", Line: 3},
+			{Text: "another bogus", Line: 4},
 		}
-		fields, err := parseDefinitionFields(children, "test.md")
+		_, err := parseDefinitionFields(children, "test.md")
 		if err == nil {
-			t.Fatal("expected an error for a malformed field item")
+			t.Fatal("expected an error for the malformed field items")
 		}
-		if fields != nil {
-			t.Fatalf("expected nil fields on error, got %+v", fields)
+		lines := strings.Split(err.Error(), "\n")
+		if len(lines) != 2 || !strings.HasPrefix(lines[0], "test.md:2: ") || !strings.HasPrefix(lines[1], "test.md:4: ") {
+			t.Fatalf("expected errors at lines 2 and 4, got %v", err)
 		}
 	})
 }

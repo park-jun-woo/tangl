@@ -38,7 +38,7 @@ func TestParseInlineRuleItem(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected an error from parseCondList for missing children")
 		}
-		if !strings.Contains(err.Error(), "expected at least one condition") {
+		if !strings.HasPrefix(err.Error(), "test.md:3: expected at least one nested condition") {
 			t.Errorf("unexpected error: %v", err)
 		}
 	})

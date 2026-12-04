@@ -4,19 +4,19 @@ package parser
 
 import "github.com/park-jun-woo/tangl/ast"
 
-// parseSeeSection parses each "see `alias` from `package`" entry.
+// parseSeeSection parses each "see `alias` from `package`" entry. Errors are collected per item (each item is
+// independent), so one run reports every bad item in line order.
 func parseSeeSection(sec section, path string) ([]ast.See, error) {
 	items, err := parseItems(sec.Lines, sec.LineOffset, path)
-	if err != nil {
-		return nil, err
-	}
+	errs := appendError(nil, err)
 	sees := make([]ast.See, 0, len(items))
 	for _, it := range items {
 		see, err := parseSeeItem(it, path)
 		if err != nil {
-			return nil, err
+			errs = appendError(errs, err)
+			continue
 		}
 		sees = append(sees, see)
 	}
-	return sees, nil
+	return sees, joinErrors(errs)
 }

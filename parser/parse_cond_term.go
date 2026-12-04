@@ -17,7 +17,7 @@ func parseCondTerm(it item, path string) (ast.Expr, error) {
 		return parseExistsTerm(text, it, path)
 	}
 	if text == "either" {
-		inner, err := parseCondList(it.Children, path)
+		inner, err := parseCondList(it.Children, it.Line, path)
 		if err != nil {
 			return nil, err
 		}

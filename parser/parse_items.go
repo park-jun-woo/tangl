@@ -15,5 +15,5 @@ func parseItems(lines []string, lineOffset int, path string) ([]item, error) {
 	if err := checkOrderedSiblings(items, path); err != nil {
 		errs = append(errs, err)
 	}
-	return items, firstError(errs)
+	return items, joinErrors(errs)
 }

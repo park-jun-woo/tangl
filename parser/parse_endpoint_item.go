@@ -9,7 +9,7 @@ import (
 )
 
 // parseEndpointItem parses "provides `<name>`" and its nested required
-// fields and run/check declarations.
+// fields and run/check declarations, collecting the errors of every child.
 func parseEndpointItem(it item, path string) (ast.Endpoint, error) {
 	rest, ok := takeKeyword(it.Text, "provides")
 	if !ok {
@@ -26,28 +26,10 @@ func parseEndpointItem(it item, path string) (ast.Endpoint, error) {
 		return ast.Endpoint{}, errAt(path, it.Line, "provides `%s` needs at least one nested item (`name` is required, run `case`, or check `case`)", name)
 	}
 	ep := ast.Endpoint{Name: name, Line: it.Line}
+	var errs []error
 	for _, child := range it.Children {
-		if err := rejectChildren(child, path); err != nil {
-			return ast.Endpoint{}, err
-		}
-		if req, ok, err := parseRequireItem(child, path); err != nil {
-			return ast.Endpoint{}, err
-		} else if ok {
-			ep.Requires = append(ep.Requires, req)
-			continue
-		}
-		caseName, kind, ok, err := parseRunCheckItem(child, path)
-		if err != nil {
-			return ast.Endpoint{}, err
-		}
-		if !ok {
-			return ast.Endpoint{}, errAt(path, child.Line, "unrecognized provides statement: %q", child.Text)
-		}
-		if kind == "run" {
-			ep.Runs = append(ep.Runs, caseName)
-		} else {
-			ep.Checks = append(ep.Checks, caseName)
-		}
+		errs = appendError(errs, rejectChildren(child, path))
+		errs = appendError(errs, applyEndpointChild(&ep, child, path))
 	}
-	return ep, nil
+	return ep, joinErrors(errs)
 }

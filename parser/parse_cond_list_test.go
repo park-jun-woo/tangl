@@ -11,15 +11,15 @@ import (
 
 func TestParseCondList(t *testing.T) {
 	t.Run("Empty", func(t *testing.T) {
-		_, err := parseCondList(nil, "test.md")
-		if err == nil || !strings.Contains(err.Error(), "expected at least one condition") {
+		_, err := parseCondList(nil, 9, "test.md")
+		if err == nil || !strings.HasPrefix(err.Error(), "test.md:9: expected at least one nested condition") {
 			t.Fatalf("expected empty-list error, got %v", err)
 		}
 	})
 
 	t.Run("FirstTermError", func(t *testing.T) {
 		items := []item{{Text: "bogus", Line: 1}}
-		_, err := parseCondList(items, "test.md")
+		_, err := parseCondList(items, 9, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for a malformed first term")
 		}
@@ -27,7 +27,7 @@ func TestParseCondList(t *testing.T) {
 
 	t.Run("SingleTermSuccess", func(t *testing.T) {
 		items := []item{{Text: "`amount` is empty", Line: 1}}
-		expr, err := parseCondList(items, "test.md")
+		expr, err := parseCondList(items, 9, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -42,7 +42,7 @@ func TestParseCondList(t *testing.T) {
 			{Text: "`amount` is empty", Line: 1},
 			{Text: "`other` equals 5", Line: 2},
 		}
-		_, err := parseCondList(items, "test.md")
+		_, err := parseCondList(items, 9, "test.md")
 		if err == nil || !strings.Contains(err.Error(), "expected 'and'/'or' prefix") {
 			t.Fatalf("expected missing-prefix error, got %v", err)
 		}
@@ -53,7 +53,7 @@ func TestParseCondList(t *testing.T) {
 			{Text: "`amount` is empty", Line: 1},
 			{Text: "and bogus", Line: 2},
 		}
-		_, err := parseCondList(items, "test.md")
+		_, err := parseCondList(items, 9, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for a malformed subsequent term")
 		}
@@ -64,7 +64,7 @@ func TestParseCondList(t *testing.T) {
 			{Text: "`amount` is empty", Line: 1},
 			{Text: "and `other` equals 5", Line: 2},
 		}
-		expr, err := parseCondList(items, "test.md")
+		expr, err := parseCondList(items, 9, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}

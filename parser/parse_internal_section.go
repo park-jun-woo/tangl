@@ -4,19 +4,19 @@ package parser
 
 import "github.com/park-jun-woo/tangl/ast"
 
-// parseInternalSection parses each `on <event>` / `every <interval>` trigger.
+// parseInternalSection parses each `on <event>` / `every <interval>` trigger. Errors are collected per item (each item is
+// independent), so one run reports every bad item in line order.
 func parseInternalSection(sec section, path string) ([]ast.Internal, error) {
 	items, err := parseItems(sec.Lines, sec.LineOffset, path)
-	if err != nil {
-		return nil, err
-	}
+	errs := appendError(nil, err)
 	ins := make([]ast.Internal, 0, len(items))
 	for _, it := range items {
 		in, err := parseInternalItem(it, path)
 		if err != nil {
-			return nil, err
+			errs = appendError(errs, err)
+			continue
 		}
 		ins = append(ins, in)
 	}
-	return ins, nil
+	return ins, joinErrors(errs)
 }
