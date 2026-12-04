@@ -39,4 +39,10 @@ func TestParseCertaintyKo(t *testing.T) {
 	if _, err := parseCertaintyKo("확신 99999999999999999999% 이상이면", 1, "t.md"); err == nil {
 		t.Error("expected error when the percent digit run overflows int (strconv.Atoi failure)")
 	}
+	if _, err := parseCertaintyKo("확신 101% 이상이면", 1, "t.md"); err == nil {
+		t.Error("expected error for a percent above 100")
+	}
+	if c, err := parseCertaintyKo("확신 100% 이상이면", 1, "t.md"); err != nil || c.Percent != 100 {
+		t.Errorf("100%% must be accepted: %+v %v", c, err)
+	}
 }

@@ -86,4 +86,10 @@ func TestParseExistsKo(t *testing.T) {
 			t.Fatalf("want committed error from empty child list, got ok=%v err=%v", ok, err)
 		}
 	})
+	t.Run("OneLineWithChildren", func(t *testing.T) {
+		kids := []scan.Item{{Text: "`y` 이면", No: 2}}
+		if _, ok, err := parseExistsKo("`쿠폰들` 중 `c` 가 `c` 의 `가격` 이 1 이상인 것이 있으면", kids, 1, "t.md"); !ok || err == nil {
+			t.Fatalf("ok=%v err=%v, want committed error for nested items", ok, err)
+		}
+	})
 }

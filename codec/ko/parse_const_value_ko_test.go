@@ -63,4 +63,19 @@ func TestParseConstValueKo(t *testing.T) {
 			t.Fatal("expected error for a non-backtick reference after '타입'")
 		}
 	})
+	t.Run("EmptyValue", func(t *testing.T) {
+		if _, _, err := parseConstValueKo("을", "", 1, "t.md"); err == nil {
+			t.Fatal("expected error for a missing value")
+		}
+	})
+	t.Run("StrayWord", func(t *testing.T) {
+		if _, _, err := parseConstValueKo("650 만", "", 1, "t.md"); err == nil {
+			t.Fatal("expected error for a stray Korean word in the value")
+		}
+	})
+	t.Run("AttachedParticle", func(t *testing.T) {
+		if v, _, err := parseConstValueKo("마을을", "", 1, "t.md"); err != nil || v != "마을" {
+			t.Fatalf("got v=%q err=%v", v, err)
+		}
+	})
 }

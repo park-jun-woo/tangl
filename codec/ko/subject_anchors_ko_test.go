@@ -3,6 +3,7 @@
 package ko
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/geul-org/gogeul/pkg/toulmin"
@@ -44,6 +45,17 @@ func TestSubjectAnchorsKo(t *testing.T) {
 		items := []scan.Item{{Text: "이 문서는 x 이다", No: 1}}
 		if _, err := subjectAnchorsKo(a, items, "t.md"); err == nil {
 			t.Fatal("expected error propagated from parseSubjectKo")
+		}
+	})
+	t.Run("SecondItemAfterFailedFirst", func(t *testing.T) {
+		a := &ast.Document{}
+		items := []scan.Item{{Text: "이 문서는 x 이다", No: 1}, {Text: "이 문서는 `y` 이다", No: 2}}
+		_, err := subjectAnchorsKo(a, items, "t.md")
+		if err == nil || !strings.Contains(err.Error(), "t.md:2: tangl:주제 takes exactly one item") {
+			t.Fatalf("got %v, want the second item rejected even after a failed first", err)
+		}
+		if a.Subject != "" {
+			t.Fatalf("subject = %q, want empty", a.Subject)
 		}
 	})
 }

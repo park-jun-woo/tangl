@@ -29,4 +29,10 @@ func TestCompareRhsTextKo(t *testing.T) {
 			t.Fatalf("got text=%q base=%q", text, base)
 		}
 	})
+	t.Run("IsInListRendersEachItem", func(t *testing.T) {
+		got, base, err := compareRhsTextKo(ast.Compare{Field: "f", Op: "is in", Value: "A, B C"})
+		if err != nil || got != `A, "B C"` || base != got {
+			t.Fatalf("got %q base=%q err=%v", got, base, err)
+		}
+	})
 }

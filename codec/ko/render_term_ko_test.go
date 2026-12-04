@@ -71,4 +71,15 @@ func TestRenderTermKo(t *testing.T) {
 			t.Error("renderTermKo accepted a term that is neither a predicate nor an Either")
 		}
 	})
+	t.Run("NotListHead", func(t *testing.T) {
+		list := ast.Logic{Op: "or", Terms: []ast.Expr{okCompare, ast.Compare{Field: "y", Op: "equals", Value: "true"}}}
+		got, err := renderTermKo("그리고", ast.Not{Term: list}, 0)
+		want := []string{"- 그리고 다음이 아니면", "  - `직원` 이면", "  - 또는 `y` 면"}
+		if err != nil || !reflect.DeepEqual(got, want) {
+			t.Errorf("renderTermKo(Not{list}) = %q, %v; want %q", got, err, want)
+		}
+		if _, err := renderTermKo("", ast.Not{Term: ast.Not{Term: badCompare}}, 0); err == nil {
+			t.Error("expected the inner render error to propagate")
+		}
+	})
 }
