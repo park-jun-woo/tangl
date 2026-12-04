@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestGenerateWithOptionsBranches — import, rule and case errors abort; a case pulls in the case helper
+//ff:what TestGenerateWithOptionsBranches — import, rule, case and internal-interval errors abort; a case pulls in the case helper
 package gen
 
 import (
@@ -33,6 +33,11 @@ func TestGenerateWithOptionsBranches(t *testing.T) {
 	}}}
 	if out, err := GenerateWithOptions(caseErr, GenerateOptions{}); err == nil || out != "" {
 		t.Fatalf("case error: out=%q err=%v", out, err)
+	}
+
+	intervalErr := &ast.Document{Subject: "t", Internals: []ast.Internal{{Kind: ast.EveryTick, Interval: "7:00", Line: 9}}}
+	if out, err := GenerateWithOptions(intervalErr, GenerateOptions{}); err == nil || out != "" || !strings.Contains(err.Error(), "time-of-day schedules are not supported by gen") {
+		t.Fatalf("interval error: out=%q err=%v", out, err)
 	}
 
 	ok := &ast.Document{Subject: "t", Cases: []ast.Case{{Name: "gate", Nodes: []ast.Node{{Name: "n1", Role: ast.GeneralRule}}}}}

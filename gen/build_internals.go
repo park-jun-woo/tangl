@@ -9,13 +9,17 @@ import (
 )
 
 // buildInternals renders every tangl:Internal entry — an "on" event
-// handler or an "every" tick runner — in document order.
-func buildInternals(w *strings.Builder, doc *ast.Document) {
+// handler or an "every" tick runner — in document order, stopping at the
+// first "every" entry whose interval gen cannot schedule.
+func buildInternals(w *strings.Builder, doc *ast.Document) error {
 	for i, in := range doc.Internals {
-		if in.Kind == ast.EveryTick {
-			renderInternalEvery(w, in, i)
-		} else {
+		if in.Kind != ast.EveryTick {
 			renderInternalOn(w, in, i)
+			continue
+		}
+		if err := renderInternalEvery(w, in, i); err != nil {
+			return err
 		}
 	}
+	return nil
 }

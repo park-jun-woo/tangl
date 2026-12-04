@@ -5,7 +5,6 @@ package gen
 import (
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/park-jun-woo/tangl/ast"
 )
@@ -14,17 +13,16 @@ import (
 // "every <interval> [until <case>]" trigger: one Init/Run/Compensate/
 // Commit compensation cycle per tick, sharing ctx across the whole loop
 // (the "once" guard's lifetime), first checking the "until" case's
-// Evaluate result (if any) to end the loop.
-func renderInternalEvery(w *strings.Builder, in ast.Internal, idx int) {
-	fnName := tickFuncName(in, idx)
-	d, ok := normalizeInterval(in.Interval)
-	comment := fmt.Sprintf("interval: %q", in.Interval)
-	if !ok {
-		d = 24 * time.Hour
-		comment = fmt.Sprintf("interval %q is not a supported duration/clock schedule, defaulting to 24h", in.Interval)
+// Evaluate result (if any) to end the loop. An interval normalizeInterval
+// cannot turn into a positive duration (e.g. the clock schedule "7:00") is an
+// error and nothing is written.
+func renderInternalEvery(w *strings.Builder, in ast.Internal, idx int) error {
+	d, err := normalizeInterval(in.Interval)
+	if err != nil {
+		return fmt.Errorf("gen: internal line %d: %w", in.Line, err)
 	}
-	fmt.Fprintf(w, "func %s(ctx toulmin.Context) {\n", fnName)
-	fmt.Fprintf(w, "\tticker := time.NewTicker(time.Duration(%d)) // %s\n", int64(d), comment)
+	fmt.Fprintf(w, "func %s(ctx toulmin.Context) {\n", tickFuncName(in, idx))
+	fmt.Fprintf(w, "\tticker := time.NewTicker(time.Duration(%d)) // interval: %q\n", int64(d), in.Interval)
 	fmt.Fprintln(w, "\tdefer ticker.Stop()")
 	fmt.Fprintln(w, "\tfor range ticker.C {")
 	if in.Until != "" {
@@ -40,4 +38,5 @@ func renderInternalEvery(w *strings.Builder, in ast.Internal, idx int) {
 	fmt.Fprintln(w, "\t}")
 	fmt.Fprintln(w, "}")
 	fmt.Fprintln(w)
+	return nil
 }

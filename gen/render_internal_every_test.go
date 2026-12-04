@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestRenderInternalEvery — tests renderInternalEvery for valid/invalid interval and with/without until branches
+//ff:what TestRenderInternalEvery — tests renderInternalEvery for valid/unsupported interval and with/without until branches
 package gen
 
 import (
@@ -13,33 +13,36 @@ func TestRenderInternalEvery(t *testing.T) {
 	t.Run("valid interval without until", func(t *testing.T) {
 		var w strings.Builder
 		in := ast.Internal{Kind: ast.EveryTick, Interval: "30s", Runs: []string{"caseA"}}
-		renderInternalEvery(&w, in, 0)
+		if err := renderInternalEvery(&w, in, 0); err != nil {
+			t.Fatal(err)
+		}
 		out := w.String()
 		if !strings.Contains(out, `interval: "30s"`) {
 			t.Errorf("expected valid interval comment: %q", out)
-		}
-		if strings.Contains(out, "defaulting to 24h") {
-			t.Errorf("unexpected default fallback comment: %q", out)
 		}
 		if strings.Contains(out, "Graph.Evaluate(ctx)") {
 			t.Errorf("unexpected until guard when Until is empty: %q", out)
 		}
 	})
 
-	t.Run("invalid interval falls back to 24h", func(t *testing.T) {
+	t.Run("unsupported interval is an error, not a 24h fallback", func(t *testing.T) {
 		var w strings.Builder
-		in := ast.Internal{Kind: ast.EveryTick, Interval: "not-a-duration", Checks: []string{"caseB"}}
-		renderInternalEvery(&w, in, 1)
-		out := w.String()
-		if !strings.Contains(out, "is not a supported duration/clock schedule, defaulting to 24h") {
-			t.Errorf("expected fallback comment: %q", out)
+		in := ast.Internal{Kind: ast.EveryTick, Interval: "7:00", Checks: []string{"caseB"}, Line: 12}
+		err := renderInternalEvery(&w, in, 1)
+		if err == nil || !strings.Contains(err.Error(), `gen: internal line 12: unsupported interval "7:00"`) {
+			t.Fatalf("err = %v, want unsupported interval error", err)
+		}
+		if w.Len() != 0 {
+			t.Errorf("expected nothing written on error, got %q", w.String())
 		}
 	})
 
 	t.Run("with until emits termination guard", func(t *testing.T) {
 		var w strings.Builder
 		in := ast.Internal{Kind: ast.EveryTick, Interval: "1m", Runs: []string{"caseA"}, Until: "doneCase"}
-		renderInternalEvery(&w, in, 2)
+		if err := renderInternalEvery(&w, in, 2); err != nil {
+			t.Fatal(err)
+		}
 		out := w.String()
 		if !strings.Contains(out, "doneCaseGraph.Evaluate(ctx)") {
 			t.Errorf("expected until guard evaluate call: %q", out)

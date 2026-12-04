@@ -36,7 +36,9 @@ func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error
 		return "", err
 	}
 	buildProvides(&body, gc)
-	buildInternals(&body, doc)
+	if err := buildInternals(&body, doc); err != nil {
+		return "", err
+	}
 	var out strings.Builder
 	writeHeader(&out, doc.Subject)
 	writeImportBlock(&out, imports)
