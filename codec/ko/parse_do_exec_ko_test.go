@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestParseDoExecKo — bare/once/certainty success paths and every malformed-body error path
+//ff:what TestParseDoExecKo — bare/once/certainty/argument success paths and every malformed-body error path
 package ko
 
 import (
@@ -39,12 +39,42 @@ func TestParseDoExecKo(t *testing.T) {
 		}
 	})
 
+	t.Run("Args", func(t *testing.T) {
+		cases := []struct {
+			body string
+			once bool
+			want []string
+		}{
+			{"`X` 면 `Math`.`Sum`을 `list`, `money` 로", false, []string{"list", "money"}},
+			{"`X` 면 `Math`.`Sum` 을 `list`, `money` 로", false, []string{"list", "money"}},
+			{"`X` 면 `Math`.`Sum`을 `금액` 으로 한 번만", true, []string{"금액"}},
+			{"`X` 확신 75% 이상이면 `Sum`를 `list` 로", false, []string{"list"}},
+		}
+		for _, c := range cases {
+			ex, err := parseDoExecKo(c.body, 1, "t.md")
+			if err != nil {
+				t.Errorf("%q: %v", c.body, err)
+				continue
+			}
+			if ex.Once != c.once || len(ex.Args) != len(c.want) || ex.Func == nil || ex.Func.Name != "Sum" {
+				t.Errorf("%q: got %+v", c.body, ex)
+				continue
+			}
+			for i := range c.want {
+				if ex.Args[i] != c.want[i] {
+					t.Errorf("%q: args=%q, want %q", c.body, ex.Args, c.want)
+				}
+			}
+		}
+	})
+
 	t.Run("Errors", func(t *testing.T) {
 		bad := []string{
 			"면 `F`",               // missing node backtick
 			"`X` 면",               // no function backtick at all (fi < 0)
 			"`X` 면 `F",            // unterminated function backtick (parseRefKo fails)
 			"`X` 면 `F` 여분텍스트",     // trailing text after function ref
+			"`X` 면 `F`을 `a`, 로",   // comma not followed by an argument
 			"`X` 확신 스물% 이상이면 `F`", // malformed certainty gate
 			"`X` 뭔가이상한말 `F`",      // non-확신 condition text that is not blank
 		}

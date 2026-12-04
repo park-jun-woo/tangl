@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what parseDoExecKo — parse a do edge body '`X` [확신 게이트] 면 `F` [한 번만]'
+//ff:what parseDoExecKo — parse a do edge body '`X` [확신 게이트] 면 `F`[을 `a`, `b` 로] [한 번만]'
 package ko
 
 import (
@@ -13,6 +13,7 @@ import (
 // `F`, then an optional 한 번만 (once). The trailing 한 번만 is stripped first, the
 // node backtick is read from the front, and the text between the node and the
 // function backtick is the condition — a 확신 gate (parseCertaintyKo) or a bare 면.
+// After the function ref comes the optional ctx-key argument list (parseDoArgsKo).
 func parseDoExecKo(body string, line int, path string) (ast.Exec, error) {
 	once := false
 	if b, ok := takeSuffixKo(body, "한 번만"); ok {
@@ -32,8 +33,9 @@ func parseDoExecKo(body string, line int, path string) (ast.Exec, error) {
 	if !ok {
 		return ast.Exec{}, errAtKo(path, line, "expected function reference after node in do edge")
 	}
-	if strings.TrimSpace(skipParticlesKo(r2)) != "" {
-		return ast.Exec{}, errAtKo(path, line, "unexpected trailing text: %q", r2)
+	args, err := parseDoArgsKo(r2, line, path)
+	if err != nil {
+		return ast.Exec{}, err
 	}
 	var cert *ast.Certainty
 	if strings.Contains(condText, "확신") {
@@ -45,5 +47,5 @@ func parseDoExecKo(body string, line int, path string) (ast.Exec, error) {
 	} else if strings.TrimSpace(skipParticlesKo(condText)) != "" {
 		return ast.Exec{}, errAtKo(path, line, "unexpected condition text in do edge: %q", condText)
 	}
-	return ast.Exec{Kind: ast.DoExec, Func: &ref, Node: node, Once: once, Certainty: cert, Line: line}, nil
+	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Node: node, Once: once, Certainty: cert, Line: line}, nil
 }

@@ -3,6 +3,7 @@
 package parser
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/ast"
@@ -18,7 +19,7 @@ func TestParseExecItem(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if exec != (ast.Exec{}) {
+		if !reflect.DeepEqual(exec, ast.Exec{}) {
 			t.Errorf("expected zero-value Exec, got %+v", exec)
 		}
 	})
@@ -74,7 +75,7 @@ func TestParseExecItem(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if exec != (ast.Exec{}) {
+		if !reflect.DeepEqual(exec, ast.Exec{}) {
 			t.Errorf("expected zero-value Exec, got %+v", exec)
 		}
 	})

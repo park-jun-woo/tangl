@@ -16,7 +16,8 @@ import (
 // emitExecStmt encodes an ast.Exec as its execution Edge (§6): the PropCode
 // follows the ExecKind, the src is the `when <node>` trigger, `once` and the
 // confidence gate ride as flags, and the dst is a Func node (do/undo) or the
-// target case TID (run). An undeclared trigger or run target is a hard error.
+// target case TID (run). An undeclared trigger or run target is a hard error, and
+// so is a do argument list: the TOULMIN edge record has no slot to carry it.
 func emitExecStmt(e *enc, ref doc.StmtRef, x ast.Exec, span toulmin.Span) ([]core.Word, error) {
 	trigger, ok := e.tt.nodeByCase[nodeKey(ref.Path[0], x.Node)]
 	if !ok {
@@ -25,6 +26,9 @@ func emitExecStmt(e *enc, ref doc.StmtRef, x ast.Exec, span toulmin.Span) ([]cor
 	prop, err := codebook.ExecPropCode(x.Kind)
 	if err != nil {
 		return nil, err
+	}
+	if len(x.Args) > 0 {
+		return nil, fmt.Errorf("tangeul/stream: case %q: %s exec when `%s` has arguments %q, which cannot be encoded: GEUL TOULMIN has no slot for do arguments", caseLabel(e, ref.Path[0]), x.Kind, x.Node, x.Args)
 	}
 	ep, err := execFlags(x)
 	if err != nil {

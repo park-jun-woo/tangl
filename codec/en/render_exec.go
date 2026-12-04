@@ -11,7 +11,12 @@ import (
 // renderExec renders an execution edge back to its surface form by kind:
 // "do <ref> [once] when `<node>` [if <op> N% certain]", "undo <ref> when `<node>`",
 // or "run `<case>` when `<node>`". It inverts parseDoExec/parseUndoExec/parseRunExec.
+// The EN surface has no do-argument form yet, so an edge carrying Args is an
+// error rather than a silently argument-less rendering.
 func renderExec(e ast.Exec) (string, error) {
+	if len(e.Args) > 0 {
+		return "", fmt.Errorf("en: %s edge carries arguments, which have no EN surface form yet (KO only)", e.Kind)
+	}
 	switch e.Kind {
 	case ast.DoExec:
 		s := "do " + renderRef(*e.Func)

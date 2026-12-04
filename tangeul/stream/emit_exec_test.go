@@ -14,7 +14,8 @@ import (
 // TestEmitExecStmt drives every emitExecStmt branch: an undeclared `when`
 // trigger, an unrecognized ExecKind (codebook.ExecPropCode failure), an invalid
 // Certainty op (execFlags failure), a do/undo exec with a nil Func, a do/undo
-// exec whose Func references an undeclared alias (emitFuncRef failure), a
+// exec whose Func references an undeclared alias (emitFuncRef failure), a do
+// exec carrying ctx-key arguments (no TOULMIN slot to encode them), a
 // do/undo success, a run exec to an undeclared case, and a run success. The
 // final `if err := appendEdge(...)` guard is not exercised: PropDo/PropUndo
 // always carry a non-nil DstFunc here and PropRun always carries a resolved
@@ -43,6 +44,7 @@ func TestEmitExecStmt(t *testing.T) {
 		{"undo success", ast.Exec{Node: "trig", Kind: ast.UndoExec, Func: &ast.Ref{Name: "g"}}, false},
 		{"run undeclared case", ast.Exec{Node: "trig", Kind: ast.RunExec, Case: "missing-case"}, true},
 		{"run success", ast.Exec{Node: "trig", Kind: ast.RunExec, Case: "declared-case"}, false},
+		{"do with arguments", ast.Exec{Node: "trig", Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Args: []string{"list", "money"}}, true},
 	}
 	for _, c := range cases {
 		got, err := emitExecStmt(e, ref, c.x, span)

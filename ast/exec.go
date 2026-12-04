@@ -6,6 +6,7 @@ package ast
 type Exec struct {
 	Kind      ExecKind   `json:"kind"`
 	Func      *Ref       `json:"func,omitempty"` // do/undo target
+	Args      []string   `json:"args,omitempty"` // do ctx-key arguments, passed as Go string literals after ctx
 	Case      string     `json:"case,omitempty"` // run target case
 	Node      string     `json:"node"`           // when <node> trigger
 	Once      bool       `json:"once,omitempty"`

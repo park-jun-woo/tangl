@@ -8,7 +8,8 @@ import (
 	"github.com/park-jun-woo/tangl/ast"
 )
 
-// TestRenderExec checks the do (plain, once, once+certainty), undo, and run forms.
+// TestRenderExec checks the do (plain, once, once+certainty), undo, and run forms,
+// and that a do edge carrying arguments (KO-only so far) is an error.
 func TestRenderExec(t *testing.T) {
 	fn := &ast.Ref{Alias: "arm", Name: "placeCup"}
 	cases := []struct {
@@ -37,5 +38,8 @@ func TestRenderExec(t *testing.T) {
 
 	if _, err := renderExec(ast.Exec{Kind: ast.ExecKind(99), Node: "n"}); err == nil {
 		t.Error("renderExec accepted an unknown ExecKind")
+	}
+	if _, err := renderExec(ast.Exec{Kind: ast.DoExec, Func: fn, Node: "n", Args: []string{"list"}}); err == nil {
+		t.Error("renderExec rendered a do edge with arguments, which have no EN form")
 	}
 }

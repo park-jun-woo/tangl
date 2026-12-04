@@ -8,8 +8,9 @@ import (
 	"github.com/park-jun-woo/tangl/ast"
 )
 
-// TestRenderExecKo checks the do (plain, 한 번만, 한 번만+확신), undo (with 받침-selected
-// 로/으로), and run forms, plus the unknown-kind error.
+// TestRenderExecKo checks the do (plain, 한 번만, 한 번만+확신, with arguments), undo
+// (with 받침-selected 로/으로), and run forms, plus the unknown-kind error and an
+// undo edge carrying arguments.
 func TestRenderExecKo(t *testing.T) {
 	arm := &ast.Ref{Alias: "팔", Name: "placeCup"}
 	cases := []struct {
@@ -22,6 +23,10 @@ func TestRenderExecKo(t *testing.T) {
 			"`주문 접수` 면 `팔`.`placeCup` 한 번만 실행한다"},
 		{ast.Exec{Kind: ast.DoExec, Func: arm, Node: "주문 접수", Once: true, Certainty: &ast.Certainty{Op: "at least", Percent: 75}},
 			"`주문 접수` 확신 75% 이상이면 `팔`.`placeCup` 한 번만 실행한다"},
+		{ast.Exec{Kind: ast.DoExec, Func: &ast.Ref{Alias: "Math", Name: "Sum"}, Args: []string{"list", "money"}, Node: "X"},
+			"`X` 면 `Math`.`Sum` 를 `list`, `money` 로 실행한다"},
+		{ast.Exec{Kind: ast.DoExec, Func: arm, Args: []string{"금액"}, Node: "주문 접수", Once: true, Certainty: &ast.Certainty{Op: "at least", Percent: 75}},
+			"`주문 접수` 확신 75% 이상이면 `팔`.`placeCup` 를 `금액` 으로 한 번만 실행한다"},
 		{ast.Exec{Kind: ast.UndoExec, Func: &ast.Ref{Alias: "은행", Name: "refund"}, Node: "잔액 충분"},
 			"`잔액 충분` 이면 `은행`.`refund` 로 되돌린다"},
 		{ast.Exec{Kind: ast.RunExec, Case: "입금 가능", Node: "잔액 충분"},
@@ -36,6 +41,9 @@ func TestRenderExecKo(t *testing.T) {
 		if got != c.want {
 			t.Errorf("renderExecKo(%+v) = %q, want %q", c.e, got, c.want)
 		}
+	}
+	if _, err := renderExecKo(ast.Exec{Kind: ast.UndoExec, Func: arm, Node: "n", Args: []string{"a"}}); err == nil {
+		t.Error("renderExecKo accepted an undo edge carrying arguments")
 	}
 	if _, err := renderExecKo(ast.Exec{Kind: ast.ExecKind(99), Node: "n"}); err == nil {
 		t.Error("renderExecKo accepted an unknown ExecKind")

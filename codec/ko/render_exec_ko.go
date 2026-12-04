@@ -9,11 +9,15 @@ import (
 )
 
 // renderExecKo renders an execution edge back to its KO surface form by kind:
-// "`<node>` 면 [확신 N% <문턱>이면] `<F>` [한 번만] 실행한다" (do), "`<node>` 면 `<F>` 로 되돌린다"
+// "`<node>` 면 [확신 N% <문턱>이면] `<F>` [을 `a`, `b` 로] [한 번만] 실행한다" (do), "`<node>` 면 `<F>` 로 되돌린다"
 // (undo), or "`<node>` 면 `<case>` 진행한다" (run). The condition node comes first; a 확신
-// gate replaces the bare 면, and the undo 로(로/으로) is 받침-selected. It inverts
+// gate replaces the bare 면, and the undo 로(로/으로) is 받침-selected. Arguments are
+// rendered only for a do edge; an undo/run edge carrying them is an error. It inverts
 // parseDoExecKo/parseUndoExecKo/parseRunExecKo.
 func renderExecKo(e ast.Exec) (string, error) {
+	if len(e.Args) > 0 && e.Kind != ast.DoExec {
+		return "", fmt.Errorf("ko: %s edge carries arguments; only a do edge takes arguments", e.Kind)
+	}
 	node := "`" + e.Node + "`"
 	switch e.Kind {
 	case ast.DoExec:
@@ -21,7 +25,7 @@ func renderExecKo(e ast.Exec) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		s := node + " " + cond + " " + renderRefKo(*e.Func)
+		s := node + " " + cond + " " + renderRefKo(*e.Func) + renderDoArgsKo(e)
 		if e.Once {
 			s += " 한 번만"
 		}
