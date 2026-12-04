@@ -10,12 +10,15 @@ import (
 
 	"github.com/park-jun-woo/tangl/tangeul"
 	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/validate"
 	"github.com/spf13/cobra"
 )
 
 // runEncode reads the .md surface at args[0], detects its authoring locale from
 // the first section header, looks up that locale's codec, and encodes the source
-// into a Doc. The result's tiling is verified (the encoder-output gate, README §4)
+// into a Doc. Every dangling reference (undeclared node, case or alias) is then
+// reported at once with its .md line (validate.ValidateReferences) — the .geul
+// stream cannot hold one and has no lines to report it with. The result's tiling is verified (the encoder-output gate, README §4)
 // and the authoring locale is stamped on the Doc before it is saved as .geul.
 // With no codec registered for the detected locale (EN/KO land in tangl-en /
 // tangl-ko) it fails with "no codec registered for locale". The output path is
@@ -39,6 +42,9 @@ func runEncode(cmd *cobra.Command, args []string) error {
 	}
 	d, err := codec.Encode(src, in)
 	if err != nil {
+		return err
+	}
+	if err := validate.ValidateReferences(d.AST); err != nil {
 		return err
 	}
 	d.Locale = locale
