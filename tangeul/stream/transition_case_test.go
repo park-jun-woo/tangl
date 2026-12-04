@@ -51,7 +51,7 @@ func TestTransitionCase(t *testing.T) {
 
 	t.Run("case open, block outside a case: CASE_END only", func(t *testing.T) {
 		st := &caseState{open: true, idx: 0, tid: 100}
-		out := run(t, st, doc.Block{Kind: doc.ProseBlock})
+		out := run(t, st, doc.Block{Kind: doc.SectionBlock, Ref: doc.StmtRef{Sec: toulmin.SectionProvides}})
 		if !same(out, ctl(toulmin.ControlCaseEnd, 100)) {
 			t.Errorf("out = %+v, want CASE-END 100", out)
 		}

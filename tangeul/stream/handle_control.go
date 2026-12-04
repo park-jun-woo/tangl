@@ -11,8 +11,10 @@ import (
 // handleControl decodes a framing record and updates the reader: SECTION arms
 // the pending section (its heading PROSE follows), PROSE becomes a SectionBlock
 // (when a section is pending) or a ProseBlock, CASE-END clears the open case, and
-// CASE-BEGIN is a no-op (membership is set when the case node is read). The
-// record's Edge Id is registered like every other record's.
+// CASE-BEGIN reopens an already-declared case named by its Edge Id (a case
+// resumed after prose, as older writers emitted); for a case not yet declared
+// it is a no-op (membership is set when the case node is read). The record's
+// Edge Id is registered like every other record's.
 func handleControl(d *dec, pendingSection *int, rp rawPacket) error {
 	cp, err := toulmin.DecodeControl(rp.Rec, d.wire)
 	if err != nil {
@@ -31,6 +33,10 @@ func handleControl(d *dec, pendingSection *int, rp rawPacket) error {
 		return addSpanBlock(d, pendingSection, *cp.Span)
 	case toulmin.ControlCaseEnd:
 		d.curCase = -1
+	case toulmin.ControlCaseBegin:
+		if ci, ok := d.caseByTID[toulmin.TID(cp.Arg)]; ok {
+			d.curCase = ci
+		}
 	}
 	return nil
 }
