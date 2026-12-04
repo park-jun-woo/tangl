@@ -72,4 +72,10 @@ func TestParseCondTerm(t *testing.T) {
 		}
 	})
 
+	t.Run("LeafWithChildren", func(t *testing.T) {
+		it := item{Text: "`x` is empty", Line: 4, Children: []item{{Text: "`y` is empty", Line: 5}}}
+		if _, err := parseCondTerm(it, "test.md"); err == nil || errorLine(err) != 5 {
+			t.Fatalf("expected a nested-item error at line 5, got %v", err)
+		}
+	})
 }

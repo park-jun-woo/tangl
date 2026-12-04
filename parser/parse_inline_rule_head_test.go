@@ -68,4 +68,11 @@ func TestParseInlineRuleHead(t *testing.T) {
 			t.Fatalf("expected Compare amount equals 5, got %+v", expr)
 		}
 	})
+
+	t.Run("OneLineWithChildren", func(t *testing.T) {
+		it := item{Text: "`r` when `x` is empty", Line: 4, Children: []item{{Text: "and `y` is empty", Line: 5}}}
+		if _, err := parseInlineRuleHead("`x` is empty", it, "test.md"); err == nil || errorLine(err) != 5 {
+			t.Fatalf("expected a nested-item error at line 5, got %v", err)
+		}
+	})
 }

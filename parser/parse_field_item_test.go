@@ -73,4 +73,11 @@ func TestParseFieldItem(t *testing.T) {
 			t.Errorf("expected {Name:age Type:Int}, got %+v", f)
 		}
 	})
+
+	t.Run("FieldWithChildren", func(t *testing.T) {
+		it := item{Text: "has `y` as Integer", Line: 4, Children: []item{{Text: "has `z` as Integer", Line: 5}}}
+		if _, err := parseFieldItem(it, "test.md"); err == nil || errorLine(err) != 5 {
+			t.Fatalf("expected a nested-item error at line 5, got %v", err)
+		}
+	})
 }

@@ -66,4 +66,11 @@ func TestParseCertaintyClause(t *testing.T) {
 			t.Fatalf("expected {at least 50}, got %+v", cert)
 		}
 	})
+
+	t.Run("PercentOver100", func(t *testing.T) {
+		_, err := parseCertaintyClause("if at least 150% certain", "test.md", 7)
+		if err == nil || errorLine(err) != 7 || !strings.Contains(err.Error(), "out of range 0..100") {
+			t.Fatalf("expected a range error at line 7, got %v", err)
+		}
+	})
 }

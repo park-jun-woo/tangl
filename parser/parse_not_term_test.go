@@ -59,4 +59,11 @@ func TestParseNotTerm(t *testing.T) {
 			t.Fatal("expected an error from parseCompare for a missing backtick field")
 		}
 	})
+
+	t.Run("InlineWithChildren", func(t *testing.T) {
+		it := item{Text: "not `x` is empty", Line: 4, Children: []item{{Text: "`y` is empty", Line: 5}}}
+		if _, err := parseNotTerm("`x` is empty", it, "test.md"); err == nil || errorLine(err) != 5 {
+			t.Fatalf("expected a nested-item error at line 5, got %v", err)
+		}
+	})
 }

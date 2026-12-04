@@ -59,4 +59,11 @@ func TestParseDefinitionItem(t *testing.T) {
 			t.Errorf("unexpected SpecRef: %+v", def.SpecRef)
 		}
 	})
+
+	t.Run("ConstWithChildren", func(t *testing.T) {
+		it := item{Text: "`x` means 1", Line: 4, Children: []item{{Text: "has `y` as Integer", Line: 5}}}
+		if _, err := parseDefinitionItem(it, "test.md"); err == nil || errorLine(err) != 5 {
+			t.Fatalf("expected a nested-item error at line 5, got %v", err)
+		}
+	})
 }

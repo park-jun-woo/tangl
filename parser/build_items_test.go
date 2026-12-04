@@ -76,4 +76,11 @@ func TestBuildItems(t *testing.T) {
 			t.Fatalf("expected one error at line 2, got %v", errs)
 		}
 	})
+
+	t.Run("BadNameReported", func(t *testing.T) {
+		items, errs := buildItems([]lineEntry{{Indent: 0, Text: "- `` is required", Line: 6}}, "f.md")
+		if len(items) != 1 || len(errs) != 1 || errorLine(errs[0]) != 6 {
+			t.Fatalf("expected the item and one name error at line 6, got %+v %v", items, errs)
+		}
+	})
 }

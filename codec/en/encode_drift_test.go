@@ -1,17 +1,14 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestEncodeDrift — a scanner item with no AST ref propagates the collectAnchors drift error through Encode
+//ff:what TestEncodeDrift — a nested line under a require is rejected (by the parser, ahead of the collectAnchors drift guard)
 package en
 
 import "testing"
 
-// TestEncodeDrift exercises Encode's second error return (the collectAnchors call):
-// a Cases `requires` line accepts arbitrary trailing text unconditionally
-// (parseRequireItem never inspects it.Children, so the parser silently drops a
-// nested child under it), while the encoder's collectItemAnchors still walks that
-// orphaned nested line looking for a StmtRef. The document is otherwise valid and
-// the parser accepts it, so the resulting error can only come from collectAnchors,
-// not from parser.ParseSource (already covered by TestEncodeParserError) nor from
-// matchBodyRefs (this document has no Provides/Internal section).
+// TestEncodeDrift feeds Encode a nested line under a Cases `requires` item. The
+// parser used to drop such a child silently and the scanner then hit it as an item
+// with no AST ref (a collectAnchors drift error); the parser now rejects it first
+// ("takes no nested items"), so the drift guard is never the user-facing error.
+// Either way Encode must fail without returning a Doc.
 func TestEncodeDrift(t *testing.T) {
 	src := []byte("## tangl:Subject\n" +
 		"- this document is `x`\n" +

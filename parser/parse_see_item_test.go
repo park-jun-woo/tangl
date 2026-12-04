@@ -73,4 +73,11 @@ func TestParseSeeItem(t *testing.T) {
 			t.Errorf("expected {Alias:credit Package:pkg}, got %+v", see)
 		}
 	})
+
+	t.Run("SeeWithChildren", func(t *testing.T) {
+		it := item{Text: "see `a` from `b`", Line: 4, Children: []item{{Text: "garbage", Line: 5}}}
+		if _, err := parseSeeItem(it, "test.md"); err == nil || errorLine(err) != 5 {
+			t.Fatalf("expected a nested-item error at line 5, got %v", err)
+		}
+	})
 }

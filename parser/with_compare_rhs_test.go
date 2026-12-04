@@ -84,4 +84,11 @@ func TestWithCompareRhs(t *testing.T) {
 			t.Fatalf("expected malformed-operand error, got %v", err)
 		}
 	})
+
+	t.Run("HazardousLiteral", func(t *testing.T) {
+		_, err := withCompareRhs(ast.Compare{Field: "x", Op: "equals"}, " 1 or 2", 6, "test.md")
+		if err == nil || errorLine(err) != 6 || !strings.Contains(err.Error(), "contains 'or'") {
+			t.Fatalf("expected a literal hazard error at line 6, got %v", err)
+		}
+	})
 }

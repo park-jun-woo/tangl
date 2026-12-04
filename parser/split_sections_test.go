@@ -50,4 +50,11 @@ func TestSplitSections(t *testing.T) {
 			t.Errorf("unexpected second section: %+v", secs[1])
 		}
 	})
+
+	t.Run("MalformedHeader", func(t *testing.T) {
+		secs, err := splitSections([]string{"## tangl:Subject", "### tangl:Cases"}, "f.md")
+		if err == nil || secs != nil || errorLine(err) != 2 {
+			t.Fatalf("expected a malformed-header error at line 2, got %+v %v", secs, err)
+		}
+	})
 }

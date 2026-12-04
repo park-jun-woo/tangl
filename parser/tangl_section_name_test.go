@@ -34,4 +34,10 @@ func TestTanglSectionName(t *testing.T) {
 			t.Fatalf("expected name=%q, got %q", "rules", name)
 		}
 	})
+
+	t.Run("NotLevelTwo", func(t *testing.T) {
+		if _, ok := tanglSectionName("### tangl:Cases"); ok {
+			t.Fatal("expected a level-3 heading to be rejected")
+		}
+	})
 }
