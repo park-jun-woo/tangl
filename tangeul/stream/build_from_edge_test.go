@@ -20,6 +20,9 @@ func TestBuildFromEdge(t *testing.T) {
 		if _, err := buildFromEdge(newDec(testWire), rel); err == nil {
 			t.Fatalf("want error, got nil")
 		}
+		if _, err := buildFromEdge(newDec(testWire), nil); err == nil {
+			t.Fatalf("no relation edge: want error, got nil")
+		}
 	})
 
 	t.Run("attacks outside any case", func(t *testing.T) {

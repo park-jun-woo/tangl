@@ -14,7 +14,7 @@ import (
 // TestSave checks that Save writes the .geul file atomically with exactly the
 // bytes stream.WriteDoc produces (no partial/extra bytes and no leftover temp
 // file in the directory), and that a non-.geul path is rejected before any
-// file is created.
+// file is created, and that a failed rename is reported.
 func TestSave(t *testing.T) {
 	d := buildTransferDoc()
 	dir := t.TempDir()
@@ -46,5 +46,17 @@ func TestSave(t *testing.T) {
 
 	if err := Save(d, filepath.Join(dir, "transfer.md")); err == nil {
 		t.Fatal("Save accepted a .md path")
+	}
+
+	// Rename fails when a directory occupies the destination path.
+	occupied := filepath.Join(dir, "occupied.geul")
+	if err := os.Mkdir(occupied, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(occupied, "keep"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := Save(d, occupied); err == nil {
+		t.Fatal("Save renamed over a non-empty directory")
 	}
 }

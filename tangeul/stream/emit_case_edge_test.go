@@ -19,14 +19,16 @@ func TestEmitCaseEdge(t *testing.T) {
 
 	cases := []struct {
 		name    string
+		prop    toulmin.PropCode
 		target  string
 		wantErr bool
 	}{
-		{"undeclared", "missing", true},
-		{"declared", "can deposit", false},
+		{"undeclared run", toulmin.PropTriggers, "missing", true},
+		{"undeclared check", toulmin.PropEvaluates, "missing", true},
+		{"declared", toulmin.PropTriggers, "can deposit", false},
 	}
 	for _, c := range cases {
-		got, err := emitCaseEdge(e, toulmin.PropTriggers, 4, c.target, span)
+		got, err := emitCaseEdge(e, c.prop, 4, c.target, span)
 		if c.wantErr && err == nil {
 			t.Errorf("%s: expected error, got nil", c.name)
 		}

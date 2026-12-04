@@ -132,4 +132,8 @@ func TestAppendCaseNode(t *testing.T) {
 	if _, err := appendCaseNode(lv, toulmin.NodePacket{Level: 3}, "n", nil); err == nil {
 		t.Fatal("unknown level: want error")
 	}
+	tx := &dec{ast: &ast.Document{Cases: []ast.Case{{Name: "c0"}}}, texts: map[toulmin.TID]string{}}
+	if _, err := appendCaseNode(tx, toulmin.NodePacket{Role: toulmin.RoleGeneral, With: []toulmin.TID{5}}, "n", nil); err == nil {
+		t.Fatal("unknown With Text: want error")
+	}
 }

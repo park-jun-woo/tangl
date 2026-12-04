@@ -68,4 +68,7 @@ func TestBuildRuleOrInline(t *testing.T) {
 	if _, err := buildRuleOrInline(newDec(testWire), toulmin.NodePacket{Func: &toulmin.FuncRef{Alias: 77}}, "x", nil, nil); err == nil {
 		t.Fatal("unknown FUNC node: want error")
 	}
+	if _, err := buildRuleOrInline(newDec(testWire), toulmin.NodePacket{Grounds: []toulmin.TID{5}}, "x", nil, nil); err == nil {
+		t.Fatal("unknown Grounds Text: want error")
+	}
 }

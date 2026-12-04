@@ -68,6 +68,20 @@ func TestWriteDoc(t *testing.T) {
 		}
 	})
 
+	t.Run("chain head without its expansion", func(t *testing.T) {
+		a := &ast.Document{Cases: []ast.Case{{Supersedes: []ast.Supersede{{Superseder: "a", Superseded: "b", Chain: []string{"a", "b", "c"}}}}}}
+		if _, err := WriteDoc(&doc.Doc{AST: a}); err == nil {
+			t.Fatal("WriteDoc: expected checkChains error, got nil")
+		}
+	})
+
+	t.Run("two blocks for one element", func(t *testing.T) {
+		b := doc.Block{Kind: doc.StmtBlock, Ref: doc.StmtRef{Sec: toulmin.SectionSubject}}
+		if _, err := WriteDoc(&doc.Doc{AST: &ast.Document{Subject: "x"}, Blocks: []doc.Block{b, b}}); err == nil {
+			t.Fatal("WriteDoc: expected checkUniqueRefs error, got nil")
+		}
+	})
+
 	t.Run("success", func(t *testing.T) {
 		b, err := WriteDoc(buildTransferDoc())
 		if err != nil {

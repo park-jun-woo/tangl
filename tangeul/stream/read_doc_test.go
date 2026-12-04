@@ -1,4 +1,4 @@
-//ff:func feature=tangl type=util control=sequence
+//ff:func feature=tangl type=util control=iteration dimension=1
 //ff:what TestReadDoc — ReadDoc reads a SOURCE-only document and fails on a bad record mid-BODY or a repeated SOURCE id
 package stream
 
@@ -12,7 +12,9 @@ import (
 
 // TestReadDoc builds documents by hand from emitHead: SOURCE alone (no blocks),
 // SOURCE followed by a control whose payload is short (a stepRead error), and a
-// SOURCE with Edge Id 0 (rejected by claimID).
+// SOURCE with Edge Id 0 (rejected by claimID); then a case whose run target,
+// checking target, or attack endpoint names an Edge Id no node declared — each
+// of the three end-of-stream name resolutions must fail.
 func TestReadDoc(t *testing.T) {
 	build := func(src toulmin.TID, extra ...core.Word) []byte {
 		head := emitHead("en")
@@ -30,6 +32,29 @@ func TestReadDoc(t *testing.T) {
 	}
 	if _, err := ReadDoc(build(0)); err == nil {
 		t.Fatal("SOURCE Edge Id 0: want error")
+	}
+
+	check := toulmin.TID(99)
+	caseNode := toulmin.NodePacket{TID: 10, Type: toulmin.NodeCase, Span: toulmin.Span{Off: 0, Len: 1}}
+	dangling := map[string]func(e *enc, body *[]core.Word){
+		"run target": func(e *enc, body *[]core.Word) {
+			appendEdge(e, body, toulmin.EdgePacket{Prop: toulmin.PropRun, Src: 10, DstTID: 99, Span: toulmin.Span{Off: 0, Len: 2}})
+		},
+		"checking target": func(e *enc, body *[]core.Word) {
+			appendNode(e, body, toulmin.NodePacket{TID: 11, Type: toulmin.NodeRule, Role: toulmin.RoleGeneral, Flags: toulmin.NodeFlagCheck, Check: &check, Span: toulmin.Span{Off: 0, Len: 2}})
+		},
+		"attack endpoint": func(e *enc, body *[]core.Word) {
+			appendEdge(e, body, toulmin.EdgePacket{Prop: toulmin.PropAttacks, Src: 98, DstTID: 10, Span: toulmin.Span{Off: 0, Len: 2}})
+		},
+	}
+	for name, add := range dangling {
+		e := testEnc(nil)
+		var body []core.Word
+		appendNode(e, &body, caseNode)
+		add(e, &body)
+		if _, err := ReadDoc(build(500, body...)); err == nil {
+			t.Errorf("%s naming an undeclared node: want error", name)
+		}
 	}
 
 	head := emitHead("")
