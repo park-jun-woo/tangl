@@ -1,0 +1,20 @@
+//ff:func feature=cli type=command control=sequence
+//ff:what Execute — runs the tangl CLI with args and returns the process exit code
+package tanglcli
+
+import "io"
+
+// Execute runs the tangl command tree on args (without the program name),
+// writing command output to stdout and diagnostics to stderr, and returns the
+// process exit code: 0 on success (warnings only), 1 when the input document
+// is invalid or cannot be read/written, 2 on a usage mistake (wrong argument
+// count, unknown flag or subcommand). Each error is printed exactly once; the
+// usage block is shown only for usage mistakes.
+func Execute(args []string, stdout, stderr io.Writer) int {
+	root := NewRootCmd()
+	root.SetArgs(args)
+	root.SetOut(stdout)
+	root.SetErr(stderr)
+	cmd, err := root.ExecuteC()
+	return reportError(stderr, cmd, err)
+}

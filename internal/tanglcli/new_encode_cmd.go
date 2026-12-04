@@ -12,7 +12,7 @@ func NewEncodeCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "encode <file.md>",
 		Short: "Encode a text surface (.md) into a .geul stream",
-		Args:  cobra.ExactArgs(1),
+		Args:  usageArgs(cobra.ExactArgs(1)),
 		RunE:  runEncode,
 	}
 	cmd.Flags().StringP("out", "o", "", "output .geul path (default: input path with .geul extension)")

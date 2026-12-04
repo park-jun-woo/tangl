@@ -10,7 +10,7 @@ func NewCheckCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "check <file.geul>",
 		Short: "Load and validate a .geul file",
-		Args:  cobra.ExactArgs(1),
+		Args:  usageArgs(cobra.ExactArgs(1)),
 		RunE:  runCheck,
 	}
 }

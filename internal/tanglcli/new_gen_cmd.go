@@ -11,7 +11,7 @@ func NewGenCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "gen <file.geul>",
 		Short: "Generate Go source code for a .geul file",
-		Args:  cobra.ExactArgs(1),
+		Args:  usageArgs(cobra.ExactArgs(1)),
 		RunE:  runGen,
 	}
 	cmd.Flags().StringP("out", "o", "", "output file path (default: stdout)")

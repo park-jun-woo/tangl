@@ -3,15 +3,13 @@
 package main
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/park-jun-woo/tangl/internal/tanglcli"
 )
 
+// main runs the tangl CLI and exits with its status: 0 success (warnings
+// only), 1 invalid input document or I/O failure, 2 usage mistake.
 func main() {
-	if err := tanglcli.NewRootCmd().Execute(); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
+	os.Exit(tanglcli.Execute(os.Args[1:], os.Stdout, os.Stderr))
 }

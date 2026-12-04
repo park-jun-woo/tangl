@@ -10,7 +10,7 @@ func NewAstCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "ast <file.geul>",
 		Short: "Load a .geul file and print its AST as JSON",
-		Args:  cobra.ExactArgs(1),
+		Args:  usageArgs(cobra.ExactArgs(1)),
 		RunE:  runAst,
 	}
 }

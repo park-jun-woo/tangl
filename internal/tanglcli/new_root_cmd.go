@@ -6,13 +6,22 @@ import "github.com/spf13/cobra"
 
 // NewRootCmd returns the root cobra command for the tangl CLI, with the
 // check, ast, effects, gen, encode, and decode subcommands registered. Surface
-// codecs are wired via registerCodecs before the tree is built.
+// codecs are wired via registerCodecs before the tree is built. Cobra's own
+// error and usage printing is silenced: Execute prints each error once and
+// shows the usage block only for usage mistakes, which the root tags as
+// usageError via rootArgs (unknown subcommand), flagUsageError (bad flags),
+// and each subcommand's usageArgs (wrong argument count).
 func NewRootCmd() *cobra.Command {
 	registerCodecs()
 	cmd := &cobra.Command{
-		Use:   "tangl",
-		Short: "TANGEUL v0.3 markdown policy DSL toolchain",
+		Use:           "tangl",
+		Short:         "TANGEUL v0.3 markdown policy DSL toolchain",
+		Args:          rootArgs,
+		RunE:          runRoot,
+		SilenceErrors: true,
+		SilenceUsage:  true,
 	}
+	cmd.SetFlagErrorFunc(flagUsageError)
 	cmd.AddCommand(NewCheckCmd())
 	cmd.AddCommand(NewAstCmd())
 	cmd.AddCommand(NewEffectsCmd())
