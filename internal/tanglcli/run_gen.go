@@ -17,7 +17,8 @@ import (
 // (cross-document) checking it first loads the whole reachable document graph
 // and rejects cross-document checking cycles, so gen only ever emits a
 // cross-package call for a verified acyclic reference; gen itself derives each
-// alias target's Go import path from d.AST.Path. With no -o/--out flag the
+// alias target's Go import path from d.AST.Path. `reads … from` definitions are
+// materialized through defaultLoaders (the built-in `JSON list` loader). With no -o/--out flag the
 // source is printed to stdout; otherwise it is written to that path (mode 0644).
 func runGen(cmd *cobra.Command, args []string) error {
 	d, err := loadExecutable(args[0])
@@ -36,7 +37,7 @@ func runGen(cmd *cobra.Command, args []string) error {
 			return err
 		}
 	}
-	src, err := gen.Generate(d.AST)
+	src, err := gen.GenerateWithOptions(d.AST, gen.GenerateOptions{Loaders: defaultLoaders()})
 	if err != nil {
 		return err
 	}
