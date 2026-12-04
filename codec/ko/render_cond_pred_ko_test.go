@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestRenderCondPredKo — renderCondPredKo covers Compare, Not{Compare}, Not{non-Compare}, and the non-predicate default
+//ff:what TestRenderCondPredKo — renderCondPredKo covers Compare, Not{Compare}, Not{Compare without negated phrase}, Not{non-Compare}, and the non-predicate default
 package ko
 
 import (
@@ -38,10 +38,11 @@ func TestRenderCondPredKo(t *testing.T) {
 		}
 	})
 
-	t.Run("NotCompareErr", func(t *testing.T) {
+	t.Run("NotCompareNoNegatedPhrase", func(t *testing.T) {
+		// No one-line negated phrase: defer to the nested 다음이 아니면 form.
 		s, ok, err := renderCondPredKo(ast.Not{Term: badCompare})
-		if err == nil || !ok || s != "" {
-			t.Errorf("renderCondPredKo(Not{bad Compare}) = (%q, %v, %v), want (\"\", true, error)", s, ok, err)
+		if err != nil || ok || s != "" {
+			t.Errorf("renderCondPredKo(Not{bad Compare}) = (%q, %v, %v), want (\"\", false, nil)", s, ok, err)
 		}
 	})
 

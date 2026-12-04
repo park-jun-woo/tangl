@@ -43,7 +43,7 @@ func TestRenderStmt(t *testing.T) {
 			Name: "환불", Runs: []string{"환불 가능"}, Checks: []string{"승인 가능"},
 		}},
 		Internals: []ast.Internal{{
-			Kind: ast.OnEvent, Event: "버튼 눌림",
+			Kind: ast.OnEvent, Event: "`버튼 눌림`",
 			Runs: []string{"환불 가능"}, Checks: []string{"승인 가능"},
 		}},
 	}

@@ -17,7 +17,7 @@ func renderExistsPredKo(x ast.Exists) (string, bool, error) {
 		inner, err = renderCompareAdnKo(cond, false)
 	case ast.Not:
 		cmp, ok := cond.Term.(ast.Compare)
-		if !ok {
+		if !ok || !negatableKo(cmp, true) {
 			return "", false, nil
 		}
 		inner, err = renderCompareAdnKo(cmp, true)

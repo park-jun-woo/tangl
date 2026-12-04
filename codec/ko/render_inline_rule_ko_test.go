@@ -29,7 +29,7 @@ func TestRenderInlineRuleKo(t *testing.T) {
 		Cond: ast.Logic{Op: "or", Terms: []ast.Expr{
 			ast.Either{Terms: []ast.Expr{
 				ast.Logic{Op: "and", Terms: []ast.Expr{
-					ast.Compare{Field: "등급", Op: "equals", Value: `"VIP"`},
+					ast.Compare{Field: "등급", Op: "equals", Value: "VIP 고객"},
 					ast.Compare{Field: "연체 이력", Op: "is empty"},
 				}},
 			}},
@@ -42,7 +42,7 @@ func TestRenderInlineRuleKo(t *testing.T) {
 	}
 	want := "다음이면 `우대 대상` 이다\n" +
 		"  - 다음 중\n" +
-		"    - `등급` 이 \"VIP\" 와 같으면\n" +
+		"    - `등급` 이 \"VIP 고객\" 와 같으면\n" +
 		"    - 그리고 `연체 이력` 이 비어 있으면\n" +
 		"  - 또는 `직원` 이면"
 	if got != want {
@@ -61,7 +61,7 @@ func TestRenderInlineRuleKo(t *testing.T) {
 		Name: "우대 대상",
 		Cond: ast.Logic{Op: "and", Terms: []ast.Expr{
 			ast.Compare{Field: "직원", Op: "equals", Value: "true"},
-			ast.Compare{Field: "등급", Op: "equals", Value: `"VIP"`},
+			ast.Compare{Field: "등급", Op: "equals", Value: "VIP 고객"},
 			ast.Compare{Field: "연체 이력", Op: "is empty"},
 		}},
 	}

@@ -15,8 +15,22 @@ func TestParseInternalHeadKo(t *testing.T) {
 		if err != nil {
 			t.Fatalf("err=%v", err)
 		}
-		if in.Kind != ast.OnEvent || in.Event != "버튼 눌림" {
+		if in.Kind != ast.OnEvent || in.Event != "`버튼 눌림`" {
 			t.Fatalf("got %+v", in)
+		}
+	})
+
+	t.Run("OnEventForms", func(t *testing.T) {
+		for _, ev := range []string{"`sensor`.`buttonPress`", "`access`.complete", "start"} {
+			in, err := parseInternalHeadKo(scan.Item{Text: ev + " 발생 시", No: 1}, "t.md")
+			if err != nil || in.Event != ev {
+				t.Errorf("%s: got %+v err=%v", ev, in, err)
+			}
+		}
+		for _, bad := range []string{"`a`.", "`a` 만", "`a` .`b`", "`a`.이름", ""} {
+			if _, err := parseInternalHeadKo(scan.Item{Text: bad + " 발생 시", No: 1}, "t.md"); err == nil {
+				t.Errorf("%q: expected error", bad)
+			}
 		}
 	})
 

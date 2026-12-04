@@ -21,7 +21,7 @@ func TestRenderCompareAdnKo(t *testing.T) {
 		{ast.Compare{Field: "활성", Op: "equals", Value: "true"}, true, "`활성` 이 아닌"},
 		{ast.Compare{Field: "신용점수", Op: "is at least", Value: "650"}, false, "`신용점수` 가 650 이상인"},
 		{ast.Compare{Field: "신용점수", Op: "is at least", Value: "650"}, true, "`신용점수` 가 650 이상이 아닌"},
-		{ast.Compare{Field: "등급", Op: "equals", Value: `"VIP"`}, false, "`등급` 이 \"VIP\" 와 같은"},
+		{ast.Compare{Field: "등급", Op: "equals", Value: "VIP 고객"}, false, "`등급` 이 \"VIP 고객\" 와 같은"},
 		{ast.Compare{Field: "목록", Op: "is empty"}, false, "`목록` 이 비어 있는"},
 		{ast.Compare{Lhs: ast.Path{Steps: []string{"c", "최소가격"}}, Op: "is at most", Rhs: ast.Path{Steps: []string{"기본가"}}}, false, "`c` 의 `최소가격` 이 `기본가` 이하인"},
 	}

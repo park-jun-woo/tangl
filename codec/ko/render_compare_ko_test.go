@@ -18,12 +18,12 @@ func TestRenderCompareKo(t *testing.T) {
 		want    string
 	}{
 		{ast.Compare{Field: "신용점수", Op: "is at least", Value: "650"}, false, "`신용점수` 가 650 이상이면"},
-		{ast.Compare{Field: "등급", Op: "equals", Value: `"VIP"`}, false, "`등급` 이 \"VIP\" 와 같으면"},
+		{ast.Compare{Field: "등급", Op: "equals", Value: "VIP 고객"}, false, "`등급` 이 \"VIP 고객\" 와 같으면"},
 		{ast.Compare{Field: "연체 이력", Op: "is empty"}, false, "`연체 이력` 이 비어 있으면"},
 		{ast.Compare{Field: "x", Op: "is not empty"}, false, "`x` 가 비어 있지 않으면"},
-		{ast.Compare{Field: "목록", Op: "is in", Value: "[a]"}, false, "`목록` 이 [a] 중 하나면"},
+		{ast.Compare{Field: "목록", Op: "is in", Value: "[a]"}, false, "`목록` 이 \"[a]\" 중 하나면"},
 		{ast.Compare{Field: "금액", Op: "is greater than", Value: "0"}, true, "`금액` 이 0 보다 크지 않으면"},
-		{ast.Compare{Field: "등급", Op: "equals", Value: `"VIP"`}, true, "`등급` 이 \"VIP\" 와 같지 않으면"},
+		{ast.Compare{Field: "등급", Op: "equals", Value: "VIP 고객"}, true, "`등급` 이 \"VIP 고객\" 와 같지 않으면"},
 		{ast.Compare{Field: "직원", Op: "equals", Value: "true"}, false, "`직원` 이면"},
 		{ast.Compare{Field: "직원", Op: "equals", Value: "true"}, true, "`직원` 이 아니고"},
 	}

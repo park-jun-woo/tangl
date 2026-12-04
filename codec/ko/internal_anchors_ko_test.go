@@ -27,7 +27,7 @@ func TestInternalAnchorsKo(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if len(a.Internals) != 1 || a.Internals[0].Event != "주문 접수" {
+		if len(a.Internals) != 1 || a.Internals[0].Event != "`주문 접수`" {
 			t.Fatalf("got internals %+v", a.Internals)
 		}
 		if len(anchors) != 2 {

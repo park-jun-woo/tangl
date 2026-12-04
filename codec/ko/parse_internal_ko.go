@@ -3,26 +3,21 @@
 package ko
 
 import (
-	"strings"
-
 	"github.com/park-jun-woo/tangl/ast"
 	"github.com/park-jun-woo/tangl/codec/scan"
 )
 
-// parseInternalHeadKo parses the tangl:내부 trigger head: "`이벤트` 발생 시" (OnEvent,
-// the backtick name is the event) or "매 <interval>마다[, `C` 까지]" (EveryTick,
+// parseInternalHeadKo parses the tangl:내부 trigger head: "<이벤트> 발생 시" (OnEvent;
+// the event expression is stored verbatim like EN `on <event>` — eventTextKo) or "매 <interval>마다[, `C` 까지]" (EveryTick,
 // parseEveryClauseKo normalizes the interval and reads the until case). It returns
 // an ast.Internal with no body — the caller walks the run/check children.
 func parseInternalHeadKo(it scan.Item, path string) (ast.Internal, error) {
 	if body, ok := takeSuffixKo(it.Text, "발생 시"); ok {
-		name, rest, ok := takeBacktick(body)
+		event, ok := eventTextKo(body)
 		if !ok {
-			return ast.Internal{}, errAtKo(path, it.No, "expected backtick-quoted event before '발생 시'")
+			return ast.Internal{}, errAtKo(path, it.No, "expected an event (`이름`, `별칭`.`이름`, `별칭`.name, or name) before '발생 시', got %q", body)
 		}
-		if strings.TrimSpace(skipParticlesKo(rest)) != "" {
-			return ast.Internal{}, errAtKo(path, it.No, "unexpected trailing text: %q", rest)
-		}
-		return ast.Internal{Kind: ast.OnEvent, Event: name, Line: it.No}, nil
+		return ast.Internal{Kind: ast.OnEvent, Event: event, Line: it.No}, nil
 	}
 	rest, ok := takeKeywordKo(it.Text, "매")
 	if !ok {
