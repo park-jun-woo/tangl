@@ -1,0 +1,48 @@
+tangl
+Copyright (c) 2026 park-jun-woo
+
+This product is licensed under the MIT License. See the LICENSE file for the
+full license text.
+
+Origin: this code was split out of the toulmin repository
+(https://github.com/park-jun-woo/toulmin, commit 8e227d1, MIT License,
+same author). It depends on toulmin as a Go module rather than copying it.
+
+================================================================================
+This product includes software developed by third parties.
+================================================================================
+
+The following third-party Go modules are compiled into / linked with the
+`tangl` binary and library:
+
+* github.com/park-jun-woo/toulmin/go  v0.9.1
+    License:     MIT
+    Copyright:   Copyright (c) 2026 park-jun-woo
+    URL:         https://github.com/park-jun-woo/toulmin
+
+* github.com/geul-org/gogeul
+    License:     CC0 1.0 Universal (public domain dedication)
+    URL:         https://github.com/geul-org/gogeul
+
+* github.com/spf13/cobra  v1.10.2
+    License:     Apache-2.0
+    Copyright:   Copyright 2013-2023 The Cobra Authors
+    URL:         https://github.com/spf13/cobra
+
+* github.com/spf13/pflag  v1.0.9
+    License:     BSD-3-Clause
+    Copyright:   Copyright (c) 2012 Alex Ogier. All rights reserved.
+                 Copyright (c) 2012 The Go Authors. All rights reserved.
+    URL:         https://github.com/spf13/pflag
+
+* github.com/inconshreveable/mousetrap  v1.1.0
+    License:     Apache-2.0
+    Copyright:   Alan Shreve (inconshreveable)
+    URL:         https://github.com/inconshreveable/mousetrap
+
+Apache-2.0 notice (applies to spf13/cobra and inconshreveable/mousetrap):
+  Licensed under the Apache License, Version 2.0 (the "License"); you may not
+  use these files except in compliance with the License. You may obtain a copy
+  of the License at http://www.apache.org/licenses/LICENSE-2.0
+  Neither cobra nor mousetrap ships its own NOTICE file, so no additional
+  attribution text is required beyond the above.
