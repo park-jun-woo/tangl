@@ -76,4 +76,14 @@ func TestRenderDoStatement(t *testing.T) {
 			t.Errorf("missing once mark: %q", out)
 		}
 	})
+
+	t.Run("with arguments and once", func(t *testing.T) {
+		var w strings.Builder
+		e := ast.Exec{Func: fn, Args: []string{"list", "money"}, Once: true}
+		renderDoStatement(&w, e, "key5")
+		out := w.String()
+		if !strings.Contains(out, `if err := doWork(t.Ctx(), "list", "money"); err != nil {`) {
+			t.Errorf("missing argument call: %q", out)
+		}
+	})
 }
