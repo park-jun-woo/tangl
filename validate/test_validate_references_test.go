@@ -10,7 +10,7 @@ import (
 
 // TestValidateReferences pins B9's validate half: only the reference checks
 // run (a cycle or undo-without-do is not reported), all dangling references
-// come back together, each at its source line.
+// come back together, each at its source line, in line order.
 func TestValidateReferences(t *testing.T) {
 	src := "## tangl:Subject\n- this document is `x`\n\n## tangl:Cases\n" +
 		"- in case of `c1`\n  - `a` is a general rule checking `nope`\n  - don't `a` when `ghost`\n" +
@@ -22,12 +22,12 @@ func TestValidateReferences(t *testing.T) {
 		t.Fatalf("ParseSource: %v", err)
 	}
 	got := ValidateReferences(doc)
-	want := "r.md:7: case \"c1\": don't attacker \"ghost\" is not a registered node\n" +
+	want := "r.md:6: case \"c1\": node \"a\" checking target case \"nope\" does not exist\n" +
+		"r.md:7: case \"c1\": don't attacker \"ghost\" is not a registered node\n" +
 		"r.md:8: case \"c1\": supersedes target \"phantom\" is not a registered node\n" +
-		"r.md:6: case \"c1\": node \"a\" checking target case \"nope\" does not exist\n" +
-		"r.md:16: provides \"e\": run case \"missing\" does not exist\n" +
+		"r.md:10: case \"c1\": exec references undeclared package alias \"q\"\n" +
 		"r.md:12: case \"c2\": node \"b\" uses undeclared package alias \"z\"\n" +
-		"r.md:10: case \"c1\": exec references undeclared package alias \"q\""
+		"r.md:16: provides \"e\": run case \"missing\" does not exist"
 	if got == nil || got.Error() != want {
 		t.Fatalf("ValidateReferences =\n%v\nwant\n%s", got, want)
 	}
