@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what parseDoExecKo — parse a do statement '`X` 면 [한 번만] ["a", "b" 로] `F` (한다 | 해서 "k" 에 쓴다)'
+//ff:what parseDoExecKo — parse a do statement '`X` 면 [한 번만] [{이름: 값, …} 로] `F` (한다 | 해서 맥락["k"] 에 이름 을 쓴다)'
 package ko
 
 import (
@@ -11,9 +11,9 @@ import (
 // parseDoExecKo parses the body of a do statement whose verb (한다, or 쓴다 when
 // write is true) was already consumed: the condition node `X`, its condition (a
 // bare 면 or a 확신 gate, parseDoCondKo), an optional 한 번만/한번만, an optional
-// input list `"a", "b" 로` (parseDoInputsKo), the function ref, and — for 쓴다
-// only — the output tail `해서 "k" 에` (parseDoOutputKo). For 한다 only particles
-// may follow the ref. The inputs and the output are ctx key names (addresses).
+// named argument block `{name: value, …} 로` (parseDoInputsKo), the function
+// ref, and — for 쓴다 only — the output tail `해서 맥락["k"] 에 name 을`
+// (parseDoOutputKo). For 한다 only particles may follow the ref.
 func parseDoExecKo(body string, write bool, line int, path string) (ast.Exec, error) {
 	node, rest, ok := takeBacktick(body)
 	if !ok {
@@ -28,8 +28,8 @@ func parseDoExecKo(body string, write bool, line int, path string) (ast.Exec, er
 		return ast.Exec{}, err
 	}
 	rest, once := takeOnceKo(rest[end:])
-	var args []string
-	if strings.HasPrefix(strings.TrimLeft(rest, " \t"), "\"") {
+	var args []ast.DoArg
+	if strings.HasPrefix(strings.TrimLeft(rest, " \t"), "{") {
 		if args, rest, err = parseDoInputsKo(rest, line, path); err != nil {
 			return ast.Exec{}, err
 		}
@@ -38,7 +38,7 @@ func parseDoExecKo(body string, write bool, line int, path string) (ast.Exec, er
 	if !ok {
 		return ast.Exec{}, errAtKo(path, line, "expected function reference in do statement: %q", rest)
 	}
-	out := ""
+	var out *ast.DoOutput
 	if write {
 		if out, err = parseDoOutputKo(tail, line, path); err != nil {
 			return ast.Exec{}, err

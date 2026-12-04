@@ -11,8 +11,8 @@ import (
 
 // parseExecKo dispatches an execution edge by its SOV sentence-final keyword:
 // 되돌린다 (undo — parseUndoExecKo), 진행한다 (run — parseRunExecKo), or the do
-// statement (parseDoExecKo): 쓴다 (with an output `해서 "k" 에`; 에 may be attached
-// to 쓴다) or 한다. 진행한다 is tried first, and 한다 matches only at a word
+// statement (parseDoExecKo): 쓴다 (with an output `해서 맥락["k"] 에 이름 을`; 을 may
+// be attached to 쓴다) or 한다. 진행한다 is tried first, and 한다 matches only at a word
 // boundary, so it never matches inside 진행한다 (nor the retired 실행한다, which is
 // now an unrecognized statement). It returns ok=false (no error) when the item
 // ends in none of these, so the caller can report an unrecognized case statement.

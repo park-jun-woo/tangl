@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=selection
-//ff:what renderExec — render an execution edge (do … [once] [from/into] when, undo, run)
+//ff:what renderExec — render an execution edge (do [once]/undo/run ... when `node` [certainty])
 package en
 
 import (
@@ -9,17 +9,25 @@ import (
 )
 
 // renderExec renders an execution edge back to its surface form by kind:
-// "do <ref> [once] [from "a", "b"] [into "k"] when `<node>` [if <op> N% certain]"
-// (renderDoStmt), "undo <ref> when `<node>`", or "run `<case>` when `<node>`".
-// Inputs/output belong to a do edge only; an undo/run edge carrying them is an
-// error. It inverts parseDoExec/parseUndoExec/parseRunExec.
+// "do <ref> [once] when `<node>` [if <op> N% certain]", "undo <ref> when `<node>`",
+// or "run `<case>` when `<node>`". It inverts parseDoExec/parseUndoExec/parseRunExec.
+// The EN surface has no form for do arguments or an output yet, so an edge
+// carrying them is an error rather than a silently argument-less rendering.
 func renderExec(e ast.Exec) (string, error) {
-	if (len(e.Args) > 0 || e.Output != "") && e.Kind != ast.DoExec {
-		return "", fmt.Errorf("en: %s edge carries inputs/output; only a do edge takes them", e.Kind)
+	if len(e.Args) > 0 || e.Output != nil {
+		return "", fmt.Errorf("en: %s edge carries arguments/output, which have no EN surface form yet (KO only)", e.Kind)
 	}
 	switch e.Kind {
 	case ast.DoExec:
-		return renderDoStmt(e)
+		s := "do " + renderRef(*e.Func)
+		if e.Once {
+			s += " once"
+		}
+		s += " when `" + e.Node + "`"
+		if e.Certainty != nil {
+			s += " " + renderCertainty(*e.Certainty)
+		}
+		return s, nil
 	case ast.UndoExec:
 		return "undo " + renderRef(*e.Func) + " when `" + e.Node + "`", nil
 	case ast.RunExec:

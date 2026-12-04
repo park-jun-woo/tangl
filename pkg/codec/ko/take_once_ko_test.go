@@ -9,7 +9,7 @@ import "testing"
 func TestTakeOnceKo(t *testing.T) {
 	ok := []struct{ in, rest string }{
 		{" 한 번만 `F`", " `F`"},
-		{"한번만\"a\" 로", "\"a\" 로"},
+		{"한번만{a: 1} 로", "{a: 1} 로"},
 		{"한 번만`F`", "`F`"},
 		{"한 번만", ""},
 	}

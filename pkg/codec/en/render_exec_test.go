@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestRenderExec — renderExec covers do once/from/into/certainty, undo, and run edges
+//ff:what TestRenderExec — renderExec covers do/once/certainty, undo, and run edges, and rejects arguments/output
 package en
 
 import (
@@ -8,8 +8,8 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// TestRenderExec checks the do (plain, once, once+certainty, from/into), undo,
-// and run forms, and that undo/run edges carrying inputs/output are errors.
+// TestRenderExec checks the do (plain, once, once+certainty), undo, and run forms,
+// and that a do edge carrying arguments or an output (KO only so far) is an error.
 func TestRenderExec(t *testing.T) {
 	fn := &ast.Ref{Alias: "arm", Name: "placeCup"}
 	cases := []struct {
@@ -20,12 +20,6 @@ func TestRenderExec(t *testing.T) {
 		{ast.Exec{Kind: ast.DoExec, Func: fn, Node: "n", Once: true}, "do `arm`.`placeCup` once when `n`"},
 		{ast.Exec{Kind: ast.DoExec, Func: fn, Node: "n", Once: true, Certainty: &ast.Certainty{Op: "at least", Percent: 75}},
 			"do `arm`.`placeCup` once when `n` if at least 75% certain"},
-		{ast.Exec{Kind: ast.DoExec, Func: &ast.Ref{Alias: "Math", Name: "Sum"}, Node: "X", Once: true, Args: []string{"list", "money"}, Output: "total"},
-			"do `Math`.`Sum` once from \"list\", \"money\" into \"total\" when `X`"},
-		{ast.Exec{Kind: ast.DoExec, Func: &ast.Ref{Alias: "Mail", Name: "Send"}, Node: "X", Args: []string{"user"}},
-			"do `Mail`.`Send` from \"user\" when `X`"},
-		{ast.Exec{Kind: ast.DoExec, Func: &ast.Ref{Alias: "Time", Name: "Now"}, Node: "X", Output: "now", Certainty: &ast.Certainty{Op: "above", Percent: 50}},
-			"do `Time`.`Now` into \"now\" when `X` if above 50% certain"},
 		{ast.Exec{Kind: ast.UndoExec, Func: &ast.Ref{Alias: "bank", Name: "refund"}, Node: "ok"},
 			"undo `bank`.`refund` when `ok`"},
 		{ast.Exec{Kind: ast.RunExec, Case: "can deposit", Node: "ok"},
@@ -45,10 +39,10 @@ func TestRenderExec(t *testing.T) {
 	if _, err := renderExec(ast.Exec{Kind: ast.ExecKind(99), Node: "n"}); err == nil {
 		t.Error("renderExec accepted an unknown ExecKind")
 	}
-	if _, err := renderExec(ast.Exec{Kind: ast.UndoExec, Func: fn, Node: "n", Args: []string{"list"}}); err == nil {
-		t.Error("renderExec rendered an undo edge carrying inputs")
+	if _, err := renderExec(ast.Exec{Kind: ast.DoExec, Func: fn, Node: "n", Args: []ast.DoArg{{Name: "list", Kind: ast.CtxArg, Value: "list"}}}); err == nil {
+		t.Error("renderExec rendered a do edge with arguments, which have no EN form")
 	}
-	if _, err := renderExec(ast.Exec{Kind: ast.RunExec, Case: "c", Node: "n", Output: "k"}); err == nil {
-		t.Error("renderExec rendered a run edge carrying an output")
+	if _, err := renderExec(ast.Exec{Kind: ast.DoExec, Func: fn, Node: "n", Output: &ast.DoOutput{Key: "total", Name: "total"}}); err == nil {
+		t.Error("renderExec rendered a do edge with an output, which has no EN form")
 	}
 }

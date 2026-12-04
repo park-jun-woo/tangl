@@ -67,12 +67,13 @@ an unrecoverable failure escalates cause + compensation error together via
 | value (`result of` / `의 결과`) — **deprecated** | `func(toulmin.Context, toulmin.Specs) (any, error)` — still parsed, evaluated and generated; judgment belongs to rules and computing a value to a `do` that writes it into ctx |
 
 Generated code calls a `do`/`undo` action as `fn(t.Ctx(), nil)` (empty specs).
-A `do` may name ctx keys it reads and writes — EN
-`` do `Math`.`Sum` once from "list", "money" into "total" when `X` ``, KO
-`` `X` 면 한 번만 "list", "money" 로 `Math`.`Sum` 해서 "total" 에 쓴다 `` —
-carried as `ast.Exec.Args` / `ast.Exec.Output`. How gen passes them as Specs is
-not decided yet, so `gen` (and `encode`, which has no `.geul` slot for them)
-rejects such a `do` with an explicit error.
+A KO `do` may carry semi-JSON named arguments and one output —
+`` `X` 면 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 맥락["total"] 에 total 를 쓴다 `` —
+carried as `ast.Exec.Args []ast.DoArg` / `ast.Exec.Output *ast.DoOutput`. The EN
+form is not decided yet (the EN ctx reference spelling will be `ctx["key"]`), so
+EN rendering of such a `do` is an error. How gen passes them to the host
+function is not decided either, so `gen` (and `encode`, which has no `.geul`
+slot for them) rejects such a `do` with an explicit error.
 
 ### Effect Summary
 

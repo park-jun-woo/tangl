@@ -1,20 +1,20 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestDoCondEndKo — the condition ends at the first 한 번만, input literal, or ref backtick
+//ff:what TestDoCondEndKo — the condition ends at the first 한 번만, argument brace, or ref backtick
 package ko
 
 import "testing"
 
 // TestDoCondEndKo checks that doCondEndKo picks the earliest of 한 번만/한번만,
-// '"', and '`', and returns -1 when none occurs.
+// '{', and '`', and returns -1 when none occurs.
 func TestDoCondEndKo(t *testing.T) {
 	cases := []struct {
 		in   string
 		want int
 	}{
 		{" 면 `F`", len(" 면 ")},
-		{" 면 한 번만 \"a\" 로 `F`", len(" 면 ")},
+		{" 면 한 번만 {a: 1} 로 `F`", len(" 면 ")},
 		{" 면 한번만 `F`", len(" 면 ")},
-		{" 면 \"a\" 로 `F`", len(" 면 ")},
+		{" 면 {a: 1} 로 `F`", len(" 면 ")},
 		{" 면", -1},
 	}
 	for _, c := range cases {

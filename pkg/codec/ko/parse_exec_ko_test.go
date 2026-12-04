@@ -61,11 +61,11 @@ func TestParseExecKo(t *testing.T) {
 	})
 
 	t.Run("DoWrite", func(t *testing.T) {
-		ex, ok, err := parseExecKo(scan.Item{Text: "`X` 면 한 번만 \"list\", \"money\" 로 `Math`.`Sum` 해서 \"total\" 에 쓴다", No: 3}, "t.md")
+		ex, ok, err := parseExecKo(scan.Item{Text: "`X` 면 한 번만 {list: 맥락[\"list\"], key: \"money\"} 로 `math`.`Sum` 해서 맥락[\"total\"] 에 total 을 쓴다", No: 3}, "t.md")
 		if err != nil || !ok {
 			t.Fatalf("ok=%v err=%v", ok, err)
 		}
-		if ex.Kind != ast.DoExec || !ex.Once || ex.Output != "total" || len(ex.Args) != 2 || ex.Args[1] != "money" || ex.Func.Name != "Sum" {
+		if ex.Kind != ast.DoExec || !ex.Once || ex.Output == nil || ex.Output.Key != "total" || ex.Output.Name != "total" || len(ex.Args) != 2 || ex.Args[1].Value != "money" || ex.Func.Name != "Sum" {
 			t.Fatalf("got %+v", ex)
 		}
 	})
@@ -93,7 +93,7 @@ func TestParseExecKo(t *testing.T) {
 		bad := []string{
 			"면 `F` 한다",         // do: missing node backtick
 			"`X` 면 한다",         // do: missing function ref
-			"`X` 면 `F` 쓴다",     // do: 쓴다 without 해서 "k" 에
+			"`X` 면 `F` 쓴다",     // do: 쓴다 without 해서 맥락["k"] 에 이름 을
 			"`X` 면 `F` `Z` 한다", // do: trailing text after ref
 			"면 `F` 로 되돌린다",     // undo: missing node backtick
 			"`X` 면 되돌린다",       // undo: missing function ref

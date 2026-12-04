@@ -44,8 +44,8 @@ func TestEmitExecStmt(t *testing.T) {
 		{"undo success", ast.Exec{Node: "trig", Kind: ast.UndoExec, Func: &ast.Ref{Name: "g"}}, false},
 		{"run undeclared case", ast.Exec{Node: "trig", Kind: ast.RunExec, Case: "missing-case"}, true},
 		{"run success", ast.Exec{Node: "trig", Kind: ast.RunExec, Case: "declared-case"}, false},
-		{"do with arguments", ast.Exec{Node: "trig", Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Args: []string{"list", "money"}}, true},
-		{"do with output", ast.Exec{Node: "trig", Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Output: "total"}, true},
+		{"do with arguments", ast.Exec{Node: "trig", Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Args: []ast.DoArg{{Name: "list", Kind: ast.CtxArg, Value: "list"}}}, true},
+		{"do with output", ast.Exec{Node: "trig", Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Output: &ast.DoOutput{Key: "total", Name: "total"}}, true},
 	}
 	for _, c := range cases {
 		got, err := emitExecStmt(e, ref, c.x, span)

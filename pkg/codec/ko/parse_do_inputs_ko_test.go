@@ -1,43 +1,45 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestParseDoInputsKo — single/multiple keys, attached/spaced 로·으로, rest handoff, and every error path
+//ff:what TestParseDoInputsKo — one/several named arguments, attached/spaced 로·으로, rest handoff, and every error path
 package ko
 
 import (
 	"reflect"
 	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// TestParseDoInputsKo drives parseDoInputsKo over double-quoted ctx keys joined
-// by commas and closed by 로/으로 written attached or spaced, checking the keys and
-// the text handed back for the function ref. An unterminated or missing literal,
-// a dangling comma, and a missing or glued 로/으로 are errors.
+// TestParseDoInputsKo drives parseDoInputsKo over argument blocks with one or
+// several arguments, closed by 로/으로 attached or spaced, checking the
+// arguments (source order kept) and the text handed back for the function ref.
+// An empty block, a bad argument, a missing ',' or '}', and a missing or glued
+// 로/으로 are errors. Duplicate names pass here (validate rejects them).
 func TestParseDoInputsKo(t *testing.T) {
+	list := ast.DoArg{Name: "list", Kind: ast.CtxArg, Value: "list"}
+	key := ast.DoArg{Name: "key", Kind: ast.StringArg, Value: "money"}
 	ok := []struct {
 		in   string
-		want []string
+		want []ast.DoArg
 		rest string
 	}{
-		{"\"list\", \"money\" 로 `F`", []string{"list", "money"}, " `F`"},
-		{" \"list\",\"money\"로`F`", []string{"list", "money"}, "`F`"},
-		{"\"금액\" 으로 `F`", []string{"금액"}, " `F`"},
-		{"\"a b\"으로", []string{"a b"}, ""},
+		{"{list: 맥락[\"list\"], key: \"money\"} 로 `F`", []ast.DoArg{list, key}, " `F`"},
+		{" {key:\"money\",list:맥락[\"list\"]}로`F`", []ast.DoArg{key, list}, "`F`"},
+		{"{list: 맥락[\"list\"]} 으로", []ast.DoArg{list}, ""},
+		{"{key: \"money\", key: \"money\"} 로 `F`", []ast.DoArg{key, key}, " `F`"},
 	}
 	for _, c := range ok {
 		got, rest, err := parseDoInputsKo(c.in, 1, "t.md")
-		if err != nil {
-			t.Errorf("%q: %v", c.in, err)
-			continue
-		}
-		if !reflect.DeepEqual(got, c.want) || rest != c.rest {
-			t.Errorf("%q = %#v, %q; want %#v, %q", c.in, got, rest, c.want, c.rest)
+		if err != nil || !reflect.DeepEqual(got, c.want) || rest != c.rest {
+			t.Errorf("%q = %+v, %q, %v", c.in, got, rest, err)
 		}
 	}
 	for _, in := range []string{
-		"\"list",          // unterminated literal
-		"\"list\", 로 `F`", // comma not followed by a literal
-		"\"list\" `F`",    // missing 로/으로
-		"\"list\" 로서 `F`", // 로 glued to other text
-		"`list` 로 `F`",    // backtick name instead of a literal
+		"{} 로 `F`",
+		"{list: 맥락[\"list\"] key: \"money\"} 로 `F`",
+		"{list: 맥락[\"list\"], } 로 `F`",
+		"{list: 맥락[\"list\"]} `F`",
+		"{list: 맥락[\"list\"]} 로서 `F`",
+		"{list: 맥락[\"list\"]",
 	} {
 		if _, _, err := parseDoInputsKo(in, 1, "t.md"); err == nil {
 			t.Errorf("%q: expected error", in)

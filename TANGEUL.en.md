@@ -158,7 +158,7 @@ Beyond a plain `` `field` ``, either side of a comparison may be an **operand**:
 
 - **Data path** — a backtick name chain joined by dots (`` `author`.`trustScore` ``) walks struct fields and map keys of the judgment context. A **bare backtick dot-chain is always a data path**; it is never a function call. Host calls must carry an explicit marker (`result of` or `holds`), so an operand can be classified locally without a symbol table.
 - **Spec reference** — `` spec `<term>` `` (optionally path-extended, `` spec `discount`.`min price` ``) reads an argument injected by a node's `with` clause.
-- **Host value call (deprecated)** — `` result of `<func>` `` calls a host function and uses its return value as the operand (either side of a comparison). Deprecated: judgment belongs to rules, and computing a value belongs to a `do` that writes it into ctx (`` do `f` into "k" when `X` ``). It still parses, evaluates and generates as before; only the marking is new.
+- **Host value call (deprecated)** — `` result of `<func>` `` calls a host function and uses its return value as the operand (either side of a comparison). Deprecated: judgment belongs to rules, and computing a value belongs to a `do` that writes it into ctx (KO `` `X` 면 `f` 해서 맥락["k"] 에 값 을 쓴다 ``). It still parses, evaluates and generates as before; only the marking is new.
 - **Host predicate call** — `` `<func>` holds `` is a condition term that is true when the host predicate returns true.
 - **Existential quantifier** — `` any of `<source>` as `<binder>` satisfies <condition> `` holds when at least one element of the source collection satisfies the condition. The binder (`` as `c` ``) names the current element and is referenced as the first step of a data path inside the body (`` `c`.`minPrice` ``); it lexically shadows a context key of the same name (the binder wins). A binder must not reuse the name of an enclosing binder in a nested `any of` (load error). When the text after `satisfies` is empty, the body is the item's nested `and`/`or`/`either` condition list; otherwise it is a one-line comparison. An `any of` head may also stand alone as a rule head (`` `has coupon` when any of ... ``).
 - **Right side** — a comparison right side that begins with a backtick, `spec`, or `result` is parsed as an operand; anything else (`650`, `"VIP"`, `a, b, c`) stays a literal value. One matching pair of surrounding double quotes is syntax and is removed (`"VIP"` becomes `VIP`); for a legacy literal `is in`, this normalization is applied to each comma-separated item (`"VIP", "GOLD"` becomes `VIP, GOLD`). A structured list Spec does not split its items, so `"a,b"` remains one member. Consequently a **backtick right side denotes a data path**, not a literal — writing a name in backticks to mean a literal string is not supported.
@@ -362,7 +362,6 @@ Execution is attached with **the node prevailing as the trigger** (§Judgment te
 - do `<func>` when `<node>`
 - do `<func>` once when `<node>`
 - do `<func>` once when `<node>` if at least <N>% certain
-- do `<func>` [once] [from "<key>", ...] [into "<key>"] when `<node>` [certainty clause]
 - run `<case>` when `<node>`
 ```
 
@@ -370,7 +369,6 @@ Execution is attached with **the node prevailing as the trigger** (§Judgment te
 |---|---|---|
 | `do <func> when <node>` | `node.RunOn(...)` | If the node prevails, executes a **leaf action** (func) |
 | `do <func> once when <node>` | `node.RunOn(...)` + ctx guard | Same as above, but **at most once per ctx lifetime** (§once) |
-| `do <func> from "a", "b" into "k" when <node>` | `node.RunOn(...)` | Same as `do`, naming the ctx keys the func reads (`from`) and writes (`into`) — §do inputs and output |
 | `run <case> when <node>` | `node.Run(<case graph>)` | If the node prevails, **Runs a sub-case** (execution composition, cascade + Trace) |
 
 - **`do` = leaf** (calls another subject's func/`provides`). **`run` = composite** (Runs a sub-case graph, whose `do`/`run` fire in turn).
@@ -379,7 +377,7 @@ Execution is attached with **the node prevailing as the trigger** (§Judgment te
 
 > **Implementation note (function signature)**: functions referenced by `do`/`undo` follow the Go signature `func(ctx toulmin.Context, specs toulmin.Specs) error` — values come through ctx, criteria and addresses (the input/output ctx keys) through Specs. A `do` without `from`/`into`, and every `undo`, is called with empty specs (`fn(t.Ctx(), nil)`). The returned error is the signal that triggers Run abortion and compensation (undo).
 
-> **do inputs and output**: a do edge may name ctx keys — `` do `Math`.`Sum` once from "list", "money" into "total" when `X` ``. Keys are **double-quoted string literals** (ctx key names, not backtick name references, no escapes: a key cannot contain `"`); `from` takes one or more comma-separated keys, `into` exactly one. The order is fixed: function ref, `once`, `from`, `into`, `when`, certainty clause. The AST carries the inputs in `Exec.Args` (source order) and the output in `Exec.Output`. How gen turns them into the host function's `toulmin.Specs` is not decided yet, so `tangl gen` stops with an explicit error on a do edge that has them; the `.geul` stream has no slot for them either, so `tangl encode` rejects them. `undo` takes neither. The KO form is `` `X` 면 한 번만 "list", "money" 로 `Math`.`Sum` 해서 "total" 에 쓴다 `` (TANGEUL.ko.md §do 문장).
+> **do arguments and output (KO surface only, for now)**: a KO do statement may carry semi-JSON named arguments and one output — `` `X` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 맥락["total"] 에 total 를 쓴다 `` (TANGEUL.ko.md §do 문장). An argument value is a ctx reference (read at run time; top-level key only), a string literal, or bare decimal digits; the output writes the function's output named `total` to ctx key `"total"`. The AST carries them as `Exec.Args []DoArg` (Name, Kind `ctx`/`string`/`number`, Value — named, so order carries no meaning) and `Exec.Output *DoOutput` (Key, Name); `tangl check` rejects a repeated argument name. The EN ctx reference spelling is `ctx["key"]`, but the EN sentence form is not decided yet: the EN parser accepts no arguments/output and rendering such an edge to EN is an error. `tangl gen` stops with an explicit error on a do that has them (how they reach the host function is not decided), and the `.geul` stream has no slot for them, so `tangl encode` rejects them.
 
 > **Acyclicity constraint**: Cases must always be an **acyclic DAG** (enforced by the engine's `detectCycle`/`detectRunCycle`). Case→case cascading via `run` is allowed, but **cycles are forbidden**. **Repetition does not belong in Cases** — it is expressed via Internal's tick loop. `tangl check` reports every independent cycle, in document declaration order, with its path — `run cycle detected at "can start a": "can start a" -> "can start b" -> "can start a"`; a `don't` or `supersedes` cycle is prefixed with its case (`case "c": supersedes cycle detected at "z": "z" -> "w" -> "z"`).
 
@@ -773,8 +771,7 @@ edge_decl  = DONT NAME "when" NAME                          # defeat edge, force
            | NAME "supersedes" NAME                         # supersede edge
            | "supersede" "in" "order" ":" NAME (">" NAME){2,} # desugared priority chain
 exec_decl  = do_edge | run_edge | undo_edge
-do_edge    = "do" FUNC_REF ["once"] ["from" CTX_KEY ("," CTX_KEY)*] ["into" CTX_KEY] "when" NAME [certainty_clause]
-CTX_KEY    = QUOTED_STRING                                  # ctx key name, no escapes
+do_edge    = "do" FUNC_REF ["once"] "when" NAME [certainty_clause]   # arguments/output: KO only for now
 undo_edge  = "undo" FUNC_REF "when" NAME                   # compensation edge
 run_edge   = "run" NAME "when" NAME                        # run <case> when <node>
 certainty_clause = "if" THRESHOLD_OP INT "%" "certain"     # INT in 0..100
