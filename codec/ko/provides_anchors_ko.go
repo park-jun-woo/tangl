@@ -4,6 +4,7 @@ package ko
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/geul-org/gogeul/pkg/toulmin"
 
@@ -23,7 +24,7 @@ func providesAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.B
 		if it.Struck {
 			continue
 		}
-		errs = append(errs, needChildrenKo(it.Children, it.No, "body item (필수다/진행한다/판정한다)", path))
+		errs = append(errs, needChildrenKo(it, fmt.Sprintf("%q needs at least one nested item (`이름` 은 필수다, `사안` 진행한다, or `사안` 판정한다)", it.Text), path))
 		errs = append(errs, leafChildrenKo(it.Children, path)...)
 		ep, err := parseEndpointKo(it, path)
 		if err != nil {

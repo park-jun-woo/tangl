@@ -4,13 +4,13 @@ package ko
 
 import "github.com/park-jun-woo/tangl/codec/scan"
 
-// noChildrenKo returns an error at the first non-struck nested item when the
-// statement owning children takes no nested body, or nil (struck children are
-// comments). A silently ignored child would drop code.
-func noChildrenKo(children []scan.Item, path string) error {
-	for _, ch := range children {
+// noChildrenKo returns an error at the first non-struck nested item of it when
+// the statement takes no nested body, or nil (struck children are comments).
+// The wording matches the EN parser. A silently ignored child would drop code.
+func noChildrenKo(it scan.Item, path string) error {
+	for _, ch := range it.Children {
 		if !ch.Struck {
-			return errAtKo(path, ch.No, "unexpected nested item: this statement takes no nested items: %q", ch.Text)
+			return errAtKo(path, ch.No, "unexpected nested item %q: the statement at line %d (%q) takes no nested items", ch.Text, it.No, it.Text)
 		}
 	}
 	return nil

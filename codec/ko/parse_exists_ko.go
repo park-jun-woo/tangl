@@ -41,7 +41,7 @@ func parseExistsKo(text string, children []scan.Item, line int, path string) (as
 		}
 		return ast.Exists{Source: src, Binder: binder, Cond: cond}, true, nil
 	}
-	if err := noChildrenKo(children, path); err != nil {
+	if err := noChildrenKo(scan.Item{Text: text, No: line, Children: children}, path); err != nil {
 		return nil, true, err
 	}
 	cond, err := parseCompareAdnKo(body, line, path)

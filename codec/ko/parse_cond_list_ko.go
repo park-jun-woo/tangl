@@ -15,7 +15,7 @@ import (
 // empty so the diagnostic never points at line 0.
 func parseCondListKo(items []scan.Item, line int, path string) (ast.Expr, error) {
 	if len(items) == 0 {
-		return nil, errAtKo(path, line, "expected at least one condition")
+		return nil, errAtKo(path, line, "expected at least one nested condition item")
 	}
 	result, err := parseCondTermKo(items[0].Text, items[0].Children, items[0].No, path)
 	if err != nil {

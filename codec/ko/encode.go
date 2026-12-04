@@ -12,24 +12,28 @@ import (
 // parser, building both the ast.Document and a stream-order Block tiling in one pass:
 // a SectionBlock per `## tangl:` heading, a StmtBlock per statement (with its AST
 // StmtRef), and — via mergeProseKo — a verbatim ProseBlock for every remaining byte.
-// src becomes Doc.Source in full and Doc.Locale is stamped "ko". Malformed tangl
-// headers, structural and statement errors, and the missing required 주제/사안
-// sections are all collected and returned together, one "path:N: message" per
-// line in source order. The result must pass doc.VerifyTiling — the encoder's
-// own gate — which is returned to the caller.
+// src becomes Doc.Source in full and Doc.Locale is stamped "ko". As in the EN
+// parser, section-structure errors (malformed headers, then an unknown,
+// duplicate, or out-of-order section) stop at once; statement errors are
+// collected and returned together, one "path:N: message" per line in source
+// order; the required 주제/사안 sections are checked last. The result must pass
+// doc.VerifyTiling — the encoder's own gate — which is returned to the caller.
 func (KoCodec) Encode(src []byte, path string) (*doc.Doc, error) {
 	lines := scan.ScanLines(src)
 	_, secs := scan.ScanSections(lines)
 	var errs []error
-	skip := map[int]bool{}
 	for _, ln := range scan.MalformedHeaders(lines) {
-		skip[ln.No] = true
-		errs = append(errs, errAtKo(path, ln.No, "malformed tangl section header %q (want `## tangl:<이름>`)", ln.Text))
+		errs = append(errs, errAtKo(path, ln.No, "malformed tangl section header %q: expected `## tangl:<이름>`", ln.Text))
+	}
+	if err := joinErrorsKo(append(errs, checkSectionsKo(secs, path))); err != nil {
+		return nil, err
 	}
 	a := &ast.Document{Path: path}
-	anchors, err := collectAnchorsKo(a, secs, path, skip)
-	errs = append(errs, err, requiredSectionsKo(a, secs, path))
-	if err := joinErrorsKo(errs); err != nil {
+	anchors, err := collectAnchorsKo(a, secs, path)
+	if err == nil {
+		err = requiredSectionsKo(a, secs, path)
+	}
+	if err != nil {
 		return nil, err
 	}
 	d := &doc.Doc{

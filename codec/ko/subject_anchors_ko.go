@@ -24,11 +24,11 @@ func subjectAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Bl
 			continue
 		}
 		if len(anchors) > 0 {
-			errs = append(errs, errAtKo(path, it.No, "tangl:주제 allows only one statement"))
+			errs = append(errs, errAtKo(path, it.No, "tangl:주제 takes exactly one item ('이 문서는 `이름` 이다'), found another: %q", it.Text))
 			continue
 		}
 		name, err := parseSubjectKo(it, path)
-		errs = append(errs, err, noChildrenKo(it.Children, path))
+		errs = append(errs, err, noChildrenKo(it, path))
 		if err != nil {
 			continue
 		}

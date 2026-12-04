@@ -1,30 +1,30 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what requiredSectionsKo — report a missing or empty required 주제/사안 section
+//ff:what requiredSectionsKo — report a missing 주제/사안 section or a 사안 section without a case
 package ko
 
 import (
-	"errors"
-
 	"github.com/park-jun-woo/tangl/ast"
 	"github.com/park-jun-woo/tangl/codec/scan"
 )
 
-// requiredSectionsKo reports the required 주제 and 사안 sections when the parse
-// left them empty, at line 1 like the EN parser — but only when no such header
-// exists, or when the header exists yet holds no statement line at all: a
-// header whose statements failed to parse already has its own diagnostics.
+// requiredSectionsKo mirrors the EN checkRequiredSections: a missing 주제 or 사안
+// section is reported at line 1, and a 사안 section without any '`X` 의 경우에'
+// item at its header. It judges by section presence, not by parsed values, so a
+// 주제 whose statement failed is never misreported as missing.
 func requiredSectionsKo(a *ast.Document, secs []scan.Section, path string) error {
-	present := map[string]bool{}
+	headers := map[string]int{}
 	for _, sec := range secs {
-		items, _ := scan.ScanItems(sec.Lines)
-		present[sec.Name] = present[sec.Name] || len(items) > 0
+		headers[sec.Name] = sec.HeaderNo
 	}
-	var errs []error
-	if a.Subject == "" && !present["주제"] {
-		errs = append(errs, errAtKo(path, 1, "tangl:주제 section is required"))
+	if _, ok := headers["주제"]; !ok {
+		return errAtKo(path, 1, "tangl:주제 section is required")
 	}
-	if len(a.Cases) == 0 && !present["사안"] {
-		errs = append(errs, errAtKo(path, 1, "tangl:사안 section is required"))
+	casesLine, ok := headers["사안"]
+	if !ok {
+		return errAtKo(path, 1, "tangl:사안 section is required")
 	}
-	return errors.Join(errs...)
+	if len(a.Cases) == 0 {
+		return errAtKo(path, casesLine, "tangl:사안 requires at least one '`이름` 의 경우에' item")
+	}
+	return nil
 }

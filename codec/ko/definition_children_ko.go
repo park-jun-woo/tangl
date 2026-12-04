@@ -12,12 +12,12 @@ import (
 // nested items; every other definition kind takes no nested items at all.
 func definitionChildrenKo(def ast.Definition, it scan.Item, path string) []error {
 	if def.Kind != ast.StructDef {
-		return []error{noChildrenKo(it.Children, path)}
+		return []error{noChildrenKo(it, path)}
 	}
-	errs := []error{needChildrenKo(it.Children, it.No, "field (`f` 를 가진다, 타입 T)", path)}
+	errs := []error{needChildrenKo(it, "expected a value or nested '`필드` 를 가진다, 타입 T' items before '뜻한다'", path)}
 	for _, ch := range it.Children {
 		if !ch.Struck {
-			errs = append(errs, noChildrenKo(ch.Children, path))
+			errs = append(errs, noChildrenKo(ch, path))
 		}
 	}
 	return errs

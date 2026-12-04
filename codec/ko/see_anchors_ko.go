@@ -24,7 +24,7 @@ func seeAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block,
 			continue
 		}
 		see, err := parseSeeKo(it, path)
-		errs = append(errs, err, noChildrenKo(it.Children, path))
+		errs = append(errs, err, noChildrenKo(it, path))
 		if err != nil {
 			continue
 		}

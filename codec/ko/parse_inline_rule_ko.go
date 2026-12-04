@@ -31,7 +31,7 @@ func parseInlineRuleKo(it scan.Item, path string) (ast.InlineRule, error) {
 	var err error
 	if prefix == "다음이면" {
 		cond, err = parseCondListKo(it.Children, it.No, path)
-	} else if err = noChildrenKo(it.Children, path); err == nil {
+	} else if err = noChildrenKo(it, path); err == nil {
 		cond, err = parseCondTermKo(prefix, nil, it.No, path)
 	}
 	if err != nil {

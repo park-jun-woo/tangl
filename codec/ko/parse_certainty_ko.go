@@ -32,7 +32,7 @@ func parseCertaintyKo(cond string, line int, path string) (*ast.Certainty, error
 		return nil, errAtKo(path, line, "invalid percent %q: %v", rest[:i], err)
 	}
 	if pct > 100 {
-		return nil, errAtKo(path, line, "certainty percent %d out of range [0, 100]", pct)
+		return nil, errAtKo(path, line, "certainty percent %d is out of range 0..100", pct)
 	}
 	rest = strings.TrimLeft(rest[i:], " \t")
 	if !strings.HasPrefix(rest, "%") {

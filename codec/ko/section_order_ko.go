@@ -9,17 +9,17 @@ import (
 )
 
 // sectionOrderKo maps sec's Korean header to its SectionCode and checks it
-// against maxCode, the highest code seen so far: an unknown name, a repeated
-// section (code == maxCode), or a section after a later one (code < maxCode) is
-// an error at the header line, worded like the EN parser.
-func sectionOrderKo(sec scan.Section, maxCode toulmin.SectionCode, path string) (toulmin.SectionCode, error) {
+// against first (the header line of each code seen so far) and maxCode, the
+// highest code seen: an unknown name, a repeated section, or a section after a
+// later one is an error at the header line, worded like the EN parser.
+func sectionOrderKo(sec scan.Section, first map[toulmin.SectionCode]int, maxCode toulmin.SectionCode, path string) (toulmin.SectionCode, error) {
 	canon, ok := koSectionNames(sec.Name)
 	if !ok {
 		return 0, errAtKo(path, sec.HeaderNo, "unknown tangl section: %q", sec.Name)
 	}
 	code, _ := sectionCodeKo(canon)
-	if code == maxCode {
-		return 0, errAtKo(path, sec.HeaderNo, "duplicate tangl:%s section", sec.Name)
+	if line, dup := first[code]; dup {
+		return 0, errAtKo(path, sec.HeaderNo, "duplicate tangl:%s section (first declared at line %d)", sec.Name, line)
 	}
 	if code < maxCode {
 		return 0, errAtKo(path, sec.HeaderNo, "tangl:%s appears out of order", sec.Name)

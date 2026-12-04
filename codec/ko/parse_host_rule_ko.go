@@ -45,7 +45,7 @@ func parseHostRuleKo(it scan.Item, path string) (ast.InlineRule, bool, error) {
 	if n.Qualified != nil || n.Level != ast.LevelUnset {
 		return ast.InlineRule{}, true, errAtKo(path, it.No, "weight and level belong to a case binding")
 	}
-	if err := noChildrenKo(it.Children, path); err != nil {
+	if err := noChildrenKo(it, path); err != nil {
 		return ast.InlineRule{}, true, err
 	}
 	return ast.InlineRule{Name: name, Using: n.Using, With: n.With, Grounds: n.Grounds, Line: it.No}, true, nil

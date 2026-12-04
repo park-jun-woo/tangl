@@ -53,7 +53,7 @@ func TestEncodeLiteralKo(t *testing.T) {
 		{"quoted 다음 is a constant", def("`구분` 은 \"다음\" 을 뜻한다"), "", []string{`"value": "다음"`}},
 		{"empty value", def("`한도` 는 을 뜻한다"), "t.md:5: expected a value", nil},
 		{"k24 다음 을 spaced", def("`신청인` 은 다음 을 뜻한다\n  - `연소득` 을 가진다, 타입 Currency"), "", []string{`"name": "연소득"`}},
-		{"d0 bare 다음 without fields", def("`빈칸` 은 다음 을 뜻한다"), "t.md:5: expected at least one nested field", nil},
+		{"d0 bare 다음 without fields", def("`빈칸` 은 다음 을 뜻한다"), "t.md:5: expected a value or nested", nil},
 		{"p17 until without comma", every("매 30초마다 `c` 까지"), "", []string{`"interval": "30s"`, `"until": "c"`}},
 		{"until with comma", every("매 30초마다, `c` 까지"), "", []string{`"interval": "30s"`, `"until": "c"`}},
 		{"clock time", every("매 7:00"), "", []string{`"interval": "7:00"`}},

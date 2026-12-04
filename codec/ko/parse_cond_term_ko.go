@@ -40,10 +40,7 @@ func parseCondTermKo(text string, children []scan.Item, line int, path string) (
 	if expr, ok, err := parseExistsKo(text, children, line, path); ok || err != nil {
 		return expr, err
 	}
-	if err := noChildrenKo(children, path); err != nil {
-		return nil, err
-	}
-	if err := noChildrenKo(children, path); err != nil {
+	if err := noChildrenKo(scan.Item{Text: text, No: line, Children: children}, path); err != nil {
 		return nil, err
 	}
 	if before, ok := takeSuffixKo(text, "아니고"); ok {
