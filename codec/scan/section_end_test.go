@@ -14,8 +14,8 @@ func TestSectionEnd(t *testing.T) {
 
 	// Stops at the heading a few lines in (loop runs, then condition fails
 	// because isHeading becomes true).
-	if got := sectionEnd(lines, 0); got != 2 {
-		t.Errorf("sectionEnd(lines, 0) = %d, want 2", got)
+	if got := sectionEnd(lines, make([]bool, len(lines)), 0); got != 2 {
+		t.Errorf("sectionEnd(lines, make([]bool, len(lines)), 0) = %d, want 2", got)
 	}
 
 	// No heading remains before EOF: loop runs until i == len(lines).
@@ -23,17 +23,17 @@ func TestSectionEnd(t *testing.T) {
 		{Text: "a", No: 1},
 		{Text: "b", No: 2},
 	}
-	if got := sectionEnd(noHeading, 0); got != len(noHeading) {
-		t.Errorf("sectionEnd(noHeading, 0) = %d, want %d", got, len(noHeading))
+	if got := sectionEnd(noHeading, make([]bool, len(noHeading)), 0); got != len(noHeading) {
+		t.Errorf("sectionEnd(noHeading, make([]bool, len(noHeading)), 0) = %d, want %d", got, len(noHeading))
 	}
 
 	// start already at len(lines): loop body never runs.
-	if got := sectionEnd(lines, len(lines)); got != len(lines) {
-		t.Errorf("sectionEnd(lines, len) = %d, want %d", got, len(lines))
+	if got := sectionEnd(lines, make([]bool, len(lines)), len(lines)); got != len(lines) {
+		t.Errorf("sectionEnd(lines, make([]bool, len(lines)), len) = %d, want %d", got, len(lines))
 	}
 
 	// The heading itself is at start: loop body never runs either.
-	if got := sectionEnd(lines, 2); got != 2 {
-		t.Errorf("sectionEnd(lines, 2) = %d, want 2", got)
+	if got := sectionEnd(lines, make([]bool, len(lines)), 2); got != 2 {
+		t.Errorf("sectionEnd(lines, make([]bool, len(lines)), 2) = %d, want 2", got)
 	}
 }

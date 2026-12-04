@@ -1,4 +1,4 @@
-//ff:func feature=tangl type=parser control=sequence
+//ff:func feature=tangl type=parser control=iteration dimension=1
 //ff:what TestIsHeading — tests isHeading for heading prefixes, leading whitespace, and non-heading text
 package scan
 
@@ -23,5 +23,15 @@ func TestIsHeading(t *testing.T) {
 	}
 	if isHeading("  ") {
 		t.Errorf("isHeading(%q) = true, want false", "  ")
+	}
+	for _, s := range []string{"#tag", "#2 note", "####### seven", "-#"} {
+		if isHeading(s) {
+			t.Errorf("isHeading(%q) = true, want false (not an ATX heading)", s)
+		}
+	}
+	for _, s := range []string{"#", "###", "###### six", "##\ttab"} {
+		if !isHeading(s) {
+			t.Errorf("isHeading(%q) = false, want true", s)
+		}
 	}
 }

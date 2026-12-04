@@ -1,13 +1,15 @@
 //ff:type feature=tangl type=parser
-//ff:what Section — one `## tangl:<Name>` section: verbatim name, header span, and content lines
+//ff:what Section — one `## tangl:<Name>` section: verbatim name, header span and line, and content lines
 package scan
 
 // Section is one `## tangl:<Name>` block found by ScanSections. Name is the
 // raw heading name (locale canonicalization is the codec's job). HeaderSpan
-// covers the heading line's raw bytes, and Lines are the content lines up to
-// (but excluding) the next heading of any level or EOF.
+// covers the heading line's raw bytes and HeaderNo is its 1-based line number;
+// Lines are the content lines up to (but excluding) the next unfenced heading
+// of any level or EOF.
 type Section struct {
 	Name       string
 	HeaderSpan Span
+	HeaderNo   int
 	Lines      []Line
 }
