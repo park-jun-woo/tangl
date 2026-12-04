@@ -73,9 +73,9 @@ this endpoint actually do" without executing anything. `checking` edges
 | `ast` | locale-independent AST types | `Document`, `Case`, `Node`, `InlineRule`, `Exec`, `Endpoint`, `Definition`, `Ref`, `Role` |
 | `parser` | markdown → AST | `Parse(path string) (*ast.Document, error)`, `ParseSource(src, path string) (*ast.Document, error)` |
 | `tangeul` | binary SSOT stream: `.geul` load/save + AST/prose tiling | `Load`, `Save`, `EqualIgnoringLine`; en/ko surface codecs implement `doc.Codec` (see `TANGEUL.en.md`, `TANGEUL.ko.md`) |
-| `validate` | structural checks + advisories | `Validate(doc *ast.Document) error` (duplicate names, dangling refs, qualifier/force outside `[0, 1]`, undo-without-do, checking/run/attack cycles — collects all violations), `Lint(doc *ast.Document) []string` (warns on unguarded `do` reachable from `tangl:Internal` and on certainty gates outside `(50%, 100%]`) |
+| `validate` | structural checks + advisories | `Validate(doc *ast.Document) error` (duplicate names, dangling refs, qualifier/force outside `[0, 1]`, undo-without-do, more than one `run` on a node, `every` intervals that are not a positive duration or a time of day, names whose generated Go identifiers collide or that leave no identifier, checking/run/attack/supersede cycles with their paths — collects all violations), `ValidateReferences(doc *ast.Document) error` (only the dangling-reference checks — nodes, cases, aliases; `tangl encode` runs it on the parsed `.md` so every reference error carries its `.md` line), `Lint(doc *ast.Document) []string` (warns on unguarded `do` reachable from `tangl:Internal`, on certainty gates outside `(50%, 100%]`, and on time-of-day `every` schedules, which `gen` does not support) |
 | `effects` | static effect-summary analyzer | `Closure(doc *ast.Document, endpoint string) ([]Entry, error)`; `Entry{Kind, Func, Once, Case, Node}` |
-| `gen` | AST → Go source | `Generate`, `GenerateWithOptions` — definitions and materialized list Specs, rules, case graphs, endpoints, internal triggers, `gofmt`-ed |
+| `gen` | AST → Go source | `Generate`, `GenerateWithOptions` — definitions and materialized list Specs, rules, case graphs, endpoints, internal triggers, `gofmt`-ed. A host function reached through a See alias is emitted with an upper-case first letter (`` `bank`.`withdraw` `` → `bank.Withdraw`); `` see `x` from `tangl/<pkg>` `` imports `github.com/park-jun-woo/tangl/<pkg>` |
 | `materialize` | eagerly snapshots file-backed Definitions | `DefinitionLoaderRegistry`, `DefinitionLoadRequest`, `DefinitionSnapshot`, `Lists` |
 | `types` | base field types for `Definitions` | `Valid(typeName string, v any) bool` — text/number/integer/boolean/date/time/currency/quantity/email/url |
 
@@ -95,7 +95,7 @@ A file-backed list names a consumer registry loader and a string path:
 - `blocked domains` reads `JSON list` from "./blocked.json"
 ```
 
-`CompileDocument` and `GenerateWithOptions` eagerly resolve every file Definition once. Relative paths are resolved against `Document.Path`; missing registry entries and loader/file/parse failures abort compilation or generation. The loader returns a portable string-list snapshot, so eval and generated Go use identical data. Generated code embeds the snapshot and performs no file IO or init-time panic.
+`CompileDocument` and `GenerateWithOptions` eagerly resolve every file Definition once. The `tangl gen` CLI passes a registry with one loader, `JSON list` (the file holds one JSON array of strings), so this example works from the CLI. Relative paths are resolved against `Document.Path`; missing registry entries and loader/file/parse failures abort compilation or generation. The loader returns a portable string-list snapshot, so eval and generated Go use identical data. Generated code embeds the snapshot and performs no file IO or init-time panic.
 
 ### Rule declarations, Case bindings, and priority chains
 
@@ -130,9 +130,12 @@ decode` renders a stream back to text — byte-identically (mode 1) or
 regenerated into a target locale (mode 2, `--locale en|ko`), so an EN-authored
 `.geul` can be rendered as a Korean audit surface and vice versa. Because the
 stream does not store authored line numbers, `check`-stage diagnostics
-normalize their `path:line` prefix to `<file>.geul:0`; structural errors
-caught during `encode` (e.g. section order) still carry the original `.md`
-line.
+normalize their `path:line` prefix to `<file>.geul:0`. Errors caught during
+`encode` carry the original `.md` line, and `encode` writes no `.geul` when it
+finds any: a section-structure error (section order, a duplicate or malformed
+`## tangl:` header) stops at once, while statement errors and undefined
+references (nodes, cases, aliases — `validate.ValidateReferences`) are all
+collected and reported in one run.
 
 ### Example
 
@@ -148,17 +151,29 @@ undo bank.refund               (can withdraw / balance sufficient)
 do   bank.deposit         once (can deposit / recipient valid)
 do   log.TransferComplete      (can deposit / recipient valid)
 
+```
+
+The fixture keeps `` see `log` from `tangl/log` ``, which `gen` would import as
+`github.com/park-jun-woo/tangl/log` — a package this module does not ship. A
+real document points `log` at its own package:
+
+```
+$ sed 's#`tangl/log`#`app/log`#' parser/testdata/transfer.md > transfer.md
+$ tangl encode transfer.md -o transfer.geul
 $ tangl gen transfer.geul | head -10
 // Code generated by tangl. DO NOT EDIT.
 
 package transfer
 
 import (
+	log "app/log"
 	bank "bank/core"
 	tangl "github.com/park-jun-woo/tangl"
-	log "github.com/park-jun-woo/tangl/log"
 	toulmin "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
+
+$ tangl gen transfer.geul | grep -n 'bank\.Withdraw'
+46:			if err := bank.Withdraw(t.Ctx()); err != nil {
 ```
 
 ---
@@ -173,3 +188,10 @@ tangl ast <file.geul>                       # load and print the AST as indented
 tangl effects <file.geul> <endpoint>        # print the static do/undo effect summary reachable from <endpoint>
 tangl effects <subject>.<endpoint> --dir DIR  # same, resolving <subject> by scanning DIR for a matching .geul (default DIR ".")
 tangl gen <file.geul> [-o out.go]           # generate Go source for <file.geul> (stdout, or -o/--out path)
+```
+
+Each error is printed once, to stderr; the usage text is shown only for a
+usage error. Exit status: `0` success (warnings only), `1` document validation
+or parse error, or I/O error, `2` usage error (wrong argument count, unknown
+command or flag), `3` internal error. `encode` writes the `.geul` with mode
+`0644`; an `-o`/`--out` path that is a directory is an error.

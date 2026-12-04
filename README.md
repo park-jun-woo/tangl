@@ -21,6 +21,8 @@ tangl decode policy.geul                # render the stream back to text (mode-1
 tangl decode policy.geul --locale ko    # render the same stream as a Korean audit surface (mode-2)
 ```
 
+Errors print once to stderr (usage text only for usage errors). Exit status: 0 success (warnings only), 1 validation/parse or I/O error, 2 usage error, 3 internal error. See [MANUAL.md](MANUAL.md#commands).
+
 ```
 $ tangl encode parser/testdata/transfer.md -o transfer.geul
 

@@ -87,15 +87,15 @@ END
 | `tangeul/doc` | `Doc` container + `VerifyTiling` + the surface `Codec` interface + `Register/LookupCodec` |
 
 Surface codecs live outside this tree: the EN codec is `codec/en`
-(`ENCodec.Encode`/`.Decode`); the KO codec (`codec/ko`) lands with
-`plans/tangl-ko`. The CLI wires them in `internal/tanglcli/register_codecs.go`.
+(`ENCodec.Encode`/`.Decode`) and the KO codec is `codec/ko` (`KoCodec`). The
+CLI wires them in `internal/tanglcli/register_codecs.go`.
 
 ## Key API
 
 | Symbol | Signature | Purpose |
 |---|---|---|
 | `tangeul.Load` | `Load(path string) (*doc.Doc, error)` | read a `.geul` file (extension check → `stream.ReadDoc` → `VerifyTiling`); stamps `AST.Path` |
-| `tangeul.Save` | `Save(d *doc.Doc, path string) error` | write a `Doc` to a `.geul` file |
+| `tangeul.Save` | `Save(d *doc.Doc, path string) error` | write a `Doc` to a `.geul` file (mode `0644`) |
 | `tangeul.EqualIgnoringLine` | `EqualIgnoringLine(a, b *ast.Document) bool` | AST equality ignoring `Line` (streams don't store authored line numbers); reused by the codec round-trip checks |
 | `doc.RegisterCodec` / `doc.LookupCodec` | — | register / find a surface `Codec` by locale |
 | `doc.VerifyTiling` | `VerifyTiling(d *doc.Doc) error` | the tiling integrity gate |

@@ -8,14 +8,15 @@ Core principle: **repetition is only safe on top of idempotency, and failure is 
 
 ## File format
 
-Markdown (`.md`). List items inside `## tangl:` sections are executable code; everything else is documentation.
+Markdown (`.md`). List items inside `## tangl:` sections are executable code; text outside those sections is documentation.
 
-- `## tangl:SectionName` — start of an executable code section
+- `## tangl:SectionName` — start of an executable code section. The header is exactly `## tangl:` plus a section name: `##tangl:`, `### tangl:`, `# tangl:`, `## Tangl:`, `##  tangl:` (two spaces) and an empty name are a "malformed tangl section header" error, and an unknown name is an "unknown tangl section" error. A section ends at the next ATX heading (`#` to `######` followed by a space or the end of the line). A leading UTF-8 BOM is ignored.
 - `- statement` — unordered executable code. Order-independence and parallelizability apply only to **judgment statements** (node registration, defeat edges). **The firing order of execution edges (`do`/`run`/`undo`) is deterministic by document declaration order** (see §Execution Order Determinism)
 - `1. statement` — ordered executable code. Executes sequentially in numeric order. A non-contiguous number is a parser error. **Execution sequences where order carries meaning are recommended to be expressed as an ordered list**
-- `  - ` / `  1. ` — nested list
+- `  - ` / `  1. ` — nested list. Only statements that open a block take nested items (`in case of`, `provides`, `on`/`every`, a struct `means`, a multi-line Rules head and its `either`/`not`/`any of` groups). A nested item under any other statement — the Subject, a See, a constant Definition, a node, `do`/`undo`/`run`, an endpoint's `run`/`check`, a one-line Rules head, a `uses` rule — is an error
 - `- ~~statement~~` — strikethrough is a comment. Ignored by the parser. An edge referencing a struck-through node without strikethrough is an error
-- `## General Heading` / other text — documentation (ignored by the parser)
+- **Inside a `## tangl:` section only blank lines and `- ` / `N. ` list items are allowed.** Any other non-blank line is a `file.md:N: unreadable line in tangl section` error: another list marker (`* `, `+ `, `1) `), a `-` not followed by a space (`-x`, `-<TAB>`), a line with no list marker (prose), a `#…` line that is not a heading, or a fenced code block (```` ``` ````/`~~~`). An item indented less than its first sibling is also an error. Prose belongs outside the sections
+- `## General Heading` / other text outside `## tangl:` sections — documentation (ignored by the parser). Headers and list items inside a fenced code block there are not parsed
 
 ## Naming rules
 
@@ -33,6 +34,10 @@ run `can pour water` when `order received`
 
 Backticks visually separate variables from keywords. Backticked = user-defined name; un-backticked = keyword or literal.
 
+A backtick name must be non-empty, with no leading or trailing whitespace, no run of consecutive spaces, and no control characters or invalid UTF-8 (a parser error). A name must also survive Go code generation: `tangl check` (`validate.Validate`) rejects a name whose generated Go identifier collides with another name's in the same scope (`order received` and `orderReceived`, or two Korean names that transliterate alike), with a Go keyword, with a name the generated code reserves (`g`, `tangl`, `toulmin`, …) or with an import name, and a name that leaves no identifier at all (only Han characters or emoji). The message shows both original names and the identifier.
+
+An unquoted literal on a comparison's right side may not contain a backtick or ` and ` / ` or ` (a parser error): put further conditions in nested `- and …` / `- or …` items, or quote the literal.
+
 ## The seven sections
 
 | Section | Role | Required | Allowed syntax |
@@ -46,6 +51,8 @@ Backticks visually separate variables from keywords. Backticked = user-defined n
 | `tangl:Internal` | Internal work (ticks/events) | optional | `on`, `every`, `until`, `run`, `check` |
 
 Order: Subject → See → Definitions → Rules → Cases → Provides → Internal. Each statement type belongs only to its designated section.
+
+Each section appears at most once; a repeated section is an error that names the line of the first declaration. `tangl:Subject` holds exactly one item. A `provides` endpoint and an `on`/`every` trigger need at least one nested item, and a struct `means` at least one `has` field (the `+` in §Parsing grammar).
 
 ## Separation of judgment and execution — the Evaluate / Run duality
 
@@ -77,6 +84,8 @@ The document's namespace, used for human-readable graph labels. External case re
 ```
 Rule functions and Spec factories of the referenced package are used as `` `alias`.`Name` ``.
 
+A `<package_path>` that begins with `tangl/` names a package inside this module: `gen` imports `tangl/<pkg>` as `github.com/park-jun-woo/tangl/<pkg>` (the module ships `tangl/types`). Any other path is the Go import path as written, so an application's own packages (`app/log`, `bank/core`) are written in full.
+
 The **same** `see` declaration is read two ways, decided by where the alias is used:
 - In a **`using`** clause the alias is a **Go import path** — the referenced package's rule functions and Spec factories are called as `` `alias`.`Name` `` (the existing behavior, unchanged).
 - In a **`checking`** clause the alias names **another TANGEUL document**: `<package_path>` is resolved as a **sibling `.geul` file path relative to the declaring document's directory** (a missing `.geul` extension is appended), *not* as a Go import path. Cross-document composition is a Go **cross-package call fixed at `gen` time** (not a runtime dynamic loader): `gen` emits `` `alias`.`Checking<Case>` `` and derives that package's Go import path from where the sibling document lives (its nearest enclosing `go.mod`). See §Cases (`checking` · CASE_REF).
@@ -96,7 +105,7 @@ Constants (`means`), constructor-backed Specs (`means ... as`), structs (`means`
 
 An inline list must be exactly one valid JSON `[]string`; `[]` is valid and source order and duplicates are preserved. If the first non-space character is `[`, the notation is reserved: malformed JSON, non-string or nested elements, and trailing tokens are load errors, never a fallback plain constant. Mode-2 rendering emits canonical compact JSON.
 
-In a file Definition the loader type is a backtick **name** and the path is a double-quoted **string value**. A consumer `DefinitionLoaderRegistry` resolves the type. Every file Definition is loaded exactly once before evaluation or generation; relative paths resolve against the directory of `Document.Path`. A missing registry/type/file or a loader parse failure aborts materialization. The loader returns a portable string-list snapshot: eval fixes it for the compiled session and gen embeds the same values into generated Go. The judgment engine and generated program perform no file IO during a verdict.
+In a file Definition the loader type is a backtick **name** and the path is a double-quoted **string value**. A consumer `DefinitionLoaderRegistry` resolves the type; the `tangl gen` CLI registers one loader, `JSON list` (the file holds one JSON array of strings). Every file Definition is loaded exactly once before evaluation or generation; relative paths resolve against the directory of `Document.Path`. A missing registry/type/file or a loader parse failure aborts materialization. The loader returns a portable string-list snapshot: eval fixes it for the compiled session and gen embeds the same values into generated Go. The judgment engine and generated program perform no file IO during a verdict.
 
 ## Rules (tangl:Rules)
 
@@ -364,13 +373,13 @@ Execution is attached with **the node prevailing as the trigger** (§Judgment te
 
 - **`do` = leaf** (calls another subject's func/`provides`). **`run` = composite** (Runs a sub-case graph, whose `do`/`run` fire in turn).
 - `<node>` is a node name within the same case. Fires only when the node prevails (`Activated && verdict > 0`).
-- Certainty gate: `if at least/above/less than/at most <N>% certain` → the handler branches on `self.Verdict`. Because a handler fires only above 50% (verdict > 0), the meaningful range is `(50%, 100%]`: `at most N%` / `less than N%` with `N ≤ 50` never pass, and `at least N%` / `above N%` with `N ≤ 50` always pass. `tangl check` (`validate.Lint`) warns about both.
+- Certainty gate: `if at least/above/less than/at most <N>% certain` → the handler branches on `self.Verdict`. `N` is an integer from 0 to 100; a larger value is a parser error. Because a handler fires only above 50% (verdict > 0), the meaningful range is `(50%, 100%]`: `at most N%` / `less than N%` with `N ≤ 50` never pass, and `at least N%` / `above N%` with `N ≤ 50` always pass. `tangl check` (`validate.Lint`) warns about both.
 
 > **Implementation note (function signature)**: functions referenced by `do`/`undo` follow the `func(ctx) error` signature (Go implementation: `func(toulmin.Context) error`). They take ctx as an argument and return an error — the returned error is the signal that triggers Run abortion and compensation (undo).
 
-> **Acyclicity constraint**: Cases must always be an **acyclic DAG** (enforced by the engine's `detectCycle`/`detectRunCycle`). Case→case cascading via `run` is allowed, but **cycles are forbidden**. **Repetition does not belong in Cases** — it is expressed via Internal's tick loop.
+> **Acyclicity constraint**: Cases must always be an **acyclic DAG** (enforced by the engine's `detectCycle`/`detectRunCycle`). Case→case cascading via `run` is allowed, but **cycles are forbidden**. **Repetition does not belong in Cases** — it is expressed via Internal's tick loop. `tangl check` reports every independent cycle, in document declaration order, with its path — `run cycle detected at "can start a": "can start a" -> "can start b" -> "can start a"`; a `don't` or `supersedes` cycle is prefixed with its case (`case "c": supersedes cycle detected at "z": "z" -> "w" -> "z"`).
 
-> **Implementation note (current engine constraint)**: a node has one RunOn handler and one RunGraph. If a `<node>` has multiple `do`s, they compose into **sequential execution in document order** within a single handler. If a `<node>` has multiple `run`s, a composite subgraph is needed (engine extension or wrapper). If fan-out is needed, split the trigger node.
+> **Implementation note (current engine constraint)**: a node has one RunOn handler and one RunGraph. If a `<node>` has multiple `do`s, they compose into **sequential execution in document order** within a single handler. If a `<node>` has multiple `run`s, a composite subgraph is needed (engine extension or wrapper), so `tangl check` rejects a second `run` on the same node ("a node can run at most one case"). If fan-out is needed, split the trigger node.
 
 ### The once modifier — tick idempotency
 
@@ -509,12 +518,12 @@ Work that self-triggers without an external request. **Repetition and infinity l
 | Syntax | Meaning |
 |---|---|
 | `on <event>` | Runs once upon receiving the event |
-| `every <interval>` | Repeats Run at the interval (`30s`, `1hour`, `7:00`) |
+| `every <interval>` | Repeats Run at the interval (`30s`, `1hour`, `7:00` — see the note below) |
 | `` every <interval> until `<case>` `` | Runs every tick until the termination condition is satisfied. **ctx is shared across ticks** — the lifetime of the `once` guard is exactly this loop. The termination condition uses the same case composition rule as §Node registration — terminates if one or more of `<case>`'s warrants prevail (verdict > 0) |
 
 Event sources: referenced packages (`` `sensor`.`buttonPress` ``), completion of other work (`` `access`.complete ``), the system (`start`).
 
-> **Implementation note (`every`'s time-of-day notation)**: a clock-of-day schedule such as `7:00` is valid at the language level, but the current reference implementation (codegen) supports **only duration intervals** (extended formats such as `30s`, `1hour` parsed via `time.ParseDuration`). A time-of-day schedule parses syntactically but is treated as unsupported at code-generation time — a cron-style scheduler requires a separate implementation extension.
+> **Implementation note (`every`'s time-of-day notation)**: a clock-of-day schedule such as `7:00` is valid at the language level, but the current reference implementation (codegen) supports **only positive duration intervals** — `time.ParseDuration` syntax (`30s`, `1h30m`) extended with `hour`/`minute`/`second` units (`1hour`, `5minutes`). A time-of-day schedule parses, `tangl check` warns about it (Lint), and `tangl gen` rejects it with an error (it is not silently turned into a 24h interval) — a cron-style scheduler requires a separate implementation extension. An interval that is neither a duration nor a time of day, or a duration of zero or less, is a `tangl check` error.
 
 **Infinite state machine**: every tick is one Run pass of a finite, acyclic case (bounded latency, auditable via Trace). Infinity lives in the `every`/`on`/`until` loop, state lives in ctx, and judgment lives in a finite DAG — this separation simultaneously preserves real-time behavior, safety certifiability, and auditability.
 
@@ -548,7 +557,7 @@ is slow, the next tick picks it up — the arm motions are protected from tick r
 ## tangl:See
 - see `arm` from `robot/arm`
 - see `sensor` from `robot/sensor`
-- see `log` from `tangl/log`
+- see `log` from `app/log`
 
 ## tangl:Definitions
 - `serve temperature` means 65°C as `sensor`.`Temperature`
@@ -605,7 +614,7 @@ Read by an auditor: "Once the order is received — place a cup **once**, then m
 
 ## tangl:See
 - see `policy` from `bank/policy`
-- see `log` from `tangl/log`
+- see `log` from `app/log`
 
 ## tangl:Definitions
 - `blocklist` means ["203.0.113.7", "198.51.100.9"]
@@ -657,7 +666,7 @@ No matter at which point failure occurs, the total across accounts is preserved,
 
 ## tangl:See
 - see `bank` from `bank/core`
-- see `log` from `tangl/log`
+- see `log` from `app/log`
 
 ## tangl:Rules
 - `balance sufficient` uses `bank`.`hasBalance`
@@ -763,7 +772,7 @@ exec_decl  = do_edge | run_edge | undo_edge
 do_edge    = "do" FUNC_REF ["once"] "when" NAME [certainty_clause]
 undo_edge  = "undo" FUNC_REF "when" NAME                   # compensation edge
 run_edge   = "run" NAME "when" NAME                        # run <case> when <node>
-certainty_clause = "if" THRESHOLD_OP INT "%" "certain"
+certainty_clause = "if" THRESHOLD_OP INT "%" "certain"     # INT in 0..100
 with_clause = "with" with_arg [("and") with_arg]*
 grounded_clause = "grounded" "on" with_arg [("and") with_arg]*
 qual_clause = "qualified" WEIGHT
@@ -796,7 +805,7 @@ CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local ca
 | TANGEUL | Go |
 |---|---|
 | `` this document is `x` `` | `package x` |
-| `` see `p` from `path` `` | `import p "path"` |
+| `` see `p` from `path` `` | `import p "path"` (`tangl/<pkg>` → `import p "github.com/park-jun-woo/tangl/<pkg>"`) |
 | `` `x` means ["a", "b"] `` | `toulmin.NewStringListSpec("x", []string{"a", "b"})` |
 | `` `x` reads `loader` from "./x.json" `` | loader snapshot at compile/generate time, then the same `NewStringListSpec` |
 | `` in case of `x` `` | `x := toulmin.NewGraph("subject.x")` |
@@ -817,6 +826,7 @@ CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local ca
 | `` supersede in order: `A` > `B` > `C` `` | `A.Supersedes(B)`, `A.Supersedes(C)`, `B.Supersedes(C)` |
 | `` , level fail `` / `` , level review `` | `.Level(toulmin.Fail)` / `.Level(toulmin.Review)` |
 | `` do `fn` when `n` `` | `n.RunOn(func(self, t){ ...fn... })` |
+| `` `p`.`fn` `` (a host function reached through a See alias, in `uses`/`do`/`undo`/`holds`/`result of`) | `p.Fn` — the first letter is upper-cased so the Go symbol is exported (`` `bank`.`withdraw` `` → `bank.Withdraw`); a bare same-package name, a name that already starts upper-case, or one that starts with Hangul is kept as written |
 | `` do `fn` when `n` if at least 75% certain `` | `n.RunOn(func(self,t){ if self.Verdict >= 0.5 { fn } })` |
 | **`` do `fn` once when `n` ``** | **codegen ctx-guard handler — `n.RunOn(func(self,t){ if _,ok := t.Ctx().Get("once:subj.case.n#0"); !ok { if err := fn(); err != nil { return err }; t.Ctx().Set("once:subj.case.n#0", true) } })`** |
 | **`` undo `fn` when `n` ``** | **`n`'s do handler pushes a compensation closure (`fn`) onto the ctx compensation stack after success; the Provides `run` wrapper runs the stack in LIFO reverse when `g.Run(ctx)` errors, escalating to REVIEW on undo error** |

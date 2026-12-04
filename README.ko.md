@@ -21,6 +21,8 @@ tangl decode policy.geul                # 스트림을 다시 텍스트로 렌�
 tangl decode policy.geul --locale ko    # 같은 스트림을 한국어 감사 표면으로 렌더링 (모드 2)
 ```
 
+오류는 stderr에 한 번만 출력한다(사용법 안내는 사용법 오류일 때만). 종료 코드: 0 성공(경고만 있음), 1 검증·파싱 오류나 I/O 오류, 2 사용법 오류, 3 내부 오류. [MANUAL.md](MANUAL.md#commands) 참조.
+
 ```
 $ tangl encode parser/testdata/transfer.md -o transfer.geul
 

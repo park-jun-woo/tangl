@@ -158,26 +158,32 @@ Go 소스를 stdout에 출력했고, `Generate` 내부에서 이미 `go/format.S
 | 파일 | 위반 종류 | 검증 단계 | 실제 에러 메시지 |
 |---|---|---|---|
 | `bad-undo-without-do.md` | `undo`에 선행하는 `do`가 없음 | `validate.checkUndoRequiresDo` | `case "can refund": undo when "balance sufficient" has no preceding do on that node` |
-| `bad-run-cycle.md` | `run` 캐스케이드 순환 (A→B→A) | `validate.checkRunCycle` | `run cycle detected at "can start a"` |
+| `bad-run-cycle.md` | `run` 캐스케이드 순환 (A→B→A) | `validate.checkRunCycle` | `run cycle detected at "can start a": "can start a" -> "can start b" -> "can start a"` |
 | `bad-section-order.md` | 섹션 순서 위반 (Provides가 Cases보다 앞) | `parser.ParseSource` (Validate 이전) | `tangl:Cases appears out of order` |
 
 ```
 $ tangl check test/bad-undo-without-do.md
-Error: test/bad-undo-without-do.md:22: case "can refund": undo when "balance sufficient" has no preceding do on that node
+test/bad-undo-without-do.md:22: case "can refund": undo when "balance sufficient" has no preceding do on that node
 (exit 1)
 
 $ tangl check test/bad-run-cycle.md
-Error: test/bad-run-cycle.md:18: run cycle detected at "can start a"
+test/bad-run-cycle.md:18: run cycle detected at "can start a": "can start a" -> "can start b" -> "can start a"
 (exit 1)
 
 $ tangl check test/bad-section-order.md
-Error: test/bad-section-order.md:20: tangl:Cases appears out of order
+test/bad-section-order.md:20: tangl:Cases appears out of order
 (exit 1)
 ```
 
 세 파일 모두 정확히 기대한 에러로, 정확한 줄 번호와 함께 실패했다.
 
 ## 발견된 버그 — 같은 노드의 undo가 뒤따르는 do의 실패로 인해 무장되지 않음
+
+> **해결됨.** 지금 코드 생성기는 `gen/write_node_execs.go`(`writeNodeExecs`)가 한
+> 노드의 `do`/`undo`를 문서 순서대로 내며 각 `undo`를 그 자리에서 무장하므로,
+> 아래 `do A once` → `undo A'` → `do B`에서 `B`가 실패해도 `A'`가 보상된다.
+> 아래 본문은 발견 당시의 기록이다(함수 이름 `writeDoStatements`/`writeUndoPushes`는
+> 지금 코드에 없다).
 
 **증상**: 한 노드에 `do A once` → `undo A'` → `do B` 순서로 선언되면(문법상
 완전히 유효 — `order-saga.md`의 `can book shipment`가 정확히 이 모양이다),
@@ -262,16 +268,16 @@ EN 인코더(plans/tangl-en) 완성 후, 위 8개 예제를 `encode → check`(�
 ```
 $ tangl encode test/bad-undo-without-do.md -o /tmp/x.geul
 $ tangl check /tmp/x.geul
-Error: /tmp/x.geul:0: case "can refund": undo when "balance sufficient" has no preceding do on that node
+/tmp/x.geul:0: case "can refund": undo when "balance sufficient" has no preceding do on that node
 (exit 1)
 
 $ tangl encode test/bad-run-cycle.md -o /tmp/x.geul
 $ tangl check /tmp/x.geul
-Error: /tmp/x.geul:0: run cycle detected at "can start a"
+/tmp/x.geul:0: run cycle detected at "can start a": "can start a" -> "can start b" -> "can start a"
 (exit 1)
 
 $ tangl encode test/bad-section-order.md -o /tmp/x.geul
-Error: test/bad-section-order.md:20: tangl:Cases appears out of order
+test/bad-section-order.md:20: tangl:Cases appears out of order
 (exit 1 — encode 단계에서 거부, check까지 도달하지 못함)
 ```
 
