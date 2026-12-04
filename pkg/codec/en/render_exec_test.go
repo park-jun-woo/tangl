@@ -9,7 +9,7 @@ import (
 )
 
 // TestRenderExec checks the do (plain, once, once+certainty, with/into), undo,
-// and run forms, and that a named (KO-authored) output, an unrenderable
+// and run forms, and that an unnamed output, an unrenderable output key or
 // argument, and arguments on an undo edge are errors.
 func TestRenderExec(t *testing.T) {
 	fn := &ast.Ref{Alias: "arm", Name: "placeCup"}
@@ -23,12 +23,12 @@ func TestRenderExec(t *testing.T) {
 			"do `arm`.`placeCup` once when `n` if at least 75% certain"},
 		{ast.Exec{Kind: ast.DoExec, Func: &ast.Ref{Alias: "math", Name: "Sum"}, Node: "X", Once: true,
 			Args:   []ast.DoArg{{Name: "list", Kind: ast.CtxArg, Value: "list"}, {Name: "key", Kind: ast.StringArg, Value: "money"}, {Name: "n", Kind: ast.NumberArg, Value: "3"}},
-			Output: &ast.DoOutput{Key: "total"}},
-			"do `math`.`Sum` once with {list: ctx[\"list\"], key: \"money\", n: 3} into ctx[\"total\"] when `X`"},
+			Output: &ast.DoOutput{Key: "total", Name: "total"}},
+			"do `math`.`Sum` once with {list: ctx[\"list\"], key: \"money\", n: 3} into ctx[\"total\"] as total when `X`"},
 		{ast.Exec{Kind: ast.DoExec, Func: fn, Node: "n", Args: []ast.DoArg{{Name: "a", Kind: ast.CtxArg, Value: "a"}}, Certainty: &ast.Certainty{Op: "above", Percent: 60}},
 			"do `arm`.`placeCup` with {a: ctx[\"a\"]} when `n` if above 60% certain"},
-		{ast.Exec{Kind: ast.DoExec, Func: fn, Node: "n", Output: &ast.DoOutput{Key: "now"}},
-			"do `arm`.`placeCup` into ctx[\"now\"] when `n`"},
+		{ast.Exec{Kind: ast.DoExec, Func: fn, Node: "n", Output: &ast.DoOutput{Key: "now", Name: "지금"}},
+			"do `arm`.`placeCup` into ctx[\"now\"] as 지금 when `n`"},
 		{ast.Exec{Kind: ast.UndoExec, Func: &ast.Ref{Alias: "bank", Name: "refund"}, Node: "ok"},
 			"undo `bank`.`refund` when `ok`"},
 		{ast.Exec{Kind: ast.RunExec, Case: "can deposit", Node: "ok"},
@@ -49,8 +49,8 @@ func TestRenderExec(t *testing.T) {
 		t.Error("renderExec accepted an unknown ExecKind")
 	}
 	for _, e := range []ast.Exec{
-		{Kind: ast.DoExec, Func: fn, Node: "n", Output: &ast.DoOutput{Key: "total", Name: "total"}},
-		{Kind: ast.DoExec, Func: fn, Node: "n", Output: &ast.DoOutput{Key: "a\"b"}},
+		{Kind: ast.DoExec, Func: fn, Node: "n", Output: &ast.DoOutput{Key: "total"}},
+		{Kind: ast.DoExec, Func: fn, Node: "n", Output: &ast.DoOutput{Key: "a\"b", Name: "n"}},
 		{Kind: ast.DoExec, Func: fn, Node: "n", Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "x"}}},
 		{Kind: ast.UndoExec, Func: fn, Node: "n", Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "1"}}},
 	} {

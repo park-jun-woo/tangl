@@ -1,21 +1,30 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what parseDoInto — parse a do edge's optional output clause 'into ctx["key"]'
+//ff:what parseDoInto — parse a do edge's optional output clause 'into ctx["key"] as name'
 package parser
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // parseDoInto parses the optional output clause of a do edge: the keyword
-// "into" followed by a ctx reference ctx["key"] (parseCtxRef). Without "into"
-// it returns nil and rest unchanged. The EN form names no function output, so
-// the resulting DoOutput has an empty Name.
+// "into", a ctx reference ctx["key"] (parseCtxRef), the keyword "as", and the
+// function output name (takeNameWord) — the output name is written to the key.
+// Without "into" it returns nil and rest unchanged; "into" without the ctx
+// reference or without "as <name>" is an error.
 func parseDoInto(rest string, line int, path string) (*ast.DoOutput, string, error) {
 	r, ok := takeKeyword(rest, "into")
 	if !ok {
 		return nil, rest, nil
 	}
-	key, r2, err := parseCtxRef(r, line, path)
+	key, r, err := parseCtxRef(r, line, path)
 	if err != nil {
 		return nil, "", err
 	}
-	return &ast.DoOutput{Key: key}, r2, nil
+	r, ok = takeKeyword(r, "as")
+	if !ok {
+		return nil, "", errAt(path, line, "expected 'as <output name>' after into ctx[%q]", key)
+	}
+	name, r, ok := takeNameWord(r)
+	if !ok {
+		return nil, "", errAt(path, line, "expected output name after 'as', got %q", r)
+	}
+	return &ast.DoOutput{Key: key, Name: name}, r, nil
 }

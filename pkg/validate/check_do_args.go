@@ -6,7 +6,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // checkDoArgs runs the syntax-level checks of every execution edge's arguments
 // and output (doArgErrs): arguments are named, so a name may appear once; only a
-// do edge carries arguments or an output; argument names must not be empty.
+// do edge carries arguments or an output; names must not be empty.
 func checkDoArgs(doc *ast.Document) []error {
 	var errs []error
 	for _, c := range doc.Cases {

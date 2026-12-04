@@ -14,8 +14,7 @@ import (
 // (renderDoArgsKo) followed by 로, the function ref, then 한다 — or, with an
 // output, 해서 맥락["k"] 에 <name> 을/를 쓴다 (을/를 by the name's 받침, josaFor).
 // Particles are spaced (the canonical spacing of §조사 정책). An output without
-// a Name (written by the EN surface, which names none) cannot round-trip and is
-// an error. It inverts parseDoExecKo.
+// a name has no surface form and is an error. It inverts parseDoExecKo.
 func renderDoStmtKo(e ast.Exec) (string, error) {
 	cond, err := doCondKo(e)
 	if err != nil {
@@ -37,7 +36,7 @@ func renderDoStmtKo(e ast.Exec) (string, error) {
 		return strings.Join(append(parts, "한다"), " "), nil
 	}
 	if e.Output.Name == "" {
-		return "", fmt.Errorf("ko: do output %q has no name, but the KO form requires one (an EN-authored output cannot round-trip to KO)", e.Output.Key)
+		return "", fmt.Errorf("ko: do output %q has no name, which the KO form requires", e.Output.Key)
 	}
 	if strings.Contains(e.Output.Key, "\"") {
 		return "", fmt.Errorf("ko: do output key %q contains a double quote, which has no surface form", e.Output.Key)

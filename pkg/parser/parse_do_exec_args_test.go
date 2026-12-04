@@ -12,7 +12,8 @@ import (
 // TestParseDoExecArgs checks the EN do edge's with/into clauses after the
 // optional once, with and without a certainty clause, and rejects a leading
 // once, once after with/into, into before with, the retired from clause, the KO
-// spelling 맥락[...], and a quoted output key without ctx[...].
+// spelling 맥락[...], a quoted output key without ctx[...], and an output
+// without "as <name>".
 func TestParseDoExecArgs(t *testing.T) {
 	sum := &ast.Ref{Alias: "math", Name: "Sum"}
 	args := []ast.DoArg{{Name: "list", Kind: ast.CtxArg, Value: "list"}, {Name: "key", Kind: ast.StringArg, Value: "money"}}
@@ -20,11 +21,11 @@ func TestParseDoExecArgs(t *testing.T) {
 		in   string
 		want ast.Exec
 	}{
-		{"`math`.`Sum` with {list: ctx[\"list\"], key: \"money\"} into ctx[\"total\"] when `X`",
-			ast.Exec{Func: sum, Args: args, Output: &ast.DoOutput{Key: "total"}}},
+		{"`math`.`Sum` with {list: ctx[\"list\"], key: \"money\"} into ctx[\"total\"] as total when `X`",
+			ast.Exec{Func: sum, Args: args, Output: &ast.DoOutput{Key: "total", Name: "total"}}},
 		{"`math`.`Sum` once with {list:ctx[\"list\"],key:\"money\"} when `X` if at least 75% certain",
 			ast.Exec{Func: sum, Once: true, Args: args, Certainty: &ast.Certainty{Op: "at least", Percent: 75}}},
-		{"`math`.`Sum` into ctx[\"now\"] when `X`", ast.Exec{Func: sum, Output: &ast.DoOutput{Key: "now"}}},
+		{"`math`.`Sum` into ctx[\"now\"] as now when `X`", ast.Exec{Func: sum, Output: &ast.DoOutput{Key: "now", Name: "now"}}},
 	}
 	for _, c := range ok {
 		got, matched, err := parseDoExec(c.in, 3, "t.md")
@@ -44,7 +45,8 @@ func TestParseDoExecArgs(t *testing.T) {
 		"`F` from \"a\" when `X`",
 		"`F` with {a: 맥락[\"a\"]} when `X`",
 		"`F` into \"k\" when `X`",
-		"`F` into ctx[\"a\"][\"b\"] when `X`",
+		"`F` into ctx[\"a\"][\"b\"] as a when `X`",
+		"`F` into ctx[\"k\"] when `X`",
 		"`F` with {a: 1} into when `X`",
 	} {
 		if _, matched, err := parseDoExec(in, 1, "t.md"); !matched || err == nil {

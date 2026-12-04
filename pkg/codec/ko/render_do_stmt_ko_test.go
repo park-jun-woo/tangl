@@ -13,8 +13,8 @@ import (
 // TestRenderDoStmtKo checks the canonical spacing of the do statement — 한 번만
 // right after the condition, '{name: value, …} 로', 해서 맥락["k"] 에 name 을/를 쓴다
 // with 을/를 chosen by the name's 받침 — that each rendering parses back to the
-// same edge, and that an unrenderable output key or argument, and an unnamed (EN-authored)
-// output, are errors.
+// same edge, and that an unrenderable output key or argument, and an unnamed output, are
+// errors.
 func TestRenderDoStmtKo(t *testing.T) {
 	f := &ast.Ref{Alias: "math", Name: "Sum"}
 	args := []ast.DoArg{{Name: "list", Kind: ast.CtxArg, Value: "list"}, {Name: "key", Kind: ast.StringArg, Value: "money"}, {Name: "n", Kind: ast.NumberArg, Value: "3"}}
