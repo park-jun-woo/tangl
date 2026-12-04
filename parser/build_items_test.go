@@ -1,23 +1,16 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestBuildItems — tests buildItems for empty input, non-list lines, nested children, ordered items, struck items, and mismatched-indent skip
+//ff:what TestBuildItems — tests buildItems for empty input, nested children, ordered items, struck items, and mismatched-indent error
 package parser
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestBuildItems(t *testing.T) {
 	t.Run("Empty", func(t *testing.T) {
-		if items := buildItems(nil); items != nil {
+		if items, _ := buildItems(nil, "f.md"); items != nil {
 			t.Fatalf("expected nil for empty entries, got %+v", items)
-		}
-	})
-
-	t.Run("NonListLineIgnored", func(t *testing.T) {
-		entries := []lineEntry{
-			{Indent: 0, Text: "not a list item", Line: 1},
-		}
-		items := buildItems(entries)
-		if len(items) != 0 {
-			t.Fatalf("expected no items for a non-list line, got %+v", items)
 		}
 	})
 
@@ -27,7 +20,7 @@ func TestBuildItems(t *testing.T) {
 			{Indent: 2, Text: "- child", Line: 2},
 			{Indent: 0, Text: "- sibling", Line: 3},
 		}
-		items := buildItems(entries)
+		items, _ := buildItems(entries, "f.md")
 		if len(items) != 2 {
 			t.Fatalf("expected 2 top-level items, got %+v", items)
 		}
@@ -46,7 +39,7 @@ func TestBuildItems(t *testing.T) {
 		entries := []lineEntry{
 			{Indent: 0, Text: "1. first", Line: 1},
 		}
-		items := buildItems(entries)
+		items, _ := buildItems(entries, "f.md")
 		if len(items) != 1 {
 			t.Fatalf("expected 1 item, got %+v", items)
 		}
@@ -59,7 +52,7 @@ func TestBuildItems(t *testing.T) {
 		entries := []lineEntry{
 			{Indent: 0, Text: "- ~~ignored~~", Line: 1},
 		}
-		items := buildItems(entries)
+		items, _ := buildItems(entries, "f.md")
 		if len(items) != 1 {
 			t.Fatalf("expected 1 item, got %+v", items)
 		}
@@ -68,17 +61,19 @@ func TestBuildItems(t *testing.T) {
 		}
 	})
 
-	t.Run("MismatchedIndentSkipped", func(t *testing.T) {
+	t.Run("MismatchedIndentReported", func(t *testing.T) {
 		entries := []lineEntry{
 			{Indent: 2, Text: "- a", Line: 1},
 			{Indent: 0, Text: "- b", Line: 2},
+			{Indent: 4, Text: "- b child", Line: 3},
+			{Indent: 2, Text: "- c", Line: 4},
 		}
-		items := buildItems(entries)
-		if len(items) != 1 {
-			t.Fatalf("expected only 1 item (mismatched-indent entry skipped), got %+v", items)
+		items, errs := buildItems(entries, "f.md")
+		if len(items) != 2 || items[0].Text != "a" || items[1].Text != "c" {
+			t.Fatalf("expected items a and c, got %+v", items)
 		}
-		if items[0].Text != "a" {
-			t.Fatalf("expected surviving item text 'a', got %q", items[0].Text)
+		if len(errs) != 1 || !strings.HasPrefix(errs[0].Error(), "f.md:2: list item indented 0") {
+			t.Fatalf("expected one error at line 2, got %v", errs)
 		}
 	})
 }

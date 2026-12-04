@@ -29,5 +29,8 @@ func parseFieldItem(it item, path string) (ast.Field, error) {
 	if strings.TrimSpace(rest) != "" {
 		return ast.Field{}, errAt(path, it.Line, "unexpected trailing text: %q", rest)
 	}
+	if err := rejectChildren(it, path); err != nil {
+		return ast.Field{}, err
+	}
 	return ast.Field{Name: name, Type: typ, Line: it.Line}, nil
 }

@@ -30,6 +30,9 @@ func parseCondTerm(it item, path string) (ast.Expr, error) {
 		}
 		return ast.Not{Term: inner}, nil
 	}
+	if err := rejectChildren(it, path); err != nil {
+		return nil, err
+	}
 	if expr, ok, err := tryParseCallTerm(text, it.Line, path); ok || err != nil {
 		return expr, err
 	}

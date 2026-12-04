@@ -19,6 +19,9 @@ func withCompareRhs(cmp ast.Compare, rhs string, line int, path string) (ast.Com
 		return ast.Compare{}, err
 	}
 	if !ok {
+		if reason := literalHazard(rhs); reason != "" {
+			return ast.Compare{}, errAt(path, line, "comparison literal %q %s", strings.TrimSpace(rhs), reason)
+		}
 		cmp.Value = normalizeLiteralValue(cmp.Op, strings.TrimSpace(rhs))
 		return cmp, nil
 	}

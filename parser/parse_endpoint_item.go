@@ -24,6 +24,9 @@ func parseEndpointItem(it item, path string) (ast.Endpoint, error) {
 	}
 	ep := ast.Endpoint{Name: name, Line: it.Line}
 	for _, child := range it.Children {
+		if err := rejectChildren(child, path); err != nil {
+			return ast.Endpoint{}, err
+		}
 		if req, ok, err := parseRequireItem(child, path); err != nil {
 			return ast.Endpoint{}, err
 		} else if ok {

@@ -1,15 +1,18 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestEntriesFromLines — tests entriesFromLines for blank-line-skip and non-blank-line-append branches
+//ff:what TestEntriesFromLines — tests entriesFromLines for blank-line skip, item append, indent tracking, and unreadable-line errors
 package parser
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestEntriesFromLines(t *testing.T) {
 	t.Run("SkipsBlankLines", func(t *testing.T) {
 		lines := []string{"- a", "   ", "- b"}
-		entries := entriesFromLines(lines, 10)
-		if len(entries) != 2 {
-			t.Fatalf("expected 2 entries (blank line skipped), got %+v", entries)
+		entries, errs := entriesFromLines(lines, 10, "f.md")
+		if len(entries) != 2 || len(errs) != 0 {
+			t.Fatalf("expected 2 entries and no errors, got %+v %v", entries, errs)
 		}
 		if entries[0].Text != "- a" || entries[0].Line != 10 {
 			t.Fatalf("expected first entry {- a, line 10}, got %+v", entries[0])
@@ -20,24 +23,27 @@ func TestEntriesFromLines(t *testing.T) {
 	})
 
 	t.Run("AllBlank", func(t *testing.T) {
-		lines := []string{"", "   ", "\t"}
-		entries := entriesFromLines(lines, 1)
-		if len(entries) != 0 {
-			t.Fatalf("expected no entries for all-blank lines, got %+v", entries)
+		entries, errs := entriesFromLines([]string{"", "   ", "\t"}, 1, "f.md")
+		if len(entries) != 0 || len(errs) != 0 {
+			t.Fatalf("expected nothing for all-blank lines, got %+v %v", entries, errs)
 		}
 	})
 
 	t.Run("IndentTracked", func(t *testing.T) {
-		lines := []string{"  - indented"}
-		entries := entriesFromLines(lines, 5)
-		if len(entries) != 1 {
-			t.Fatalf("expected 1 entry, got %+v", entries)
+		entries, _ := entriesFromLines([]string{"  - indented"}, 5, "f.md")
+		if len(entries) != 1 || entries[0].Indent != 2 || entries[0].Text != "- indented" {
+			t.Fatalf("expected one entry {2, - indented}, got %+v", entries)
 		}
-		if entries[0].Indent != 2 {
-			t.Fatalf("expected indent 2, got %d", entries[0].Indent)
+	})
+
+	t.Run("UnreadableLinesReported", func(t *testing.T) {
+		lines := []string{"- a", "plain text", "* star"}
+		entries, errs := entriesFromLines(lines, 3, "f.md")
+		if len(entries) != 1 || len(errs) != 2 {
+			t.Fatalf("expected 1 entry and 2 errors, got %+v %v", entries, errs)
 		}
-		if entries[0].Text != "- indented" {
-			t.Fatalf("expected trimmed text '- indented', got %q", entries[0].Text)
+		if !strings.HasPrefix(errs[0].Error(), "f.md:4: unreadable line") || !strings.HasPrefix(errs[1].Error(), "f.md:5: unreadable line") {
+			t.Fatalf("unexpected errors: %v", errs)
 		}
 	})
 }

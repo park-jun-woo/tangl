@@ -6,7 +6,7 @@ import "testing"
 
 func TestSplitSections(t *testing.T) {
 	t.Run("NoSections", func(t *testing.T) {
-		secs := splitSections([]string{"just text", "more text"})
+		secs, _ := splitSections([]string{"just text", "more text"}, "f.md")
 		if len(secs) != 0 {
 			t.Fatalf("expected no sections, got %+v", secs)
 		}
@@ -14,7 +14,7 @@ func TestSplitSections(t *testing.T) {
 
 	t.Run("SkipsLeadingNonHeadingLines", func(t *testing.T) {
 		lines := []string{"preamble", "## tangl:Subject", "- this document is `t`"}
-		secs := splitSections(lines)
+		secs, _ := splitSections(lines, "f.md")
 		if len(secs) != 1 {
 			t.Fatalf("expected 1 section, got %+v", secs)
 		}
@@ -39,7 +39,7 @@ func TestSplitSections(t *testing.T) {
 			"## tangl:Cases",
 			"- in case of `x`",
 		}
-		secs := splitSections(lines)
+		secs, _ := splitSections(lines, "f.md")
 		if len(secs) != 2 {
 			t.Fatalf("expected 2 sections, got %+v", secs)
 		}

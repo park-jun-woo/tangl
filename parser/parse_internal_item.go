@@ -19,6 +19,9 @@ func parseInternalItem(it item, path string) (ast.Internal, error) {
 		if !ok {
 			return ast.Internal{}, errAt(path, child.Line, "unrecognized internal statement: %q", child.Text)
 		}
+		if err := rejectChildren(child, path); err != nil {
+			return ast.Internal{}, err
+		}
 		if kind == "run" {
 			in.Runs = append(in.Runs, caseName)
 		} else {

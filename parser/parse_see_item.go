@@ -29,5 +29,8 @@ func parseSeeItem(it item, path string) (ast.See, error) {
 	if strings.TrimSpace(rest) != "" {
 		return ast.See{}, errAt(path, it.Line, "unexpected trailing text: %q", rest)
 	}
+	if err := rejectChildren(it, path); err != nil {
+		return ast.See{}, err
+	}
 	return ast.See{Alias: alias, Package: pkg, Line: it.Line}, nil
 }

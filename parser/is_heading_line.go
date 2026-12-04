@@ -1,10 +1,9 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what isHeadingLine — report whether a line is a markdown heading
+//ff:what isHeadingLine — report whether a line is a markdown ATX heading
 package parser
 
-import "strings"
-
-// isHeadingLine reports whether line is a markdown heading of any level.
+// isHeadingLine reports whether line is a markdown ATX heading of any level
+// (see headingLevel). Text that merely starts with '#' is not a heading.
 func isHeadingLine(line string) bool {
-	return strings.HasPrefix(strings.TrimSpace(line), "#")
+	return headingLevel(line) > 0
 }

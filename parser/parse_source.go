@@ -9,7 +9,10 @@ import "github.com/park-jun-woo/tangl/ast"
 // stops and returns the first error encountered (no error collection).
 func ParseSource(src, path string) (*ast.Document, error) {
 	lines := splitLines(src)
-	secs := splitSections(lines)
+	secs, err := splitSections(lines, path)
+	if err != nil {
+		return nil, err
+	}
 	doc := &ast.Document{Path: path}
 	maxOrder := -1
 	for _, sec := range secs {

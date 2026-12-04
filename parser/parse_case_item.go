@@ -28,6 +28,9 @@ func parseCaseItem(it item, path string) (ast.Case, error) {
 		if err := applyCaseChild(&c, child, path); err != nil {
 			return ast.Case{}, err
 		}
+		if err := rejectChildren(child, path); err != nil {
+			return ast.Case{}, err
+		}
 	}
 	return c, nil
 }

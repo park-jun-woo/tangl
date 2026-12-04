@@ -1,36 +1,35 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1 pattern=recursive
-//ff:what buildItems — recursively build a nested item tree from line entries
+//ff:what buildItems — recursively build a nested item tree from list-item entries, reporting misindented siblings
 package parser
 
-// buildItems consumes entries at their minimal (first) indent level as
-// siblings, recursively parsing each item's deeper-indented follower lines
-// as its Children. Non-list lines are ignored (spec: prose is not code).
-func buildItems(entries []lineEntry) []item {
+// buildItems consumes entries at their first item's indent level as siblings,
+// recursively parsing each item's deeper-indented follower lines as Children.
+// An entry indented less than its first sibling (but still inside the parent)
+// belongs to no list level; it and its deeper followers are reported, never
+// silently dropped.
+func buildItems(entries []lineEntry, path string) ([]item, []error) {
 	if len(entries) == 0 {
-		return nil
+		return nil, nil
 	}
 	baseIndent := entries[0].Indent
 	var items []item
+	var errs []error
 	i := 0
 	for i < len(entries) {
 		e := entries[i]
-		if e.Indent != baseIndent {
-			i++
-			continue
-		}
-		content, ordered, number, ok := parseItemLine(e.Text)
 		i++
-		if !ok {
+		if e.Indent != baseIndent {
+			errs = append(errs, errAt(path, e.Line, "list item indented %d, but its first sibling is indented %d: %q", e.Indent, baseIndent, e.Text))
+			i = skipDeeper(entries, i, baseIndent)
 			continue
 		}
-		text, struck := stripStrike(content)
-		it := item{Text: text, Ordered: ordered, Number: number, Line: e.Line, Struck: struck}
+		it := newItem(e)
 		childStart := i
-		for i < len(entries) && entries[i].Indent > baseIndent {
-			i++
-		}
-		it.Children = buildItems(entries[childStart:i])
+		i = skipDeeper(entries, i, baseIndent)
+		children, childErrs := buildItems(entries[childStart:i], path)
+		it.Children = children
+		errs = append(errs, childErrs...)
 		items = append(items, it)
 	}
-	return items
+	return items, errs
 }

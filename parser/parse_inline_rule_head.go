@@ -16,6 +16,9 @@ func parseInlineRuleHead(rest string, it item, path string) (ast.Expr, error) {
 	if _, _, ok := takeQuantifier(rest); ok {
 		return parseExistsTerm(rest, it, path)
 	}
+	if err := rejectChildren(it, path); err != nil {
+		return nil, err
+	}
 	if expr, consumed, err := tryParseCallTerm(rest, it.Line, path); consumed || err != nil {
 		return expr, err
 	}

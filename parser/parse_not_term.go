@@ -15,5 +15,8 @@ func parseNotTerm(rest string, it item, path string) (ast.Expr, error) {
 	if strings.TrimSpace(rest) == "" {
 		return parseCondList(it.Children, path)
 	}
+	if err := rejectChildren(it, path); err != nil {
+		return nil, err
+	}
 	return parseCompare(rest, it.Line, path)
 }

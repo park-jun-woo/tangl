@@ -1,0 +1,61 @@
+//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:what TestParseUnreadableLines — B3: unreadable lines, misindented items, malformed headers, '#' text, nested items under leaf statements, and hazardous literals are errors at their line
+package parser
+
+import "testing"
+
+// TestParseUnreadableLines covers B3 (I1: unreadable input inside a tangl
+// section is an error, never silently dropped). Lines 1-3 are the Subject
+// section; most rows put the offending line at line 7, after a Cases section
+// whose case `c` registers node `a` at line 6.
+func TestParseUnreadableLines(t *testing.T) {
+	const subj = "## tangl:Subject\n- this document is `t`\n\n"
+	const cases = subj + "## tangl:Cases\n- in case of `c`\n  - `a` is a general rule\n"
+	const rules = subj + "## tangl:Rules\n"
+	tail := "\n## tangl:Cases\n- in case of `c`\n  - `a` is a general rule\n"
+	for _, tc := range []parseErrorCase{
+		{"l03 star marker", cases + "  * do `f` when `a`\n", 7, "unsupported list marker"},
+		{"l04 plus marker", cases + "  + do `f` when `a`\n", 7, "unsupported list marker"},
+		{"l05 no space after dash", cases + "  -do `f` when `a`\n", 7, "unsupported list marker"},
+		{"dash backtick", cases + "  -`d` is an except rule\n", 7, "unsupported list marker"},
+		{"dash dont", cases + "  -don't `a` when `d`\n", 7, "unsupported list marker"},
+		{"l06 paren marker", cases + "  1) do `f` when `a`\n", 7, "unsupported list marker"},
+		{"l07 plain line", cases + "  do `f` when `a`\n", 7, "not a list item"},
+		{"l09 dash tab", cases + "  -\tdo `f` when `a`\n", 7, "unsupported list marker"},
+		{"prose paragraph", cases + "\nSome prose.\n", 8, "not a list item"},
+		{"thematic break", cases + "\n---\n", 8, "unsupported list marker"},
+		{"i04 shallower sibling", cases + " - do `f` when `a`\n", 7, "list item indented 1, but its first sibling is indented 2"},
+		{"i12 dedent top", subj + "## tangl:Cases\n  - in case of `c`\n    - `a` is a general rule\n- in case of `d`\n", 7, "list item indented 0, but its first sibling is indented 2"},
+		{"i13 nested cond shallower", rules + "- `r` when\n    - `x` is empty\n  - and `y` is empty\n" + tail, 7, "list item indented 2, but its first sibling is indented 4"},
+		{"h03 no space", cases + "\n##tangl:Provides\n", 8, "malformed tangl section header"},
+		{"h04 level 3", cases + "\n### tangl:Provides\n", 8, "malformed tangl section header"},
+		{"h05 level 1", cases + "\n# tangl:Provides\n", 8, "malformed tangl section header"},
+		{"h06 capital T", cases + "\n## Tangl:Provides\n", 8, "malformed tangl section header"},
+		{"h07 two spaces", cases + "\n##  tangl:Provides\n", 8, "malformed tangl section header"},
+		{"empty section name", cases + "\n## tangl:\n", 8, "malformed tangl section header"},
+		{"h09 hash text", cases + "#2 note\n  - do `f` when `a`\n", 7, "not a heading"},
+		{"seven hashes", cases + "####### x\n", 7, "not a heading"},
+		{"i06 one-line rule child", rules + "- `r` when `x` is empty\n  - and `y` is empty\n" + tail, 6, "takes no nested items"},
+		{"i06b host rule child", rules + "- `r` uses `f`\n  - and `y` is empty\n" + tail, 6, "takes no nested items"},
+		{"leaf condition child", rules + "- `r` when\n  - `x` is empty\n    - `y` is empty\n" + tail, 7, "takes no nested items"},
+		{"inline not child", rules + "- `r` when\n  - not `x` is empty\n    - `y` is empty\n" + tail, 7, "takes no nested items"},
+		{"one-line exists child", rules + "- `r` when any of `xs` as `x` satisfies `x` is empty\n  - `y` is empty\n" + tail, 6, "takes no nested items"},
+		{"i07 const child", subj + "## tangl:Definitions\n- `x` means 1\n  - has `y` as Integer\n" + tail, 6, "takes no nested items"},
+		{"field child", subj + "## tangl:Definitions\n- `x` means\n  - has `y` as Integer\n    - has `z` as Integer\n" + tail, 7, "takes no nested items"},
+		{"i09 see child", subj + "## tangl:See\n- see `x` from `y`\n  - garbage item\n" + tail, 6, "takes no nested items"},
+		{"c21 node child", cases + "    - `x` is a general rule\n", 7, "takes no nested items"},
+		{"c26 exec child", cases + "  - do `f` when `a`\n    - undo `g` when `a`\n", 8, "takes no nested items"},
+		{"required child", cases + "  - `n` is required\n    - `m` is required\n", 8, "takes no nested items"},
+		{"i14 provides run child", cases + "\n## tangl:Provides\n- provides `p`\n  - run `c`\n    - check `c`\n", 11, "takes no nested items"},
+		{"provides required child", cases + "\n## tangl:Provides\n- provides `p`\n  - `n` is required\n    - run `c`\n", 11, "takes no nested items"},
+		{"internal run child", cases + "\n## tangl:Internal\n- every 1s\n  - run `c`\n    - check `c`\n", 11, "takes no nested items"},
+		{"r18 inline and", rules + "- `r` when `x` is greater than 100 and `x` is less than 500\n" + tail, 5, "contains 'and'"},
+		{"r20 inline or literal", rules + "- `r` when `x` equals 1 or 2\n" + tail, 5, "contains 'or'"},
+		{"literal backtick", rules + "- `r` when `x` equals 1 `y`\n" + tail, 5, "contains a backtick"},
+		{"quoted literal ok", rules + "- `r` when `x` equals \"rock and `roll`\"\n" + tail, 0, ""},
+		{"quoted is-in ok", rules + "- `r` when `x` is in \"a or b\", c\n" + tail, 0, ""},
+		{"subheading closes section", cases + "\n### Notes\n- free documentation\n", 0, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) { checkParseErrorCase(t, tc) })
+	}
+}

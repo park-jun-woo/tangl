@@ -26,6 +26,9 @@ func parseInlineRuleItem(it item, path string) (ast.InlineRule, error) {
 		if strings.TrimSpace(tail) != "" {
 			return ast.InlineRule{}, errAt(path, it.Line, "unexpected trailing text: %q", tail)
 		}
+		if err := rejectChildren(it, path); err != nil {
+			return ast.InlineRule{}, err
+		}
 		return ast.InlineRule{Name: name, Using: &ref, With: with, Grounds: grounds, Line: it.Line}, nil
 	}
 	rest, ok = takeKeyword(rest, "when")

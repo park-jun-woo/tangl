@@ -43,5 +43,8 @@ func parseDefinitionItem(it item, path string) (ast.Definition, error) {
 	if err != nil {
 		return ast.Definition{}, err
 	}
+	if err := rejectChildren(it, path); err != nil {
+		return ast.Definition{}, err
+	}
 	return ast.Definition{Name: name, Kind: ast.ConstDef, Value: value, SpecRef: specRef, Line: it.Line}, nil
 }
