@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/park-jun-woo/tangl/codec/en"
-	"github.com/park-jun-woo/tangl/effects"
-	"github.com/park-jun-woo/tangl/gen"
-	"github.com/park-jun-woo/tangl/parser"
-	"github.com/park-jun-woo/tangl/tangeul"
+	"github.com/park-jun-woo/tangl/pkg/codec/en"
+	"github.com/park-jun-woo/tangl/pkg/effects"
+	"github.com/park-jun-woo/tangl/pkg/gen"
+	"github.com/park-jun-woo/tangl/pkg/parser"
+	"github.com/park-jun-woo/tangl/pkg/tangeul"
 )
 
 // assertToolchainEquiv parses the parser-testdata fixture named `name` directly
@@ -21,7 +21,7 @@ import (
 // output byte-for-byte.
 func assertToolchainEquiv(t *testing.T, name, endpoint string) {
 	t.Helper()
-	p := filepath.Join("..", "..", "parser", "testdata", name)
+	p := filepath.Join("..", "..", "pkg", "parser", "testdata", name)
 	astA, err := parser.Parse(p)
 	if err != nil {
 		t.Fatalf("%s: direct parse: %v", name, err)

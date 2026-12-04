@@ -2,7 +2,7 @@
 //ff:what refString — renders a Ref as "alias.name" or bare "name"
 package tanglcli
 
-import "github.com/park-jun-woo/tangl/ast"
+import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // refString renders ref as "alias.name" when it has a package alias, or
 // bare "name" for a local reference.

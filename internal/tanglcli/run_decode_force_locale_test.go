@@ -29,7 +29,7 @@ func TestRunDecodeForceLocale(t *testing.T) {
 		}
 		return out.String()
 	}
-	fixtures := filepath.Join("..", "..", "codec", "ko", "testdata")
+	fixtures := filepath.Join("..", "..", "pkg", "codec", "ko", "testdata")
 	koSrc, err := os.ReadFile(filepath.Join(fixtures, "force-ko.md"))
 	if err != nil {
 		t.Fatal(err)

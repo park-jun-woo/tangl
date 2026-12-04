@@ -40,12 +40,12 @@ do   log.TransferComplete      (can deposit / recipient valid)
 
 | Package | Description | Key API |
 |---|---|---|
-| `tangl` (root) | Runtime used by generated code: saga compensation, once guards | `Required`, `InitCompensation`, `PushCompensation`, `Compensate`, `OnceDone`, `Review` |
-| `ast`, `parser` | Locale-independent AST; markdown to AST | `parser.Parse` |
-| `validate`, `effects` | Structural checks and lint; static effect-summary analyzer | `validate.Validate`, `effects.Closure` |
-| `eval`, `gen`, `materialize`, `types` | Reference evaluator; Go codegen; file-backed list snapshots; field types | `eval.CompileDocument`, `gen.GenerateWithOptions` |
-| `codec/en`, `codec/ko`, `codec/scan` | EN and KO surface codecs over a shared locale-blind span scanner | `codec/en.ENCodec`, `codec/ko.KoCodec` |
-| `tangeul` | TANGEUL binary SSOT (`.geul` = one GEUL t002 DOC, TOULMIN codec): load/save, AST+prose tiling | `tangeul.Load`, `tangeul.Save` |
+| `pkg/tangl` | Runtime used by generated code: saga compensation, once guards | `Required`, `InitCompensation`, `PushCompensation`, `Compensate`, `OnceDone`, `Review` |
+| `pkg/ast`, `pkg/parser` | Locale-independent AST; markdown to AST | `parser.Parse` |
+| `pkg/validate`, `pkg/effects` | Structural checks and lint; static effect-summary analyzer | `validate.Validate`, `effects.Closure` |
+| `pkg/eval`, `pkg/gen`, `pkg/materialize`, `pkg/types` | Reference evaluator; Go codegen; file-backed list snapshots; field types | `eval.CompileDocument`, `gen.GenerateWithOptions` |
+| `pkg/codec/en`, `pkg/codec/ko`, `pkg/codec/scan` | EN and KO surface codecs over a shared locale-blind span scanner | `codec/en.ENCodec`, `codec/ko.KoCodec` |
+| `pkg/tangeul` | TANGEUL binary SSOT (`.geul` = one GEUL t002 DOC, TOULMIN codec): load/save, AST+prose tiling | `tangeul.Load`, `tangeul.Save` |
 | `cmd/tangl`, `internal/tanglcli` | CLI entry point and implementation | |
 
 ## Documentation
@@ -54,7 +54,7 @@ do   log.TransferComplete      (can deposit / recipient valid)
 - [TANGEUL.ko.md](TANGEUL.ko.md) — Korean grammar reference
 - [MANUAL.md](MANUAL.md) — manual for AI agents
 - [test/README.md](test/README.md) — example documents and verification notes
-- [tangeul/README.md](tangeul/README.md) — binary stream format
+- [pkg/tangeul/README.md](pkg/tangeul/README.md) — binary stream format
 
 ## Testing
 

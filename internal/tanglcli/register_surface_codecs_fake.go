@@ -5,8 +5,8 @@
 package tanglcli
 
 import (
-	"github.com/park-jun-woo/tangl/codec/en"
-	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/codec/en"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
 // registerSurfaceCodecs registers only the EN codec under the `fakecodec` build

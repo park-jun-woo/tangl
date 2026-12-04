@@ -2,7 +2,7 @@
 //ff:what stubEncodeCodec.RenderStmt — delegates to the wrapped codec (unused by runEncodeWith)
 package tanglcli
 
-import "github.com/park-jun-woo/tangl/tangeul/doc"
+import "github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 
 // RenderStmt delegates to the wrapped codec.
 func (s *stubEncodeCodec) RenderStmt(d *doc.Doc, ref doc.StmtRef) (string, error) {

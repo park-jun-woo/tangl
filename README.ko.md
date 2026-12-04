@@ -40,12 +40,12 @@ do   log.TransferComplete      (can deposit / recipient valid)
 
 | 패키지 | 설명 | 주요 API |
 |---|---|---|
-| `tangl` (루트) | 생성 코드가 쓰는 런타임: saga 보상, once 가드 | `Required`, `InitCompensation`, `PushCompensation`, `Compensate`, `OnceDone`, `Review` |
-| `ast`, `parser` | 로케일 독립 AST, 마크다운 → AST | `parser.Parse` |
-| `validate`, `effects` | 구조 검증과 lint, 정적 effect summary 분석기 | `validate.Validate`, `effects.Closure` |
-| `eval`, `gen`, `materialize`, `types` | 참조 평가기, Go 코드 생성, 파일 목록 스냅샷, 필드 타입 | `eval.CompileDocument`, `gen.GenerateWithOptions` |
-| `codec/en`, `codec/ko`, `codec/scan` | 로케일 무관 span 스캐너 위의 한·영 표면 코덱 | `codec/en.ENCodec`, `codec/ko.KoCodec` |
-| `tangeul` | TANGEUL 이진 단일 진실(`.geul` = GEUL t002 DOC 하나, TOULMIN 코덱): 로드/저장, AST+prose 타일링 | `tangeul.Load`, `tangeul.Save` |
+| `pkg/tangl` | 생성 코드가 쓰는 런타임: saga 보상, once 가드 | `Required`, `InitCompensation`, `PushCompensation`, `Compensate`, `OnceDone`, `Review` |
+| `pkg/ast`, `pkg/parser` | 로케일 독립 AST, 마크다운 → AST | `parser.Parse` |
+| `pkg/validate`, `pkg/effects` | 구조 검증과 lint, 정적 effect summary 분석기 | `validate.Validate`, `effects.Closure` |
+| `pkg/eval`, `pkg/gen`, `pkg/materialize`, `pkg/types` | 참조 평가기, Go 코드 생성, 파일 목록 스냅샷, 필드 타입 | `eval.CompileDocument`, `gen.GenerateWithOptions` |
+| `pkg/codec/en`, `pkg/codec/ko`, `pkg/codec/scan` | 로케일 무관 span 스캐너 위의 한·영 표면 코덱 | `codec/en.ENCodec`, `codec/ko.KoCodec` |
+| `pkg/tangeul` | TANGEUL 이진 단일 진실(`.geul` = GEUL t002 DOC 하나, TOULMIN 코덱): 로드/저장, AST+prose 타일링 | `tangeul.Load`, `tangeul.Save` |
 | `cmd/tangl`, `internal/tanglcli` | CLI 진입점과 구현 | |
 
 ## 문서
@@ -54,7 +54,7 @@ do   log.TransferComplete      (can deposit / recipient valid)
 - [TANGEUL.en.md](TANGEUL.en.md) — 영어 문법 레퍼런스
 - [MANUAL.md](MANUAL.md) — AI 에이전트용 매뉴얼(영어)
 - [test/README.md](test/README.md) — 예제 문서와 검증 기록
-- [tangeul/README.md](tangeul/README.md) — 이진 스트림 형식
+- [pkg/tangeul/README.md](pkg/tangeul/README.md) — 이진 스트림 형식
 
 ## 시험
 

@@ -3,7 +3,7 @@
 package tanglcli
 
 import (
-	"github.com/park-jun-woo/tangl/ast"
+	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 // resolveEffectsTarget resolves args into a loaded Document and an

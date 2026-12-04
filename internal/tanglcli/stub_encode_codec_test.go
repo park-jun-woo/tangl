@@ -2,7 +2,7 @@
 //ff:what stubEncodeCodec — default-build doc.Codec wrapper forcing Encode errors or a broken tiling, for runEncodeWith tests
 package tanglcli
 
-import "github.com/park-jun-woo/tangl/tangeul/doc"
+import "github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 
 // stubEncodeCodec wraps a real codec: Encode returns err when set, otherwise
 // the inner codec's Doc, with its Blocks dropped when badTiling is set so

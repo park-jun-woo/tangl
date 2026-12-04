@@ -4,8 +4,8 @@ package tanglcli
 
 import (
 	"github.com/geul-org/gogeul/pkg/toulmin"
-	"github.com/park-jun-woo/tangl/ast"
-	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
 // buildLintErrorDoc builds a Doc that exercises runCheck's failure branch: node

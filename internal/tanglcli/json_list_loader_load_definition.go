@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/park-jun-woo/tangl/materialize"
+	"github.com/park-jun-woo/tangl/pkg/materialize"
 )
 
 // LoadDefinition reads req.ResolvedPath and decodes it as exactly one JSON

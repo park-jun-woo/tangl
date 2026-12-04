@@ -5,7 +5,7 @@ package tanglcli
 import (
 	"testing"
 
-	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
 // TestENCodecRegistered pins the Phase 004 §1 registration wiring: after

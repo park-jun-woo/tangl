@@ -1,0 +1,35 @@
+//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:what seeAnchorsKo — parse 참조 statements into a.Sees and anchor each as {See, [i]}
+package ko
+
+import (
+	"errors"
+
+	"github.com/geul-org/gogeul/pkg/toulmin"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
+)
+
+// seeAnchorsKo parses each non-struck 참조 item into an ast.See appended onto
+// a.Sees and anchors it as a StmtBlock with ref {See, [i]}, where i counts only the
+// non-struck (parsed) declarations. A 참조 statement takes no nested items; every
+// problem is collected. Struck items become prose via mergeProseKo.
+func seeAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block, error) {
+	var anchors []doc.Block
+	var errs []error
+	for _, it := range items {
+		if it.Struck {
+			continue
+		}
+		see, err := parseSeeKo(it, path)
+		errs = append(errs, err, noChildrenKo(it, path))
+		if err != nil {
+			continue
+		}
+		anchors = append(anchors, doc.Block{Kind: doc.StmtBlock, Span: it.Span.Doc(), Ref: doc.StmtRef{Sec: toulmin.SectionSee, Path: []int{len(a.Sees)}}})
+		a.Sees = append(a.Sees, see)
+	}
+	return anchors, errors.Join(errs...)
+}

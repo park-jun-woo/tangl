@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/park-jun-woo/tangl/tangeul"
-	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/tangeul"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
 // loadExecutable is the single entry point the executing commands (check, ast,

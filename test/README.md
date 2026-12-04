@@ -1,8 +1,8 @@
 # test/ — TANGEUL v0.3 검증용 예제 문서
 
-`{ast,parser,validate,effects,gen}` + `cmd/tangl`(`internal/tanglcli`)
+`pkg/{ast,parser,validate,effects,gen}` + `cmd/tangl`(`internal/tanglcli`)
 구현을 스펙(`files/TANGL문법v0.3.md`, 읽기 전용)에 없는 새 도메인으로 검증하는
-예제 모음이다. `parser/testdata/{americano,access,transfer}.md`의
+예제 모음이다. `pkg/parser/testdata/{americano,access,transfer}.md`의
 예시는 재사용하지 않았다.
 
 모든 명령은 저장소 루트에서 실행한다. Go 모듈이 저장소 루트이므로 CLI는 먼저
@@ -179,7 +179,7 @@ test/bad-section-order.md:20: tangl:Cases appears out of order
 
 ## 발견된 버그 — 같은 노드의 undo가 뒤따르는 do의 실패로 인해 무장되지 않음
 
-> **해결됨.** 지금 코드 생성기는 `gen/write_node_execs.go`(`writeNodeExecs`)가 한
+> **해결됨.** 지금 코드 생성기는 `pkg/gen/write_node_execs.go`(`writeNodeExecs`)가 한
 > 노드의 `do`/`undo`를 문서 순서대로 내며 각 `undo`를 그 자리에서 무장하므로,
 > 아래 `do A once` → `undo A'` → `do B`에서 `B`가 실패해도 `A'`가 보상된다.
 > 아래 본문은 발견 당시의 기록이다(함수 이름 `writeDoStatements`/`writeUndoPushes`는
@@ -193,7 +193,7 @@ test/bad-section-order.md:20: tangl:Cases appears out of order
 못박는다. 그러나 실제로는 `A`의 실제 부수효과(예: 배송 슬롯 예약)가 이미
 세상에 반영된 채로, 보상도 REVIEW 승급도 없이 조용히 원래 에러만 반환된다.
 
-**원인 (코드 레벨)**: `gen/render_node_exec_block.go`가 한
+**원인 (코드 레벨)**: `pkg/gen/render_node_exec_block.go`가 한
 노드의 실행 블록을 만들 때 `writeDoStatements`(그 노드의 모든 `do`를
 문서 순서로, 각각 실패 시 즉시 `return err`)를 먼저 전부 쓰고, 그 다음에야
 `writeUndoPushes`(그 노드의 모든 `undo`를 무조건 push)를 쓴다

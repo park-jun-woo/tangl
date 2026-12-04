@@ -1,0 +1,43 @@
+//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:what caseAnchorsKo — parse 사안 cases (head + body) and anchor them
+package ko
+
+import (
+	"errors"
+
+	"github.com/geul-org/gogeul/pkg/toulmin"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
+)
+
+// caseAnchorsKo parses each non-struck 사안 item into an ast.Case: the head anchors
+// as {Cases, [ci]} and caseBodyAnchorsKo walks the body children, each of which is
+// a leaf (leafChildrenKo). Problems are collected per case. Struck items are left
+// for mergeProseKo to cover as prose.
+func caseAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block, error) {
+	var anchors []doc.Block
+	var errs []error
+	for _, it := range items {
+		if it.Struck {
+			continue
+		}
+		errs = append(errs, leafChildrenKo(it.Children, path)...)
+		c, err := parseCaseKo(it, path)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		ci := len(a.Cases)
+		body, err := caseBodyAnchorsKo(&c, ci, it.Children, path)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		anchors = append(anchors, doc.Block{Kind: doc.StmtBlock, Span: it.Span.Doc(), Ref: doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{ci}}})
+		anchors = append(anchors, body...)
+		a.Cases = append(a.Cases, c)
+	}
+	return anchors, errors.Join(errs...)
+}

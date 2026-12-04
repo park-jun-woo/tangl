@@ -30,7 +30,7 @@ func TestEncodeDecodeEN(t *testing.T) {
 	}
 
 	fixtures := []struct{ path, endpoint string }{
-		{filepath.Join("..", "..", "parser", "testdata", "transfer.md"), "transfer"},
+		{filepath.Join("..", "..", "pkg", "parser", "testdata", "transfer.md"), "transfer"},
 		{filepath.Join("..", "..", "test", "order-saga.md"), "place order"},
 	}
 

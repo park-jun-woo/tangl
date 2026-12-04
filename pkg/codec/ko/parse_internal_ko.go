@@ -1,0 +1,31 @@
+//ff:func feature=tangl type=parser control=sequence
+//ff:what parseInternalHeadKo — parse an internal trigger head (발생 시 event / 매 ~마다 tick)
+package ko
+
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+)
+
+// parseInternalHeadKo parses the tangl:내부 trigger head: "<이벤트> 발생 시" (OnEvent;
+// the event expression is stored verbatim like EN `on <event>` — eventTextKo) or "매 <interval>마다[, `C` 까지]" (EveryTick,
+// parseEveryClauseKo normalizes the interval and reads the until case). It returns
+// an ast.Internal with no body — the caller walks the run/check children.
+func parseInternalHeadKo(it scan.Item, path string) (ast.Internal, error) {
+	if body, ok := takeSuffixKo(it.Text, "발생 시"); ok {
+		event, ok := eventTextKo(body)
+		if !ok {
+			return ast.Internal{}, errAtKo(path, it.No, "expected an event (`이름`, `별칭`.`이름`, `별칭`.name, or name) before '발생 시', got %q", body)
+		}
+		return ast.Internal{Kind: ast.OnEvent, Event: event, Line: it.No}, nil
+	}
+	rest, ok := takeKeywordKo(it.Text, "매")
+	if !ok {
+		return ast.Internal{}, errAtKo(path, it.No, "expected '`이벤트` 발생 시' or '매 <간격>마다', got %q", it.Text)
+	}
+	interval, until, err := parseEveryClauseKo(rest, it.No, path)
+	if err != nil {
+		return ast.Internal{}, err
+	}
+	return ast.Internal{Kind: ast.EveryTick, Interval: interval, Until: until, Line: it.No}, nil
+}

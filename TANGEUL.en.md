@@ -84,7 +84,7 @@ The document's namespace, used for human-readable graph labels. External case re
 ```
 Rule functions and Spec factories of the referenced package are used as `` `alias`.`Name` ``.
 
-A `<package_path>` that begins with `tangl/` names a package inside this module: `gen` imports `tangl/<pkg>` as `github.com/park-jun-woo/tangl/<pkg>` (the module ships `tangl/types`). Any other path is the Go import path as written, so an application's own packages (`app/log`, `bank/core`) are written in full.
+A `<package_path>` that begins with `tangl/` names a package inside this module: `gen` imports `tangl/<pkg>` as `github.com/park-jun-woo/tangl/pkg/<pkg>` (the module ships `tangl/types`). Any other path is the Go import path as written, so an application's own packages (`app/log`, `bank/core`) are written in full.
 
 The **same** `see` declaration is read two ways, decided by where the alias is used:
 - In a **`using`** clause the alias is a **Go import path** — the referenced package's rule functions and Spec factories are called as `` `alias`.`Name` `` (the existing behavior, unchanged).
@@ -807,7 +807,7 @@ CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local ca
 | TANGEUL | Go |
 |---|---|
 | `` this document is `x` `` | `package x` |
-| `` see `p` from `path` `` | `import p "path"` (`tangl/<pkg>` → `import p "github.com/park-jun-woo/tangl/<pkg>"`) |
+| `` see `p` from `path` `` | `import p "path"` (`tangl/<pkg>` → `import p "github.com/park-jun-woo/tangl/pkg/<pkg>"`) |
 | `` `x` means ["a", "b"] `` | `toulmin.NewStringListSpec("x", []string{"a", "b"})` |
 | `` `x` reads `loader` from "./x.json" `` | loader snapshot at compile/generate time, then the same `NewStringListSpec` |
 | `` in case of `x` `` | `x := toulmin.NewGraph("subject.x")` |

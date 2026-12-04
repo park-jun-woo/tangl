@@ -4,8 +4,8 @@ package tanglcli
 
 import (
 	"github.com/geul-org/gogeul/pkg/toulmin"
-	"github.com/park-jun-woo/tangl/ast"
-	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
 // buildSubjectDoc returns a minimal Doc whose Subject is the given name and which

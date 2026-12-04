@@ -4,8 +4,8 @@ package tanglcli
 
 import (
 	"github.com/geul-org/gogeul/pkg/toulmin"
-	"github.com/park-jun-woo/tangl/ast"
-	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
 // buildTransferDoc builds the account-transfer Doc of grammar §10 (Subject, See,

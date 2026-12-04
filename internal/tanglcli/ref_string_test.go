@@ -5,7 +5,7 @@ package tanglcli
 import (
 	"testing"
 
-	"github.com/park-jun-woo/tangl/ast"
+	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 // TestRefString covers both branches of refString: an empty Alias renders

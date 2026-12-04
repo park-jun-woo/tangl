@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"text/tabwriter"
 
-	"github.com/park-jun-woo/tangl/effects"
+	"github.com/park-jun-woo/tangl/pkg/effects"
 )
 
 // formatEffects renders entries as a column-aligned table (kind, func,

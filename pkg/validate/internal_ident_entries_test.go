@@ -1,0 +1,18 @@
+//ff:func feature=tangl type=validator control=sequence
+//ff:what TestInternalIdentEntries — one runner/handler identifier per Internal entry
+package validate
+
+import (
+	"reflect"
+	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
+
+func TestInternalIdentEntries(t *testing.T) {
+	doc := &ast.Document{Internals: []ast.Internal{{Kind: ast.OnEvent, Event: "start", Line: 4}, {Kind: ast.EveryTick, Runs: []string{"c"}, Line: 5}}}
+	want := []goIdentEntry{{"onStart0", "internal entry #1", 4}, {"tickC1", "internal entry #2", 5}}
+	if got := internalIdentEntries(doc); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v", got)
+	}
+}

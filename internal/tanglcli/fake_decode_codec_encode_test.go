@@ -2,7 +2,7 @@
 //ff:what fakeDecodeCodec.Encode — unused stub; runDecode only exercises RenderStmt/Locale
 package tanglcli
 
-import "github.com/park-jun-woo/tangl/tangeul/doc"
+import "github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 
 // Encode is unused by runDecode's mode-2 path and always reports a nil Doc and
 // nil error.

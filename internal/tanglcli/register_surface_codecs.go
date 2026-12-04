@@ -5,9 +5,9 @@
 package tanglcli
 
 import (
-	"github.com/park-jun-woo/tangl/codec/en"
-	"github.com/park-jun-woo/tangl/codec/ko"
-	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/codec/en"
+	"github.com/park-jun-woo/tangl/pkg/codec/ko"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
 // registerSurfaceCodecs registers the production surface codecs — EN

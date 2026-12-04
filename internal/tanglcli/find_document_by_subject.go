@@ -7,8 +7,8 @@ import (
 	"io/fs"
 	"path/filepath"
 
-	"github.com/park-jun-woo/tangl/ast"
-	"github.com/park-jun-woo/tangl/tangeul"
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/tangeul"
 )
 
 // findDocumentBySubject recursively scans dir for ".geul" files, loads each,

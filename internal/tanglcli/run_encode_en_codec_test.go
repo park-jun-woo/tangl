@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/tangl/tangeul"
+	"github.com/park-jun-woo/tangl/pkg/tangeul"
 	"github.com/spf13/cobra"
 )
 

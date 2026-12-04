@@ -15,7 +15,7 @@ import (
 func TestEncodePrecheck(t *testing.T) {
 	dir := t.TempDir()
 	md := filepath.Join(dir, "doc.md")
-	src, err := os.ReadFile(filepath.Join("..", "..", "parser", "testdata", "transfer.md"))
+	src, err := os.ReadFile(filepath.Join("..", "..", "pkg", "parser", "testdata", "transfer.md"))
 	if err != nil {
 		t.Fatal(err)
 	}

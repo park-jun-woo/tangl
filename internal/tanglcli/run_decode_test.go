@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
 // TestRunDecode covers runDecode's branches: a load error is propagated; the

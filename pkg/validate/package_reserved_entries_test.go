@@ -1,0 +1,22 @@
+//ff:func feature=tangl type=validator control=iteration dimension=1
+//ff:what TestPackageReservedEntries — keywords, predeclared names, imports and helpers are all reserved at line 0
+package validate
+
+import (
+	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
+
+func TestPackageReservedEntries(t *testing.T) {
+	got := packageReservedEntries(&ast.Document{Sees: []ast.See{{Alias: "arm"}}})
+	owners := map[string]bool{}
+	for _, e := range got {
+		owners[e.Owner] = e.Line == 0
+	}
+	for _, o := range []string{`Go keyword "type"`, `predeclared identifier "error"`, `import "toulmin"`, `import "arm"`, `generated helper "tanglHolds"`} {
+		if !owners[o] {
+			t.Errorf("missing reserved %s", o)
+		}
+	}
+}

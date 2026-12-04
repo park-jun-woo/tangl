@@ -3,7 +3,7 @@
 package tanglcli
 
 import (
-	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 	"github.com/spf13/cobra"
 )
 

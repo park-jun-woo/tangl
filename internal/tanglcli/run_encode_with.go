@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/park-jun-woo/tangl/tangeul"
-	"github.com/park-jun-woo/tangl/tangeul/doc"
-	"github.com/park-jun-woo/tangl/validate"
+	"github.com/park-jun-woo/tangl/pkg/tangeul"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/validate"
 	"github.com/spf13/cobra"
 )
 

@@ -5,8 +5,8 @@ package tanglcli
 import (
 	"testing"
 
-	"github.com/park-jun-woo/tangl/ast"
-	"github.com/park-jun-woo/tangl/effects"
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/effects"
 )
 
 // TestFormatEffects covers every branch of formatEffects: the zero-iteration

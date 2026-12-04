@@ -2,7 +2,7 @@
 //ff:what cliLoaderRegistry — the CLI's DefinitionLoaderRegistry: loader type name to built-in loader
 package tanglcli
 
-import "github.com/park-jun-woo/tangl/materialize"
+import "github.com/park-jun-woo/tangl/pkg/materialize"
 
 // cliLoaderRegistry is the materialize.DefinitionLoaderRegistry the CLI hands
 // to gen: a fixed map from a `reads` loader type name to its built-in loader.

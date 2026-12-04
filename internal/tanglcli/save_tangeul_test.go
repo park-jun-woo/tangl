@@ -5,8 +5,8 @@ package tanglcli
 import (
 	"testing"
 
-	"github.com/park-jun-woo/tangl/tangeul"
-	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/tangeul"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
 // saveTangeul serializes d to path via tangeul.Save (path must end in .geul)

@@ -1,0 +1,22 @@
+//ff:func feature=tangl type=util control=iteration dimension=1
+//ff:what newIdentIndex — builds the identIndex lookups for one document
+package validate
+
+import "github.com/park-jun-woo/tangl/pkg/ast"
+
+// newIdentIndex indexes doc's Definitions (term -> `with` identifier, the
+// first declaration winning), its tangl:Rules entries and its case names.
+func newIdentIndex(doc *ast.Document) identIndex {
+	idx := identIndex{defArg: make(map[string]string), rules: make(map[string]ast.InlineRule), cases: caseNameSet(doc)}
+	for _, d := range doc.Defs {
+		if _, ok := idx.defArg[d.Name]; !ok && d.Kind != ast.StructDef {
+			idx.defArg[d.Name] = defIdent(d)
+		}
+	}
+	for _, r := range doc.Rules {
+		if _, ok := idx.rules[r.Name]; !ok {
+			idx.rules[r.Name] = r
+		}
+	}
+	return idx
+}

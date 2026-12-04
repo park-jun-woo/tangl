@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/park-jun-woo/tangl/gen"
-	"github.com/park-jun-woo/tangl/tangeul/registry"
-	"github.com/park-jun-woo/tangl/validate"
+	"github.com/park-jun-woo/tangl/pkg/gen"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/registry"
+	"github.com/park-jun-woo/tangl/pkg/validate"
 	"github.com/spf13/cobra"
 )
 

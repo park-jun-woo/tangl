@@ -8,10 +8,10 @@ Module: `github.com/park-jun-woo/tangl`. Install the CLI: `go install github.com
 
 | Package | Description | README |
 |---|---|---|
-| `tangl` (root) | Runtime used by generated code: saga compensation, once guards | see "Key API by Package" below |
-| `ast`, `parser`, `validate`, `effects`, `eval`, `gen`, `materialize`, `types` | AST, markdown parser, validator/lint, effect summary, reference evaluator, Go codegen, list materialization, field types | see "Key API by Package" below |
-| `codec/en`, `codec/ko`, `codec/scan` | EN/KO surface codecs over a shared locale-blind span scanner | `TANGEUL.en.md`, `TANGEUL.ko.md` |
-| `tangeul` | TANGEUL binary stream: the `.geul` SSOT the CLI operates on (load/save, AST+prose tiling) | `tangeul/README.md` |
+| `pkg/tangl` | Runtime used by generated code: saga compensation, once guards | see "Key API by Package" below |
+| `pkg/ast`, `pkg/parser`, `pkg/validate`, `pkg/effects`, `pkg/eval`, `pkg/gen`, `pkg/materialize`, `pkg/types` | AST, markdown parser, validator/lint, effect summary, reference evaluator, Go codegen, list materialization, field types | see "Key API by Package" below |
+| `pkg/codec/en`, `pkg/codec/ko`, `pkg/codec/scan` | EN/KO surface codecs over a shared locale-blind span scanner | `TANGEUL.en.md`, `TANGEUL.ko.md` |
+| `pkg/tangeul` | TANGEUL binary stream: the `.geul` SSOT the CLI operates on (load/save, AST+prose tiling) | `pkg/tangeul/README.md` |
 | `cmd/tangl`, `internal/tanglcli` | CLI entry point and implementation | `test/README.md` |
 
 ## How to Navigate
@@ -69,13 +69,13 @@ this endpoint actually do" without executing anything. `checking` edges
 
 | Package | Role | Key API |
 |---|---|---|
-| `tangl` (root) | runtime used by generated code: saga compensation + once guards | `Required(ctx, fields...) error`, `ErrRequired`, `InitCompensation(ctx)`, `PushCompensation(ctx, fn)`, `Compensate(ctx) error`, `CommitCompensation(ctx)`, `OnceDone(ctx, key) bool`, `OnceMark(ctx, key)`, `Review(ctx, cause, comp) error`, `ReviewError{Cause, Compensate}` |
+| `pkg/tangl` | runtime used by generated code: saga compensation + once guards | `Required(ctx, fields...) error`, `ErrRequired`, `InitCompensation(ctx)`, `PushCompensation(ctx, fn)`, `Compensate(ctx) error`, `CommitCompensation(ctx)`, `OnceDone(ctx, key) bool`, `OnceMark(ctx, key)`, `Review(ctx, cause, comp) error`, `ReviewError{Cause, Compensate}` |
 | `ast` | locale-independent AST types | `Document`, `Case`, `Node`, `InlineRule`, `Exec`, `Endpoint`, `Definition`, `Ref`, `Role` |
 | `parser` | markdown → AST | `Parse(path string) (*ast.Document, error)`, `ParseSource(src, path string) (*ast.Document, error)` |
 | `tangeul` | binary SSOT stream: `.geul` load/save + AST/prose tiling | `Load`, `Save`, `EqualIgnoringLine`; en/ko surface codecs implement `doc.Codec` (see `TANGEUL.en.md`, `TANGEUL.ko.md`) |
 | `validate` | structural checks + advisories | `Validate(doc *ast.Document) error` (duplicate names, dangling refs, qualifier/force outside `[0, 1]`, undo-without-do, more than one `run` on a node, `every` intervals that are not a positive duration or a time of day, names whose generated Go identifiers collide or that leave no identifier, checking/run/attack/supersede cycles with their paths — collects all violations), `ValidateReferences(doc *ast.Document) error` (only the dangling-reference checks — nodes, cases, aliases; `tangl encode` runs it on the parsed `.md` so every reference error carries its `.md` line), `Lint(doc *ast.Document) []string` (warns on unguarded `do` reachable from `tangl:Internal`, on certainty gates outside `(50%, 100%]`, and on time-of-day `every` schedules, which `gen` does not support) |
 | `effects` | static effect-summary analyzer | `Closure(doc *ast.Document, endpoint string) ([]Entry, error)`; `Entry{Kind, Func, Once, Case, Node}` |
-| `gen` | AST → Go source | `Generate`, `GenerateWithOptions` — definitions and materialized list Specs, rules, case graphs, endpoints, internal triggers, `gofmt`-ed. A host function reached through a See alias is emitted with an upper-case first letter (`` `bank`.`withdraw` `` → `bank.Withdraw`); `` see `x` from `tangl/<pkg>` `` imports `github.com/park-jun-woo/tangl/<pkg>` |
+| `gen` | AST → Go source | `Generate`, `GenerateWithOptions` — definitions and materialized list Specs, rules, case graphs, endpoints, internal triggers, `gofmt`-ed. A host function reached through a See alias is emitted with an upper-case first letter (`` `bank`.`withdraw` `` → `bank.Withdraw`); `` see `x` from `tangl/<pkg>` `` imports `github.com/park-jun-woo/tangl/pkg/<pkg>` |
 | `materialize` | eagerly snapshots file-backed Definitions | `DefinitionLoaderRegistry`, `DefinitionLoadRequest`, `DefinitionSnapshot`, `Lists` |
 | `types` | base field types for `Definitions` | `Valid(typeName string, v any) bool` — text/number/integer/boolean/date/time/currency/quantity/email/url |
 
@@ -121,7 +121,7 @@ Since Phase 007 the `tangl` CLI is **`.geul`-only**: it no longer parses
 into a `.geul` file (the `tangeul` package — AST + verbatim prose
 spans, locale-independent, the single source of truth; the file is exactly one
 GEUL t002 DOC whose records follow the TOULMIN codec, see
-`tangeul/README.md` §Binary format), and every other
+`pkg/tangeul/README.md` §Binary format), and every other
 subcommand (`check`/`ast`/`effects`/`gen`) loads that `.geul`. The authoring
 locale (en or ko) is auto-detected from the first `## tangl:` section header's
 keyword (English `Subject`/`Cases`/… vs Korean `주제`/`사안`/…) and resolved to
@@ -140,7 +140,7 @@ collected and reported in one run.
 ### Example
 
 ```
-$ tangl encode parser/testdata/transfer.md -o transfer.geul
+$ tangl encode pkg/parser/testdata/transfer.md -o transfer.geul
 
 $ tangl check transfer.geul
 ok
@@ -154,11 +154,11 @@ do   log.TransferComplete      (can deposit / recipient valid)
 ```
 
 The fixture keeps `` see `log` from `tangl/log` ``, which `gen` would import as
-`github.com/park-jun-woo/tangl/log` — a package this module does not ship. A
+`github.com/park-jun-woo/tangl/pkg/log` — a package this module does not ship. A
 real document points `log` at its own package:
 
 ```
-$ sed 's#`tangl/log`#`app/log`#' parser/testdata/transfer.md > transfer.md
+$ sed 's#`tangl/log`#`app/log`#' pkg/parser/testdata/transfer.md > transfer.md
 $ tangl encode transfer.md -o transfer.geul
 $ tangl gen transfer.geul | head -10
 // Code generated by tangl. DO NOT EDIT.
@@ -168,7 +168,7 @@ package transfer
 import (
 	log "app/log"
 	bank "bank/core"
-	tangl "github.com/park-jun-woo/tangl"
+	tangl "github.com/park-jun-woo/tangl/pkg/tangl"
 	toulmin "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 )
 

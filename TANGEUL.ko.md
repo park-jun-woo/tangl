@@ -89,7 +89,7 @@ TANGEUL의 설계 원리는 "AI가 작성, 인간이 읽는다". 읽는 인간�
 - **`쓰는`(using)** 자리의 별칭은 **Go import 경로**다 — 참조된 패키지의 규칙 함수·Spec 팩토리를 `` `별칭`.`이름` ``으로 호출한다(기존 동작, 무변화).
 - **`판정`(checking)** 자리의 별칭은 **다른 TANGEUL 문서**를 가리킨다: `path`가 Go import 경로가 아니라 **선언한 문서의 디렉터리를 기준으로 한 형제 `.geul` 파일 경로**로 해석된다(`.geul` 확장자가 없으면 붙인다). 문서 간 합성은 런타임 동적 로더가 아니라 **`gen` 시점에 고정되는 Go 교차 패키지 호출**이다: `gen`이 `` `별칭`.`Checking<사안>` ``을 방출하고, 그 패키지의 Go import 경로는 형제 문서가 놓인 위치(가장 가까운 상위 `go.mod`)에서 도출한다. §사안(`판정` · CASE_REF) 참조.
 
-`tangl/`로 시작하는 경로는 이 모듈 안의 패키지다 — `gen`이 `tangl/<pkg>`를 `github.com/park-jun-woo/tangl/<pkg>`로 가져온다(모듈에 있는 것은 `tangl/types`). 그 밖의 경로는 적힌 그대로 Go import 경로이므로 응용의 패키지(`app/log`, `bank/core`)는 전체 경로로 쓴다.
+`tangl/`로 시작하는 경로는 이 모듈 안의 패키지다 — `gen`이 `tangl/<pkg>`를 `github.com/park-jun-woo/tangl/pkg/<pkg>`로 가져온다(모듈에 있는 것은 `tangl/types`). 그 밖의 경로는 적힌 그대로 Go import 경로이므로 응용의 패키지(`app/log`, `bank/core`)는 전체 경로로 쓴다.
 
 ### 정의 (tangl:정의)
 

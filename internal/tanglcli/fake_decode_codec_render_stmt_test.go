@@ -5,7 +5,7 @@ package tanglcli
 import (
 	"errors"
 
-	"github.com/park-jun-woo/tangl/tangeul/doc"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
 // RenderStmt returns a canned statement, or a forced error when f.fail is set —

@@ -5,7 +5,7 @@ package tanglcli
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/tangl/effects"
+	"github.com/park-jun-woo/tangl/pkg/effects"
 	"github.com/spf13/cobra"
 )
 
