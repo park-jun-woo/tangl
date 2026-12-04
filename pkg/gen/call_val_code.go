@@ -10,7 +10,8 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // the value a no-value (nil, ok=false). In lhs position (needActual) the
 // witness Fact's Actual carries the error value itself; in rhs position the
 // error is swallowed and the value is nil; in exists-source position only the
-// ok flag is added.
+// ok flag is added. Host value calls are deprecated (see ast.Call); the
+// generated code is unchanged.
 func callValCode(c ast.Call, prefix string, needOK, needActual bool) valCode {
 	v := prefix + "v"
 	errV := prefix + "err"

@@ -10,5 +10,10 @@ import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 // an unresolved reference is a compile error, never a runtime lookup.
 type Resolver interface {
 	Predicate(alias, name string) (func(toulmin.Context, toulmin.Specs) (bool, any), bool)
+	// Value resolves a `result of` / `의 결과` value call.
+	//
+	// Deprecated: host value calls are deprecated — judgment belongs to rules,
+	// and computing a value belongs to a do that writes it into ctx. Value still
+	// works unchanged; it is only marked.
 	Value(alias, name string) (func(toulmin.Context, toulmin.Specs) (any, error), bool)
 }

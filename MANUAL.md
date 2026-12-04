@@ -57,6 +57,23 @@ fully successful pass calls `tangl.CommitCompensation` to discard the stack;
 an unrecoverable failure escalates cause + compensation error together via
 `tangl.Review` as a `*tangl.ReviewError`.
 
+### Host function signatures
+
+| Use | Go signature |
+|---|---|
+| rule (`uses`) | `func(toulmin.Context, toulmin.Specs) (float64, any)` or the older `(bool, any)` (the toulmin engine accepts both) |
+| predicate call (`holds` / `참이면`) | `func(toulmin.Context, toulmin.Specs) (bool, any)` |
+| `do` / `undo` action | `func(ctx toulmin.Context, specs toulmin.Specs) error` — values through ctx, criteria and addresses through Specs |
+| value (`result of` / `의 결과`) — **deprecated** | `func(toulmin.Context, toulmin.Specs) (any, error)` — still parsed, evaluated and generated; judgment belongs to rules and computing a value to a `do` that writes it into ctx |
+
+Generated code calls a `do`/`undo` action as `fn(t.Ctx(), nil)` (empty specs).
+A `do` may name ctx keys it reads and writes — EN
+`` do `Math`.`Sum` once from "list", "money" into "total" when `X` ``, KO
+`` `X` 면 한 번만 "list", "money" 로 `Math`.`Sum` 해서 "total" 에 쓴다 `` —
+carried as `ast.Exec.Args` / `ast.Exec.Output`. How gen passes them as Specs is
+not decided yet, so `gen` (and `encode`, which has no `.geul` slot for them)
+rejects such a `do` with an explicit error.
+
 ### Effect Summary
 
 `effects.Closure` statically walks an endpoint's `run` case graph
@@ -173,7 +190,7 @@ import (
 )
 
 $ tangl gen transfer.geul | grep -n 'bank\.Withdraw'
-46:			if err := bank.Withdraw(t.Ctx()); err != nil {
+46:			if err := bank.Withdraw(t.Ctx(), nil); err != nil {
 ```
 
 ---
