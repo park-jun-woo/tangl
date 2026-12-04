@@ -1,0 +1,65 @@
+# tangl
+
+[한국어](README.ko.md)
+
+TANGEUL is a markdown policy language compiled onto the [toulmin](https://github.com/park-jun-woo/toulmin) rule engine, which this module imports as a dependency (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`, v0.9.1). A `tangl:Cases` block compiles straight to a `toulmin.Graph`, with saga-style `do`/`undo` execution and a static effect summary for audit. This repository holds the TANGEUL toolchain: parser, validator, evaluator, Go code generator, EN/KO codecs, the `.geul` binary stream, and the `tangl` CLI.
+
+## Install
+
+```bash
+go install github.com/park-jun-woo/tangl/cmd/tangl@latest
+```
+
+## Usage
+
+```bash
+tangl encode policy.md -o policy.geul   # absorb the .md surface into a .geul stream (locale auto-detected)
+tangl check policy.geul                 # validate + lint
+tangl effects policy.geul pay           # static do/undo summary reachable from endpoint "pay"
+tangl gen policy.geul -o pay_gen.go     # compile the document to Go source
+tangl decode policy.geul                # render the stream back to text (mode-1, byte-identical)
+tangl decode policy.geul --locale ko    # render the same stream as a Korean audit surface (mode-2)
+```
+
+```
+$ tangl encode parser/testdata/transfer.md -o transfer.geul
+
+$ tangl check transfer.geul
+ok
+
+$ tangl effects transfer.geul transfer
+do   bank.withdraw        once (can withdraw / balance sufficient)
+undo bank.refund               (can withdraw / balance sufficient)
+do   bank.deposit         once (can deposit / recipient valid)
+do   log.TransferComplete      (can deposit / recipient valid)
+```
+
+## Packages
+
+| Package | Description | Key API |
+|---|---|---|
+| `tangl` (root) | Runtime used by generated code: saga compensation, once guards | `Required`, `InitCompensation`, `PushCompensation`, `Compensate`, `OnceDone`, `Review` |
+| `ast`, `parser` | Locale-independent AST; markdown to AST | `parser.Parse` |
+| `validate`, `effects` | Structural checks and lint; static effect-summary analyzer | `validate.Validate`, `effects.Closure` |
+| `eval`, `gen`, `materialize`, `types` | Reference evaluator; Go codegen; file-backed list snapshots; field types | `eval.CompileDocument`, `gen.GenerateWithOptions` |
+| `codec/en`, `codec/ko`, `codec/scan` | EN and KO surface codecs over a shared locale-blind span scanner | `codec/en.ENCodec`, `codec/ko.KoCodec` |
+| `tangeul` | TANGEUL binary SSOT (`.geul` = one GEUL t002 DOC, TOULMIN codec): load/save, AST+prose tiling | `tangeul.Load`, `tangeul.Save` |
+| `cmd/tangl`, `internal/tanglcli` | CLI entry point and implementation | |
+
+## Documentation
+
+- [TANGEUL.en.md](TANGEUL.en.md) — English grammar reference
+- [TANGEUL.ko.md](TANGEUL.ko.md) — Korean grammar reference
+- [MANUAL.md](MANUAL.md) — manual for AI agents
+- [test/README.md](test/README.md) — example documents and verification notes
+- [tangeul/README.md](tangeul/README.md) — binary stream format
+
+## Testing
+
+```bash
+go test ./...
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

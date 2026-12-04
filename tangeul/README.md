@@ -1,4 +1,4 @@
-# pkg/tangeul
+# tangeul
 
 TANGEUL is the **binary single source of truth (SSOT)** for the `tangl`
 toolchain. An authored markdown surface (`.md`) is *absorbed* into a compact,
@@ -21,11 +21,11 @@ is gone — the surface is reachable only through an encoder/decoder codec.
 
 ## Design
 
-`pkg/tangl/ast` is **not modified**: `validate`/`effects`/`gen` keep consuming
+`ast` is **not modified**: `validate`/`effects`/`gen` keep consuming
 `*ast.Document` unchanged. Prose losslessness lives in a separate container.
 
 ```go
-// pkg/tangeul/doc
+// tangeul/doc
 type Doc struct {
     AST    *ast.Document // graph (existing toolchain input)
     Source []byte        // Source Text — authored bytes verbatim
@@ -78,16 +78,16 @@ END
 
 | Package | Role |
 |---|---|
-| `pkg/tangeul` | loader: `Load`/`Save` (`.geul` ↔ `doc.Doc`), `EqualIgnoringLine` AST comparison |
+| `tangeul` | loader: `Load`/`Save` (`.geul` ↔ `doc.Doc`), `EqualIgnoringLine` AST comparison |
 | `github.com/geul-org/gogeul/pkg/core` | GEUL t002 core (imported, not part of this repo): TAG WORD/Length/ISSUER record framing, DOC container (wrap/split), Values (UTF-8, integer, decimal), declared-width ids |
 | `github.com/geul-org/gogeul/pkg/toulmin` | TOULMIN codec (imported): code tables, codec/format-number mapping, VFix/Gate/Span, NODE/LINK/control/TEXT/SOURCE records |
-| `pkg/tangeul/codebook` | tangl AST ↔ TOULMIN code mappings (role, level, operators, field types, exec kinds) |
-| `pkg/tangeul/packet` | EXPR: the PREDICATE-DECLARE condition record (tangl expression AST) |
-| `pkg/tangeul/stream` | Doc ↔ GEUL DOC serialization (HEAD, Writer/Reader, Edge Id issue/resolve, order preservation) |
-| `pkg/tangeul/doc` | `Doc` container + `VerifyTiling` + the surface `Codec` interface + `Register/LookupCodec` |
+| `tangeul/codebook` | tangl AST ↔ TOULMIN code mappings (role, level, operators, field types, exec kinds) |
+| `tangeul/packet` | EXPR: the PREDICATE-DECLARE condition record (tangl expression AST) |
+| `tangeul/stream` | Doc ↔ GEUL DOC serialization (HEAD, Writer/Reader, Edge Id issue/resolve, order preservation) |
+| `tangeul/doc` | `Doc` container + `VerifyTiling` + the surface `Codec` interface + `Register/LookupCodec` |
 
-Surface codecs live outside this tree: the EN codec is `pkg/tangl/codec/en`
-(`ENCodec.Encode`/`.Decode`); the KO codec (`pkg/tangl/codec/ko`) lands with
+Surface codecs live outside this tree: the EN codec is `codec/en`
+(`ENCodec.Encode`/`.Decode`); the KO codec (`codec/ko`) lands with
 `plans/tangl-ko`. The CLI wires them in `internal/tanglcli/register_codecs.go`.
 
 ## Key API

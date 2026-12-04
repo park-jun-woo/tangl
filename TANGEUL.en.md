@@ -119,7 +119,7 @@ produce a boolean judgment, which the engine reads as a verdict of `+1` (applies
 or `−1` (does not apply). A graded verdict in `[−1, 1]` comes only from a `uses`
 host function with the signature `func(toulmin.Context, toulmin.Specs) (float64, any)`
 — the code generator binds the host function as-is, so either signature works
-there. The reference evaluator (`pkg/tangl/eval`) is bool-only: its `Resolver`
+there. The reference evaluator (`eval`) is bool-only: its `Resolver`
 returns `func(toulmin.Context, toulmin.Specs) (bool, any)` predicates and
 `CompileDocument` yields bool closures, so a graded host rule cannot be checked
 through `eval` today.
@@ -160,7 +160,7 @@ Beyond a plain `` `field` ``, either side of a comparison may be an **operand**:
 
 #### Execution binding
 
-- **Execution binding** — the implementation exposes the condition AST and provides a **reference evaluator** (`pkg/tangl/eval`); predicate execution is **not built into the engine** (`pkg/toulmin`). A consumer loads a document, injects a host-function resolver, and compiles each `tangl:Rules` entry to a `func(toulmin.Context, toulmin.Specs) (bool, any)`. The code generator (`pkg/tangl/gen`) is the other path; both produce the same `(bool, evidence)` for the same document and context.
+- **Execution binding** — the implementation exposes the condition AST and provides a **reference evaluator** (`eval`); predicate execution is **not built into the engine** (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`). A consumer loads a document, injects a host-function resolver, and compiles each `tangl:Rules` entry to a `func(toulmin.Context, toulmin.Specs) (bool, any)`. The code generator (`gen`) is the other path; both produce the same `(bool, evidence)` for the same document and context.
 
 #### Evidence determinism (the witness leaf)
 

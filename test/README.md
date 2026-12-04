@@ -1,12 +1,12 @@
 # test/ — TANGEUL v0.3 검증용 예제 문서
 
-`pkg/tangl/{ast,parser,validate,effects,gen}` + `cmd/tangl`(`internal/tanglcli`)
+`{ast,parser,validate,effects,gen}` + `cmd/tangl`(`internal/tanglcli`)
 구현을 스펙(`files/TANGL문법v0.3.md`, 읽기 전용)에 없는 새 도메인으로 검증하는
-예제 모음이다. `pkg/tangl/parser/testdata/{americano,access,transfer}.md`의
+예제 모음이다. `parser/testdata/{americano,access,transfer}.md`의
 예시는 재사용하지 않았다.
 
-모든 명령은 저장소 루트에서 실행한다. Go 모듈은 `go/`에 있으므로 CLI는 먼저
-`(cd go && go install ./cmd/tangl)`로 설치한다. **Phase 007부터 CLI는 `.geul`
+모든 명령은 저장소 루트에서 실행한다. Go 모듈이 저장소 루트이므로 CLI는 먼저
+`go install ./cmd/tangl`로 설치한다. **Phase 007부터 CLI는 `.geul`
 전용**이므로, 각 문서는 먼저 `encode`로 `.geul` 스트림에 흡수한 뒤 그 위에서
 `check`/`effects`/`gen`/`decode`를 돌린다:
 
@@ -80,7 +80,7 @@ ok
 
 **구현 관찰(스펙과의 미묘한 차이, 버그는 아님)**: 스펙 §틱 멱등성 요구는
 무가드 `do`가 (a)멱등, (b)`once`, (c)완료 가드 중 하나로 보호되면 안전하다고
-서술하지만, 실제 Lint 구현(`pkg/tangl/validate/unguardedDoWarnings`)은
+서술하지만, 실제 Lint 구현(`validate/unguardedDoWarnings`)은
 **오직 `once` 플래그만** 검사한다 — (a)/(c)로 실질적으로 보호되는 `do`라도
 `once`가 없으면 여전히 경고한다. `newsletter-tick-fixed.md`에서 `already
 sent today` counter 가드를 걸어도 `logDigestSent`에 `once`를 빼면 경고가
@@ -150,7 +150,7 @@ Go 소스를 stdout에 출력했고, `Generate` 내부에서 이미 `go/format.S
 거치므로 별도로 `gofmt -l`을 걸어도 변경 사항 없음(포맷 완료 상태)을
 재확인했다. `order-saga.md`는 실제로 격리된 임시 모듈에 손으로 쓴 stub
 패키지(`inventory`/`payment`/`shipping`/`log`)를 붙여 `go build`까지 통과함을
-확인했다(아래 "발견된 버그" 재현 사례와 같은 방식, `pkg/tangl/gen`의
+확인했다(아래 "발견된 버그" 재현 사례와 같은 방식, `gen`의
 `TestCompileSyntheticDoc`이 쓰는 것과 동일한 replace-모듈 기법).
 
 ## 위반 문서 (check 실패, 정확한 에러로 거부되어야 함)
@@ -187,7 +187,7 @@ Error: test/bad-section-order.md:20: tangl:Cases appears out of order
 못박는다. 그러나 실제로는 `A`의 실제 부수효과(예: 배송 슬롯 예약)가 이미
 세상에 반영된 채로, 보상도 REVIEW 승급도 없이 조용히 원래 에러만 반환된다.
 
-**원인 (코드 레벨)**: `pkg/tangl/gen/render_node_exec_block.go`가 한
+**원인 (코드 레벨)**: `gen/render_node_exec_block.go`가 한
 노드의 실행 블록을 만들 때 `writeDoStatements`(그 노드의 모든 `do`를
 문서 순서로, 각각 실패 시 즉시 `return err`)를 먼저 전부 쓰고, 그 다음에야
 `writeUndoPushes`(그 노드의 모든 `undo`를 무조건 push)를 쓴다
@@ -200,7 +200,7 @@ already succeeded"). 즉 실제 무장 시점은 "**그 do 직후**"가 아니�
 않는 또 다른 `do`가 이어지면** 그 사이에서 조용한 데이터 유실이 생긴다.
 
 **최소 재현 사례** (저장소 밖 스크래치 디렉터리에서 실제로 빌드·실행해
-확인함 — `pkg/tangl`은 수정하지 않았다):
+확인함 — `tangl`(루트)은 수정하지 않았다):
 
 ```
 ## tangl:Subject
@@ -236,7 +236,7 @@ Go() returned error: runOn "Always": StepB: boom
 효과는 세상에 남은 채, 보상도 REVIEW 승급도 없이 조용히 에러만 반환된다.
 
 이 재현은 `test/order-saga.md`를 검증 문서로 그대로 두고(문법상 유효한
-정상 문서이므로 수정하지 않음) 별도로 최소화한 것이다. `pkg/tangl` 프로덕션
+정상 문서이므로 수정하지 않음) 별도로 최소화한 것이다. `tangl`(루트) 프로덕션
 코드는 이번 작업에서 수정하지 않았다(요청 범위 밖 — 버그 수정은 별도
 작업으로 남긴다). 수정한다면 `write_undo_pushes`를 각 `do`문 **직후**로
 옮기거나(도큐먼트 선언 순서와 무관하게, do–undo 페어 단위로 인터리브),
@@ -282,7 +282,7 @@ Error: test/bad-section-order.md:20: tangl:Cases appears out of order
 
 ## 한국어 감사 표면 재검증 (plans/tangl-ko Phase 007)
 
-KO 코덱(`pkg/tangl/codec/ko`) 완성 후, 한국어 저작 표면(서술어형 정규형)이
+KO 코덱(`codec/ko`) 완성 후, 한국어 저작 표면(서술어형 정규형)이
 `encode`로 `.geul`에 흡수되면 EN 경로와 **동일한 AST**로 실행됨을 두 예제로
 재현했다. 도메인 식별자(백틱 안의 case/함수 이름)는 영어 코드베이스를 그대로
 가리키고, 문장 골격만 한국어다 — 그래서 `effects`/`gen` 산출이 영어판과 같다.

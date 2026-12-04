@@ -1,0 +1,65 @@
+# tangl
+
+[English](README.md)
+
+TANGEUL은 [toulmin](https://github.com/park-jun-woo/toulmin) 규칙 엔진 위에 컴파일되는 마크다운 정책 언어다. 이 모듈은 toulmin을 의존성으로 가져온다(`github.com/park-jun-woo/toulmin/go/pkg/toulmin`, v0.9.1). `tangl:사안` 블록이 `toulmin.Graph`로 그대로 컴파일되며, saga 방식의 `do`/`undo` 실행과 감사용 정적 effect summary를 제공한다. 이 저장소는 TANGEUL 도구 체인(파서, 검증기, 평가기, Go 코드 생성기, 한·영 코덱, `.geul` 이진 스트림, `tangl` CLI)을 담는다.
+
+## 설치
+
+```bash
+go install github.com/park-jun-woo/tangl/cmd/tangl@latest
+```
+
+## 사용법
+
+```bash
+tangl encode policy.md -o policy.geul   # .md 표면을 .geul 스트림으로 흡수 (로케일 자동 판별)
+tangl check policy.geul                 # 검증 + lint
+tangl effects policy.geul pay           # 엔드포인트 "pay"에서 도달 가능한 정적 do/undo 요약
+tangl gen policy.geul -o pay_gen.go     # 문서를 Go 소스로 컴파일
+tangl decode policy.geul                # 스트림을 다시 텍스트로 렌더링 (모드 1, 바이트 항등)
+tangl decode policy.geul --locale ko    # 같은 스트림을 한국어 감사 표면으로 렌더링 (모드 2)
+```
+
+```
+$ tangl encode parser/testdata/transfer.md -o transfer.geul
+
+$ tangl check transfer.geul
+ok
+
+$ tangl effects transfer.geul transfer
+do   bank.withdraw        once (can withdraw / balance sufficient)
+undo bank.refund               (can withdraw / balance sufficient)
+do   bank.deposit         once (can deposit / recipient valid)
+do   log.TransferComplete      (can deposit / recipient valid)
+```
+
+## 패키지
+
+| 패키지 | 설명 | 주요 API |
+|---|---|---|
+| `tangl` (루트) | 생성 코드가 쓰는 런타임: saga 보상, once 가드 | `Required`, `InitCompensation`, `PushCompensation`, `Compensate`, `OnceDone`, `Review` |
+| `ast`, `parser` | 로케일 독립 AST, 마크다운 → AST | `parser.Parse` |
+| `validate`, `effects` | 구조 검증과 lint, 정적 effect summary 분석기 | `validate.Validate`, `effects.Closure` |
+| `eval`, `gen`, `materialize`, `types` | 참조 평가기, Go 코드 생성, 파일 목록 스냅샷, 필드 타입 | `eval.CompileDocument`, `gen.GenerateWithOptions` |
+| `codec/en`, `codec/ko`, `codec/scan` | 로케일 무관 span 스캐너 위의 한·영 표면 코덱 | `codec/en.ENCodec`, `codec/ko.KoCodec` |
+| `tangeul` | TANGEUL 이진 단일 진실(`.geul` = GEUL t002 DOC 하나, TOULMIN 코덱): 로드/저장, AST+prose 타일링 | `tangeul.Load`, `tangeul.Save` |
+| `cmd/tangl`, `internal/tanglcli` | CLI 진입점과 구현 | |
+
+## 문서
+
+- [TANGEUL.ko.md](TANGEUL.ko.md) — 한국어 문법 레퍼런스
+- [TANGEUL.en.md](TANGEUL.en.md) — 영어 문법 레퍼런스
+- [MANUAL.md](MANUAL.md) — AI 에이전트용 매뉴얼(영어)
+- [test/README.md](test/README.md) — 예제 문서와 검증 기록
+- [tangeul/README.md](tangeul/README.md) — 이진 스트림 형식
+
+## 시험
+
+```bash
+go test ./...
+```
+
+## 라이선스
+
+MIT. [LICENSE](LICENSE), [NOTICE](NOTICE) 참조.
