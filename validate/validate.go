@@ -6,7 +6,7 @@ import "github.com/park-jun-woo/tangl/ast"
 
 // Validate runs every structural check on doc (malformed names, duplicate
 // names, dangling references, weights outside [0, 1], undo-without-do, more
-// than one run per node, Go identifiers gen cannot emit, and the
+// than one run per node, unschedulable every intervals, Go identifiers gen cannot emit, and the
 // checking/run/don't cycle bans) and
 // collects every violation into a single error (pattern=error-collection).
 // It returns nil when doc has no violations.
@@ -28,6 +28,7 @@ func Validate(doc *ast.Document) error {
 	errs = append(errs, checkCheckingAliasRefs(doc)...)
 	errs = append(errs, checkEndpointCaseRefs(doc)...)
 	errs = append(errs, checkInternalCaseRefs(doc)...)
+	errs = append(errs, checkInternalIntervals(doc)...)
 	errs = append(errs, checkWithRefs(doc)...)
 	errs = append(errs, checkUsingAliasRefs(doc)...)
 	errs = append(errs, checkExecFuncAliasRefs(doc)...)
