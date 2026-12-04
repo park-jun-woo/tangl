@@ -19,14 +19,16 @@ import (
 func subjectAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block, error) {
 	var anchors []doc.Block
 	var errs []error
+	seen := false
 	for _, it := range items {
 		if it.Struck {
 			continue
 		}
-		if len(anchors) > 0 {
+		if seen {
 			errs = append(errs, errAtKo(path, it.No, "tangl:주제 takes exactly one item ('이 문서는 `이름` 이다'), found another: %q", it.Text))
 			continue
 		}
+		seen = true
 		name, err := parseSubjectKo(it, path)
 		errs = append(errs, err, noChildrenKo(it, path))
 		if err != nil {
