@@ -8,9 +8,11 @@ import "io"
 // writing command output to stdout and diagnostics to stderr, and returns the
 // process exit code: 0 on success (warnings only), 1 when the input document
 // is invalid or cannot be read/written, 2 on a usage mistake (wrong argument
-// count, unknown flag or subcommand). Each error is printed exactly once; the
-// usage block is shown only for usage mistakes.
-func Execute(args []string, stdout, stderr io.Writer) int {
+// count, unknown flag or subcommand), 3 on an internal error (a recovered
+// panic — a tangl bug). Each error is printed exactly once; the usage block is
+// shown only for usage mistakes.
+func Execute(args []string, stdout, stderr io.Writer) (code int) {
+	defer recoverInternal(stderr, &code)
 	root := NewRootCmd()
 	root.SetArgs(args)
 	root.SetOut(stdout)
