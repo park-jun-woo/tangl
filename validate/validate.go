@@ -4,13 +4,14 @@ package validate
 
 import "github.com/park-jun-woo/tangl/ast"
 
-// Validate runs every structural check on doc (duplicate names, dangling
-// references, weights outside [0, 1], undo-without-do, and the
+// Validate runs every structural check on doc (malformed names, duplicate
+// names, dangling references, weights outside [0, 1], undo-without-do, more
+// than one run per node, Go identifiers gen cannot emit, and the
 // checking/run/don't cycle bans) and
 // collects every violation into a single error (pattern=error-collection).
 // It returns nil when doc has no violations.
 func Validate(doc *ast.Document) error {
-	var errs []error
+	errs := checkNameForms(doc)
 	errs = append(errs, checkDuplicateCaseNames(doc)...)
 	errs = append(errs, checkDuplicateNodeNames(doc)...)
 	errs = append(errs, checkDuplicateSeeAlias(doc)...)
@@ -34,6 +35,8 @@ func Validate(doc *ast.Document) error {
 	errs = append(errs, checkExistsBinders(doc)...)
 	errs = append(errs, checkWeights(doc)...)
 	errs = append(errs, checkUndoRequiresDo(doc)...)
+	errs = append(errs, checkSingleRunPerNode(doc)...)
+	errs = append(errs, checkGoIdents(doc)...)
 	errs = append(errs, checkCheckingCycle(doc)...)
 	errs = append(errs, checkRunCycle(doc)...)
 	errs = append(errs, checkAttackCycle(doc)...)

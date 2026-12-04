@@ -1,0 +1,19 @@
+//ff:func feature=tangl type=validator control=iteration dimension=1
+//ff:what internalIdentEntries — the function identifiers gen emits for tangl:Internal entries
+package validate
+
+import (
+	"fmt"
+
+	"github.com/park-jun-woo/tangl/ast"
+)
+
+// internalIdentEntries lists the unexported runner/handler function gen
+// emits for every tangl:Internal entry (on<Event><i> / tick<Case><i>).
+func internalIdentEntries(doc *ast.Document) []goIdentEntry {
+	out := make([]goIdentEntry, len(doc.Internals))
+	for i, in := range doc.Internals {
+		out[i] = goIdentEntry{Ident: internalFuncName(in, i), Owner: fmt.Sprintf("internal entry #%d", i+1), Line: in.Line}
+	}
+	return out
+}
