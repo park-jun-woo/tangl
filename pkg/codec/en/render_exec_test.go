@@ -27,6 +27,9 @@ func TestRenderExec(t *testing.T) {
 			"do `math`.`Sum` once with {list: ctx[\"list\"], key: \"money\", n: 3} into ctx[\"total\"] as total when `X`"},
 		{ast.Exec{Kind: ast.DoExec, Func: fn, Node: "n", Args: []ast.DoArg{{Name: "a", Kind: ast.CtxArg, Value: "a"}}, Certainty: &ast.Certainty{Op: "above", Percent: 60}},
 			"do `arm`.`placeCup` with {a: ctx[\"a\"]} when `n` if above 60% certain"},
+		{ast.Exec{Kind: ast.DoExec, Func: fn, Node: "n", Args: []ast.DoArg{{Name: "id", Kind: ast.CtxArg, Value: "user", Sub: "id"}},
+			Output: &ast.DoOutput{Key: "user", Sub: "token", Name: "token"}},
+			"do `arm`.`placeCup` with {id: ctx[\"user\"][\"id\"]} into ctx[\"user\"][\"token\"] as token when `n`"},
 		{ast.Exec{Kind: ast.DoExec, Func: fn, Node: "n", Output: &ast.DoOutput{Key: "now", Name: "지금"}},
 			"do `arm`.`placeCup` into ctx[\"now\"] as 지금 when `n`"},
 		{ast.Exec{Kind: ast.UndoExec, Func: &ast.Ref{Alias: "bank", Name: "refund"}, Node: "ok"},
@@ -51,6 +54,7 @@ func TestRenderExec(t *testing.T) {
 	for _, e := range []ast.Exec{
 		{Kind: ast.DoExec, Func: fn, Node: "n", Output: &ast.DoOutput{Key: "total"}},
 		{Kind: ast.DoExec, Func: fn, Node: "n", Output: &ast.DoOutput{Key: "a\"b", Name: "n"}},
+		{Kind: ast.DoExec, Func: fn, Node: "n", Output: &ast.DoOutput{Name: "n"}},
 		{Kind: ast.DoExec, Func: fn, Node: "n", Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "x"}}},
 		{Kind: ast.UndoExec, Func: fn, Node: "n", Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "1"}}},
 	} {

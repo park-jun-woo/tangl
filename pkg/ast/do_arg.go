@@ -5,10 +5,13 @@ package ast
 // DoArg is one named argument of a do edge, written `name: value` inside the
 // argument braces (KO `{list: 맥락["list"], key: "money"} 로`). Value holds the
 // ctx key for a CtxArg, the string contents for a StringArg, and the decimal
-// digits for a NumberArg. Arguments are named, so their order carries no
-// meaning; Exec.Args keeps source order only so rendering is stable.
+// digits for a NumberArg. A CtxArg may go one level deeper: Sub is the
+// second-level key (KO 맥락["user"]["id"], EN ctx["user"]["id"]); "" means a
+// top-level reference. Arguments are named, so their order carries no meaning;
+// Exec.Args keeps source order only so rendering is stable.
 type DoArg struct {
 	Name  string    `json:"name"`
 	Kind  DoArgKind `json:"kind"`
 	Value string    `json:"value"`
+	Sub   string    `json:"sub,omitempty"`
 }

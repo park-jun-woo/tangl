@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestCheckDoArgs — duplicate/empty argument names, empty output name, empty ctx keys, and arguments on undo/run are rejected
+//ff:what TestCheckDoArgs — duplicate/empty argument names, empty output name, empty ctx keys, a second-level key off a ctx reference, and arguments on undo/run are rejected
 package validate
 
 import (
@@ -32,6 +32,7 @@ func TestCheckDoArgs(t *testing.T) {
 		{ast.Exec{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{arg("")}}, "do argument has an empty name"},
 		{ast.Exec{Kind: ast.DoExec, Func: f, Output: &ast.DoOutput{Key: "k"}}, "do output has an empty name"},
 		{ast.Exec{Kind: ast.DoExec, Func: f, Output: &ast.DoOutput{Name: "n"}}, "do output has an empty ctx key"},
+		{ast.Exec{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "1", Sub: "x"}}}, `do argument "a" has a second-level key but is not a ctx reference`},
 		{ast.Exec{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{{Name: "a", Kind: ast.CtxArg}}}, `do argument "a" has an empty ctx key`},
 		{ast.Exec{Kind: ast.UndoExec, Func: f, Args: []ast.DoArg{arg("a")}}, "UndoExec edge carries arguments/output"},
 		{ast.Exec{Kind: ast.RunExec, Case: "d", Output: &ast.DoOutput{Key: "k", Name: "n"}}, "RunExec edge carries arguments/output"},

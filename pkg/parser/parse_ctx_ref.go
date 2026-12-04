@@ -1,28 +1,31 @@
-//ff:func feature=tangl type=parser control=sequence
-//ff:what parseCtxRef — parse a top-level ctx reference 'ctx["key"]'
+//ff:func feature=tangl type=parser control=selection
+//ff:what parseCtxRef — parse a ctx reference 'ctx["key"]' or 'ctx["key"]["sub"]' (at most two levels)
 package parser
 
 import "strings"
 
-// parseCtxRef parses a ctx reference ctx["key"] at the start of s (after
-// spaces/tabs): the word ctx, '[', a double-quoted key (takeQuotedKey), and ']',
-// written without inner spaces. Only a top-level key is supported, so a further
-// '[' right after ']' is an error, and so is an empty key ctx[""]. It returns the key and the text after ']'.
-func parseCtxRef(s string, line int, path string) (string, string, error) {
-	rest, ok := strings.CutPrefix(trimStart(s), "ctx[")
-	if !ok {
-		return "", "", errAt(path, line, "expected ctx[\"key\"] reference, got %q", s)
+// parseCtxRef parses a ctx reference at the start of s (after spaces/tabs): the
+// word ctx, one index ["key"] (takeCtxIndex), and an optional second index
+// ["sub"]. A third level, an empty key at either level, and a malformed index
+// are errors. It returns the key, the second-level key ("" when absent), and the
+// text after the last ']'.
+func parseCtxRef(s string, line int, path string) (string, string, string, error) {
+	rest, ok := strings.CutPrefix(trimStart(s), "ctx")
+	key, rest, ok2 := takeCtxIndex(rest)
+	if !ok || !ok2 {
+		return "", "", "", errAt(path, line, "expected ctx[\"key\"] reference, got %q", s)
 	}
-	key, rest, ok := takeQuotedKey(rest)
-	if !ok || !strings.HasPrefix(rest, "]") {
-		return "", "", errAt(path, line, "expected ctx[\"key\"] reference, got %q", s)
-	}
-	if key == "" {
-		return "", "", errAt(path, line, "empty ctx key ctx[\"\"] is not allowed")
-	}
-	rest = rest[1:]
+	sub, hasSub := "", false
 	if strings.HasPrefix(rest, "[") {
-		return "", "", errAt(path, line, "nested ctx path %q is not supported (only a top-level ctx[\"key\"])", s)
+		if sub, rest, hasSub = takeCtxIndex(rest); !hasSub {
+			return "", "", "", errAt(path, line, "expected ctx[\"key\"][\"key\"] reference, got %q", s)
+		}
 	}
-	return key, rest, nil
+	switch {
+	case key == "" || (hasSub && sub == ""):
+		return "", "", "", errAt(path, line, "empty ctx key in %q is not allowed", s)
+	case strings.HasPrefix(rest, "["):
+		return "", "", "", errAt(path, line, "ctx path %q is deeper than two levels, which is not supported", s)
+	}
+	return key, sub, rest, nil
 }

@@ -1,28 +1,31 @@
-//ff:func feature=tangl type=parser control=sequence
-//ff:what parseCtxRefKo — parse a top-level ctx reference '맥락["키"]'
+//ff:func feature=tangl type=parser control=selection
+//ff:what parseCtxRefKo — parse a ctx reference '맥락["키"]' or '맥락["키"]["키"]' (at most two levels)
 package ko
 
 import "strings"
 
-// parseCtxRefKo parses a ctx reference 맥락["key"] at the start of s (after
-// spaces/tabs): the word 맥락, '[', a double-quoted key (takeQuotedKo), and ']',
-// written without inner spaces. Only a top-level key is supported, so a further
-// '[' right after ']' is an error, and so is an empty key 맥락[""]. It returns the key and the text after ']'.
-func parseCtxRefKo(s string, line int, path string) (string, string, error) {
-	rest, ok := strings.CutPrefix(strings.TrimLeft(s, " \t"), "맥락[")
-	if !ok {
-		return "", "", errAtKo(path, line, "expected 맥락[\"키\"] ctx reference, got %q", s)
+// parseCtxRefKo parses a ctx reference at the start of s (after spaces/tabs): the
+// word 맥락, one index ["key"] (takeCtxIndexKo), and an optional second index
+// ["sub"]. A third level, an empty key at either level, and a malformed index
+// are errors. It returns the key, the second-level key ("" when absent), and the
+// text after the last ']'.
+func parseCtxRefKo(s string, line int, path string) (string, string, string, error) {
+	rest, ok := strings.CutPrefix(strings.TrimLeft(s, " \t"), "맥락")
+	key, rest, ok2 := takeCtxIndexKo(rest)
+	if !ok || !ok2 {
+		return "", "", "", errAtKo(path, line, "expected 맥락[\"키\"] reference, got %q", s)
 	}
-	key, rest, ok := takeQuotedKo(rest)
-	if !ok || !strings.HasPrefix(rest, "]") {
-		return "", "", errAtKo(path, line, "expected 맥락[\"키\"] ctx reference, got %q", s)
-	}
-	if key == "" {
-		return "", "", errAtKo(path, line, "empty ctx key 맥락[\"\"] is not allowed")
-	}
-	rest = rest[1:]
+	sub, hasSub := "", false
 	if strings.HasPrefix(rest, "[") {
-		return "", "", errAtKo(path, line, "nested ctx path %q is not supported (only a top-level 맥락[\"키\"])", s)
+		if sub, rest, hasSub = takeCtxIndexKo(rest); !hasSub {
+			return "", "", "", errAtKo(path, line, "expected 맥락[\"키\"][\"키\"] reference, got %q", s)
+		}
 	}
-	return key, rest, nil
+	switch {
+	case key == "" || (hasSub && sub == ""):
+		return "", "", "", errAtKo(path, line, "empty ctx key in %q is not allowed", s)
+	case strings.HasPrefix(rest, "["):
+		return "", "", "", errAtKo(path, line, "ctx path %q is deeper than two levels, which is not supported", s)
+	}
+	return key, sub, rest, nil
 }

@@ -13,9 +13,10 @@ import (
 // errors.
 func TestRenderDoArgValue(t *testing.T) {
 	ok := map[ast.DoArg]string{
-		{Name: "a", Kind: ast.CtxArg, Value: "k"}:     "ctx[\"k\"]",
-		{Name: "a", Kind: ast.StringArg, Value: "s"}:  "\"s\"",
-		{Name: "a", Kind: ast.NumberArg, Value: "12"}: "12",
+		{Name: "a", Kind: ast.CtxArg, Value: "k"}:            "ctx[\"k\"]",
+		{Name: "a", Kind: ast.StringArg, Value: "s"}:         "\"s\"",
+		{Name: "a", Kind: ast.NumberArg, Value: "12"}:        "12",
+		{Name: "a", Kind: ast.CtxArg, Value: "u", Sub: "id"}: "ctx[\"u\"][\"id\"]",
 	}
 	for a, want := range ok {
 		if got, err := renderDoArgValue(a); err != nil || got != want {
@@ -27,6 +28,8 @@ func TestRenderDoArgValue(t *testing.T) {
 		{Name: "a", Kind: ast.StringArg, Value: "\""},
 		{Name: "a", Kind: ast.NumberArg, Value: "-1"},
 		{Name: "a", Kind: "bool", Value: "true"},
+		{Name: "a", Kind: ast.CtxArg, Value: ""},
+		{Name: "a", Kind: ast.StringArg, Value: "s", Sub: "x"},
 	} {
 		if _, err := renderDoArgValue(a); err == nil {
 			t.Errorf("%+v: expected error", a)

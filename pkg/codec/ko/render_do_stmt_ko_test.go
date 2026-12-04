@@ -29,6 +29,8 @@ func TestRenderDoStmtKo(t *testing.T) {
 			"`X` 확신 50% 초과면 `math`.`Sum` 해서 맥락[\"합\"] 에 합계 를 쓴다"},
 		{ast.Exec{Func: f, Output: &ast.DoOutput{Key: "k", Name: "결과"}}, "`X` 면 `math`.`Sum` 해서 맥락[\"k\"] 에 결과 를 쓴다"},
 		{ast.Exec{Func: f, Output: &ast.DoOutput{Key: "k", Name: "값"}}, "`X` 면 `math`.`Sum` 해서 맥락[\"k\"] 에 값 을 쓴다"},
+		{ast.Exec{Func: f, Args: []ast.DoArg{{Name: "id", Kind: ast.CtxArg, Value: "user", Sub: "id"}}, Output: &ast.DoOutput{Key: "user", Sub: "token", Name: "token"}},
+			"`X` 면 {id: 맥락[\"user\"][\"id\"]} 로 `math`.`Sum` 해서 맥락[\"user\"][\"token\"] 에 token 를 쓴다"},
 	}
 	for _, c := range cases {
 		c.e.Kind, c.e.Node, c.e.Line = ast.DoExec, "X", 1

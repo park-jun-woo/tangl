@@ -70,7 +70,8 @@ Generated code calls a `do`/`undo` action as `fn(t.Ctx(), nil)` (empty specs).
 A `do` may carry semi-JSON named arguments and one output — EN
 `` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into ctx["total"] as total when `X` ``,
 KO `` `X` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 맥락["total"] 에 total 를 쓴다 `` —
-carried as `ast.Exec.Args []ast.DoArg` / `ast.Exec.Output *ast.DoOutput`. Both
+carried as `ast.Exec.Args []ast.DoArg` / `ast.Exec.Output *ast.DoOutput`; a ctx
+reference may go two levels deep (`ctx["user"]["id"]`, `Sub`), never three. Both
 forms name the output (`DoOutput.Name`, required), so such a `do` round-trips
 between EN and KO. How gen passes arguments
 and output to the host function is not decided yet, so `gen` (and `encode`,

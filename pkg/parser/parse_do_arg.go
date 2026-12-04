@@ -20,9 +20,10 @@ func parseDoArg(s string, line int, path string) (ast.DoArg, string, error) {
 	if !ok {
 		return ast.DoArg{}, "", errAt(path, line, "expected ':' after do argument name %q", name)
 	}
-	kind, value, rest, err := parseDoArgValue(rest, line, path)
+	a, rest, err := parseDoArgValue(rest, line, path)
 	if err != nil {
 		return ast.DoArg{}, "", err
 	}
-	return ast.DoArg{Name: name, Kind: kind, Value: value}, rest, nil
+	a.Name = name
+	return a, rest, nil
 }
