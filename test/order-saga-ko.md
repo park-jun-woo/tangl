@@ -24,7 +24,7 @@
   - `stock available` 은 `inventory`.`hasStock` 쓰는 일반 규칙이다
   - `sku discontinued` 는 `inventory`.`isDiscontinued` 쓰는 예외 규칙이다
   - `sku discontinued` 이면 `stock available` 무효다
-  - `stock available` 이면 `inventory`.`reserve` 한 번만 실행한다
+  - `stock available` 이면 한 번만 `inventory`.`reserve` 한다
   - `stock available` 이면 `inventory`.`release` 로 되돌린다
   - `stock available` 이면 `can charge payment` 진행한다
 
@@ -34,16 +34,16 @@
   - `payment method valid` 는 `payment`.`isValidMethod` 쓰는 일반 규칙이다
   - `card blocked` 는 `payment`.`isCardBlocked` 쓰는 반박 규칙이다
   - `card blocked` 이면 `payment method valid` 무효다
-  - `payment method valid` 이면 `payment`.`charge` 한 번만 실행한다
+  - `payment method valid` 이면 한 번만 `payment`.`charge` 한다
   - `payment method valid` 이면 `payment`.`refund` 로 되돌린다
   - `payment method valid` 이면 `can book shipment` 진행한다
 
 - `can book shipment` 의 경우에
   - `shipping address` 는 필수다
   - `address deliverable` 는 `shipping`.`isDeliverable` 쓰는 일반 규칙이다
-  - `address deliverable` 이면 `shipping`.`bookSlot` 한 번만 실행한다
+  - `address deliverable` 이면 한 번만 `shipping`.`bookSlot` 한다
   - `address deliverable` 이면 `shipping`.`cancelSlot` 로 되돌린다
-  - `address deliverable` 이면 `log`.`OrderComplete` 실행한다
+  - `address deliverable` 이면 `log`.`OrderComplete` 한다
 
 ## tangl:업무
 - `place order` 를 한다면

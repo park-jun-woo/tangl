@@ -6,8 +6,8 @@ import "testing"
 
 func TestParseRefKo(t *testing.T) {
 	t.Run("Local", func(t *testing.T) {
-		ref, rest, ok := parseRefKo("`Allow` 실행한다")
-		if !ok || ref.Alias != "" || ref.Name != "Allow" || rest != " 실행한다" {
+		ref, rest, ok := parseRefKo("`Allow` 한다")
+		if !ok || ref.Alias != "" || ref.Name != "Allow" || rest != " 한다" {
 			t.Fatalf("got %+v rest=%q ok=%v", ref, rest, ok)
 		}
 	})

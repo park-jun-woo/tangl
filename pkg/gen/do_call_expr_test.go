@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestDoCallExpr — argument-free, qualified and quoted ctx-key argument call forms
+//ff:what TestDoCallExpr — local and qualified do/undo calls pass t.Ctx() and empty specs
 package gen
 
 import (
@@ -8,17 +8,16 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// TestDoCallExpr checks that a do edge without arguments keeps the fn(t.Ctx())
-// call, that ctx-key arguments follow t.Ctx() as Go string literals in order,
-// and that a name needing escapes is quoted by strconv.Quote.
+// TestDoCallExpr checks that a do or undo edge calls its host function in the
+// func(toulmin.Context, toulmin.Specs) error signature with empty specs, for a
+// local and an alias-qualified reference.
 func TestDoCallExpr(t *testing.T) {
 	cases := []struct {
 		e    ast.Exec
 		want string
 	}{
-		{ast.Exec{Func: &ast.Ref{Name: "doWork"}}, "doWork(t.Ctx())"},
-		{ast.Exec{Func: &ast.Ref{Alias: "math", Name: "Sum"}, Args: []string{"list", "money"}}, `math.Sum(t.Ctx(), "list", "money")`},
-		{ast.Exec{Func: &ast.Ref{Name: "f"}, Args: []string{`a "b"`, "금액"}}, `f(t.Ctx(), "a \"b\"", "금액")`},
+		{ast.Exec{Kind: ast.DoExec, Func: &ast.Ref{Name: "doWork"}}, "doWork(t.Ctx(), nil)"},
+		{ast.Exec{Kind: ast.UndoExec, Func: &ast.Ref{Alias: "math", Name: "Reset"}}, "math.Reset(t.Ctx(), nil)"},
 	}
 	for _, c := range cases {
 		if got := doCallExpr(c.e); got != c.want {

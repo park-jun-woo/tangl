@@ -16,7 +16,7 @@ import (
 // serialization for the KO codec (plans/tangl-ko §7 / TANGEUL §9): each KO fixture
 // is encoded, the Doc is saved to a .geul file, loaded back, and RenderVerbatim
 // of the loaded Doc must equal the original source byte-for-byte. americano-ko is
-// excluded because it does a `실행한다` on the undeclared alias `기록`, which the
+// excluded because it does a `한다` on the undeclared alias `기록`, which the
 // stream Writer rejects at Save (the same reason the EN suite excludes americano);
 // it stays an in-memory-only fixture covered by TestFixtureParity.
 func TestRoundtripStreamKo(t *testing.T) {

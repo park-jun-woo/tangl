@@ -16,7 +16,7 @@ func TestWriteUndoPush(t *testing.T) {
 	if !strings.Contains(got, "tangl.PushCompensation(t.Ctx(), func() error {") {
 		t.Errorf("expected push compensation call, got %q", got)
 	}
-	if !strings.Contains(got, "return cleanup(t.Ctx())") {
+	if !strings.Contains(got, "return cleanup(t.Ctx(), nil)") {
 		t.Errorf("expected cleanup call, got %q", got)
 	}
 }

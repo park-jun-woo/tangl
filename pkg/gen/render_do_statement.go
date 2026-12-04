@@ -13,8 +13,8 @@ import (
 // renderDoStatement writes one "do" edge's gated action call: optionally
 // wrapped in a certainty threshold check (self.Verdict), optionally
 // wrapped in a tangl.OnceDone/OnceMark guard consumed only after the
-// action succeeds, calling the leaf action as fn(t.Ctx()[, "arg", ...])
-// (doCallExpr) and returning its error immediately on failure.
+// action succeeds, calling the leaf action as fn(t.Ctx(), nil) (doCallExpr)
+// and returning its error immediately on failure.
 func renderDoStatement(w *strings.Builder, e ast.Exec, key string) {
 	call := doCallExpr(e)
 	indent := "\t\t"

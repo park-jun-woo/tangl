@@ -16,7 +16,7 @@ func stubSource(name string, syms map[string]string) string {
 		"rule":   "func %s(ctx toulmin.Context, specs toulmin.Specs) (bool, any) { return false, nil }\n",
 		"holds":  "func %s(ctx toulmin.Context, specs toulmin.Specs) (bool, any) { return false, nil }\n",
 		"result": "func %s(ctx toulmin.Context, specs toulmin.Specs) (any, error) { return nil, nil }\n",
-		"do":     "func %s(ctx toulmin.Context) error { return nil }\n",
+		"do":     "func %s(ctx toulmin.Context, specs toulmin.Specs) error { return nil }\n",
 		"spec":   "func %s(v any) toulmin.Spec { return stubSpec{} }\n",
 	}
 	var b strings.Builder

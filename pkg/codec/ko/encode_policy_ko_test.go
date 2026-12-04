@@ -86,7 +86,7 @@ func TestEncodePolicyKo(t *testing.T) {
 		{"padded backtick name", map[int]string{14: "  - ` 금액` 은 필수다"}, []string{"t.md:14: invalid name \" 금액\": leading or trailing whitespace in name"}},
 		{"control backtick name", map[int]string{14: "  - `금\x01액` 은 필수다"}, []string{"t.md:14: invalid name", "control character in name"}},
 		{"unbalanced backtick", map[int]string{14: "  - `금액 은 필수다"}, []string{"t.md:14: "}},
-		{"gate over 100", map[int]string{15: "  - `큰 금액` 은 일반 규칙이다\n  - `큰 금액` 확신 150% 이상이면 `x` 실행한다"}, []string{"t.md:16: certainty percent 150 is out of range 0..100"}},
+		{"gate over 100", map[int]string{15: "  - `큰 금액` 은 일반 규칙이다\n  - `큰 금액` 확신 150% 이상이면 `x` 한다"}, []string{"t.md:16: certainty percent 150 is out of range 0..100"}},
 		{"ordered gap", map[int]string{14: "  1. `금액` 은 필수다", 15: "  3. `큰 금액` 은 일반 규칙이다"}, []string{"t.md:15: ordered list item numbered 3, expected 2"}},
 		{"errors collected", map[int]string{5: "- 한도 는 100 을 뜻한다", 14: "  - `금액` 은 필수"}, []string{"t.md:5: ", "t.md:14: "}},
 	}

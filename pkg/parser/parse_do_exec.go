@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what parseDoExec — parse "FUNC_REF [once] when NAME [certainty_clause]"
+//ff:what parseDoExec — parse "FUNC_REF [once] [from "a", ...] [into "k"] when NAME [certainty_clause]"
 package parser
 
 import (
@@ -8,16 +8,23 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// parseDoExec parses do_edge (the "do" keyword already consumed by the caller).
+// parseDoExec parses do_edge (the "do" keyword already consumed by the caller):
+// "do F [once] [from "a", "b"] [into "k"] when `X` [gate]". once comes right
+// after the function ref; the from/into clauses name ctx keys (parseDoFrom,
+// parseDoInto).
 func parseDoExec(rest string, line int, path string) (ast.Exec, bool, error) {
 	ref, rest, ok := parseRef(rest)
 	if !ok {
 		return ast.Exec{}, true, errAt(path, line, "expected function reference after 'do'")
 	}
-	once := false
-	if r2, ok2 := takeKeyword(rest, "once"); ok2 {
-		once = true
-		rest = r2
+	rest, once := takeKeyword(rest, "once")
+	args, rest, err := parseDoFrom(rest, line, path)
+	if err != nil {
+		return ast.Exec{}, true, err
+	}
+	out, rest, err := parseDoInto(rest, line, path)
+	if err != nil {
+		return ast.Exec{}, true, err
 	}
 	rest, ok = takeKeyword(rest, "when")
 	if !ok {
@@ -28,13 +35,10 @@ func parseDoExec(rest string, line int, path string) (ast.Exec, bool, error) {
 		return ast.Exec{}, true, errAt(path, line, "expected backtick-quoted node name after 'when'")
 	}
 	var cert *ast.Certainty
-	rest = strings.TrimSpace(rest)
-	if rest != "" {
-		c, err := parseCertaintyClause(rest, path, line)
-		if err != nil {
+	if rest = strings.TrimSpace(rest); rest != "" {
+		if cert, err = parseCertaintyClause(rest, path, line); err != nil {
 			return ast.Exec{}, true, err
 		}
-		cert = c
 	}
-	return ast.Exec{Kind: ast.DoExec, Func: &ref, Node: node, Once: once, Certainty: cert, Line: line}, true, nil
+	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Output: out, Node: node, Once: once, Certainty: cert, Line: line}, true, nil
 }

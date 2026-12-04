@@ -32,7 +32,7 @@ func TestGenerateTransfer(t *testing.T) {
 		t.Errorf("missing the once-guard key for the withdraw do edge")
 	}
 	if !strings.Contains(src, "tangl.PushCompensation(t.Ctx(), func() error {") ||
-		!strings.Contains(src, "return bank.Refund(t.Ctx())") {
+		!strings.Contains(src, "return bank.Refund(t.Ctx(), nil)") {
 		t.Errorf("missing the refund compensation closure armed after withdraw succeeds")
 	}
 	if !strings.Contains(src, "func Transfer(ctx toulmin.Context) error {") {

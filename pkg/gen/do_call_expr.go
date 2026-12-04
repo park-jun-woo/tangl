@@ -1,23 +1,13 @@
-//ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what doCallExpr — the Go call expression of a do edge: fn(t.Ctx()[, "arg", ...])
+//ff:func feature=tangl type=codegen control=sequence
+//ff:what doCallExpr — the Go call expression of a do/undo edge: fn(t.Ctx(), nil)
 package gen
 
-import (
-	"strconv"
-	"strings"
+import "github.com/park-jun-woo/tangl/pkg/ast"
 
-	"github.com/park-jun-woo/tangl/pkg/ast"
-)
-
-// doCallExpr renders a do edge's host call: the function selector applied to
-// t.Ctx() followed by each ctx-key argument as a Go string literal, in source
-// order — fn(t.Ctx(), "list", "money"). An argument names the ctx key the host
-// function reads; it is passed as an address, never as a value. With no
-// arguments the call is the argument-free fn(t.Ctx()), unchanged from before.
+// doCallExpr renders a do or undo edge's host call in the do/undo signature
+// func(toulmin.Context, toulmin.Specs) error: the function selector applied to
+// t.Ctx() and empty specs (nil). A do edge carrying inputs/output never reaches
+// here — checkDoSpecs rejects it, because how they become Specs is not decided.
 func doCallExpr(e ast.Exec) string {
-	parts := []string{"t.Ctx()"}
-	for _, a := range e.Args {
-		parts = append(parts, strconv.Quote(a))
-	}
-	return refSelector(e.Func) + "(" + strings.Join(parts, ", ") + ")"
+	return refSelector(e.Func) + "(t.Ctx(), nil)"
 }

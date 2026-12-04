@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what parseDoExecKo — parse a do edge body '`X` [확신 게이트] 면 `F`[을 `a`, `b` 로] [한 번만]'
+//ff:what parseDoExecKo — parse a do statement '`X` 면 [한 번만] ["a", "b" 로] `F` (한다 | 해서 "k" 에 쓴다)'
 package ko
 
 import (
@@ -8,44 +8,43 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// parseDoExecKo parses the body of a do edge (실행한다 already consumed): the
-// condition node `X` comes first, then an optional 확신 gate, then the function ref
-// `F`, then an optional 한 번만 (once). The trailing 한 번만 is stripped first, the
-// node backtick is read from the front, and the text between the node and the
-// function backtick is the condition — a 확신 gate (parseCertaintyKo) or a bare 면.
-// After the function ref comes the optional ctx-key argument list (parseDoArgsKo).
-func parseDoExecKo(body string, line int, path string) (ast.Exec, error) {
-	once := false
-	if b, ok := takeSuffixKo(body, "한 번만"); ok {
-		once = true
-		body = b
-	}
+// parseDoExecKo parses the body of a do statement whose verb (한다, or 쓴다 when
+// write is true) was already consumed: the condition node `X`, its condition (a
+// bare 면 or a 확신 gate, parseDoCondKo), an optional 한 번만/한번만, an optional
+// input list `"a", "b" 로` (parseDoInputsKo), the function ref, and — for 쓴다
+// only — the output tail `해서 "k" 에` (parseDoOutputKo). For 한다 only particles
+// may follow the ref. The inputs and the output are ctx key names (addresses).
+func parseDoExecKo(body string, write bool, line int, path string) (ast.Exec, error) {
 	node, rest, ok := takeBacktick(body)
 	if !ok {
-		return ast.Exec{}, errAtKo(path, line, "expected backtick-quoted node name in do edge")
+		return ast.Exec{}, errAtKo(path, line, "expected backtick-quoted node name in do statement")
 	}
-	fi := strings.Index(rest, "`")
-	if fi < 0 {
-		return ast.Exec{}, errAtKo(path, line, "expected function reference in do edge")
+	end := doCondEndKo(rest)
+	if end < 0 {
+		return ast.Exec{}, errAtKo(path, line, "expected function reference in do statement")
 	}
-	condText := rest[:fi]
-	ref, r2, ok := parseRefKo(rest[fi:])
-	if !ok {
-		return ast.Exec{}, errAtKo(path, line, "expected function reference after node in do edge")
-	}
-	args, err := parseDoArgsKo(r2, line, path)
+	cert, err := parseDoCondKo(rest[:end], line, path)
 	if err != nil {
 		return ast.Exec{}, err
 	}
-	var cert *ast.Certainty
-	if strings.Contains(condText, "확신") {
-		c, err := parseCertaintyKo(condText, line, path)
-		if err != nil {
+	rest, once := takeOnceKo(rest[end:])
+	var args []string
+	if strings.HasPrefix(strings.TrimLeft(rest, " \t"), "\"") {
+		if args, rest, err = parseDoInputsKo(rest, line, path); err != nil {
 			return ast.Exec{}, err
 		}
-		cert = c
-	} else if strings.TrimSpace(skipParticlesKo(condText)) != "" {
-		return ast.Exec{}, errAtKo(path, line, "unexpected condition text in do edge: %q", condText)
 	}
-	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Node: node, Once: once, Certainty: cert, Line: line}, nil
+	ref, tail, ok := parseRefKo(rest)
+	if !ok {
+		return ast.Exec{}, errAtKo(path, line, "expected function reference in do statement: %q", rest)
+	}
+	out := ""
+	if write {
+		if out, err = parseDoOutputKo(tail, line, path); err != nil {
+			return ast.Exec{}, err
+		}
+	} else if strings.TrimSpace(skipParticlesKo(tail)) != "" {
+		return ast.Exec{}, errAtKo(path, line, "unexpected trailing text: %q", tail)
+	}
+	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Output: out, Node: node, Once: once, Certainty: cert, Line: line}, nil
 }

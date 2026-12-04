@@ -31,7 +31,7 @@ func TestGenCompileKo(t *testing.T) {
 		"- `출금 가능` 의 경우에",
 		"  - `금액` 는 필수다",
 		"  - `자격` 은 일반 규칙이다",
-		"  - `자격` 이면 `logIt` 실행한다", "",
+		"  - `자격` 이면 `logIt` 한다", "",
 		"- `입금 확인` 의 경우에",
 		"  - `승인` 은 `출금 가능` 판정 쓰는 일반 규칙이다", "",
 		"## tangl:업무",
@@ -61,7 +61,7 @@ func TestGenCompileKo(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "demo.go"), []byte(out), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	stub := "package demo\n\nimport \"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"\n\nfunc logIt(ctx toulmin.Context) error { return nil }\n"
+	stub := "package demo\n\nimport \"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"\n\nfunc logIt(ctx toulmin.Context, specs toulmin.Specs) error { return nil }\n"
 	if err := os.WriteFile(filepath.Join(dir, "stub.go"), []byte(stub), 0o644); err != nil {
 		t.Fatal(err)
 	}

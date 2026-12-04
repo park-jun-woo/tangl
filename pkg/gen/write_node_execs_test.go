@@ -37,9 +37,9 @@ func TestWriteNodeExecs(t *testing.T) {
 		writeNodeExecs(&w, "subj", "case1", "node1", execs)
 		got := w.String()
 
-		idxA := strings.Index(got, "actA(t.Ctx())")
-		idxUndo := strings.Index(got, "return undoA(t.Ctx())")
-		idxB := strings.Index(got, "actB(t.Ctx())")
+		idxA := strings.Index(got, "actA(t.Ctx(), nil)")
+		idxUndo := strings.Index(got, "return undoA(t.Ctx(), nil)")
+		idxB := strings.Index(got, "actB(t.Ctx(), nil)")
 		if idxA < 0 || idxUndo < 0 || idxB < 0 {
 			t.Fatalf("expected actA, undoA push, and actB all present, got %q", got)
 		}

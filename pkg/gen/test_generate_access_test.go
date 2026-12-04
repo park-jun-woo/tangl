@@ -48,7 +48,7 @@ func TestGenerateAccess(t *testing.T) {
 	if !strings.Contains(src, "blockIp.RunOn(func(self toulmin.TraceEntry, t toulmin.Trace) error {") {
 		t.Errorf("missing the counter-node deny action RunOn handler")
 	}
-	if !strings.Contains(src, "policy.Deny(t.Ctx())") {
+	if !strings.Contains(src, "policy.Deny(t.Ctx(), nil)") {
 		t.Errorf("missing the policy.Deny call on the block ip counter node")
 	}
 }

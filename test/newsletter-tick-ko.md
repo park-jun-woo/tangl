@@ -17,7 +17,7 @@
 - `can send digest` 의 경우에
   - `subscriber id` 는 필수다
   - `subscription active` 은 `mailer`.`isSubscribed` 쓰는 일반 규칙이다
-  - `subscription active` 이면 `mailer`.`sendDigest` 실행한다
+  - `subscription active` 이면 `mailer`.`sendDigest` 한다
 
 ## tangl:업무
 - `send now` 를 한다면
