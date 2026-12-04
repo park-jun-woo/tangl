@@ -22,7 +22,7 @@ func emitFuncRef(e *enc, prefix, body *[]core.Word, ref ast.Ref, span toulmin.Sp
 	if ref.Alias != "" {
 		t, ok := e.tt.aliasByName[ref.Alias]
 		if !ok {
-			return 0, fmt.Errorf("tangeul/stream: function reference to undeclared alias %q", ref.Alias)
+			return 0, fmt.Errorf("tangeul/stream: function reference `%s`.`%s` to undeclared alias %q", ref.Alias, ref.Name, ref.Alias)
 		}
 		aliasTID = t
 	}

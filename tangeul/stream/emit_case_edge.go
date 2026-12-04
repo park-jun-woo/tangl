@@ -16,7 +16,11 @@ import (
 func emitCaseEdge(e *enc, prop toulmin.PropCode, owner toulmin.TID, target string, span toulmin.Span) ([]core.Word, error) {
 	dst, ok := e.tt.caseByName[target]
 	if !ok {
-		return nil, fmt.Errorf("tangeul/stream: edge references undeclared case %q", target)
+		verb := "run"
+		if prop == toulmin.PropEvaluates {
+			verb = "check"
+		}
+		return nil, fmt.Errorf("tangeul/stream: %s edge references undeclared case %q", verb, target)
 	}
 	var body []core.Word
 	appendEdge(e, &body, toulmin.EdgePacket{Prop: prop, Src: toulmin.TID(owner), DstTID: toulmin.TID(dst), Span: span})

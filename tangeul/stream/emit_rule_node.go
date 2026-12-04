@@ -40,7 +40,7 @@ func emitRuleNode(e *enc, ref doc.StmtRef, n ast.Node, span toulmin.Span) ([]cor
 		}
 		dst, ok := e.tt.caseByName[n.Checking.Name]
 		if !ok {
-			return nil, fmt.Errorf("tangeul/stream: `checking` references undeclared case %q", n.Checking.Name)
+			return nil, fmt.Errorf("tangeul/stream: node %q: `checking` references undeclared case %q", n.Name, n.Checking.Name)
 		}
 		p.Flags |= toulmin.NodeFlagCheck
 		ct := toulmin.TID(dst)

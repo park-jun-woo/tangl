@@ -15,7 +15,8 @@ import (
 // extension is fixed to .geul (README contract §5). The write is atomic: bytes
 // go to a temporary file in the destination directory and are then renamed over
 // path, so a reader never observes a partially written .geul file. The temp
-// file is removed on any failure before the rename.
+// file is removed on any failure before the rename. The temp file is created
+// 0600, so it is set to 0644 (an ordinary readable file) before the rename.
 func Save(d *doc.Doc, path string) error {
 	if filepath.Ext(path) != ".geul" {
 		return fmt.Errorf("tangeul: Save expects a .geul file, got %q", path)
@@ -38,7 +39,11 @@ func Save(d *doc.Doc, path string) error {
 		os.Remove(tmpName)
 		return err
 	}
-	if err := os.Rename(tmpName, path); err != nil {
+	err = os.Chmod(tmpName, 0o644)
+	if err == nil {
+		err = os.Rename(tmpName, path)
+	}
+	if err != nil {
 		os.Remove(tmpName)
 		return err
 	}

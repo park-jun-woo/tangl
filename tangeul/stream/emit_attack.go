@@ -21,11 +21,11 @@ func emitAttack(e *enc, ref doc.StmtRef, a ast.Attack, span toulmin.Span) ([]cor
 	caseIdx := ref.Path[0]
 	attacker, ok := e.tt.nodeByCase[nodeKey(caseIdx, a.Attacker)]
 	if !ok {
-		return nil, fmt.Errorf("tangeul/stream: attack references undeclared node %q", a.Attacker)
+		return nil, fmt.Errorf("tangeul/stream: case %q: don't `%s` when `%s` references undeclared node %q", caseLabel(e, caseIdx), a.Target, a.Attacker, a.Attacker)
 	}
 	target, ok := e.tt.nodeByCase[nodeKey(caseIdx, a.Target)]
 	if !ok {
-		return nil, fmt.Errorf("tangeul/stream: attack references undeclared node %q", a.Target)
+		return nil, fmt.Errorf("tangeul/stream: case %q: don't `%s` when `%s` references undeclared node %q", caseLabel(e, caseIdx), a.Target, a.Attacker, a.Target)
 	}
 	ep := toulmin.EdgePacket{Prop: toulmin.PropAttacks, Src: toulmin.TID(attacker), DstTID: toulmin.TID(target), Span: span}
 	if a.Force != nil {

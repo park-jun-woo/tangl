@@ -20,7 +20,7 @@ import (
 func emitExecStmt(e *enc, ref doc.StmtRef, x ast.Exec, span toulmin.Span) ([]core.Word, error) {
 	trigger, ok := e.tt.nodeByCase[nodeKey(ref.Path[0], x.Node)]
 	if !ok {
-		return nil, fmt.Errorf("tangeul/stream: exec `when` references undeclared node %q", x.Node)
+		return nil, fmt.Errorf("tangeul/stream: case %q: %s exec `when` references undeclared node %q", caseLabel(e, ref.Path[0]), x.Kind, x.Node)
 	}
 	prop, err := codebook.ExecPropCode(x.Kind)
 	if err != nil {
@@ -35,7 +35,7 @@ func emitExecStmt(e *enc, ref doc.StmtRef, x ast.Exec, span toulmin.Span) ([]cor
 	switch x.Kind {
 	case ast.DoExec, ast.UndoExec:
 		if x.Func == nil {
-			return nil, fmt.Errorf("tangeul/stream: do/undo exec missing function reference")
+			return nil, fmt.Errorf("tangeul/stream: case %q: %s exec when `%s` missing function reference", caseLabel(e, ref.Path[0]), x.Kind, x.Node)
 		}
 		fTID, err := emitFuncRef(e, &pre, &body, *x.Func, span)
 		if err != nil {
@@ -45,7 +45,7 @@ func emitExecStmt(e *enc, ref doc.StmtRef, x ast.Exec, span toulmin.Span) ([]cor
 	case ast.RunExec:
 		dst, ok := e.tt.caseByName[x.Case]
 		if !ok {
-			return nil, fmt.Errorf("tangeul/stream: run references undeclared case %q", x.Case)
+			return nil, fmt.Errorf("tangeul/stream: case %q: run `%s` when `%s` references undeclared case %q", caseLabel(e, ref.Path[0]), x.Case, x.Node, x.Case)
 		}
 		ep.DstTID = toulmin.TID(dst)
 	}
