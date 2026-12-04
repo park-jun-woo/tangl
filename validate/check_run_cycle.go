@@ -9,8 +9,5 @@ import "github.com/park-jun-woo/tangl/ast"
 func checkRunCycle(doc *ast.Document) []error {
 	edges := buildRunEdges(doc)
 	lines := caseLineIndex(doc)
-	if err := detectNameCycle(doc.Path, "run", edges, func(name string) int { return lines[name] }); err != nil {
-		return []error{err}
-	}
-	return nil
+	return detectNameCycles(doc.Path, "run", caseNames(doc), edges, func(name string) int { return lines[name] })
 }

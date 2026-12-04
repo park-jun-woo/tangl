@@ -2,7 +2,11 @@
 //ff:what checkSupersedeCycle — rejects a circular supersede graph within a case
 package validate
 
-import "github.com/park-jun-woo/tangl/ast"
+import (
+	"fmt"
+
+	"github.com/park-jun-woo/tangl/ast"
+)
 
 // checkSupersedeCycle rejects a cyclic "`x` supersedes `y`" graph within
 // a single case (node A superseding node B superseding ... node A).
@@ -11,9 +15,8 @@ func checkSupersedeCycle(doc *ast.Document) []error {
 	for _, c := range doc.Cases {
 		edges := caseSupersedeEdges(c)
 		lines := caseNodeLineIndex(c)
-		if err := detectNameCycle(doc.Path, "supersedes", edges, func(name string) int { return lines[name] }); err != nil {
-			errs = append(errs, err)
-		}
+		label := fmt.Sprintf("case %q: supersedes", c.Name)
+		errs = append(errs, detectNameCycles(doc.Path, label, caseNodeNames(c), edges, func(name string) int { return lines[name] })...)
 	}
 	return errs
 }
