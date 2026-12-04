@@ -33,7 +33,7 @@ func runEncodeWith(cmd *cobra.Command, args []string, lookup func(string) (doc.C
 	if err != nil {
 		return err
 	}
-	locale, err := detectLocale(src)
+	locale, err := detectLocaleFile(in, src)
 	if err != nil {
 		return err
 	}

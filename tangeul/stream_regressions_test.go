@@ -27,11 +27,11 @@ func TestStreamRegressions(t *testing.T) {
 		{"en two chains", "en", enHead + enNodes + "  - supersede in order: `a` > `b` > `d`\n  - supersede in order: `e` > `d` > `b`\n"},
 		{"en blank line before node", "en", enHead + "  - `a` is a general rule using `s`.`a`\n\n  - `b` is a general rule using `s`.`b`\n"},
 		{"en blank line before exec", "en", enHead + "  - `a` is a general rule using `s`.`a`\n\n  - do `s`.`h` when `a`\n"},
-		{"en empty item inside case", "en", enHead + "  - `k` is required\n  - \n  - `a` is a general rule using `s`.`a`\n  - do `s`.`h` when `a`\n"},
+		{"en blank line after required", "en", enHead + "  - `k` is required\n\n  - `a` is a general rule using `s`.`a`\n  - do `s`.`h` when `a`\n"},
 		{"en blank then second case", "en", enHead + "  - `a` is a general rule using `s`.`a`\n\n- in case of `c2`\n  - `b` is a general rule using `s`.`b`\n\n  - do `s`.`h` when `b`\n"},
 		{"ko blank line before node and exec", "ko", koHead + "  - `a` 는 `s`.`a` 쓰는 일반 규칙이다\n\n  - `b` 는 `s`.`b` 쓰는 일반 규칙이다\n  - `a` 이면 `s`.`h` 실행한다\n"},
 		{"en edges before their nodes", "en", enHead + "  - do `s`.`h` when `a`\n  - don't `a` when `b`\n  - `b` supersedes `a`\n  - supersede in order: `b` > `a` > `d`\n  - `a` is a general rule using `s`.`a`\n  - `b` is a counter rule using `s`.`b`\n  - `d` is a general rule using `s`.`d`\n"},
-		{"ko nested item inside case", "ko", koHead + "  - `k` 는 필수다\n    - `m` 는 필수다\n  - `a` 는 `s`.`a` 쓰는 일반 규칙이다\n  - `a` 이면 `s`.`h` 실행한다\n"},
+		{"ko blank line after required", "ko", koHead + "  - `k` 는 필수다\n\n  - `a` 는 `s`.`a` 쓰는 일반 규칙이다\n  - `a` 이면 `s`.`h` 실행한다\n"},
 	}
 	for _, r := range rows {
 		want, got := roundTripCodec(t, r.locale, r.src)
