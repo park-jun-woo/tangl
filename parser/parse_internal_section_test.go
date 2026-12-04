@@ -33,7 +33,7 @@ func TestParseInternalSection(t *testing.T) {
 	})
 
 	t.Run("Success", func(t *testing.T) {
-		sec := section{Lines: []string{"- on start", "- on stop"}, LineOffset: 1}
+		sec := section{Lines: []string{"- on start", "  - run `c`", "- on stop", "  - check `c`"}, LineOffset: 1}
 		ins, err := parseInternalSection(sec, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)

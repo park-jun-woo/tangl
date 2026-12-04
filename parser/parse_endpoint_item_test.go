@@ -43,15 +43,9 @@ func TestParseEndpointItem(t *testing.T) {
 
 	t.Run("NoChildren", func(t *testing.T) {
 		it := item{Text: "provides `x`", Line: 4}
-		ep, err := parseEndpointItem(it, "test.md")
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		if ep.Name != "x" {
-			t.Errorf("expected Name=x, got %q", ep.Name)
-		}
-		if len(ep.Requires) != 0 || len(ep.Runs) != 0 || len(ep.Checks) != 0 {
-			t.Errorf("expected empty endpoint children, got %+v", ep)
+		_, err := parseEndpointItem(it, "test.md")
+		if err == nil || !strings.Contains(err.Error(), "test.md:4: provides `x` needs at least one nested item") {
+			t.Fatalf("expected an empty-body error at line 4, got %v", err)
 		}
 	})
 

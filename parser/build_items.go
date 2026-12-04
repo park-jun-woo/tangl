@@ -24,6 +24,9 @@ func buildItems(entries []lineEntry, path string) ([]item, []error) {
 			continue
 		}
 		it := newItem(e)
+		if err := checkItemNames(it, path); err != nil {
+			errs = append(errs, err)
+		}
 		childStart := i
 		i = skipDeeper(entries, i, baseIndent)
 		children, childErrs := buildItems(entries[childStart:i], path)

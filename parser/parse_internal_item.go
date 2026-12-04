@@ -11,6 +11,9 @@ func parseInternalItem(it item, path string) (ast.Internal, error) {
 	if err != nil {
 		return ast.Internal{}, err
 	}
+	if len(it.Children) == 0 {
+		return ast.Internal{}, errAt(path, it.Line, "%q needs at least one nested run `case` or check `case` item", it.Text)
+	}
 	for _, child := range it.Children {
 		caseName, kind, ok, err := parseRunCheckItem(child, path)
 		if err != nil {

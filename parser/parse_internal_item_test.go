@@ -21,12 +21,9 @@ func TestParseInternalItem(t *testing.T) {
 
 	t.Run("NoChildren", func(t *testing.T) {
 		it := item{Text: "on start", Line: 2}
-		in, err := parseInternalItem(it, "test.md")
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		if len(in.Runs) != 0 || len(in.Checks) != 0 {
-			t.Errorf("expected empty runs/checks, got %+v", in)
+		_, err := parseInternalItem(it, "test.md")
+		if err == nil || !strings.Contains(err.Error(), "test.md:2: \"on start\" needs at least one nested") {
+			t.Fatalf("expected an empty-body error at line 2, got %v", err)
 		}
 	})
 

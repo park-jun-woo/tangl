@@ -26,6 +26,9 @@ func parseDefinitionItem(it item, path string) (ast.Definition, error) {
 		return ast.Definition{}, errAt(path, it.Line, "expected 'means' after term name")
 	}
 	rest = strings.TrimSpace(rest)
+	if rest == "" && len(it.Children) == 0 {
+		return ast.Definition{}, errAt(path, it.Line, "expected a value or nested 'has `field` as Type' items after 'means'")
+	}
 	if rest == "" {
 		fields, err := parseDefinitionFields(it.Children, path)
 		if err != nil {

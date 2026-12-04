@@ -22,6 +22,9 @@ func parseEndpointItem(it item, path string) (ast.Endpoint, error) {
 	if strings.TrimSpace(rest) != "" {
 		return ast.Endpoint{}, errAt(path, it.Line, "unexpected trailing text: %q", rest)
 	}
+	if len(it.Children) == 0 {
+		return ast.Endpoint{}, errAt(path, it.Line, "provides `%s` needs at least one nested item (`name` is required, run `case`, or check `case`)", name)
+	}
 	ep := ast.Endpoint{Name: name, Line: it.Line}
 	for _, child := range it.Children {
 		if err := rejectChildren(child, path); err != nil {

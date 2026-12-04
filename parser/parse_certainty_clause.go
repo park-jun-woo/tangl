@@ -39,6 +39,9 @@ func parseCertaintyClause(s string, path string, line int) (*ast.Certainty, erro
 	if err != nil {
 		return nil, err
 	}
+	if pct > 100 {
+		return nil, errAt(path, line, "certainty percent %d is out of range 0..100", pct)
+	}
 	rest, ok = takeKeyword(rest, "%")
 	if !ok {
 		return nil, errAt(path, line, "expected '%%' after percent, got %q", rest)

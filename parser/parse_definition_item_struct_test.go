@@ -12,18 +12,9 @@ import (
 func TestParseDefinitionItem_Struct(t *testing.T) {
 	t.Run("NoChildren", func(t *testing.T) {
 		it := item{Text: "`credit` means", Line: 3}
-		def, err := parseDefinitionItem(it, "test.md")
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		if def.Kind != ast.StructDef {
-			t.Errorf("expected StructDef, got %v", def.Kind)
-		}
-		if def.Name != "credit" {
-			t.Errorf("expected Name=credit, got %q", def.Name)
-		}
-		if len(def.Fields) != 0 {
-			t.Errorf("expected 0 fields, got %d", len(def.Fields))
+		_, err := parseDefinitionItem(it, "test.md")
+		if err == nil || !strings.Contains(err.Error(), "test.md:3: expected a value or nested") {
+			t.Fatalf("expected an empty-struct error at line 3, got %v", err)
 		}
 	})
 

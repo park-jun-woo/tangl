@@ -5,34 +5,24 @@ package parser
 import "github.com/park-jun-woo/tangl/ast"
 
 // ParseSource parses TANGEUL v0.3 markdown source (src) into an ast.Document.
-// path is used only for error messages ("path:line: message"). Parsing
-// stops and returns the first error encountered (no error collection).
+// path is used only for error messages ("path:line: message").
 func ParseSource(src, path string) (*ast.Document, error) {
 	lines := maskFenceBodies(splitLines(src))
 	secs, err := splitSections(lines, path)
 	if err != nil {
 		return nil, err
 	}
+	if err := checkSectionOrder(secs, path); err != nil {
+		return nil, err
+	}
 	doc := &ast.Document{Path: path}
-	maxOrder := -1
 	for _, sec := range secs {
-		idx, ok := sectionOrderIndex(sec.Name)
-		if !ok {
-			return nil, errAt(path, sec.HeaderLine, "unknown tangl section: %q", sec.Name)
-		}
-		if idx < maxOrder {
-			return nil, errAt(path, sec.HeaderLine, "tangl:%s appears out of order", sec.Name)
-		}
-		maxOrder = idx
 		if err := applySection(doc, sec, path); err != nil {
 			return nil, err
 		}
 	}
-	if doc.Subject == "" {
-		return nil, errAt(path, 1, "tangl:Subject section is required")
-	}
-	if len(doc.Cases) == 0 {
-		return nil, errAt(path, 1, "tangl:Cases section is required")
+	if err := checkRequiredSections(doc, secs, path); err != nil {
+		return nil, err
 	}
 	return doc, nil
 }
