@@ -1,13 +1,14 @@
 # [의도적 위반] undo without do
 
-`undo`는 같은 case 안에서 같은 노드에 선행하는 `do`가 있어야 한다
-(§undo 간선, 파서 검증 `checkUndoRequiresDo`). 여기서는 `balance
-sufficient` 노드에 `do` 없이 `undo`만 걸어, `tangl check`가 정확히
-거부하는지 검증한다.
+예전에는 `undo`가 같은 case 안에서 같은 노드에 선행하는 `do`를 요구했고
+(`checkUndoRequiresDo`), 이 문서는 `balance sufficient` 노드에 `do` 없이
+`undo`만 걸어 그 거부를 검증했다. 지금은 사안(case)이 판정만 하므로 사안
+본문의 `do`/`undo`/`run` 자체가 파서 에러다. 같은 `undo` 줄을 그대로 두어
+그 거부를 검증한다.
 
-기대: `tangl check test/bad-undo-without-do.md` 는 0이 아닌
-종료 코드로 실패하고, 메시지는
-`case "can refund" undo when "balance sufficient" has no preceding do on that node` 형태여야 한다.
+기대: `tangl encode test/bad-undo-without-do.md` 는 0이 아닌
+종료 코드로 실패하고(파서 단계 — `.geul`까지 가지 못한다), 메시지는
+`case "can refund": a case only judges; do/run/undo statements are not allowed in a case (write do in a provides body)` 형태여야 한다.
 
 ## tangl:Subject
 - this document is `badundo`
@@ -17,11 +18,10 @@ sufficient` 노드에 `do` 없이 `undo`만 걸어, `tangl check`가 정확히
 
 ## tangl:Cases
 - in case of `can refund`
-  - `account id` is required
-  - `balance sufficient` is a general rule using `bank`.`hasBalance`
-  - undo `bank`.`refund` when `balance sufficient`
+  1. `account id` is required
+  2. `balance sufficient` is a general rule using `bank`.`hasBalance`
+  3. undo `bank`.`refund` when `balance sufficient`
 
 ## tangl:Provides
 - provides `refund`
-  - `account id` is required
-  - run `can refund`
+  1. `account id` is required

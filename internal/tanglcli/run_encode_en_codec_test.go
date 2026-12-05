@@ -29,7 +29,7 @@ func TestRunEncodeENCodec(t *testing.T) {
 	}
 	const valid = "## tangl:Subject\n- this document is `x`\n\n" +
 		"## tangl:Rules\n- `qualifies` when `score` is at least 5\n\n" +
-		"## tangl:Cases\n- in case of `gate`\n  - `qualifies` is a general rule\n"
+		"## tangl:Cases\n- in case of `gate`\n  1. `qualifies` is a general rule\n"
 
 	t.Run("EN parse error is propagated", func(t *testing.T) {
 		p := write(t, "## tangl:Subject\n- this is not a subject sentence\n")

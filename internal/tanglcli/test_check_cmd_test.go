@@ -1,5 +1,5 @@
 //ff:func feature=cli type=command control=sequence
-//ff:what TestCheckCmdTransferOK — check on the clean transfer .geul fixture prints "ok" and returns no error
+//ff:what TestCheckCmdTransferOK — check on the clean judgment-only transfer .geul fixture prints "ok" and returns no error
 package tanglcli
 
 import (
@@ -9,12 +9,12 @@ import (
 	"testing"
 )
 
-// TestCheckCmdTransferOK saves the clean transfer fixture to a .geul file and
+// TestCheckCmdTransferOK saves the clean judgment-only transfer fixture to a .geul file and
 // runs "tangl check" against it, expecting a single "ok" line on stdout with no
 // error.
 func TestCheckCmdTransferOK(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "transfer.geul")
-	saveTangeul(t, path, buildTransferDoc())
+	saveTangeul(t, path, buildJudgeTransferDoc())
 
 	cmd := NewRootCmd()
 	var out, errOut bytes.Buffer

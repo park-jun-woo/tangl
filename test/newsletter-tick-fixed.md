@@ -22,18 +22,17 @@
 
 ## tangl:Cases
 - in case of `can send digest`
-  - `subscriber id` is required
-  - `subscription active` is a general rule using `mailer`.`isSubscribed`
-  - `already sent today` is a counter rule using `mailer`.`hasSentToday`
-  - don't `subscription active` when `already sent today`
-  - do `mailer`.`sendDigest` once when `subscription active`
-  - do `mailer`.`logDigestSent` once when `subscription active`
+  1. `subscriber id` is required
+  2. `subscription active` is a general rule using `mailer`.`isSubscribed`
+  3. `already sent today` is a counter rule using `mailer`.`hasSentToday`
+  4. don't `subscription active` when `already sent today`
 
 ## tangl:Provides
 - provides `send now`
-  - `subscriber id` is required
-  - run `can send digest`
+  1. `subscriber id` is required
+  2. do `mailer`.`sendDigest` once when `can send digest`
+  3. do `mailer`.`logDigestSent` once when `can send digest`
 
 ## tangl:Internal
 - every 15m
-  - run `can send digest`
+  1. run `can send digest`

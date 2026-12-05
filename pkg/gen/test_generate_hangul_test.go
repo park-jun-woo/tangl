@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/park-jun-woo/tangl/internal/demomod"
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/parser"
 )
 
@@ -28,20 +29,20 @@ func TestGenerateHangulDoc(t *testing.T) {
 		"## tangl:Rules\n- `자격` when `점수` is at least 5\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `출금 가능`\n" +
-		"  - `금액` is required\n" +
-		"  - `자격` is a general rule\n" +
-		"  - do `logIt` when `자격`\n\n" +
+		"  1. `금액` is required\n" +
+		"  2. `자격` is a general rule\n\n" +
 		"- in case of `입금 확인`\n" +
-		"  - `승인` is a general rule checking `출금 가능`\n\n" +
-		"## tangl:Provides\n" +
-		"- provides `출금`\n" +
-		"  - `금액` is required\n" +
-		"  - run `출금 가능`\n" +
-		"- provides `조회`\n" +
-		"  - check `입금 확인`\n"
+		"  1. `승인` is a general rule checking `출금 가능`\n"
 	doc, err := parser.ParseSource(src, "hangul.md")
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)
+	}
+	// The case do edge and the run/check endpoints are no longer writable in
+	// markdown; gen still renders them, so they are attached by hand.
+	doc.Cases[0].Execs = []ast.Exec{{Kind: ast.DoExec, Func: &ast.Ref{Name: "logIt"}, Node: "자격"}}
+	doc.Provides = []ast.Endpoint{
+		{Name: "출금", Requires: []ast.Require{{Field: "금액"}}, Runs: []string{"출금 가능"}},
+		{Name: "조회", Checks: []string{"입금 확인"}},
 	}
 	out, err := Generate(doc)
 	if err != nil {

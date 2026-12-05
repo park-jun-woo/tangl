@@ -21,7 +21,52 @@ $ tangl <sub> /tmp/<file>.geul ...
 `check` 단계 진단의 `path:line`이 `<file>.geul:0`으로 정규화되는 점만 다르다
 (Phase 008 step 5 재검증 로그는 문서 하단 참조).
 
-## 정상 문서 (check 통과)
+## 현재 상태 — 사안은 판정만 한다
+
+문법이 바뀌어 사안(`tangl:Cases`/`tangl:사안`)은 판정만 한다. 사안 본문의
+`do`/`undo`/`run`은 파서 에러이고, `do`는 업무(`tangl:Provides`/`tangl:업무`)
+본문에 `do F when `C`` / `` `C` 면 `F` 한다 `` 꼴로 쓴다(`C`는 같은 문서의 사안
+이름, 부정은 `unless` / `아니면`). 업무 본문에는 `is required`/`필수다` 선언과
+`do` 문장만 오고 `run`/`check`(`진행한다`/`판정한다`)는 받지 않는다. 사안·업무·
+내부 본문 항목은 `1. `, `2. `, … 번호 목록이다.
+
+말뭉치는 이 문법으로 옮겨져 있다. 사안에 있던 `do`는 그 사안을 돌리던 업무의
+본문으로 옮겨 그 사안을 조건으로 삼았고, `undo`와 사안 사이 `run` 간선,
+업무의 `run`/`check`는 빠졌다. 그 결과:
+
+- 정상 문서 7종(`library-renewal`, `newsletter-tick-{warn,fixed,ko}`,
+  `order-saga{,-ko}`, `factory-line-cascade`)은 모두 업무 본문에 `do`가 있어
+  `tangl encode`가 `tangeul/stream: provides "X": a do statement cannot be
+  encoded: GEUL TOULMIN has no slot for a provides do statement`로 거부한다.
+  따라서 `.geul` 위의 `check`/`effects`/`gen`/`decode`는 지금 이 문서들
+  그대로는 돌릴 수 없다. 시험(`internal/tanglcli`의 `TestEncodeDecodeEN`,
+  `TestKoE2E`)은 이 거부를 확인한 뒤, 업무 본문의 `do`만 뺀 판정 부분으로
+  encode → check → (effects) → gen → decode 바이트 항등을 확인한다.
+  `pkg/gen`의 `TestCompileExampleDocs`도 업무 `do`에 대한 gen 거부를 확인한 뒤
+  판정 부분을 생성해 `go build`한다.
+- `effects`는 사안의 실행 간선만 따라가므로 지금 문법의 정상 문서에서는
+  공집합이다.
+- 아래 "정상 문서" 각 절의 `check`/`effects` 출력, Lint 경고, 보상(undo) 체인
+  설명은 문법 변경 **이전의 기록**이다. 특히 `newsletter-tick-warn`의 틱 멱등성
+  경고는 지금 재현되지 않는다(내부 틱은 사안을 돌릴 뿐이고 `do`는 업무에 있다).
+  `order-saga`의 `undo` 보상 체인, `factory-line-cascade`의 4단계 `run`
+  캐스케이드(지금은 네 `do`가 각자 자기 사안을 조건으로 독립 발화), 두 문서의
+  check 전용 엔드포인트(`diagnostics`, `renewal eligibility` — 지금은 `필수`
+  선언만 남음)도 지금 문서에는 없다. 도달하지 않던 사안의 `do`
+  (`log.AlertOps`, `catalog.waiveLateFee`)는 원래 발화하지 않았으므로 뺐다.
+- 위반 문서 3종은 모두 파서 단계(encode)에서 거부된다(아래 표).
+
+미정(아직 구현·결정되지 않음):
+
+- 업무 본문의 `undo`/보상 — 지금은 `provides "X": undo is not accepted in a
+  provides body`로 거부한다.
+- 업무 `do`의 gen — `gen: provides "X" line N: do statements in a provides body
+  are not supported yet`로 거부한다.
+- 업무 `do`의 encode(`.geul`) — 위 stream 에러로 거부한다.
+- 내부(`tangl:Internal`/`tangl:내부`)에서 업무를 부르는 것 — 내부는 지금도
+  사안만 `run`/`check`한다.
+
+## 정상 문서 (기록: 문법 변경 이전에 check 통과)
 
 ### 1. `library-renewal.md` — checking 합성 + Rules의 either/and/or/not
 
@@ -143,7 +188,7 @@ $ tangl effects test/factory-line-cascade.md "diagnostics"
 불구하고) 공집합임을 확인했다 — 스펙의 두 MUST 요구사항을 모두 직접
 검증한다.
 
-### gen (모든 정상 문서 공통)
+### gen (기록: 모든 정상 문서 공통)
 
 다섯 정상 문서 전부 `tangl gen test/<file>.md`가 exit 0으로
 Go 소스를 stdout에 출력했고, `Generate` 내부에서 이미 `go/format.Source`를
@@ -153,31 +198,36 @@ Go 소스를 stdout에 출력했고, `Generate` 내부에서 이미 `go/format.S
 확인했다(아래 "발견된 버그" 재현 사례와 같은 방식, `gen`의
 `TestCompileSyntheticDoc`이 쓰는 것과 동일한 replace-모듈 기법).
 
-## 위반 문서 (check 실패, 정확한 에러로 거부되어야 함)
+## 위반 문서 (정확한 에러로 거부되어야 함)
+
+`bad-undo-without-do.md`와 `bad-run-cycle.md`는 예전에는 `validate`의
+`checkUndoRequiresDo`/`checkRunCycle`이 잡던 위반이었다. 사안이 판정만 하게 된
+뒤로는 사안 본문의 `undo`/`run` 자체가 파서 에러이므로, 같은 줄을 그대로 두고 그
+거부를 검증한다. 세 파일 모두 파서 단계에서 멈추므로 `encode`가 원본 `.md`의 줄
+번호와 함께 실패한다.
 
 | 파일 | 위반 종류 | 검증 단계 | 실제 에러 메시지 |
 |---|---|---|---|
-| `bad-undo-without-do.md` | `undo`에 선행하는 `do`가 없음 | `validate.checkUndoRequiresDo` | `case "can refund": undo when "balance sufficient" has no preceding do on that node` |
-| `bad-run-cycle.md` | `run` 캐스케이드 순환 (A→B→A) | `validate.checkRunCycle` | `run cycle detected at "can start a": "can start a" -> "can start b" -> "can start a"` |
-| `bad-section-order.md` | 섹션 순서 위반 (Provides가 Cases보다 앞) | `parser.ParseSource` (Validate 이전) | `tangl:Cases appears out of order` |
+| `bad-undo-without-do.md` | 사안 본문의 `undo` | 파서 (encode) | `case "can refund": a case only judges; do/run/undo statements are not allowed in a case (write do in a provides body)` |
+| `bad-run-cycle.md` | 사안 본문의 `run` (예전의 A→B→A 순환) | 파서 (encode) | `case "can start a": a case only judges; …` (`can start b`도 같은 에러) |
+| `bad-section-order.md` | 섹션 순서 위반 (Provides가 Cases보다 앞) | 파서 (encode) | `tangl:Cases appears out of order` |
 
 ```
-$ tangl check test/bad-undo-without-do.md
-test/bad-undo-without-do.md:22: case "can refund": undo when "balance sufficient" has no preceding do on that node
+$ tangl encode test/bad-undo-without-do.md -o /tmp/x.geul
+test/bad-undo-without-do.md:23: case "can refund": a case only judges; do/run/undo statements are not allowed in a case (write do in a provides body)
 (exit 1)
 
-$ tangl check test/bad-run-cycle.md
-test/bad-run-cycle.md:18: run cycle detected at "can start a": "can start a" -> "can start b" -> "can start a"
+$ tangl encode test/bad-run-cycle.md -o /tmp/x.geul
+test/bad-run-cycle.md:22: case "can start a": a case only judges; do/run/undo statements are not allowed in a case (write do in a provides body)
+test/bad-run-cycle.md:26: case "can start b": a case only judges; do/run/undo statements are not allowed in a case (write do in a provides body)
 (exit 1)
 
-$ tangl check test/bad-section-order.md
+$ tangl encode test/bad-section-order.md -o /tmp/x.geul
 test/bad-section-order.md:20: tangl:Cases appears out of order
 (exit 1)
 ```
 
-세 파일 모두 정확히 기대한 에러로, 정확한 줄 번호와 함께 실패했다.
-
-## 발견된 버그 — 같은 노드의 undo가 뒤따르는 do의 실패로 인해 무장되지 않음
+## 발견된 버그 (기록) — 같은 노드의 undo가 뒤따르는 do의 실패로 인해 무장되지 않음
 
 > **해결됨.** 지금 코드 생성기는 `pkg/gen/write_node_execs.go`(`writeNodeExecs`)가 한
 > 노드의 `do`/`undo`를 문서 순서대로 내며 각 `undo`를 그 자리에서 무장하므로,
@@ -249,7 +299,7 @@ Go() returned error: runOn "Always": StepB: boom
 동일 노드에 `undo`로 보호되는 `do`가 있고 그 뒤에 무가드 `do`가 이어지면
 파서/린트 경고를 추가하는 방향이 될 것이다.
 
-## TANGEUL 경로 재검증 (Phase 008 step 5)
+## TANGEUL 경로 재검증 (기록: Phase 008 step 5)
 
 EN 인코더(plans/tangl-en) 완성 후, 위 8개 예제를 `encode → check`(위반 문서는
 거부, 정상 문서는 추가로 `effects`/`decode`)로 재검증했다. 결과는 직접 `.md`
@@ -286,7 +336,7 @@ test/bad-section-order.md:20: tangl:Cases appears out of order
 바이트 항등을 재확인했다(모드 1). 세 위반 문서는 모두 기존과 동일한 위반을
 동일한 메시지로 보고했다.
 
-## 한국어 감사 표면 재검증 (plans/tangl-ko Phase 007)
+## 한국어 감사 표면 재검증 (기록: plans/tangl-ko Phase 007)
 
 KO 코덱(`codec/ko`) 완성 후, 한국어 저작 표면(서술어형 정규형)이
 `encode`로 `.geul`에 흡수되면 EN 경로와 **동일한 AST**로 실행됨을 두 예제로
@@ -322,13 +372,13 @@ ok
 test/
 ├── README.md                      (이 파일)
 ├── library-renewal.md             (a) checking + Rules either/and/or/not
-├── newsletter-tick-warn.md        (b) once 없는 do → Lint 경고 재현
+├── newsletter-tick-warn.md        (b) once 없는 do (Lint 경고는 지금 재현 안 됨 — 미정)
 ├── newsletter-tick-fixed.md       (b) once + 완료 가드로 고친 버전
-├── order-saga.md                  (c) 3단계 saga 보상 체인 (+ 위 버그의 재현 근거)
-├── factory-line-cascade.md        (d) run 캐스케이드 4레벨 + checking 분리 case
-├── bad-undo-without-do.md         (e) 위반: undo without do
-├── bad-run-cycle.md               (e) 위반: 순환 run 캐스케이드
+├── order-saga.md                  (c) 3단계 saga (보상 undo는 빠짐 — 미정)
+├── factory-line-cascade.md        (d) 4단계 do + checking 분리 case (run 캐스케이드는 빠짐)
+├── bad-undo-without-do.md         (e) 위반: 사안 본문의 undo (파서)
+├── bad-run-cycle.md               (e) 위반: 사안 본문의 run (파서)
 ├── bad-section-order.md           (e) 위반: 섹션 순서 위반
 ├── order-saga-ko.md               (f) order-saga.md의 한국어 감사 표면판
-└── newsletter-tick-ko.md          (f) newsletter-tick-warn.md의 한국어판 (Lint 경고)
+└── newsletter-tick-ko.md          (f) newsletter-tick-warn.md의 한국어판
 ```

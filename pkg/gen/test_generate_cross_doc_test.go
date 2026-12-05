@@ -47,7 +47,7 @@ func TestGenerateCrossDoc(t *testing.T) {
 		"## tangl:Rules\n- `qualifies` when `score` is at least 5\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `can pass`\n" +
-		"  - `qualifies` is a general rule\n"
+		"  1. `qualifies` is a general rule\n"
 
 	// turn alias-checks gate's case through a See whose package path points at
 	// the sibling gate document directory.
@@ -56,7 +56,7 @@ func TestGenerateCrossDoc(t *testing.T) {
 		"## tangl:See\n- see `gate` from `../gate/gate`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `submit`\n" +
-		"  - `gate ok` is a general rule checking `gate`.`can pass`\n"
+		"  1. `gate ok` is a general rule checking `gate`.`can pass`\n"
 
 	gatePath := filepath.Join(gateDir, "gate.md")
 	turnPath := filepath.Join(turnDir, "turn.md")

@@ -7,14 +7,14 @@ import (
 	"testing"
 )
 
-// TestExecute runs the whole CLI through Execute for a clean document (exit 0),
-// an invalid document and a missing file (exit 1, message once, no usage), and
-// usage mistakes — wrong arg count, unknown flag, unknown subcommand (exit 2,
+// TestExecute runs the whole CLI through Execute for a clean (judgment-only)
+// document (exit 0), an invalid document and a missing file (exit 1, message
+// once, no usage), and usage mistakes — wrong arg count, unknown flag, unknown subcommand (exit 2,
 // message once followed by the usage block).
 func TestExecute(t *testing.T) {
 	dir := t.TempDir()
 	okPath := filepath.Join(dir, "transfer.geul")
-	saveTangeul(t, okPath, buildTransferDoc())
+	saveTangeul(t, okPath, buildJudgeTransferDoc())
 	badPath := filepath.Join(dir, "bad.geul")
 	saveTangeul(t, badPath, buildLintErrorDoc())
 	tests := []struct {
@@ -25,7 +25,7 @@ func TestExecute(t *testing.T) {
 		wantUsage bool
 	}{
 		{"ok", []string{"check", okPath}, 0, "", false},
-		{"validation error", []string{"check", badPath}, 1, "undo", false},
+		{"validation error", []string{"check", badPath}, 1, `undo when "n2" has no preceding do`, false},
 		{"missing file", []string{"check", filepath.Join(dir, "none.geul")}, 1, "no such file", false},
 		{"arg count", []string{"check"}, 2, "accepts 1 arg(s), received 0", true},
 		{"unknown flag", []string{"gen", "--bogus", okPath}, 2, "unknown flag: --bogus", true},

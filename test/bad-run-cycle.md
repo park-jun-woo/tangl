@@ -1,12 +1,14 @@
 # [의도적 위반] 순환 run 캐스케이드
 
-Cases는 반드시 비순환 DAG여야 한다(§비순환 제약, `checkRunCycle`).
-`can start a`가 `can start b`를 `run`하고, `can start b`가 다시 `can
-start a`를 `run`하는 순환을 만들어 `tangl check`가 정확히 거부하는지
-검증한다.
+예전에는 Cases가 비순환 DAG여야 했고(§비순환 제약, `checkRunCycle`), 이
+문서는 `can start a`가 `can start b`를 `run`하고 `can start b`가 다시 `can
+start a`를 `run`하는 순환으로 그 거부를 검증했다. 지금은 사안(case)이 판정만
+하므로 사안 본문의 `run` 자체가 파서 에러이고, 사안 사이의 run 순환은 더 이상
+쓸 수 없다. 같은 `run` 줄을 그대로 두어 그 거부를 검증한다.
 
-기대: `tangl check test/bad-run-cycle.md` 는 0이 아닌 종료
-코드로 실패하고, 메시지에 `run cycle detected` 가 포함되어야 한다.
+기대: `tangl encode test/bad-run-cycle.md` 는 0이 아닌 종료
+코드로 실패하고(파서 단계), 메시지에
+`case "can start a": a case only judges` 가 포함되어야 한다.
 
 ## tangl:Subject
 - this document is `badcycle`
@@ -16,14 +18,13 @@ start a`를 `run`하는 순환을 만들어 `tangl check`가 정확히 거부하
 
 ## tangl:Cases
 - in case of `can start a`
-  - `flag` is a general rule using `x`.`isFlagged`
-  - run `can start b` when `flag`
+  1. `flag` is a general rule using `x`.`isFlagged`
+  2. run `can start b` when `flag`
 
 - in case of `can start b`
-  - `flag` is a general rule using `x`.`isFlagged`
-  - run `can start a` when `flag`
+  1. `flag` is a general rule using `x`.`isFlagged`
+  2. run `can start a` when `flag`
 
 ## tangl:Provides
 - provides `start`
-  - `flag` is required
-  - run `can start a`
+  1. `flag` is required

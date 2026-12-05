@@ -10,22 +10,24 @@ import (
 )
 
 // TestRunEncodeReferences pins B9: references the .geul stream cannot write
-// (undeclared node / case / alias) are reported by encode all at once, each
-// as "<file>.md:<line>: ...", instead of the stream's first-only, location-
-// less error; no .geul is written. Cycles stay a check-stage error.
+// (an undeclared don't node, checking case, and a provides do's package alias)
+// are reported by encode all at once, each as "<file>.md:<line>: ...", instead
+// of the stream's first-only, location-less error; no .geul is written. Cycles
+// (here a checking cycle) stay a check-stage error.
 func TestRunEncodeReferences(t *testing.T) {
 	registerCodecs()
 	dir := t.TempDir()
 	p := filepath.Join(dir, "refs.md")
 	src := "## tangl:Subject\n- this document is `x`\n\n" +
-		"## tangl:Cases\n- in case of `c`\n  - `a` is a general rule\n" +
-		"  - don't `a` when `ghost`\n  - run `nowhere` when `a`\n  - do `q`.`act` when `a`\n"
+		"## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n" +
+		"  2. don't `a` when `ghost`\n  3. `b` is a general rule checking `nowhere`\n\n" +
+		"## tangl:Provides\n- provides `p`\n  1. do `q`.`act` when `c`\n"
 	if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	err := runEncode(NewEncodeCmd(), []string{p})
 	want := p + ":7: case \"c\": don't attacker \"ghost\" is not a registered node"
-	if err == nil || !strings.Contains(err.Error(), want) || !strings.Contains(err.Error(), "refs.md:8: ") || !strings.Contains(err.Error(), "refs.md:9: ") {
+	if err == nil || !strings.Contains(err.Error(), want) || !strings.Contains(err.Error(), "refs.md:8: ") || !strings.Contains(err.Error(), "refs.md:12: ") {
 		t.Fatalf("err = %v, want every reference error with its .md line (e.g. %q)", err, want)
 	}
 	if _, serr := os.Stat(filepath.Join(dir, "refs.geul")); !os.IsNotExist(serr) {
@@ -33,12 +35,12 @@ func TestRunEncodeReferences(t *testing.T) {
 	}
 	cyc := filepath.Join(dir, "cyc.md")
 	cycSrc := "## tangl:Subject\n- this document is `x`\n\n## tangl:Cases\n" +
-		"- in case of `c1`\n  - `a` is a general rule\n  - run `c2` when `a`\n" +
-		"- in case of `c2`\n  - `a` is a general rule\n  - run `c1` when `a`\n"
+		"- in case of `c1`\n  1. `a` is a general rule checking `c2`\n" +
+		"- in case of `c2`\n  1. `a` is a general rule checking `c1`\n"
 	if err := os.WriteFile(cyc, []byte(cycSrc), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := runEncode(NewEncodeCmd(), []string{cyc}); err != nil {
-		t.Fatalf("a run cycle is a check-stage error, encode must pass: %v", err)
+		t.Fatalf("a checking cycle is a check-stage error, encode must pass: %v", err)
 	}
 }

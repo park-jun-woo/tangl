@@ -1,7 +1,7 @@
 //go:build !fakecodec
 
 //ff:func feature=cli type=command control=sequence
-//ff:what TestKoE2E — encode a KO surface, check it, and decode it back byte-identically through the real CLI
+//ff:what TestKoE2E — a KO surface with provides do is refused by encode; its judgment-only part encodes, checks and decodes back byte-identically
 package tanglcli
 
 import (
@@ -13,16 +13,15 @@ import (
 
 // TestKoE2E drives the full CLI pipeline over a Korean surface exactly as the
 // plans/tangl-ko §7 verify commands do, but in-process: registerCodecs wires the
-// real KO codec, then `encode test/order-saga-ko.md` produces a .geul, `check`
-// on it passes with no error, and mode-1 `decode` reproduces the authored source
-// byte-for-byte. It is a default-build test — the `fakecodec` build leaves "ko"
-// unregistered, so encode there would find no codec.
+// real KO codec. `encode test/order-saga-ko.md` must fail with the explicit
+// provides-do error (the .geul stream has no slot for a provides do statement
+// yet); its judgment-only part (judgmentOnlyFixture) then encodes to a .geul,
+// `check` on it passes with no error, and mode-1 `decode` reproduces that
+// source byte-for-byte. It is a default-build test — the `fakecodec` build
+// leaves "ko" unregistered, so encode there would find no codec.
 func TestKoE2E(t *testing.T) {
 	registerCodecs()
-	src, err := os.ReadFile(filepath.Join("..", "..", "test", "order-saga-ko.md"))
-	if err != nil {
-		t.Fatalf("read fixture: %v", err)
-	}
+	src := judgmentOnlyFixture(t, filepath.Join("..", "..", "test", "order-saga-ko.md"), "place order")
 	in := filepath.Join(t.TempDir(), "order-saga-ko.md")
 	if err := os.WriteFile(in, src, 0o644); err != nil {
 		t.Fatalf("write fixture copy: %v", err)
@@ -52,6 +51,6 @@ func TestKoE2E(t *testing.T) {
 		t.Fatalf("decode: %v", err)
 	}
 	if !bytes.Equal(decOut.Bytes(), src) {
-		t.Errorf("mode-1 decode is not byte-identical to the KO source")
+		t.Errorf("mode-1 decode is not byte-identical to the judgment-only KO source")
 	}
 }

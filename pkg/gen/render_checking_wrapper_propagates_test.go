@@ -24,11 +24,11 @@ func TestRenderCheckingWrapperPropagates(t *testing.T) {
 		"## tangl:Rules\n- `explode` uses `explode`\n- `ok` when `score` is at least 5\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `can inner`\n" +
-		"  - `explode` is a general rule\n" +
-		"  - `ok` is a counter rule\n" +
-		"  - `ok` attacks `explode` with force 0.5\n\n" +
+		"  1. `explode` is a general rule\n" +
+		"  2. `ok` is a counter rule\n" +
+		"  3. `ok` attacks `explode` with force 0.5\n\n" +
 		"- in case of `can review`\n" +
-		"  - `approved` is a general rule checking `can inner`\n"
+		"  1. `approved` is a general rule checking `can inner`\n"
 	doc, err := parser.ParseSource(src, "propagate.md")
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)

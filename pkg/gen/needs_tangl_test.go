@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=2
-//ff:what TestNeedsTangl — tests needsTangl for provides-requires, provides-runs, internals, once-exec, undo-exec, and no-match branches
+//ff:what TestNeedsTangl — tests needsTangl for provides check-with-requires, require-only, provides-runs, internals, once-exec, undo-exec, and no-match branches
 package gen
 
 import (
@@ -20,13 +20,31 @@ func TestNeedsTangl(t *testing.T) {
 			want: false,
 		},
 		{
-			name: "provide with requires triggers true",
+			name: "check endpoint with requires triggers true",
+			doc: &ast.Document{
+				Provides: []ast.Endpoint{
+					{Name: "ep1", Requires: []ast.Require{{}}, Checks: []string{"caseA"}},
+				},
+			},
+			want: true,
+		},
+		{
+			name: "check endpoint without requires is not enough",
+			doc: &ast.Document{
+				Provides: []ast.Endpoint{
+					{Name: "ep1", Checks: []string{"caseA"}},
+				},
+			},
+			want: false,
+		},
+		{
+			name: "require-only endpoint renders nothing and is not enough",
 			doc: &ast.Document{
 				Provides: []ast.Endpoint{
 					{Name: "ep1", Requires: []ast.Require{{}}},
 				},
 			},
-			want: true,
+			want: false,
 		},
 		{
 			name: "provide with runs triggers true",

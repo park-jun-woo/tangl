@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestGenerateAccess — generates the spec's access control example and checks a pure run wrapper
+//ff:what TestGenerateAccess — the access control example is refused (provides do); its legacy case edges render a pure run wrapper
 package gen
 
 import (
@@ -7,18 +7,33 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/parser"
 )
 
-// TestGenerateAccess compiles the spec's access-control example and
-// checks the "access" endpoint compiles to the run wrapper with no
-// Evaluate call (it has no "checking" node and no check endpoint), plus
-// the counter-node deny action and the required-field guard.
+// TestGenerateAccess checks that the spec's access-control example (provides
+// do statements) is refused with the explicit provides-do error, then, with
+// the legacy case edges attached by hand, checks the "access" endpoint
+// compiles to the run wrapper with no Evaluate call (it has no "checking"
+// node and no check endpoint), plus the counter-node deny action and the
+// required-field guard.
 func TestGenerateAccess(t *testing.T) {
 	doc, err := parser.Parse("../parser/testdata/access.md")
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
+	if _, err := Generate(doc); err == nil || !strings.Contains(err.Error(), `gen: provides "access" line `) {
+		t.Fatalf("Generate(access.md) = %v, want the explicit provides-do error", err)
+	}
+	// The legacy case do edges (one on the counter node) and the run endpoint
+	// are attached to the parsed AST by hand.
+	doc.Cases[0].Execs = []ast.Exec{
+		{Kind: ast.DoExec, Func: &ast.Ref{Alias: "policy", Name: "Allow"}, Node: "authenticate"},
+		{Kind: ast.DoExec, Func: &ast.Ref{Alias: "log", Name: "AccessResult"}, Node: "authenticate"},
+		{Kind: ast.DoExec, Func: &ast.Ref{Alias: "policy", Name: "Deny"}, Node: "block ip"},
+	}
+	doc.Provides[0].Execs = nil
+	doc.Provides[0].Runs = []string{"can access"}
 	src, err := Generate(doc)
 	if err != nil {
 		t.Fatalf("Generate: %v", err)

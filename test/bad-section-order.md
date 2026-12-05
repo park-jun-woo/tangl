@@ -15,8 +15,8 @@
 
 ## tangl:Provides
 - provides `dummy`
-  - run `can do thing`
+  1. `x` is required
 
 ## tangl:Cases
 - in case of `can do thing`
-  - `x` is required
+  1. `x` is required

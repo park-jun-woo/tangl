@@ -1,5 +1,5 @@
 //ff:func feature=cli type=command control=sequence
-//ff:what TestGenCmdTransfer — gen on the transfer .geul fixture prints a generated-file header to stdout, and -o writes it to a file instead
+//ff:what TestGenCmdTransfer — gen on the judgment-only transfer .geul fixture prints a generated-file header to stdout, and -o writes it to a file instead
 package tanglcli
 
 import (
@@ -10,14 +10,14 @@ import (
 	"testing"
 )
 
-// TestGenCmdTransfer saves the transfer fixture to a .geul file and runs
+// TestGenCmdTransfer saves the judgment-only transfer fixture to a .geul file and runs
 // "tangl gen" against it both with no -o flag, checking the generated source is
 // printed to stdout with the "Code generated" banner, and with an -o flag,
 // checking the generated source is written to that file (and not to stdout) with
 // the same banner.
 func TestGenCmdTransfer(t *testing.T) {
 	src := filepath.Join(t.TempDir(), "transfer.geul")
-	saveTangeul(t, src, buildTransferDoc())
+	saveTangeul(t, src, buildJudgeTransferDoc())
 
 	t.Run("stdout", func(t *testing.T) {
 		cmd := NewRootCmd()

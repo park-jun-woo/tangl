@@ -9,14 +9,16 @@ import (
 	"testing"
 
 	"github.com/park-jun-woo/tangl/internal/demomod"
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/parser"
 )
 
 // TestCompileSyntheticDoc exercises the code paths the three spec
 // fixtures don't (tangl:Rules, "checking", a "check" endpoint) with a
-// synthetic document that has no external `see` packages, so the
-// generated file — plus one hand-written stub for its one local `do`
-// function — can be fully go build'd in a throwaway module that replaces
+// synthetic document that has no external `see` packages (its case do edge
+// and run/check endpoints, no longer writable in markdown, are attached to the
+// parsed AST by hand), so the generated file — plus one hand-written stub for
+// its one local `do` function — can be fully go build'd in a throwaway module that replaces
 // this repo's module locally (no network access required).
 func TestCompileSyntheticDoc(t *testing.T) {
 	src := "" +
@@ -25,20 +27,20 @@ func TestCompileSyntheticDoc(t *testing.T) {
 		"## tangl:Rules\n- `qualifies` when `score` is at least 5\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `can approve`\n" +
-		"  - `amount` is required\n" +
-		"  - `qualifies` is a general rule\n" +
-		"  - do `logIt` when `qualifies`\n\n" +
+		"  1. `amount` is required\n" +
+		"  2. `qualifies` is a general rule\n\n" +
 		"- in case of `can review`\n" +
-		"  - `approved` is a general rule checking `can approve`\n\n" +
-		"## tangl:Provides\n" +
-		"- provides `approve`\n" +
-		"  - `amount` is required\n" +
-		"  - run `can approve`\n" +
-		"- provides `review`\n" +
-		"  - check `can review`\n"
+		"  1. `approved` is a general rule checking `can approve`\n"
 	doc, err := parser.ParseSource(src, "synthetic.md")
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)
+	}
+	// A case only judges and a provides body holds no run/check, so the case
+	// do edge and the run/check endpoints gen still renders are attached by hand.
+	doc.Cases[0].Execs = []ast.Exec{{Kind: ast.DoExec, Func: &ast.Ref{Name: "logIt"}, Node: "qualifies"}}
+	doc.Provides = []ast.Endpoint{
+		{Name: "approve", Requires: []ast.Require{{Field: "amount"}}, Runs: []string{"can approve"}},
+		{Name: "review", Checks: []string{"can review"}},
 	}
 	out, err := Generate(doc)
 	if err != nil {

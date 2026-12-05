@@ -19,15 +19,14 @@
 
 ## tangl:Cases
 - in case of `can send digest`
-  - `subscriber id` is required
-  - `subscription active` is a general rule using `mailer`.`isSubscribed`
-  - do `mailer`.`sendDigest` when `subscription active`
+  1. `subscriber id` is required
+  2. `subscription active` is a general rule using `mailer`.`isSubscribed`
 
 ## tangl:Provides
 - provides `send now`
-  - `subscriber id` is required
-  - run `can send digest`
+  1. `subscriber id` is required
+  2. do `mailer`.`sendDigest` when `can send digest`
 
 ## tangl:Internal
 - every 15m
-  - run `can send digest`
+  1. run `can send digest`

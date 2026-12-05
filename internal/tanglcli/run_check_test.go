@@ -41,7 +41,7 @@ func TestRunCheck(t *testing.T) {
 
 	t.Run("clean document with no lint warnings prints ok", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "transfer.geul")
-		saveTangeul(t, path, buildTransferDoc())
+		saveTangeul(t, path, buildJudgeTransferDoc())
 
 		cmd := NewCheckCmd()
 		var out, errOut bytes.Buffer

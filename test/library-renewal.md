@@ -35,38 +35,34 @@
 
 ## tangl:Cases
 - in case of `can renew loan`
-  - `member id` is required
-  - `book id` is required
-  - `catalog record exists` is a general rule using `catalog`.`recordExists`
-  - `no blocking overdue` is a general rule
-  - `has pending hold from others` is a counter rule
-  - don't `no blocking overdue` when `has pending hold from others`
-  - don't `catalog record exists` when `has pending hold from others`
-  - do `catalog`.`stampRenewal` once when `no blocking overdue` if at least 60% certain
-  - do `log`.`RenewalResult` when `no blocking overdue`
+  1. `member id` is required
+  2. `book id` is required
+  3. `catalog record exists` is a general rule using `catalog`.`recordExists`
+  4. `no blocking overdue` is a general rule
+  5. `has pending hold from others` is a counter rule
+  6. don't `no blocking overdue` when `has pending hold from others`
+  7. don't `catalog record exists` when `has pending hold from others`
 
 - in case of `can waive late fee`
-  - `member id` is required
-  - `long term member` is a general rule using `catalog`.`isLongTermMember` with `long term membership years`
-  - do `catalog`.`waiveLateFee` once when `long term member`
+  1. `member id` is required
+  2. `long term member` is a general rule using `catalog`.`isLongTermMember` with `long term membership years`
 
 - in case of `can process renewal request`
-  - `member id` is required
-  - `book id` is required
-  - `renewal allowed` is a general rule checking `can renew loan`
-  - `fee waived` is a general rule checking `can waive late fee`
-  - do `log`.`ProcessSummary` when `renewal allowed`
+  1. `member id` is required
+  2. `book id` is required
+  3. `renewal allowed` is a general rule checking `can renew loan`
+  4. `fee waived` is a general rule checking `can waive late fee`
 
 ## tangl:Provides
 - provides `renew`
-  - `member id` is required
-  - `book id` is required
-  - run `can renew loan`
+  1. `member id` is required
+  2. `book id` is required
+  3. do `catalog`.`stampRenewal` once when `can renew loan` if at least 60% certain
+  4. do `log`.`RenewalResult` when `can renew loan`
 - provides `renewal eligibility`
-  - `member id` is required
-  - `book id` is required
-  - check `can renew loan`
+  1. `member id` is required
+  2. `book id` is required
 - provides `process renewal`
-  - `member id` is required
-  - `book id` is required
-  - run `can process renewal request`
+  1. `member id` is required
+  2. `book id` is required
+  3. do `log`.`ProcessSummary` when `can process renewal request`

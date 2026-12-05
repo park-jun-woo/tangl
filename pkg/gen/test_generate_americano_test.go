@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestGenerateAmericano — generates the spec's robot control example and checks key Go patterns
+//ff:what TestGenerateAmericano — the robot control example is refused (provides do); its Internal ticker and a legacy once edge still render
 package gen
 
 import (
@@ -7,17 +7,28 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/parser"
 )
 
-// TestGenerateAmericano compiles the spec's "아메리카노 제조" example and
-// checks it re-formats cleanly and contains the ticker/until Internal
-// pattern plus a once-guarded do edge.
+// TestGenerateAmericano checks that the spec's "아메리카노 제조" example
+// (provides do statements) is refused with the explicit provides-do error,
+// then, with a legacy once-guarded case do edge attached by hand, checks it
+// re-formats cleanly and contains the ticker/until Internal pattern plus a
+// once-guarded do edge.
 func TestGenerateAmericano(t *testing.T) {
 	doc, err := parser.Parse("../parser/testdata/americano.md")
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
+	if _, err := Generate(doc); err == nil || !strings.Contains(err.Error(), `gen: provides "make coffee" line `) {
+		t.Fatalf("Generate(americano.md) = %v, want the explicit provides-do error", err)
+	}
+	// The legacy once-guarded case do edge and the run endpoint are attached
+	// to the parsed AST by hand; the Internal ticker comes from the fixture.
+	doc.Cases[0].Execs = []ast.Exec{{Kind: ast.DoExec, Func: &ast.Ref{Alias: "arm", Name: "placeCup"}, Node: "order received", Once: true}}
+	doc.Provides[0].Execs = nil
+	doc.Provides[0].Runs = []string{"can place cup"}
 	src, err := Generate(doc)
 	if err != nil {
 		t.Fatalf("Generate: %v", err)

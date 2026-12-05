@@ -32,8 +32,8 @@ func TestRunEncodeWith(t *testing.T) {
 		}
 		return p
 	}
-	valid := write("ok.md", "## tangl:Subject\n- this document is `x`\n\n## tangl:Cases\n- in case of `c`\n  - `a` is a general rule\n")
-	dangling := write("refs.md", "## tangl:Subject\n- this document is `x`\n\n## tangl:Cases\n- in case of `c`\n  - `a` is a general rule\n  - don't `a` when `ghost`\n  - run `nope` when `a`\n")
+	valid := write("ok.md", "## tangl:Subject\n- this document is `x`\n\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n")
+	dangling := write("refs.md", "## tangl:Subject\n- this document is `x`\n\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n  2. don't `a` when `ghost`\n  3. `b` is a general rule checking `nope`\n")
 	check := func(name string, err error, want string) {
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: err = %v, want %q", name, err, want)
@@ -47,7 +47,7 @@ func TestRunEncodeWith(t *testing.T) {
 	check("encode", runEncodeWith(NewEncodeCmd(), []string{valid}, lookup), "forced encode failure")
 	stub.err = nil
 	err := runEncodeWith(NewEncodeCmd(), []string{dangling}, lookup)
-	check("references", err, dangling+":7: case \"c\": don't attacker \"ghost\" is not a registered node\n"+dangling+":8: case \"c\": run target case \"nope\" does not exist")
+	check("references", err, dangling+":7: case \"c\": don't attacker \"ghost\" is not a registered node\n"+dangling+":8: case \"c\": node \"b\" checking target case \"nope\" does not exist")
 	if _, serr := os.Stat(filepath.Join(dir, "refs.geul")); !os.IsNotExist(serr) {
 		t.Errorf("references: a .geul was written: %v", serr)
 	}

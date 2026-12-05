@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestGenerateTransfer — generates the spec's bank transfer example and checks the compensation wrapper
+//ff:what TestGenerateTransfer — the bank transfer example is refused (provides do); its legacy case edges still render the compensation wrapper
 package gen
 
 import (
@@ -7,17 +7,35 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/parser"
 )
 
-// TestGenerateTransfer compiles the spec's "계좌 이체" (compensation)
-// example and checks the once-guard key, the PushCompensation arming for
-// the undo edge, and the full endpoint compensation wrapper.
+// TestGenerateTransfer checks that the spec's "계좌 이체" example, whose
+// provides body holds do statements, is refused with the explicit provides-do
+// error; then, on the same AST with the legacy case edges attached by hand, it
+// checks the once-guard key, the PushCompensation arming for the undo edge,
+// and the full endpoint compensation wrapper.
 func TestGenerateTransfer(t *testing.T) {
 	doc, err := parser.Parse("../parser/testdata/transfer.md")
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
+	if _, err := Generate(doc); err == nil || !strings.Contains(err.Error(), `gen: provides "transfer" line `) ||
+		!strings.Contains(err.Error(), "do statements in a provides body are not supported yet") {
+		t.Fatalf("Generate(transfer.md) = %v, want the explicit provides-do error", err)
+	}
+	// gen still renders the legacy case execution edges (do once, undo, run
+	// cascade) and the run endpoint; they are attached to the parsed AST by hand.
+	bank := func(name string) *ast.Ref { return &ast.Ref{Alias: "bank", Name: name} }
+	doc.Cases[0].Execs = []ast.Exec{
+		{Kind: ast.DoExec, Func: bank("withdraw"), Node: "balance sufficient", Once: true},
+		{Kind: ast.UndoExec, Func: bank("refund"), Node: "balance sufficient"},
+		{Kind: ast.RunExec, Case: "can deposit", Node: "balance sufficient"},
+	}
+	doc.Cases[1].Execs = []ast.Exec{{Kind: ast.DoExec, Func: bank("deposit"), Node: "recipient valid", Once: true}}
+	doc.Provides[0].Execs = nil
+	doc.Provides[0].Runs = []string{"can withdraw"}
 	src, err := Generate(doc)
 	if err != nil {
 		t.Fatalf("Generate: %v", err)

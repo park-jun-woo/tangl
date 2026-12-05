@@ -22,37 +22,31 @@
 
 ## tangl:Cases
 - in case of `can flag anomaly`
-  - `line id` is required
-  - `vibration abnormal` is a general rule using `sensor`.`isVibrationAbnormal`
-  - do `log`.`AlertOps` when `vibration abnormal`
+  1. `line id` is required
+  2. `vibration abnormal` is a general rule using `sensor`.`isVibrationAbnormal`
 
 - in case of `can power on`
-  - `line id` is required
-  - `breaker closed` is a general rule using `plc`.`isBreakerClosed`
-  - do `plc`.`energize` once when `breaker closed`
-  - run `can pressurize` when `breaker closed`
+  1. `line id` is required
+  2. `breaker closed` is a general rule using `plc`.`isBreakerClosed`
 
 - in case of `can pressurize`
-  - `pressure in range` is a general rule using `sensor`.`isPressureInRange`
-  - do `plc`.`openValve` once when `pressure in range`
-  - run `can heat` when `pressure in range`
+  1. `pressure in range` is a general rule using `sensor`.`isPressureInRange`
 
 - in case of `can heat`
-  - `temperature in range` is a general rule using `sensor`.`isTemperatureInRange`
-  - do `plc`.`enableHeater` once when `temperature in range`
-  - run `can start production` when `temperature in range`
+  1. `temperature in range` is a general rule using `sensor`.`isTemperatureInRange`
 
 - in case of `can start production`
-  - `anomaly detected` is a general rule checking `can flag anomaly`
-  - `ready to produce` is a general rule using `plc`.`isReadyToProduce`
-  - don't `ready to produce` when `anomaly detected`
-  - do `plc`.`startLine` once when `ready to produce`
-  - do `log`.`ProductionStarted` when `ready to produce`
+  1. `anomaly detected` is a general rule checking `can flag anomaly`
+  2. `ready to produce` is a general rule using `plc`.`isReadyToProduce`
+  3. don't `ready to produce` when `anomaly detected`
 
 ## tangl:Provides
 - provides `start line`
-  - `line id` is required
-  - run `can power on`
+  1. `line id` is required
+  2. do `plc`.`energize` once when `can power on`
+  3. do `plc`.`openValve` once when `can pressurize`
+  4. do `plc`.`enableHeater` once when `can heat`
+  5. do `plc`.`startLine` once when `can start production`
+  6. do `log`.`ProductionStarted` when `can start production`
 - provides `diagnostics`
-  - `line id` is required
-  - check `can flag anomaly`
+  1. `line id` is required

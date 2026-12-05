@@ -44,7 +44,7 @@ const equivDocSrc = "## tangl:Subject\n- this document is `equiv`\n\n" +
 	"- `grade listed` when `grade` is in \"VIP\", \"GOLD\"\n\n" +
 	"## tangl:Cases\n" +
 	"- in case of `gate`\n" +
-	"  - `credit ok` is a general rule\n"
+	"  1. `credit ok` is a general rule\n"
 
 // equivCtxJSON is the shared ctx table: all-true, all-false/evidence
 // passthrough, missing-keys/error/non-slice, and boundary/partial-element

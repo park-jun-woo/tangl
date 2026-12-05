@@ -15,7 +15,7 @@ func TestGenerateHostRuleBinding(t *testing.T) {
 		"## tangl:See\n- see `ratchet` from `example/ratchet`\n\n" +
 		"## tangl:Definitions\n- `max attempts` means 3 as `ratchet`.`NewMaxAttempts`\n\n" +
 		"## tangl:Rules\n- `tries exhausted` uses `ratchet`.`triesExhausted` with `max attempts`\n\n" +
-		"## tangl:Cases\n- in case of `gate`\n  - `tries exhausted` is a counter rule, level fail\n"
+		"## tangl:Cases\n- in case of `gate`\n  1. `tries exhausted` is a counter rule, level fail\n"
 	doc, err := parser.ParseSource(src, "gate.md")
 	if err != nil {
 		t.Fatal(err)

@@ -6,12 +6,14 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // needsTangl reports whether any generated code will call the tangl
 // runtime: every Provides "run" endpoint and every Internal trigger
-// always wraps its pass in the Init/Compensate/Commit cycle, and any
-// "once" or "undo" edge needs the once-guard or compensation-stack
-// helpers too.
+// always wraps its pass in the Init/Compensate/Commit cycle, a "check"
+// endpoint with requires writes a tangl.Required guard, and any "once" or
+// "undo" edge needs the once-guard or compensation-stack helpers too. An
+// endpoint with neither runs nor checks renders nothing (renderEndpoint), so
+// its requires alone do not count.
 func needsTangl(doc *ast.Document) bool {
 	for _, ep := range doc.Provides {
-		if len(ep.Requires) > 0 || len(ep.Runs) > 0 {
+		if len(ep.Runs) > 0 || (len(ep.Requires) > 0 && len(ep.Checks) > 0) {
 			return true
 		}
 	}

@@ -19,37 +19,31 @@
 
 ## tangl:사안
 - `can reserve inventory` 의 경우에
-  - `sku` 는 필수다
-  - `quantity` 는 필수다
-  - `stock available` 은 `inventory`.`hasStock` 쓰는 일반 규칙이다
-  - `sku discontinued` 는 `inventory`.`isDiscontinued` 쓰는 예외 규칙이다
-  - `sku discontinued` 이면 `stock available` 무효다
-  - `stock available` 이면 한 번만 `inventory`.`reserve` 한다
-  - `stock available` 이면 `inventory`.`release` 로 되돌린다
-  - `stock available` 이면 `can charge payment` 진행한다
+  1. `sku` 는 필수다
+  2. `quantity` 는 필수다
+  3. `stock available` 은 `inventory`.`hasStock` 쓰는 일반 규칙이다
+  4. `sku discontinued` 는 `inventory`.`isDiscontinued` 쓰는 예외 규칙이다
+  5. `sku discontinued` 이면 `stock available` 무효다
 
 - `can charge payment` 의 경우에
-  - `customer id` 는 필수다
-  - `amount` 는 필수다
-  - `payment method valid` 는 `payment`.`isValidMethod` 쓰는 일반 규칙이다
-  - `card blocked` 는 `payment`.`isCardBlocked` 쓰는 반박 규칙이다
-  - `card blocked` 이면 `payment method valid` 무효다
-  - `payment method valid` 이면 한 번만 `payment`.`charge` 한다
-  - `payment method valid` 이면 `payment`.`refund` 로 되돌린다
-  - `payment method valid` 이면 `can book shipment` 진행한다
+  1. `customer id` 는 필수다
+  2. `amount` 는 필수다
+  3. `payment method valid` 는 `payment`.`isValidMethod` 쓰는 일반 규칙이다
+  4. `card blocked` 는 `payment`.`isCardBlocked` 쓰는 반박 규칙이다
+  5. `card blocked` 이면 `payment method valid` 무효다
 
 - `can book shipment` 의 경우에
-  - `shipping address` 는 필수다
-  - `address deliverable` 는 `shipping`.`isDeliverable` 쓰는 일반 규칙이다
-  - `address deliverable` 이면 한 번만 `shipping`.`bookSlot` 한다
-  - `address deliverable` 이면 `shipping`.`cancelSlot` 로 되돌린다
-  - `address deliverable` 이면 `log`.`OrderComplete` 한다
+  1. `shipping address` 는 필수다
+  2. `address deliverable` 는 `shipping`.`isDeliverable` 쓰는 일반 규칙이다
 
 ## tangl:업무
 - `place order` 를 한다면
-  - `sku` 는 필수다
-  - `quantity` 는 필수다
-  - `customer id` 는 필수다
-  - `amount` 는 필수다
-  - `shipping address` 는 필수다
-  - `can reserve inventory` 진행한다
+  1. `sku` 는 필수다
+  2. `quantity` 는 필수다
+  3. `customer id` 는 필수다
+  4. `amount` 는 필수다
+  5. `shipping address` 는 필수다
+  6. `can reserve inventory` 면 한 번만 `inventory`.`reserve` 한다
+  7. `can charge payment` 면 한 번만 `payment`.`charge` 한다
+  8. `can book shipment` 면 한 번만 `shipping`.`bookSlot` 한다
+  9. `can book shipment` 면 `log`.`OrderComplete` 한다

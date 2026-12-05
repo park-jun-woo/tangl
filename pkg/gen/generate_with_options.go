@@ -35,7 +35,9 @@ func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error
 	if err := buildCases(&body, gc); err != nil {
 		return "", err
 	}
-	buildProvides(&body, gc)
+	if err := buildProvides(&body, gc); err != nil {
+		return "", err
+	}
 	if err := buildInternals(&body, doc); err != nil {
 		return "", err
 	}

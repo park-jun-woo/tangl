@@ -19,7 +19,7 @@ func TestGenReadsJSONList(t *testing.T) {
 	src := "## tangl:Subject\n- this document is `reads`\n\n" +
 		"## tangl:Definitions\n- `blacklist domains` reads `JSON list` from \"./blacklist.json\"\n\n" +
 		"## tangl:Rules\n- `black` when `domain` is in `blacklist domains`\n\n" +
-		"## tangl:Cases\n- in case of `screen`\n  - `black` is a general rule\n"
+		"## tangl:Cases\n- in case of `screen`\n  1. `black` is a general rule\n"
 	md := filepath.Join(dir, "reads.md")
 	if err := os.WriteFile(md, []byte(src), 0o644); err != nil {
 		t.Fatal(err)

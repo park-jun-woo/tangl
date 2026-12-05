@@ -15,15 +15,14 @@
 
 ## tangl:사안
 - `can send digest` 의 경우에
-  - `subscriber id` 는 필수다
-  - `subscription active` 은 `mailer`.`isSubscribed` 쓰는 일반 규칙이다
-  - `subscription active` 이면 `mailer`.`sendDigest` 한다
+  1. `subscriber id` 는 필수다
+  2. `subscription active` 은 `mailer`.`isSubscribed` 쓰는 일반 규칙이다
 
 ## tangl:업무
 - `send now` 를 한다면
-  - `subscriber id` 는 필수다
-  - `can send digest` 진행한다
+  1. `subscriber id` 는 필수다
+  2. `can send digest` 면 `mailer`.`sendDigest` 한다
 
 ## tangl:내부
 - 매 15분마다
-  - `can send digest` 진행한다
+  1. `can send digest` 진행한다

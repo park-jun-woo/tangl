@@ -21,37 +21,31 @@
 
 ## tangl:Cases
 - in case of `can reserve inventory`
-  - `sku` is required
-  - `quantity` is required
-  - `stock available` is a general rule using `inventory`.`hasStock`
-  - `sku discontinued` is an except rule using `inventory`.`isDiscontinued`
-  - don't `stock available` when `sku discontinued`
-  - do `inventory`.`reserve` once when `stock available`
-  - undo `inventory`.`release` when `stock available`
-  - run `can charge payment` when `stock available`
+  1. `sku` is required
+  2. `quantity` is required
+  3. `stock available` is a general rule using `inventory`.`hasStock`
+  4. `sku discontinued` is an except rule using `inventory`.`isDiscontinued`
+  5. don't `stock available` when `sku discontinued`
 
 - in case of `can charge payment`
-  - `customer id` is required
-  - `amount` is required
-  - `payment method valid` is a general rule using `payment`.`isValidMethod`
-  - `card blocked` is a counter rule using `payment`.`isCardBlocked`
-  - don't `payment method valid` when `card blocked`
-  - do `payment`.`charge` once when `payment method valid`
-  - undo `payment`.`refund` when `payment method valid`
-  - run `can book shipment` when `payment method valid`
+  1. `customer id` is required
+  2. `amount` is required
+  3. `payment method valid` is a general rule using `payment`.`isValidMethod`
+  4. `card blocked` is a counter rule using `payment`.`isCardBlocked`
+  5. don't `payment method valid` when `card blocked`
 
 - in case of `can book shipment`
-  - `shipping address` is required
-  - `address deliverable` is a general rule using `shipping`.`isDeliverable`
-  - do `shipping`.`bookSlot` once when `address deliverable`
-  - undo `shipping`.`cancelSlot` when `address deliverable`
-  - do `log`.`OrderComplete` when `address deliverable`
+  1. `shipping address` is required
+  2. `address deliverable` is a general rule using `shipping`.`isDeliverable`
 
 ## tangl:Provides
 - provides `place order`
-  - `sku` is required
-  - `quantity` is required
-  - `customer id` is required
-  - `amount` is required
-  - `shipping address` is required
-  - run `can reserve inventory`
+  1. `sku` is required
+  2. `quantity` is required
+  3. `customer id` is required
+  4. `amount` is required
+  5. `shipping address` is required
+  6. do `inventory`.`reserve` once when `can reserve inventory`
+  7. do `payment`.`charge` once when `can charge payment`
+  8. do `shipping`.`bookSlot` once when `can book shipment`
+  9. do `log`.`OrderComplete` when `can book shipment`

@@ -1,5 +1,5 @@
 //ff:func feature=cli type=command control=sequence
-//ff:what assertToolchainEquiv — one fixture's gen/effects output must match across the direct-parse and .geul paths
+//ff:what assertToolchainEquiv — one fixture's judgment-only gen/effects output must match across the direct-parse and .geul paths
 package tanglcli
 
 import (
@@ -14,21 +14,24 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/tangeul"
 )
 
-// assertToolchainEquiv parses the parser-testdata fixture named `name` directly
-// (astA), then encodes+saves+loads it into astB via the codec and stream, and
+// assertToolchainEquiv takes the judgment-only part (judgmentOnlySource) of the
+// parser-testdata fixture named `name` — a provides do statement has no .geul
+// slot yet — parses it directly (astA), then encodes+saves+loads it into astB
+// via the codec and stream, and
 // asserts gen.Generate and effects.Closure for the fixture's single endpoint agree
 // across the two paths — the .geul path must reproduce the old text-direct
 // output byte-for-byte.
 func assertToolchainEquiv(t *testing.T, name, endpoint string) {
 	t.Helper()
 	p := filepath.Join("..", "..", "pkg", "parser", "testdata", name)
-	astA, err := parser.Parse(p)
-	if err != nil {
-		t.Fatalf("%s: direct parse: %v", name, err)
-	}
 	src, err := os.ReadFile(p)
 	if err != nil {
 		t.Fatalf("%s: read: %v", name, err)
+	}
+	src = judgmentOnlySource(src)
+	astA, err := parser.ParseSource(string(src), p)
+	if err != nil {
+		t.Fatalf("%s: direct parse: %v", name, err)
 	}
 	d, err := en.ENCodec{}.Encode(src, p)
 	if err != nil {

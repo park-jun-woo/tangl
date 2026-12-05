@@ -1,5 +1,5 @@
 //ff:func feature=cli type=command control=sequence
-//ff:what buildTransferDoc — the §10 account-transfer Doc fixture (programmatic, tiling spans)
+//ff:what buildTransferDoc — the §10 account-transfer Doc fixture in its legacy shape (case do/undo/run, endpoint run; programmatic, tiling spans)
 package tanglcli
 
 import (
@@ -9,11 +9,13 @@ import (
 )
 
 // buildTransferDoc builds the account-transfer Doc of grammar §10 (Subject, See,
-// two Cases with requires/rules/attacks/do/undo/run, and a Provides endpoint)
-// programmatically, with sequential non-overlapping spans that tile the Source so
-// VerifyTiling holds. It is the CLI tests' clean fixture: Save it to a .geul
-// path and feed that path to check/ast/effects/gen. It mirrors the tangeul-package
-// fixture of the same name (no encoder exists yet to derive it from .md).
+// two Cases with requires/rules/attacks/do/undo/run, and a Provides endpoint
+// that runs a case) programmatically, with sequential non-overlapping spans that
+// tile the Source so VerifyTiling holds. It is the legacy shape: a case only
+// judges and a provides body no longer runs a case, so validate rejects it, but
+// the stream still stores it and effects still follows its edges — the CLI
+// tests use it for ast/effects/decode. The clean check/gen fixture is
+// buildJudgeTransferDoc. It mirrors the tangeul-package fixture of the same name.
 func buildTransferDoc() *doc.Doc {
 	a := &ast.Document{Subject: "transfer"}
 	a.Sees = []ast.See{{Alias: "bank", Package: "bank/core"}, {Alias: "log", Package: "tangl/log"}}
