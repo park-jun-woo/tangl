@@ -1,53 +1,38 @@
-//ff:func feature=tangl type=analyzer control=iteration dimension=1
-//ff:what TestClosureTransfer — the previous case-attached transfer example's effect closure (do/undo/run cascade in order)
+//ff:func feature=tangl type=analyzer control=sequence
+//ff:what TestClosureTransfer — the transfer example's endpoint do statements, in source order
 package effects
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/parser"
 )
 
-// TestClosureTransfer checks Closure on the previous case-attached form of the
-// bank transfer example, built by hand because the parsers no longer accept
-// do/undo/run inside a case (Closure still walks that form; following
-// provides-body do statements is pending):
+// TestClosureTransfer checks Closure on the bank transfer example: the
+// summary is the `transfer` body's do statements in source order, each with
+// its condition case:
 //
-//	do   bank.withdraw   once   (can withdraw / balance sufficient)
-//	undo bank.refund            (can withdraw / balance sufficient)
-//	do   bank.deposit    once   (can deposit / recipient valid)
-//	do   log.TransferComplete   (can deposit / recipient valid)
+//	do bank.withdraw          once when `can withdraw`
+//	do bank.deposit           once when `can deposit`
+//	do log.TransferComplete        when `can deposit`
 func TestClosureTransfer(t *testing.T) {
-	doc := &ast.Document{
-		Cases: []ast.Case{
-			{Name: "can withdraw", Execs: []ast.Exec{
-				{Kind: ast.DoExec, Func: &ast.Ref{Alias: "bank", Name: "withdraw"}, Once: true, Node: "balance sufficient"},
-				{Kind: ast.UndoExec, Func: &ast.Ref{Alias: "bank", Name: "refund"}, Node: "balance sufficient"},
-				{Kind: ast.RunExec, Case: "can deposit", Node: "balance sufficient"},
-			}},
-			{Name: "can deposit", Execs: []ast.Exec{
-				{Kind: ast.DoExec, Func: &ast.Ref{Alias: "bank", Name: "deposit"}, Once: true, Node: "recipient valid"},
-				{Kind: ast.DoExec, Func: &ast.Ref{Alias: "log", Name: "TransferComplete"}, Node: "recipient valid"},
-			}},
-		},
-		Provides: []ast.Endpoint{{Name: "transfer", Runs: []string{"can withdraw"}}},
+	doc, err := parser.Parse("../parser/testdata/transfer.md")
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
 	}
 	entries, err := Closure(doc, "transfer")
 	if err != nil {
 		t.Fatalf("Closure: %v", err)
 	}
+	owner := `provides "transfer"`
 	want := []Entry{
-		{Kind: "do", Func: ast.Ref{Alias: "bank", Name: "withdraw"}, Once: true, Case: "can withdraw", Node: "balance sufficient"},
-		{Kind: "undo", Func: ast.Ref{Alias: "bank", Name: "refund"}, Case: "can withdraw", Node: "balance sufficient"},
-		{Kind: "do", Func: ast.Ref{Alias: "bank", Name: "deposit"}, Once: true, Case: "can deposit", Node: "recipient valid"},
-		{Kind: "do", Func: ast.Ref{Alias: "log", Name: "TransferComplete"}, Case: "can deposit", Node: "recipient valid"},
+		{Owner: owner, Func: ast.Ref{Alias: "bank", Name: "withdraw"}, Once: true, Case: "can withdraw"},
+		{Owner: owner, Func: ast.Ref{Alias: "bank", Name: "deposit"}, Once: true, Case: "can deposit"},
+		{Owner: owner, Func: ast.Ref{Alias: "log", Name: "TransferComplete"}, Case: "can deposit"},
 	}
-	if len(entries) != len(want) {
-		t.Fatalf("Closure returned %d entries, want %d: %+v", len(entries), len(want), entries)
-	}
-	for i, e := range entries {
-		if e != want[i] {
-			t.Errorf("entries[%d] = %+v, want %+v", i, e, want[i])
-		}
+	if !reflect.DeepEqual(entries, want) {
+		t.Errorf("Closure(transfer) =\n%+v\nwant\n%+v", entries, want)
 	}
 }

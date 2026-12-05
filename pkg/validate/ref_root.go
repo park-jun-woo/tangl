@@ -5,12 +5,13 @@ package validate
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // refRoot returns the identifier gen's refSelector output starts with: the
-// package alias for `alias`.`Name`, the verbatim name for a local ref.
+// package's import name (importName) for `alias`.`Name`, the verbatim name
+// for a local ref.
 func refRoot(r ast.Ref) string {
 	switch r.Alias {
 	case "":
 		return r.Name
 	default:
-		return r.Alias
+		return importName(r.Alias)
 	}
 }

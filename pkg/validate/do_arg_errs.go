@@ -4,8 +4,8 @@ package validate
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
-// doArgErrs reports, for one execution statement of owner (`case "x"` or
-// `provides "x"`, used as the message prefix): arguments or an
+// doArgErrs reports, for one execution statement of owner (`case "x"`,
+// `provides "x"` or `internal line N`, used as the message prefix): arguments or an
 // output on an undo/run edge, an empty argument or output name, an empty ctx
 // key (an argument's ctx reference or the output key), a second-level key on a
 // non-ctx argument, and an argument name repeated within the edge.

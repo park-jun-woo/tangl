@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=2
-//ff:what unguardedDoWarnings — warns about reachable do edges with no once guard
+//ff:what unguardedDoWarnings — warns about internal-body do statements with no once guard
 package validate
 
 import (
@@ -8,21 +8,20 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// unguardedDoWarnings warns about every `do` edge, in a case reached from
-// doc's tangl:Internal, that has no `once` guard (spec §틱 멱등성 요구).
-func unguardedDoWarnings(doc *ast.Document, reached map[string]bool) []string {
+// unguardedDoWarnings warns about every do statement in a tangl:Internal body
+// (an `every` tick or an `on` event, both of which fire repeatedly) that has
+// no `once` guard (spec §tick idempotency requirement). A do statement of
+// another kind is a Validate error, not a lint subject.
+func unguardedDoWarnings(doc *ast.Document) []string {
 	var warnings []string
-	for _, c := range doc.Cases {
-		if !reached[c.Name] {
-			continue
-		}
-		for _, e := range c.Execs {
+	for _, in := range doc.Internals {
+		for _, e := range in.Execs {
 			if e.Kind != ast.DoExec || e.Once {
 				continue
 			}
 			warnings = append(warnings, fmt.Sprintf(
-				"%s:%d: warning: case %q do %s has no once guard and is reachable from tangl:Internal",
-				doc.Path, e.Line, c.Name, refString(e.Func)))
+				"%s:%d: warning: %s: do %s has no once guard and runs on every tangl:Internal trigger",
+				doc.Path, e.Line, internalOwner(in), refString(e.Func)))
 		}
 	}
 	return warnings

@@ -14,7 +14,7 @@ func TestPackageReservedEntries(t *testing.T) {
 	for _, e := range got {
 		owners[e.Owner] = e.Line == 0
 	}
-	for _, o := range []string{`Go keyword "type"`, `predeclared identifier "error"`, `import "toulmin"`, `import "arm"`, `generated helper "tanglHolds"`} {
+	for _, o := range []string{`Go keyword "type"`, `predeclared identifier "error"`, `import "toulmin"`, `generated helper "tanglHolds"`} {
 		if !owners[o] {
 			t.Errorf("missing reserved %s", o)
 		}

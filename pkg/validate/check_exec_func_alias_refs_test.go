@@ -76,10 +76,15 @@ func TestCheckExecFuncAliasRefs(t *testing.T) {
 					{Func: &ast.Ref{Alias: "missing", Name: "fn"}, Line: 4},
 				}},
 			},
+			Internals: []ast.Internal{{Line: 5, Execs: []ast.Exec{
+				{Func: &ast.Ref{Alias: "pkg", Name: "fn"}, Line: 6},
+				{Func: &ast.Ref{Alias: "gone", Name: "fn"}, Line: 7},
+			}}},
 		}
 		errs := checkExecFuncAliasRefs(doc)
-		if len(errs) != 1 || errs[0].Error() != `a.md:4: provides "ep": do references undeclared package alias "missing"` {
-			t.Fatalf("expected one provides alias error at line 4, got %v", errs)
+		if len(errs) != 2 || errs[0].Error() != `a.md:4: provides "ep": do references undeclared package alias "missing"` ||
+			errs[1].Error() != `a.md:7: internal line 5: do references undeclared package alias "gone"` {
+			t.Fatalf("expected the provides alias error at line 4 and the internal one at line 7, got %v", errs)
 		}
 	})
 

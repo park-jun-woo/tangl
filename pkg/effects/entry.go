@@ -1,14 +1,22 @@
 //ff:type feature=tangl type=model
-//ff:what Entry — one do/undo effect summary entry reachable from an endpoint
+//ff:what Entry — one do statement of a provides or internal body in the effect summary
 package effects
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
-// Entry is one do/undo action in an endpoint's static effect closure.
+// Entry is one do statement in the static effect summary: the statement of a
+// provides endpoint or internal trigger body, with its owner, its function,
+// its once guard and its condition. Case is the condition case ("" for an
+// unconditional do, which always fires); Unless marks a negated condition
+// (fires when Case is not established); Certainty is the condition's
+// certainty gate (nil = none). Entry carries no source line of the statement,
+// so summaries of the same document reached by different routes compare
+// equal.
 type Entry struct {
-	Kind string // "do" or "undo"
-	Func ast.Ref
-	Once bool
-	Case string
-	Node string
+	Owner     string // `provides "name"` or `internal line N`
+	Func      ast.Ref
+	Once      bool
+	Case      string
+	Unless    bool
+	Certainty *ast.Certainty
 }

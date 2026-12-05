@@ -8,15 +8,15 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// internalFuncName mirrors gen.InternalFuncName: tick<FirstCase><idx> for an
-// `every` runner (seed "tick" without cases), on<Event><idx> (or on<idx> when
-// the event has no identifier) for an `on` handler.
+// internalFuncName mirrors gen.InternalFuncName: tick<FirstCondition><idx>
+// for an `every` runner, seeded from the condition case of its first do
+// statement (seed "tick" when there is none or it is unconditional),
+// on<Event><idx> (or on<idx> when the event has no identifier) for an `on`
+// handler.
 func internalFuncName(in ast.Internal, idx int) string {
 	switch {
-	case in.Kind == ast.EveryTick && len(in.Runs) > 0:
-		return fmt.Sprintf("tick%s%d", goIdentExported(in.Runs[0]), idx)
-	case in.Kind == ast.EveryTick && len(in.Checks) > 0:
-		return fmt.Sprintf("tick%s%d", goIdentExported(in.Checks[0]), idx)
+	case in.Kind == ast.EveryTick && len(in.Execs) > 0 && in.Execs[0].Node != "":
+		return fmt.Sprintf("tick%s%d", goIdentExported(in.Execs[0].Node), idx)
 	case in.Kind == ast.EveryTick:
 		return fmt.Sprintf("tickTick%d", idx)
 	case goIdentExported(in.Event) == "_":

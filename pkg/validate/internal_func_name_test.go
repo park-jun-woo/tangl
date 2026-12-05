@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=iteration dimension=1
-//ff:what TestInternalFuncName — tick names from the first run / check case or "tick", on names from the event or the index alone
+//ff:what TestInternalFuncName — tick names from the first do statement's condition case or "tick", on names from the event or the index alone
 package validate
 
 import (
@@ -13,8 +13,8 @@ func TestInternalFuncName(t *testing.T) {
 		in   ast.Internal
 		want string
 	}{
-		{ast.Internal{Kind: ast.EveryTick, Runs: []string{"can serve"}}, "tickCanServe2"},
-		{ast.Internal{Kind: ast.EveryTick, Checks: []string{"x"}}, "tickX2"},
+		{ast.Internal{Kind: ast.EveryTick, Execs: []ast.Exec{{Node: "can serve"}, {Node: "x"}}}, "tickCanServe2"},
+		{ast.Internal{Kind: ast.EveryTick, Execs: []ast.Exec{{}, {Node: "x"}}}, "tickTick2"},
 		{ast.Internal{Kind: ast.EveryTick}, "tickTick2"},
 		{ast.Internal{Kind: ast.OnEvent, Event: "中"}, "on2"},
 		{ast.Internal{Kind: ast.OnEvent, Event: "sensor.press"}, "onSensorpress2"},

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=analyzer control=sequence
-//ff:what TestClosureCheckOnly — a check-only endpoint always yields an empty closure
+//ff:what TestClosureCheckOnly — an endpoint without do statements yields an empty, non-nil summary
 package effects
 
 import (
@@ -8,11 +8,9 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// TestClosureCheckOnly verifies that an endpoint with only a `check` clause
-// (Evaluate mode, no execution) always yields an empty effect summary, even
-// though the checked case has a `do` edge. Provides bodies no longer accept
-// check and cases no longer accept do, so the document is built by hand in
-// the previous form Closure still walks.
+// TestClosureCheckOnly checks that an endpoint with no do statement — here
+// one with only a legacy `check` clause on a case that carries a legacy do
+// edge — yields an empty, non-nil effect summary.
 func TestClosureCheckOnly(t *testing.T) {
 	doc := &ast.Document{
 		Cases: []ast.Case{{Name: "x", Execs: []ast.Exec{

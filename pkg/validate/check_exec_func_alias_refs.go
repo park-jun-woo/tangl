@@ -5,8 +5,8 @@ package validate
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // checkExecFuncAliasRefs verifies that every do/undo exec's `<alias>.<name>`
-// function reference alias — in a case or a provides body — was declared in
-// the document's tangl:See section.
+// function reference alias — in a case, a provides body or an internal body —
+// was declared in the document's tangl:See section.
 func checkExecFuncAliasRefs(doc *ast.Document) []error {
 	aliases := seeAliasSet(doc)
 	var errs []error
@@ -20,11 +20,9 @@ func checkExecFuncAliasRefs(doc *ast.Document) []error {
 			}
 		}
 	}
-	for _, ep := range doc.Provides {
-		for _, e := range ep.Execs {
-			if e.Func != nil && e.Func.Alias != "" && !aliases[e.Func.Alias] {
-				errs = append(errs, errAt(doc.Path, e.Line, "provides %q: do references undeclared package alias %q", ep.Name, e.Func.Alias))
-			}
+	for _, o := range bodyExecs(doc) {
+		if f := o.Exec.Func; f != nil && f.Alias != "" && !aliases[f.Alias] {
+			errs = append(errs, errAt(doc.Path, o.Exec.Line, "%s: do references undeclared package alias %q", o.Owner, f.Alias))
 		}
 	}
 	return errs

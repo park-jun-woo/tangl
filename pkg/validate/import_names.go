@@ -8,27 +8,12 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// importNames returns a sorted superset of importNames(doc): toulmin and
-// tangl always, time when an `every` trigger exists, fmt/reflect/strconv/
-// strings whenever the document has an expression rule (gen gates them on
-// finer per-operator flags), and every See alias. Over-approximating only
-// forbids a few more names; it never lets a real collision through.
+// importNames returns a sorted superset of gen.ImportNames(doc): the fixed
+// imports (fixedImportNames) and every See alias's import name (importName).
 func importNames(doc *ast.Document) []string {
-	set := map[string]bool{"toulmin": true, "tangl": true}
-	for _, in := range doc.Internals {
-		set["time"] = set["time"] || in.Kind == ast.EveryTick
-	}
-	for _, r := range doc.Rules {
-		if r.Cond != nil {
-			set["fmt"], set["reflect"], set["strconv"], set["strings"] = true, true, true, true
-		}
-	}
+	names := fixedImportNames(doc)
 	for _, s := range doc.Sees {
-		set[s.Alias] = true
-	}
-	names := make([]string, 0, len(set))
-	for n := range set {
-		names = append(names, n)
+		names = append(names, importName(s.Alias))
 	}
 	sort.Strings(names)
 	return names

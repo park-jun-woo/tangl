@@ -1,34 +1,32 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestLint — Internal-reachable unguarded do edges warn, the migrated fixtures stay silent
+//ff:what TestLint — unguarded internal-body do statements warn, the newsletter fixed form and the parser fixtures stay silent
 package validate
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/parser"
 )
 
-// TestLint checks that a case reached from a tangl:Internal tick loop holding a
-// `do log.CoffeeStatus when 'brewing complete'` with no `once` guard draws the
-// unguarded-do warning — the previous case-attached form, built by hand since
-// the parsers no longer accept do in a case — while the americano, access and
-// transfer fixtures (cases only judge; do statements live in provides bodies)
-// produce none.
+// TestLint checks the tick idempotency lint on the newsletter pair: the warn
+// form's `every 15m` body holds `do mailer.sendDigest when 'can send digest'`
+// with no `once` guard and draws exactly one warning (the same do in the
+// provides body does not), while the fixed form (both internal dos guarded by
+// once) and the americano, access and transfer fixtures produce none.
 func TestLint(t *testing.T) {
-	legacy := &ast.Document{Path: "a.md",
-		Cases: []ast.Case{{Name: "can serve coffee", Execs: []ast.Exec{
-			{Kind: ast.DoExec, Func: &ast.Ref{Alias: "log", Name: "CoffeeStatus"}, Node: "brewing complete", Line: 7},
-		}}},
-		Internals: []ast.Internal{{Kind: ast.EveryTick, Interval: "1s", Runs: []string{"can serve coffee"}}},
+	warn, err := parser.Parse("../../test/newsletter-tick-warn.md")
+	if err != nil {
+		t.Fatalf("Parse(warn): %v", err)
 	}
-	warnings := Lint(legacy)
-	if len(warnings) != 1 || !strings.Contains(warnings[0], "a.md:7: warning: case \"can serve coffee\" do") {
-		t.Errorf("Lint(legacy) = %v, want one unguarded-do warning", warnings)
+	line := warn.Internals[0].Execs[0].Line
+	w := Lint(warn)
+	if len(w) != 1 || !strings.Contains(w[0], fmt.Sprintf(":%d: warning: internal line %d: do mailer.sendDigest has no once guard", line, warn.Internals[0].Line)) {
+		t.Errorf("Lint(warn) = %v, want one unguarded-do warning at line %d", w, line)
 	}
 
-	for _, p := range []string{"../parser/testdata/americano.md", "../parser/testdata/access.md", "../parser/testdata/transfer.md"} {
+	for _, p := range []string{"../../test/newsletter-tick-fixed.md", "../parser/testdata/americano.md", "../parser/testdata/access.md", "../parser/testdata/transfer.md"} {
 		doc, err := parser.Parse(p)
 		if err != nil {
 			t.Fatalf("Parse(%s): %v", p, err)

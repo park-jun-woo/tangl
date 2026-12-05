@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=analyzer control=sequence
-//ff:what TestClosureUnknownCaseNested — verifies Closure propagates an error when a nested run edge targets an unknown case
+//ff:what TestClosureUnknownCaseNested — a legacy case run edge to an absent case is not followed, so it is no error
 package effects
 
 import (
@@ -8,27 +8,19 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// closureUnknownCaseNested verifies that a run edge inside a case that
-// targets a nonexistent case propagates the error up through the recursive
-// visit call and then through the top loop.
+// TestClosureUnknownCaseNested checks that a legacy run edge inside a case
+// targeting a nonexistent case no longer makes Closure fail: case execution
+// statements are not part of the effect summary.
 func TestClosureUnknownCaseNested(t *testing.T) {
-	ref := &ast.Ref{Name: "f"}
 	doc := &ast.Document{
-		Cases: []ast.Case{
-			{
-				Name: "root",
-				Execs: []ast.Exec{
-					{Kind: ast.DoExec, Func: ref, Node: "n1"},
-					{Kind: ast.RunExec, Case: "missing", Node: "n1"},
-				},
-			},
-		},
-		Provides: []ast.Endpoint{
-			{Name: "start", Runs: []string{"root"}},
-		},
+		Cases: []ast.Case{{Name: "root", Execs: []ast.Exec{
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Node: "n1"},
+			{Kind: ast.RunExec, Case: "missing", Node: "n1"},
+		}}},
+		Provides: []ast.Endpoint{{Name: "start", Runs: []string{"root"}}},
 	}
-	_, err := Closure(doc, "start")
-	if err == nil {
-		t.Fatal("expected error for nested run edge to unknown case")
+	entries, err := Closure(doc, "start")
+	if err != nil || len(entries) != 0 {
+		t.Fatalf("Closure(start) = %+v, %v; want empty, nil", entries, err)
 	}
 }

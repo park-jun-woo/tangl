@@ -9,7 +9,7 @@ import (
 )
 
 // checkDoArgs runs the syntax-level checks of every execution statement's (case
-// edge or provides-body do) arguments
+// edge, provides-body or internal-body do) arguments
 // and output (doArgErrs): arguments are named, so a name may appear once; only a
 // do edge carries arguments or an output; names and ctx keys must not be empty.
 func checkDoArgs(doc *ast.Document) []error {
@@ -19,10 +19,8 @@ func checkDoArgs(doc *ast.Document) []error {
 			errs = append(errs, doArgErrs(doc.Path, fmt.Sprintf("case %q", c.Name), e)...)
 		}
 	}
-	for _, ep := range doc.Provides {
-		for _, e := range ep.Execs {
-			errs = append(errs, doArgErrs(doc.Path, fmt.Sprintf("provides %q", ep.Name), e)...)
-		}
+	for _, o := range bodyExecs(doc) {
+		errs = append(errs, doArgErrs(doc.Path, o.Owner, o.Exec)...)
 	}
 	return errs
 }

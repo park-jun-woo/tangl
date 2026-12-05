@@ -9,7 +9,7 @@ import (
 )
 
 // certaintyGateWarnings warns about every do statement — a case edge or a
-// provides-body do — whose `if <op> N% certain` gate is out of the reachable
+// provides/internal-body do — whose `if <op> N% certain` gate is out of the reachable
 // range (50%, 100%] of a firing do (gateWarning): a gate that can never pass
 // makes the statement dead code, and one that always passes is a no-op the
 // author probably did not mean.
@@ -22,11 +22,9 @@ func certaintyGateWarnings(doc *ast.Document) []string {
 			}
 		}
 	}
-	for _, ep := range doc.Provides {
-		for _, e := range ep.Execs {
-			if w, ok := gateWarning(doc.Path, fmt.Sprintf("provides %q", ep.Name), e); ok {
-				warnings = append(warnings, w)
-			}
+	for _, o := range bodyExecs(doc) {
+		if w, ok := gateWarning(doc.Path, o.Owner, o.Exec); ok {
+			warnings = append(warnings, w)
 		}
 	}
 	return warnings

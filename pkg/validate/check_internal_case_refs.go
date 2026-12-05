@@ -1,11 +1,14 @@
 //ff:func feature=tangl type=validator control=iteration dimension=2
-//ff:what checkInternalCaseRefs — verifies Internal until/run/check targets name existing cases
+//ff:what checkInternalCaseRefs — verifies an Internal entry's until case and do condition cases exist
 package validate
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // checkInternalCaseRefs verifies that every case named by a tangl:Internal
-// entry's `until`, `run`, or `check` clause exists in the document.
+// entry — its `until` clause and each body do statement's condition — exists
+// in the document. An unconditional do (empty condition) names no case.
+// Legacy run/check statements are rejected as a whole by checkEndpointExecs,
+// so their targets are not checked here.
 func checkInternalCaseRefs(doc *ast.Document) []error {
 	cases := caseNameSet(doc)
 	var errs []error
@@ -13,14 +16,9 @@ func checkInternalCaseRefs(doc *ast.Document) []error {
 		if in.Until != "" && !cases[in.Until] {
 			errs = append(errs, errAt(doc.Path, in.Line, "tangl:Internal: until case %q does not exist", in.Until))
 		}
-		for _, name := range in.Runs {
-			if !cases[name] {
-				errs = append(errs, errAt(doc.Path, in.Line, "tangl:Internal: run case %q does not exist", name))
-			}
-		}
-		for _, name := range in.Checks {
-			if !cases[name] {
-				errs = append(errs, errAt(doc.Path, in.Line, "tangl:Internal: check case %q does not exist", name))
+		for _, e := range in.Execs {
+			if e.Node != "" && !cases[e.Node] {
+				errs = append(errs, errAt(doc.Path, e.Line, "%s: do condition case %q does not exist", internalOwner(in), e.Node))
 			}
 		}
 	}

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=analyzer control=sequence
-//ff:what TestClosureUnknownCaseAtTop — verifies Closure errors when an endpoint's Runs list names a case absent from doc.Cases
+//ff:what TestClosureUnknownCaseAtTop — an endpoint's legacy Runs naming an absent case is not followed, so it is no error
 package effects
 
 import (
@@ -8,18 +8,15 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// closureUnknownCaseAtTop verifies that an endpoint whose Runs list names a
-// case absent from doc.Cases surfaces the findCase-nil error from the top
-// loop (visit called directly from ep.Runs).
+// TestClosureUnknownCaseAtTop checks that an endpoint whose legacy Runs list
+// names a case absent from doc.Cases is no longer an effects error: Closure
+// does not follow Runs (Validate rejects the legacy field).
 func TestClosureUnknownCaseAtTop(t *testing.T) {
 	doc := &ast.Document{
-		Cases: []ast.Case{},
-		Provides: []ast.Endpoint{
-			{Name: "start", Runs: []string{"missing"}},
-		},
+		Provides: []ast.Endpoint{{Name: "start", Runs: []string{"missing"}}},
 	}
-	_, err := Closure(doc, "start")
-	if err == nil {
-		t.Fatal("expected error for unknown case referenced by endpoint Runs")
+	entries, err := Closure(doc, "start")
+	if err != nil || len(entries) != 0 {
+		t.Fatalf("Closure(start) = %+v, %v; want empty, nil", entries, err)
 	}
 }

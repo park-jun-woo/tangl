@@ -27,7 +27,7 @@ func TestValidate(t *testing.T) {
 	}
 	err = Validate(execs)
 	if err == nil || !strings.Contains(err.Error(), `e.md:3: case "c": a case only judges`) ||
-		!strings.Contains(err.Error(), `e.md:5: provides "p": undo statements are not accepted in a provides body`) {
+		!strings.Contains(err.Error(), `e.md:5: provides "p": undo statements are not accepted in a body`) {
 		t.Fatalf("execs: got %v", err)
 	}
 }

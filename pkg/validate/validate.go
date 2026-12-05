@@ -6,7 +6,8 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // Validate runs every structural check on doc (malformed names, duplicate
 // names, dangling references, weights outside [0, 1], execution statements in a
-// case, provides-body statements other than do and unless with a gate, undo-without-do, do
+// case, provides/internal-body statements other than do (including legacy
+// run/check), unless with a gate, an unconditional do with unless or a gate, undo-without-do, do
 // argument/output syntax (duplicate or empty names, arguments off a do), more
 // than one run per node, unschedulable every intervals, Go identifiers gen cannot emit, and the
 // checking/run/don't cycle bans) and

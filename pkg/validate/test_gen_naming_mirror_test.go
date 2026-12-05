@@ -3,6 +3,8 @@
 package validate
 
 import (
+	"sort"
+	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
@@ -27,13 +29,16 @@ func TestGenNamingMirror(t *testing.T) {
 		if got, want := packageName(n), gen.PackageName(n); got != want {
 			t.Errorf("packageName(%q) = %q, gen %q", n, got, want)
 		}
-		for i, in := range []ast.Internal{{Kind: ast.OnEvent, Event: n}, {Kind: ast.EveryTick, Runs: []string{n}}, {Kind: ast.EveryTick, Checks: []string{n}}, {Kind: ast.EveryTick}} {
+		for i, in := range []ast.Internal{{Kind: ast.OnEvent, Event: n}, {Kind: ast.EveryTick, Execs: []ast.Exec{{Node: n}}}, {Kind: ast.EveryTick, Execs: []ast.Exec{{}, {Node: n}}}, {Kind: ast.EveryTick}} {
 			if got, want := internalFuncName(in, i), gen.InternalFuncName(in, i); got != want {
 				t.Errorf("internalFuncName(%+v) = %q, gen %q", in, got, want)
 			}
 		}
 	}
-	if got, want := helperNames(), gen.HelperNames(); len(got) != len(want) {
+	got, want := append([]string(nil), helperNames()...), append([]string(nil), gen.HelperNames()...)
+	sort.Strings(got)
+	sort.Strings(want)
+	if strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Errorf("helperNames = %v, gen %v", got, want)
 	}
 }

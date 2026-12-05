@@ -12,8 +12,8 @@ import (
 func TestLintTimeOfDay(t *testing.T) {
 	doc := &ast.Document{
 		Path:      "x.geul",
-		Cases:     []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "a"}}, Execs: []ast.Exec{{Kind: ast.DoExec, Node: "a", Func: &ast.Ref{Name: "act"}}}}},
-		Internals: []ast.Internal{{Kind: ast.EveryTick, Interval: "7:00", Runs: []string{"c"}}},
+		Cases:     []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "a"}}}},
+		Internals: []ast.Internal{{Kind: ast.EveryTick, Interval: "7:00", Execs: []ast.Exec{{Kind: ast.DoExec, Node: "c", Func: &ast.Ref{Name: "act"}}}}},
 	}
 	got := Lint(doc)
 	if len(got) != 2 || !strings.Contains(got[0], "no once guard") || !strings.Contains(got[1], "time-of-day schedule is not supported by gen") {

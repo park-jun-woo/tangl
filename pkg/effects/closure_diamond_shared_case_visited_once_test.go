@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=analyzer control=sequence
-//ff:what TestClosureDiamondSharedCaseVisitedOnce — verifies a case reachable via two run paths executes only once
+//ff:what TestClosureDiamondSharedCaseVisitedOnce — a legacy run diamond over cases is no longer followed (cases only judge)
 package effects
 
 import (
@@ -8,35 +8,25 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// closureDiamondSharedCaseVisitedOnce verifies that a case reachable via two
-// independent run paths (a diamond) is only executed once: the second visit
-// hits state[name]==2 (done) and is skipped.
+// TestClosureDiamondSharedCaseVisitedOnce keeps the previous diamond fixture
+// (an endpoint's legacy Runs reaching a shared case through two cases' run
+// edges) and checks that Closure no longer walks it: cases only judge, so the
+// summary is the endpoint's own do statements — none here.
 func TestClosureDiamondSharedCaseVisitedOnce(t *testing.T) {
 	ref := &ast.Ref{Name: "shared"}
 	doc := &ast.Document{
 		Cases: []ast.Case{
-			{
-				Name:  "top1",
-				Execs: []ast.Exec{{Kind: ast.RunExec, Case: "shared", Node: "n1"}},
-			},
-			{
-				Name:  "top2",
-				Execs: []ast.Exec{{Kind: ast.RunExec, Case: "shared", Node: "n1"}},
-			},
-			{
-				Name:  "shared",
-				Execs: []ast.Exec{{Kind: ast.DoExec, Func: ref, Node: "n1"}},
-			},
+			{Name: "top1", Execs: []ast.Exec{{Kind: ast.RunExec, Case: "shared", Node: "n1"}}},
+			{Name: "top2", Execs: []ast.Exec{{Kind: ast.RunExec, Case: "shared", Node: "n1"}}},
+			{Name: "shared", Execs: []ast.Exec{{Kind: ast.DoExec, Func: ref, Node: "n1"}}},
 		},
-		Provides: []ast.Endpoint{
-			{Name: "start", Runs: []string{"top1", "top2"}},
-		},
+		Provides: []ast.Endpoint{{Name: "start", Runs: []string{"top1", "top2"}}},
 	}
 	entries, err := Closure(doc, "start")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(entries) != 1 {
-		t.Fatalf("expected shared case's do entry exactly once, got %+v", entries)
+	if entries == nil || len(entries) != 0 {
+		t.Fatalf("Closure(start) = %+v, want empty slice", entries)
 	}
 }
