@@ -15,7 +15,7 @@ import (
 // node with more than one run edge is a Validate error, while ordinary
 // Hangul and English documents stay clean.
 func TestValidateGoIdents(t *testing.T) {
-	sub := "## tangl:Subject\n- this document is `t`\n\n"
+	sub := "## tangl:Subject\n- this document is `t` of `p`\n\n"
 	see := "## tangl:See\n- see `m` from `x/m`\n\n"
 	cases := []struct{ name, src, want string }{
 		{"clean hangul and english", sub + see + "## tangl:Rules\n- `점수 충분` when `점수` is at least 5\n\n## tangl:Cases\n- in case of `출금 가능`\n  1. `점수 충분` is a general rule\n  2. `order received` is a counter rule using `m`.`isA`\n  3. don't `점수 충분` when `order received`\n\n## tangl:Provides\n- provides `출금`\n  1. do `m`.`act` when `출금 가능`\n", ""},
@@ -26,8 +26,8 @@ func TestValidateGoIdents(t *testing.T) {
 		{"rule shadows import and predeclared", sub + "## tangl:Rules\n- `strings` when `s` equals 1\n- `error` when `s` equals 2\n- `tangl and` when `s` equals 3\n\n## tangl:Cases\n- in case of `c`\n  1. `r` is a general rule\n", "id.md:5: rule \"strings\" becomes Go identifier \"strings\", colliding with import \"strings\"\nid.md:6: rule \"error\" becomes Go identifier \"error\", colliding with predeclared identifier \"error\"\nid.md:7: rule \"tangl and\" becomes Go identifier \"tanglAnd\", colliding with generated helper \"tanglAnd\""},
 		{"node var shadows later alias", sub + see + "## tangl:Cases\n- in case of `c`\n  1. `m` is a general rule using `m`.`isA`\n  2. `b` is a counter rule using `m`.`isB`\n", "id.md:9: case \"c\": node \"m\" becomes Go variable \"m\", which shadows identifier \"m\" used later in the generated case builder"},
 		{"struct field and endpoint collisions", sub + "## tangl:Definitions\n- `look` means\n  - has `a b` as Text\n  - has `aB` as Text\n\n## tangl:Cases\n- in case of `c`\n  1. `r` is a general rule\n\n## tangl:Provides\n- provides `look`\n  1. do `f` when `c`\n", "id.md:14: endpoint \"look\" becomes Go identifier \"Look\", colliding with definition \"look\"\nid.md:7: definition \"look\": field \"aB\" becomes Go identifier \"AB\", colliding with field \"a b\""},
-		{"subject keyword", "## tangl:Subject\n- this document is `type`\n\n## tangl:Cases\n- in case of `c`\n  1. `r` is a general rule\n", "id.md:0: subject \"type\" becomes Go package name \"type\", which is a Go keyword"},
-		{"subject main", "## tangl:Subject\n- this document is `main`\n\n## tangl:Cases\n- in case of `c`\n  1. `r` is a general rule\n", "id.md:0: subject \"main\" becomes Go package name \"main\", which needs a func main gen does not emit"},
+		{"package keyword", "## tangl:Subject\n- this document is `t` of `type`\n\n## tangl:Cases\n- in case of `c`\n  1. `r` is a general rule\n", "id.md:0: package name \"type\" is a Go keyword"},
+		{"package main", "## tangl:Subject\n- this document is `t` of `main`\n\n## tangl:Cases\n- in case of `c`\n  1. `r` is a general rule\n", "id.md:0: package name \"main\" cannot be a generated package: gen writes no func main and needs a named package"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) { assertValidateStable(t, tc.src, "id.md", tc.want) })
@@ -61,7 +61,7 @@ func TestValidateGoIdents(t *testing.T) {
 	}
 	for i := 0; i < 50*len(built); i++ { // every document 50 times, to catch map-order nondeterminism
 		tc := built[i%len(built)]
-		doc := &ast.Document{Path: "id.md", Subject: "t", Sees: []ast.See{{Alias: "m", Package: "x/m", Line: 5}}, Cases: tc.cases}
+		doc := &ast.Document{Path: "id.md", Package: "p", Subject: "t", Sees: []ast.See{{Alias: "m", Package: "x/m", Line: 5}}, Cases: tc.cases}
 		if got := Validate(doc); got == nil || got.Error() != tc.want {
 			t.Fatalf("%s, run %d: Validate =\n%v\nwant\n%s", tc.name, i/len(built), got, tc.want)
 		}

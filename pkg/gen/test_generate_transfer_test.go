@@ -28,7 +28,7 @@ func TestGenerateTransfer(t *testing.T) {
 		t.Fatalf("re-format.Source: %v", err)
 	}
 	for _, want := range []string{
-		"package transfer",
+		"package testdata",
 		"func Transfer(ctx toulmin.Context, specs toulmin.Specs) error {",
 		`tangl.Required(ctx, "from account")`,
 		`"once:transfer.transfer#0"`,

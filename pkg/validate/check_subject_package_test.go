@@ -1,17 +1,31 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestCheckSubjectPackage — keyword and main package names rejected, others accepted
+//ff:what TestCheckSubjectPackage — keyword, non-identifier, main and _ package names rejected, others accepted
 package validate
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 func TestCheckSubjectPackage(t *testing.T) {
-	for subject, n := range map[string]int{"type": 1, "main": 1, "order": 0, "출금": 0} {
-		if errs := checkSubjectPackage(&ast.Document{Subject: subject}); len(errs) != n {
-			t.Errorf("subject %q: got %v", subject, errs)
+	for pkg, want := range map[string]string{
+		"type":     "is a Go keyword",
+		"":         "is not a Go identifier",
+		"bank-api": "is not a Go identifier",
+		"1st":      "is not a Go identifier",
+		"main":     "cannot be a generated package",
+		"_":        "cannot be a generated package",
+		"order":    "",
+		"출금":       "",
+	} {
+		errs := checkSubjectPackage(&ast.Document{Package: pkg, Subject: "doc"})
+		if want == "" && len(errs) != 0 {
+			t.Errorf("package %q: got %v", pkg, errs)
+		}
+		if want != "" && (len(errs) != 1 || !strings.Contains(errs[0].Error(), want)) {
+			t.Errorf("package %q: got %v, want %q", pkg, errs, want)
 		}
 	}
 }

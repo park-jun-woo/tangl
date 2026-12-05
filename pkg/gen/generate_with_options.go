@@ -52,7 +52,7 @@ func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error
 		return "", err
 	}
 	var out strings.Builder
-	writeHeader(&out, doc.Subject)
+	writeHeader(&out, doc.Package)
 	writeImportBlock(&out, imports)
 	fmt.Fprintln(&out)
 	out.WriteString(body.String())
