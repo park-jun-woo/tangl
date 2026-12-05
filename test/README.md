@@ -26,13 +26,16 @@ $ tangl <sub> /tmp/<file>.geul ...
 문법이 바뀌어 사안(`tangl:Cases`/`tangl:사안`)은 판정만 한다. 사안 본문의
 `do`/`undo`/`run`은 파서 에러이고, `do`는 업무(`tangl:Provides`/`tangl:업무`)
 본문에 `do F when `C`` / `` `C` 면 `F` 한다 `` 꼴로 쓴다(`C`는 같은 문서의 사안
-이름, 부정은 `unless` / `아니면`). 업무 본문에는 `is required`/`필수다` 선언과
-`do` 문장만 오고 `run`/`check`(`진행한다`/`판정한다`)는 받지 않는다. 사안·업무·
+이름, 부정은 `unless` / `아니면`, 조건 없는 `do F` / `` `F` 한다 ``도 된다).
+업무 본문에는 `is required`/`필수다` 선언과 `do` 문장만 오고, 내부
+(`tangl:Internal`/`tangl:내부`) 본문에는 `do` 문장만 온다. `run`/`check`
+(`진행한다`/`판정한다`)는 없어져 업무·내부 어디서도 받지 않는다. 사안·업무·
 내부 본문 항목은 `1. `, `2. `, … 번호 목록이다.
 
 말뭉치는 이 문법으로 옮겨져 있다. 사안에 있던 `do`는 그 사안을 돌리던 업무의
 본문으로 옮겨 그 사안을 조건으로 삼았고, `undo`와 사안 사이 `run` 간선,
-업무의 `run`/`check`는 빠졌다. 그 결과:
+업무의 `run`/`check`는 빠졌고, 내부의 `run`/`check`는 그 사안을 조건으로 한
+`do` 문장으로 바뀌었다. 그 결과:
 
 - 정상 문서 7종(`library-renewal`, `newsletter-tick-{warn,fixed,ko}`,
   `order-saga{,-ko}`, `factory-line-cascade`)은 모두 업무 본문에 `do`가 있어
@@ -48,7 +51,8 @@ $ tangl <sub> /tmp/<file>.geul ...
   공집합이다.
 - 아래 "정상 문서" 각 절의 `check`/`effects` 출력, Lint 경고, 보상(undo) 체인
   설명은 문법 변경 **이전의 기록**이다. 특히 `newsletter-tick-warn`의 틱 멱등성
-  경고는 지금 재현되지 않는다(내부 틱은 사안을 돌릴 뿐이고 `do`는 업무에 있다).
+  경고는 이제 내부 본문의 `do`에 대해 난다(`internal line N: do mailer.sendDigest
+  has no once guard and runs on every tangl:Internal trigger`) — 아래 기록의 문구와 다르다.
   `order-saga`의 `undo` 보상 체인, `factory-line-cascade`의 4단계 `run`
   캐스케이드(지금은 네 `do`가 각자 자기 사안을 조건으로 독립 발화), 두 문서의
   check 전용 엔드포인트(`diagnostics`, `renewal eligibility` — 지금은 `필수`
@@ -58,13 +62,11 @@ $ tangl <sub> /tmp/<file>.geul ...
 
 미정(아직 구현·결정되지 않음):
 
-- 업무 본문의 `undo`/보상 — 지금은 `provides "X": undo is not accepted in a
-  provides body`로 거부한다.
-- 업무 `do`의 gen — `gen: provides "X" line N: do statements in a provides body
-  are not supported yet`로 거부한다.
-- 업무 `do`의 encode(`.geul`) — 위 stream 에러로 거부한다.
-- 내부(`tangl:Internal`/`tangl:내부`)에서 업무를 부르는 것 — 내부는 지금도
-  사안만 `run`/`check`한다.
+- 업무·내부 본문의 `undo`/보상 — 지금은 `provides "X": undo is not accepted in a
+  body`로 거부한다.
+- 인자·출력이 있는 `do`의 gen — toulmin에 입력·출력 Specs가 생기기 전까지
+  `gen`이 명시적 오류로 거부한다.
+- 업무·내부 `do`의 encode(`.geul`) — stream 에러로 거부한다.
 
 ## 정상 문서 (기록: 문법 변경 이전에 check 통과)
 

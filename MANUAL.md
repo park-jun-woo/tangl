@@ -40,31 +40,37 @@ summaries — see [TANGEUL.en.md](./TANGEUL.en.md).
 | `tangl:Definitions` | constants, struct types, inline JSON string-list Specs, and registry-loaded file Specs |
 | `tangl:Rules` | named expression or host predicates; owns `with` criteria and `grounded on` fact contracts |
 | `tangl:Cases` | binds named Rules to general/counter/except graph roles and case-specific qualifier/level; also owns attacks, supersedes, and checking. Cases only judge — a `do`/`undo`/`run` edge in a case is an error |
-| `tangl:Provides` | external entry points (endpoints); the numbered body runs in order and holds only required inputs and `do` statements conditioned on a case (`when`/`unless`); `run`/`check` there is an error |
-| `tangl:Internal` | event/tick-driven triggers with no external caller |
+| `tangl:Provides` | external entry points (endpoints); the numbered body runs in order and holds only required inputs and `do` statements, each conditioned on a case (`when`/`unless`) or unconditional; `run`/`check` there is an error |
+| `tangl:Internal` | event/tick-driven triggers with no external caller; the numbered body holds only `do` statements, run in order; `run`/`check` there is an error |
 
 ### Judgment and Execution
 
 Cases only judge. A `Provides` endpoint body is a numbered list (`1. `, `2. `, …)
-that runs top to bottom and holds only required inputs and `do` statements;
-`run`/`check` in an endpoint body is an error. A `do` statement's condition is a
-case (not a node) of the same document — `` do `F` when `C` `` fires if case `C` is
-established, `` do `F` unless `C` `` fires if it is not (rejection = negated
-condition + `do`). Naming a case in a condition is the judgment: a case is
-judged once per endpoint execution, when it first appears in a condition, and
-its verdict and evidence are reused until the execution ends, even if later
-`do`s change ctx. A `do` that returns an error stops the endpoint, which
-returns that error. `once` guards a `do` (`tangl.OnceDone` / `tangl.OnceMark`)
+that runs top to bottom and holds only required inputs and `do` statements; an
+Internal body holds only `do` statements and runs the same way. `run`/`check`
+are removed (an error in both). A `do` statement's condition is a case (not a
+node) of the same document — `` do `F` when `C` `` fires if case `C`'s verdict is
+`> 0`, `` do `F` unless `C` `` fires if it is `≤ 0` (rejection = negated
+condition + `do`), and `` do `F` `` without a condition always fires (KO
+`` `F` 한다 ``; a certainty gate or `unless` needs a condition). Naming a case in
+a condition is the judgment: a case is judged once per endpoint/Internal
+execution, when it first appears in a condition, and its verdict and evidence
+are reused until the execution ends, even if later `do`s change ctx.
+`is required` is checked at its written position. A `do` that returns an error
+stops the execution, which returns that error. `once` guards a `do` (`tangl.OnceDone` / `tangl.OnceMark`)
 so a retried call with the same ctx does not repeat the action. `undo` is no
-longer accepted in a case or an endpoint, so the runtime's saga compensation
+longer accepted in a case, an endpoint or an Internal body, so the runtime's saga compensation
 helpers (`tangl.PushCompensation`, `tangl.Compensate`,
 `tangl.CommitCompensation`, `tangl.Review`) have no source form for now —
-compensation is decision pending. How `is required` and `do`
-lower to Go (one case = one rule func, one endpoint = one do func) is decision
-pending; `tangl gen` stops with an explicit error on an endpoint that has `do`
-statements. An Internal body keeps `run`/`check`, which judge only; whether
-Internal follows the same no-explicit-call principle, and how Internal calls an
-endpoint, are decision pending.
+compensation is decision pending. In generated Go one case is one rule func
+`func(toulmin.Context, toulmin.Specs) (float64, any)` exported as
+`Checking<Case>` (the maximum verdict among its general rules, `−1` if none,
+and the `[]toulmin.EvalResult`), and one endpoint is one do func
+`func(toulmin.Context, toulmin.Specs) error`; the `once` key is
+`once:<subject>.<endpoint>#<n>`. A See alias may be a Go keyword or predeclared
+identifier (`error`): `gen` imports it as `<alias>pkg` (`errorpkg`). Host
+functions such as `error`.`Response` are the application's; tangl does not
+create them.
 
 ### Host function signatures
 
@@ -73,28 +79,28 @@ endpoint, are decision pending.
 | rule (`uses`) | `func(toulmin.Context, toulmin.Specs) (float64, any)` or the older `(bool, any)` (the toulmin engine accepts both) |
 | predicate call (`holds` / `참이면`) | `func(toulmin.Context, toulmin.Specs) (bool, any)` |
 | `do` action | `func(ctx toulmin.Context, specs toulmin.Specs) error` — values through ctx, criteria and addresses through Specs |
-| value (`result of` / `의 결과`) — **deprecated** | `func(toulmin.Context, toulmin.Specs) (any, error)` — still parsed, evaluated and generated; judgment belongs to rules and computing a value to a `do` statement in an endpoint body that writes it into ctx |
+| value (`result of` / `의 결과`) — **deprecated** | `func(toulmin.Context, toulmin.Specs) (any, error)` — still parsed, evaluated and generated; judgment belongs to rules and computing a value to a `do` statement in an endpoint or Internal body that writes it into ctx |
 
-An endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec`
-(source order; `Exec.Node` = condition case, `Exec.Unless` = negated condition).
+An endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec`,
+an Internal trigger's in `ast.Internal.Execs` (source order; `Exec.Node` =
+condition case, empty for an unconditional `do`; `Exec.Unless` = negated condition).
 A `do` may carry semi-JSON named arguments and one output — EN
 `` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into ctx["total"] as total when `C` ``,
 KO `` `C` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 맥락["total"] 에 total 를 쓴다 `` —
 carried as `ast.Exec.Args []ast.DoArg` / `ast.Exec.Output *ast.DoOutput`; a ctx
 reference may go two levels deep (`ctx["user"]["id"]`, `Sub`), never three. Both
 forms name the output (`DoOutput.Name`, required), so such a `do` round-trips
-between EN and KO. How gen passes arguments
-and output to the host function is not decided yet, so `gen` (and `encode`,
-which has no `.geul` slot for them) rejects such a `do` with an explicit error.
+between EN and KO. `gen` rejects a `do` with arguments or an output until
+toulmin has input/output Specs, and `encode` has no `.geul` slot for endpoint
+or Internal `do` statements, so it rejects them with an explicit error.
 
 ### Effect Summary
 
 Per the spec, an endpoint's effect summary is its own `do` statements, in
 source order — an audit trail of "what can this endpoint actually do" without
 executing anything. Cases contribute nothing (a case named in a condition,
-and `checking`, only judge). `effects.Closure` still walks the previous case-attached form
-(an endpoint's `run` cases and their `do`/`undo`/`run` edges); updating it to
-the endpoint form is pending.
+and `checking`, only judge). `tangl effects` lists the `do` statements of
+Provides and Internal bodies.
 
 ### Key API by Package
 
@@ -186,10 +192,10 @@ do   log.TransferComplete      (can deposit / recipient valid)
 
 This example and the `gen` output below were produced under the previous
 case-attached model (`do`/`undo`/`run` inside cases) and are out of date. Under
-the current spec the `do` statements live in the endpoint body, `undo` is not
-accepted (decision pending), the effect summary is the endpoint's own `do`
-statements, and `tangl gen` stops with an explicit error on an endpoint that
-has `do` statements. The updated outputs are pending.
+the current spec the `do` statements live in the endpoint and Internal bodies,
+`undo` is not accepted (decision pending), the effect summary is the endpoint's
+own `do` statements, and `tangl gen` emits one do func per endpoint (a `do` with
+arguments or an output is still rejected). The updated outputs are pending.
 
 The fixture keeps `` see `log` from `tangl/log` ``, which `gen` would import as
 `github.com/park-jun-woo/tangl/pkg/log` — a package this module does not ship. A
