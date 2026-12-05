@@ -8,10 +8,11 @@ import (
 )
 
 // Write makes dir a Go module named module whose generated sources can import
-// both the toulmin runtime and the tangl runtime. The tangl module is replaced
-// by the local checkout at repoRoot, toulmin is required at the version the
-// checkout pins, and the checkout's go.sum is copied so the build can run with
-// GOPROXY=off from a warm module cache.
+// the toulmin runtime, the tanglstd standard functions and the tangl runtime.
+// The tangl module is replaced by the local checkout at repoRoot, toulmin and
+// tanglstd are required at the versions the checkout pins, and the checkout's
+// go.sum is copied so the build can run with GOPROXY=off from a warm module
+// cache.
 func Write(dir, module, repoRoot string) error {
 	gomod, err := GoMod(module, repoRoot)
 	if err != nil {

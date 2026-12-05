@@ -4,6 +4,7 @@ go 1.25.0
 
 require (
 	github.com/geul-org/gogeul v0.0.0-20261030172829-fa01bc88711c
+	github.com/park-jun-woo/tanglstd v0.1.0
 	github.com/park-jun-woo/toulmin/go v0.10.0
 	github.com/spf13/cobra v1.10.2
 )
@@ -15,3 +16,5 @@ require (
 )
 
 replace github.com/park-jun-woo/toulmin/go => /home/parkjunwoo/6-github/toulmin/go
+
+replace github.com/park-jun-woo/tanglstd => /home/parkjunwoo/6-github/tanglstd

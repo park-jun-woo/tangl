@@ -16,7 +16,7 @@ package tango
 func noCasesTree() map[string]string {
 	return map[string]string{
 		"policy/policy.md": "## tangl:Subject\n- this document is `policy` of `policy`\n\n" +
-			"## tangl:See\n- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`\n\n" +
+			"## tangl:See\n- see `expression` from `github.com/park-jun-woo/tanglstd/expression`\n\n" +
 			"## tangl:Rules\n- `funded` uses `expression`.`IsGreaterThan` with {value: ctx[\"balance\"], target: 0}\n\n" +
 			"## tangl:Cases\n" +
 			"- in case of `approved`\n" +

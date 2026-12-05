@@ -5,7 +5,7 @@
 
 ## tangl:참조
 - `정책` 은 `app/policy` 에서 참조한다
-- `expression` 은 `github.com/park-jun-woo/toulmin/go/pkg/expression` 에서 참조한다
+- `expression` 은 `github.com/park-jun-woo/tanglstd/expression` 에서 참조한다
 - `관리자` 은 `admin` 에서 참조한다
 
 ## tangl:정의

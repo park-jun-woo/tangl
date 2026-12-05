@@ -21,7 +21,7 @@ import (
 func TestRenderCheckingWrapperPropagates(t *testing.T) {
 	src := "" +
 		"## tangl:Subject\n- this document is `demo` of `demo`\n\n" +
-		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`\n\n" +
+		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/tanglstd/expression`\n\n" +
 		"## tangl:Rules\n- `explode` uses `explode`\n- `ok` uses `expression`.`IsAtLeast` with {value: ctx[\"score\"], target: 5}\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `can inner`\n" +

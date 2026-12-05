@@ -15,7 +15,7 @@ func TestWrite(t *testing.T) {
 	if err := Write(dir, "m", root); err == nil {
 		t.Fatal("missing checkout go.mod: expected error")
 	}
-	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module x\n\nrequire "+toulminModule+" v0.9.1\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module x\n\nrequire "+toulminModule+" v0.9.1\nrequire "+tanglstdModule+" v0.1.0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := Write(filepath.Join(dir, "absent"), "m", root); err == nil {

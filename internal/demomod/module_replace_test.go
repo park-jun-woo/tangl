@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=iteration dimension=1
-//ff:what TestToulminReplace — absolute and relative directory replaces are kept (re-rooted); version replaces and absence yield ""
+//ff:what TestModuleReplace — absolute and relative directory replaces are kept (re-rooted); version replaces, other modules and absence yield ""
 package demomod
 
 import (
@@ -7,8 +7,8 @@ import (
 	"testing"
 )
 
-// TestToulminReplace covers every branch of toulminReplace.
-func TestToulminReplace(t *testing.T) {
+// TestModuleReplace covers every branch of moduleReplace.
+func TestModuleReplace(t *testing.T) {
 	root := filepath.Join(string(filepath.Separator), "repo")
 	cases := []struct{ gomod, want string }{
 		{"module x\n", ""},
@@ -17,10 +17,11 @@ func TestToulminReplace(t *testing.T) {
 		{"replace " + toulminModule + " => example.com/fork\n", ""},
 		{"replace " + toulminModule + " => /abs/toulmin/go\n", "replace " + toulminModule + " => /abs/toulmin/go\n"},
 		{"replace " + toulminModule + " => ../toulmin/go\n", "replace " + toulminModule + " => " + filepath.Join(root, "../toulmin/go") + "\n"},
+		{"replace " + tanglstdModule + " => /abs/tanglstd\n", ""},
 	}
 	for _, c := range cases {
-		if got := toulminReplace(c.gomod, root); got != c.want {
-			t.Errorf("toulminReplace(%q) = %q, want %q", c.gomod, got, c.want)
+		if got := moduleReplace(c.gomod, toulminModule, root); got != c.want {
+			t.Errorf("moduleReplace(%q, toulmin) = %q, want %q", c.gomod, got, c.want)
 		}
 	}
 }

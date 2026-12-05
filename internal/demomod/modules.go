@@ -3,6 +3,7 @@
 package demomod
 
 const (
-	tanglModule   = "github.com/park-jun-woo/tangl"
-	toulminModule = "github.com/park-jun-woo/toulmin/go"
+	tanglModule    = "github.com/park-jun-woo/tangl"
+	toulminModule  = "github.com/park-jun-woo/toulmin/go"
+	tanglstdModule = "github.com/park-jun-woo/tanglstd"
 )

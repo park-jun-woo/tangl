@@ -21,7 +21,7 @@
 ## tangl:See
 - see `catalog` from `library/catalog`
 - see `log` from `tangl/log`
-- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`
+- see `expression` from `github.com/park-jun-woo/tanglstd/expression`
 
 ## tangl:Definitions
 - `long term membership years` means 3 as `catalog`.`Threshold`

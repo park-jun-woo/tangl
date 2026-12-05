@@ -25,7 +25,7 @@ import (
 func TestCompileSyntheticDoc(t *testing.T) {
 	src := "" +
 		"## tangl:Subject\n- this document is `demo` of `demo`\n\n" +
-		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`\n\n" +
+		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/tanglstd/expression`\n\n" +
 		"## tangl:Definitions\n- `threshold` means 5\n\n" +
 		"## tangl:Rules\n- `qualifies` uses `expression`.`IsAtLeast` with {value: ctx[\"score\"], target: 5}\n\n" +
 		"## tangl:Cases\n" +

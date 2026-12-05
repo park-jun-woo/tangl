@@ -46,7 +46,7 @@ func TestGenerateCrossDoc(t *testing.T) {
 	// wrapper expansion.
 	gateSrc := "" +
 		"## tangl:Subject\n- this document is `gate` of `gate`\n\n" +
-		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`\n\n" +
+		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/tanglstd/expression`\n\n" +
 		"## tangl:Rules\n- `qualifies` uses `expression`.`IsAtLeast` with {value: ctx[\"score\"], target: 5}\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `can pass`\n" +

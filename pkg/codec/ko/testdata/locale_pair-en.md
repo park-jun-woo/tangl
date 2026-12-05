@@ -5,7 +5,7 @@
 
 ## tangl:See
 - see `정책` from `app/policy`
-- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`
+- see `expression` from `github.com/park-jun-woo/tanglstd/expression`
 - see `관리자` from `admin`
 
 ## tangl:Definitions

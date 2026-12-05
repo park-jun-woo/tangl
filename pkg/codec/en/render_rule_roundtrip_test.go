@@ -18,7 +18,7 @@ import (
 // expression rule form is rejected with TGP-020.
 func TestRenderRuleRoundtrip(t *testing.T) {
 	head := "## tangl:Subject\n- this document is `demo` of `p`\n\n" +
-		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`\n\n" +
+		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/tanglstd/expression`\n\n" +
 		"## tangl:Definitions\n- `limit` means [\"a\", \"b\"]\n\n"
 	src := head + "## tangl:Rules\n" +
 		"- `a` uses `expression`.`IsNotEmpty` with {value: ctx[\"users\"]}\n" +
