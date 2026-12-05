@@ -49,7 +49,7 @@ func TestRenderNodeKo(t *testing.T) {
 			t.Errorf("renderNodeKo(%+v) = %q, %v; want %q", c.n, got, err, c.want)
 		}
 	}
-	if _, err := renderNodeKo(ast.Node{Name: "x", Args: []ast.DoArg{{Name: "a", Kind: ast.StringArg, Value: "q\""}}}); err == nil {
+	if _, err := renderNodeKo(ast.Node{Name: "x", Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "q"}}}); err == nil {
 		t.Error("unrenderable rule argument: expected error")
 	}
 }

@@ -17,9 +17,11 @@ func TestOversizedNumber(t *testing.T) {
 	}{
 		{ast.DoArg{Kind: ast.NumberArg, Value: "9223372036854775807"}, "", false},
 		{ast.DoArg{Kind: ast.StringArg, Value: "99999999999999999999"}, "", false},
-		{big, big.Value, true},
+		{big, "number 9223372036854775808 does not fit int64", true},
+		{ast.DoArg{Kind: ast.NumberArg, Value: "-1.5e3"}, "", false},
+		{ast.DoArg{Kind: ast.NumberArg, Value: "1e400"}, "number 1e400 is not a finite float64", true},
 		{ast.DoArg{Kind: ast.ObjectArg, Items: []ast.DoArg{{Kind: ast.NumberArg, Value: "1"}, {Kind: ast.CtxArg, Value: "k"}}}, "", false},
-		{ast.DoArg{Kind: ast.ObjectArg, Items: []ast.DoArg{{Kind: ast.ArrayArg, Items: []ast.DoArg{{Kind: ast.NumberArg, Value: "1"}, big}}}}, big.Value, true},
+		{ast.DoArg{Kind: ast.ObjectArg, Items: []ast.DoArg{{Kind: ast.ArrayArg, Items: []ast.DoArg{{Kind: ast.NumberArg, Value: "1"}, big}}}}, "number 9223372036854775808 does not fit int64", true},
 	}
 	for _, c := range cases {
 		got, bad := oversizedNumber(c.a)

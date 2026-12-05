@@ -1,18 +1,17 @@
 //ff:func feature=tangl type=parser control=selection
-//ff:what renderDoArgValueKo — render an argument value as 맥락["키"]["키"], "문자열", digits, {이름: 값, …} or [값, …]
+//ff:what renderDoArgValueKo — render an argument value as 맥락["키"]["키"], {이름: 값, …}, [값, …] or JSON scalar text
 package ko
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 // renderDoArgValueKo renders one do or rule argument value by kind: a ctx
-// reference (renderCtxRefKo), a "string" literal, bare digits, an object
-// (renderDoArgsKo) or an array (renderArgArrayKo). A string holding '"', a
-// number that is not plain decimal digits, a second-level key on a non-ctx
+// reference (renderCtxRefKo), an object (renderDoArgsKo), an array
+// (renderArgArrayKo) or a JSON scalar (renderJSONScalarKo: string, number,
+// true/false, null). A number that is not JSON number text, a second-level key on a non-ctx
 // value, an object/array carrying a scalar Value, and an unknown kind have no
 // surface form and are errors. It inverts parseDoArgValueKo.
 func renderDoArgValueKo(a ast.DoArg) (string, error) {
@@ -25,11 +24,9 @@ func renderDoArgValueKo(a ast.DoArg) (string, error) {
 		return renderDoArgsKo(a.Items)
 	case a.Kind == ast.ArrayArg && a.Value == "":
 		return renderArgArrayKo(a.Items)
-	case a.Kind == ast.StringArg && !strings.Contains(a.Value, "\""):
-		return "\"" + a.Value + "\"", nil
-	case a.Kind == ast.NumberArg && a.Value != "" && strings.Trim(a.Value, "0123456789") == "":
-		return a.Value, nil
-	default:
-		return "", fmt.Errorf("ko: argument %q has no surface form for %s value %q", a.Name, a.Kind, a.Value)
 	}
+	if text, ok := renderJSONScalarKo(a); ok {
+		return text, nil
+	}
+	return "", fmt.Errorf("ko: argument %q has no surface form for %s value %q", a.Name, a.Kind, a.Value)
 }

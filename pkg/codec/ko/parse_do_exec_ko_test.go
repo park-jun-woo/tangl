@@ -82,7 +82,7 @@ func TestParseDoExecKo(t *testing.T) {
 		{"`X` 면 그리고 `F`", false},                   // stray condition text
 		{"`X` 확신 150% 이상이면 `F`", false},            // bad gate
 		{"`X` 면 {a: 1} `F`", false},                // arguments without 로
-		{"`X` 면 {a: true} 로 `F`", false},           // unsupported literal
+		{"`X` 면 {a: tru} 로 `F`", false},            // malformed literal
 		{"`X` 면 한 번만", false},                      // once without ref
 		{"`X` 면 {a: 1} 로", false},                  // arguments without ref
 		{"`X` 면 `F` `Z`", false},                   // trailing text

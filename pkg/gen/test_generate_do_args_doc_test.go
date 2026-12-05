@@ -24,6 +24,7 @@ func TestGenerateDoArgsDoc(t *testing.T) {
 		`log.Deny(ctx, toulmin.Specs{toulmin.InSpec{Name: "code", Value: int64(403)}, toulmin.InSpec{Name: "message", Value: "exam_close"}})`,
 		`calc.FindByID(ctx, toulmin.Specs{toulmin.InSpec{Name: "session-id", Path: []string{"me", "sid"}}, toulmin.OutSpec{Name: "token-hash", Path: []string{"sess"}}})`,
 		`calc.Begin(ctx, nil)`,
+		`toulmin.InSpec{Name: "rate", Value: float64(-1500)}, toulmin.InSpec{Name: "ratio", Value: float64(0.5)}, toulmin.InSpec{Name: "neg", Value: int64(-1)}, toulmin.InSpec{Name: "on", Value: true}, toulmin.InSpec{Name: "off", Value: false}, toulmin.InSpec{Name: "none", Value: nil}, toulmin.InSpec{Name: "note", Value: "a}, \"b\" 로 A"}, toulmin.InSpec{Name: "list", Value: []any{float64(1.5), nil, map[string]any{"ok": true}}}`,
 	} {
 		if !strings.Contains(src, want) {
 			t.Errorf("generated source lacks %s", want)

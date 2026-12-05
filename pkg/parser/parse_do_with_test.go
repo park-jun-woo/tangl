@@ -30,7 +30,7 @@ func TestParseDoWith(t *testing.T) {
 			t.Errorf("%q = %+v, %q, %v", c.in, args, rest, err)
 		}
 	}
-	for _, in := range []string{" with n: 1", " with {}", " with {n: 1 m: 2}", " with {n: 1,}", " with {n: 1", " with {n: true}"} {
+	for _, in := range []string{" with n: 1", " with {}", " with {n: 1 m: 2}", " with {n: 1,}", " with {n: 1", " with {n: tru}"} {
 		if _, _, err := parseDoWith(in, 1, "t.md"); err == nil {
 			t.Errorf("%q: expected error", in)
 		}

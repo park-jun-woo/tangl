@@ -16,7 +16,7 @@
 
 ## tangl:규칙
 - `비밀번호 맞음` 은 {password-hash: 맥락["user"]["password-hash"], password: 맥락["request"]["password"]} 을 기준으로 하는 `auth`.`VerifyPassword` 쓰는 규칙이다
-- `IP 차단` 은 `차단 목록` 그리고 {ip: 맥락["request"]["ip"], ports: [80, 443], opts: {mode: "strict"}} 을 기준으로 하는 `정책`.`IsIPBlocked` 쓰는 규칙이다
+- `IP 차단` 은 `차단 목록` 그리고 {ip: 맥락["request"]["ip"], ports: [80, 443], opts: {mode: "strict", ratio: -0.25, strict: true, note: null}} 을 기준으로 하는 `정책`.`IsIPBlocked` 쓰는 규칙이다
 
 ## tangl:사안
 - `로그인 가능` 의 경우에

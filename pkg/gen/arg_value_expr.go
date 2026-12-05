@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=selection pattern=recursive
-//ff:what argValueExpr — the Go value expression of an argument value (literal, nested ctx read, map[string]any, []any)
+//ff:what argValueExpr — the Go value expression of an argument value (literal, bool, nil, nested ctx read, map[string]any, []any)
 package gen
 
 import (
@@ -10,8 +10,9 @@ import (
 )
 
 // argValueExpr renders an argument value as a Go expression: a string literal
-// as a quoted string, a number as int64(n) (checkDoSpecs/checkRuleArgs have
-// already verified n fits int64), an object as map[string]any{"name": value,
+// as a quoted string, a number as int64(n) or float64(f) (numberGoExpr;
+// checkDoSpecs/checkRuleArgs have already rejected a number with no Go value),
+// true/false as is, null as nil, an object as map[string]any{"name": value,
 // …} and an array as []any{value, …} in source order, and a ctx reference — only
 // reachable inside an object or array, a top-level one is an InSpec Path — as
 // a call tanglCtxArg(ctxExpr, "key"[, "sub"]) that reads the ctx path when the
@@ -25,7 +26,12 @@ func argValueExpr(a ast.DoArg, ctxExpr string) string {
 		}
 		return "tanglCtxArg(" + ctxExpr + ", " + steps + ")"
 	case ast.NumberArg:
-		return "int64(" + a.Value + ")"
+		expr, _ := numberGoExpr(a.Value) // checkDoSpecs/checkRuleArgs reject an invalid number first
+		return expr
+	case ast.BoolArg:
+		return a.Value
+	case ast.NullArg:
+		return "nil"
 	case ast.ObjectArg:
 		parts := make([]string, 0, len(a.Items))
 		for _, it := range a.Items {

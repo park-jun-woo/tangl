@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestCompileDoSpecs — a do with number/string/2-step ctx/nested object-array arguments and two outputs runs against toulmin's in/out Specs
+//ff:what TestCompileDoSpecs — a do with JSON-literal/2-step ctx/nested object-array arguments and two outputs runs against toulmin's in/out Specs
 package gen
 
 import (
@@ -14,7 +14,9 @@ import (
 )
 
 // TestCompileDoSpecs generates a provides body whose do carries a number, a
-// string, a two-step ctx argument (kebab-case names) and an object argument
+// string, the other JSON literals (a float with exponent → float64, a negative
+// integer → int64, true → bool, null → a present nil, an array mixing them and a
+// string with JSON escapes), a two-step ctx argument (kebab-case names) and an object argument
 // nesting ctx references (one missing → nil), literals and an array of an
 // object, plus two outputs (one two-step), and runs `go test` on it in a
 // throwaway module: the host do reads its inputs with toulmin.Arg (numbers
@@ -28,7 +30,8 @@ func TestCompileDoSpecs(t *testing.T) {
 		"## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n\n" +
 		"## tangl:Provides\n- provides `pay`\n" +
 		"  1. do `charge` with {code: 403, message: \"m\", session-id: ctx[\"me\"][\"sid\"], " +
-		"claims: {sid: ctx[\"me\"][\"sid\"], gone: ctx[\"nope\"], tags: [\"a\", 2, {x: ctx[\"me\"]}]}} " +
+		"claims: {sid: ctx[\"me\"][\"sid\"], gone: ctx[\"nope\"], tags: [\"a\", 2, {x: ctx[\"me\"]}]}, " +
+		"rate: -1.5e3, neg: -1, on: true, none: null, mix: [0.5, false, null, \"q\\\"}\"]} " +
 		"into {token-hash: ctx[\"out\"][\"token\"], count: ctx[\"n\"]}\n"
 	doc, err := parser.ParseSource(src, "specs.md")
 	if err != nil {
@@ -65,6 +68,13 @@ func TestCompileDoSpecs(t *testing.T) {
 			"\ttags := claims[\"tags\"].([]any)\n\tme := tags[2].(map[string]any)[\"x\"].(map[string]any)\n" +
 			"\tif claims[\"sid\"] != \"S1\" || claims[\"gone\"] != nil || tags[0] != \"a\" || tags[1] != int64(2) || me[\"sid\"] != \"S1\" {\n" +
 			"\t\treturn fmt.Errorf(\"claims = %#v\", claims)\n\t}\n" +
+			"\trate, err := toulmin.Arg[float64](ctx, specs, \"rate\")\n\tif err != nil {\n\t\treturn err\n\t}\n" +
+			"\tneg, err := toulmin.Arg[int64](ctx, specs, \"neg\")\n\tif err != nil {\n\t\treturn err\n\t}\n" +
+			"\ton, err := toulmin.Arg[bool](ctx, specs, \"on\")\n\tif err != nil {\n\t\treturn err\n\t}\n" +
+			"\tnone, present := specs.Get(ctx, \"none\")\n" +
+			"\tmix, err := toulmin.Arg[[]any](ctx, specs, \"mix\")\n\tif err != nil {\n\t\treturn err\n\t}\n" +
+			"\tif rate != -1500 || neg != -1 || !on || none != nil || !present || mix[0] != float64(0.5) || mix[1] != false || mix[2] != nil || mix[3] != \"q\\\"}\" {\n" +
+			"\t\treturn fmt.Errorf(\"literals = %v %v %v %#v %v %#v\", rate, neg, on, none, present, mix)\n\t}\n" +
 			"\tif err := specs.Set(ctx, \"count\", len(tags)); err != nil {\n\t\treturn err\n\t}\n" +
 			"\treturn specs.Set(ctx, \"token-hash\", fmt.Sprintf(\"%d/%s/%s\", code, msg, sid))\n}\n",
 		"specs_test.go": "package specs\n\nimport (\n\t\"testing\"\n\n\t\"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"\n)\n\n" +

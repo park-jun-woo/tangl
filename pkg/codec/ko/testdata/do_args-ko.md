@@ -1,6 +1,6 @@
 # do 이름 인자·출력
 
-do 문장은 이름 인자(맥락 참조, 리터럴, 중첩 객체·배열)와 출력 블록(하나 이상의
+do 문장은 이름 인자(맥락 참조, JSON 리터럴, 중첩 객체·배열)와 출력 블록(하나 이상의
 `이름: 맥락 참조`)을 싣는다. 맥락 참조는 값이 아니라 host 함수가 실행 때 ctx에서
 읽거나 쓸 곳의 주소다.
 
@@ -31,6 +31,7 @@ do 문장은 이름 인자(맥락 참조, 리터럴, 중첩 객체·배열)와 �
   9. 한 번만 {session-id: 맥락["me"]["sid"]} 로 `calc`.`FindByID` 해서 {token-hash: 맥락["sess"]} 에 쓴다
   10. {claims: {id: 맥락["user"]["id"], email: 맥락["user"]["email"], sid: 맥락["user-sessions"]["id"]}, scopes: ["read", 맥락["scope"]], items: [{sku: "A-1", qty: 2}, {sku: 맥락["item"]["sku"], qty: 1}], extra: {}, tags: []} 로 `calc`.`IssueToken` 해서 {token: 맥락["mt"], token-hash: 맥락["mt-hash"]} 에 쓴다
   11. `calc`.`NewOpaqueToken` 해서 {token: 맥락["auth"]["token"]} 에 쓴다
+  12. {rate: -1.5e3, ratio: 0.5, neg: -1, on: true, off: false, none: null, note: "a}, \"b\" 로 A", list: [1.5, null, {ok: true}]} 로 `calc`.`Tune` 한다
 
 ## tangl:내부
 - 매 1분마다

@@ -40,7 +40,7 @@ func TestRoundtripRuleArgs(t *testing.T) {
 	}
 	for _, want := range []string{
 		"with {password-hash: ctx[\"user\"][\"password-hash\"], password: ctx[\"request\"][\"password\"]}",
-		"with `차단 목록` and {ip: ctx[\"request\"][\"ip\"], ports: [80, 443], opts: {mode: \"strict\"}}",
+		"with `차단 목록` and {ip: ctx[\"request\"][\"ip\"], ports: [80, 443], opts: {mode: \"strict\", ratio: -0.25, strict: true, note: null}}",
 	} {
 		if !bytes.Contains(enOut, []byte(want)) {
 			t.Errorf("EN rendering lacks %q\n%s", want, enOut)

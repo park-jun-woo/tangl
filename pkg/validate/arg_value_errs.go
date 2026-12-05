@@ -17,7 +17,7 @@ func argValueErrs(s argSite, p string, parent ast.DoArgKind, depth int, a ast.Do
 	case a.Kind != ast.ObjectArg && a.Kind != ast.ArrayArg:
 		return nil
 	case !argNestingAllowed(depth, parent, a.Kind):
-		return []error{errAt(s.Path, s.Line, "%s: %s %q nests an %s too deeply (an argument value may be an object or an array, an array element may be an object, and everything inside those must be a ctx reference, string or number)", s.Owner, s.What, p, a.Kind)}
+		return []error{errAt(s.Path, s.Line, "%s: %s %q nests an %s too deeply (an argument value may be an object or an array, an array element may be an object, and everything inside those must be a ctx reference or a JSON scalar — string, number, true/false, null)", s.Owner, s.What, p, a.Kind)}
 	}
 	return argEntriesErrs(s, p, a.Kind, depth, a.Items)
 }

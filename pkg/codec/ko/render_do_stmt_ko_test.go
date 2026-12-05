@@ -50,7 +50,7 @@ func TestRenderDoStmtKo(t *testing.T) {
 		}
 	}
 	for _, e := range []ast.Exec{
-		{Kind: ast.DoExec, Func: f, Node: "X", Args: []ast.DoArg{{Name: "a", Kind: ast.StringArg, Value: "x\"y"}}},
+		{Kind: ast.DoExec, Func: f, Node: "X", Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "x"}}},
 		{Kind: ast.DoExec, Func: f, Node: "X", Outputs: []ast.DoOutput{{Key: "a\"b", Name: "n"}}},
 		{Kind: ast.DoExec, Func: f, Node: "X", Certainty: &ast.Certainty{Op: "bogus"}},
 		{Kind: ast.DoExec, Func: f, Node: "X", Outputs: []ast.DoOutput{{Key: "total"}}},

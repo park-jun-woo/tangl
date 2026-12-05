@@ -21,6 +21,11 @@ func TestParseDoArgValueKo(t *testing.T) {
 	}{
 		{" 7, b", ast.DoArg{Kind: ast.NumberArg, Value: "7"}, ", b"},
 		{"\"\"", ast.DoArg{Kind: ast.StringArg, Value: ""}, ""},
+		{"3.14}", ast.DoArg{Kind: ast.NumberArg, Value: "3.14"}, "}"},
+		{"-1.5e3]", ast.DoArg{Kind: ast.NumberArg, Value: "-1.5e3"}, "]"},
+		{"false, x", ast.DoArg{Kind: ast.BoolArg, Value: "false"}, ", x"},
+		{"null}", ast.DoArg{Kind: ast.NullArg}, "}"},
+		{"\"a\\\"b\\u0041\"}", ast.DoArg{Kind: ast.StringArg, Value: "a\"bA"}, "}"},
 		{"맥락[\"k\"]}", ast.DoArg{Kind: ast.CtxArg, Value: "k"}, "}"},
 		{"맥락[\"user\"][\"id\"]}", ast.DoArg{Kind: ast.CtxArg, Value: "user", Sub: "id"}, "}"},
 		{"{id: 맥락[\"u\"][\"id\"], e: {}}}", ast.DoArg{Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "id", Kind: ast.CtxArg, Value: "u", Sub: "id"}, {Name: "e", Kind: ast.ObjectArg}}}, "}"},
@@ -32,7 +37,7 @@ func TestParseDoArgValueKo(t *testing.T) {
 			t.Errorf("%q = %+v, %q, %v", c.in, got, rest, err)
 		}
 	}
-	for _, in := range []string{"\"open", "3.14", "맥락[\"a\"][\"b\"][\"c\"]", "{a: 1", "[1 2]", "{a: [1}"} {
+	for _, in := range []string{"\"open", "1.", "tru", "맥락[\"a\"][\"b\"][\"c\"]", "{a: 1", "[1 2]", "{a: [1}"} {
 		if _, _, err := parseDoArgValueKo(in, 1, "t.md"); err == nil {
 			t.Errorf("%q: expected error", in)
 		}

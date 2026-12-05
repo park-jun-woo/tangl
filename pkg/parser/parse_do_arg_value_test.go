@@ -21,6 +21,10 @@ func TestParseDoArgValue(t *testing.T) {
 		{`{n: 1}}`, ast.DoArg{Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "n", Kind: ast.NumberArg, Value: "1"}}}, "}"},
 		{`[1, "a"]}`, ast.DoArg{Kind: ast.ArrayArg, Items: []ast.DoArg{{Kind: ast.NumberArg, Value: "1"}, {Kind: ast.StringArg, Value: "a"}}}, "}"},
 		{`403}`, ast.DoArg{Kind: ast.NumberArg, Value: "403"}, "}"},
+		{`-1.5e3}`, ast.DoArg{Kind: ast.NumberArg, Value: "-1.5e3"}, "}"},
+		{`false]`, ast.DoArg{Kind: ast.BoolArg, Value: "false"}, "]"},
+		{`null, x`, ast.DoArg{Kind: ast.NullArg}, ", x"},
+		{`"a\"b\u0041\n"}`, ast.DoArg{Kind: ast.StringArg, Value: "a\"bA\n"}, "}"},
 	}
 	for _, c := range ok {
 		got, rest, err := parseDoArgValue(c.in, 1, "t.md")
@@ -28,7 +32,7 @@ func TestParseDoArgValue(t *testing.T) {
 			t.Errorf("%q = %+v, %q, %v", c.in, got, rest, err)
 		}
 	}
-	for _, in := range []string{`"open`, `x`, `1.5`} {
+	for _, in := range []string{`"open`, `x`, `1.`, `-`, `tru`} {
 		if _, _, err := parseDoArgValue(in, 1, "t.md"); err == nil {
 			t.Errorf("%q: expected error", in)
 		}
