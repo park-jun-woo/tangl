@@ -19,7 +19,7 @@ func checkRuleBindings(doc *ast.Document) []error {
 			if node.Checking != nil && declared {
 				errs = append(errs, errAt(doc.Path, node.Line, "case %q: checking node %q conflicts with a rule declaration", c.Name, node.Name))
 			}
-			if declared && (node.Using != nil || len(node.With) > 0 || len(node.Grounds) > 0) {
+			if declared && (node.Using != nil || len(node.With) > 0 || len(node.Args) > 0 || len(node.Grounds) > 0) {
 				errs = append(errs, errAt(doc.Path, node.Line, "case %q: node %q repeats predicate properties owned by its rule declaration", c.Name, node.Name))
 			}
 		}

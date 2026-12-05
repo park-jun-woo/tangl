@@ -20,7 +20,7 @@ func TestCheckDoArgs(t *testing.T) {
 		e.Line = 9
 		return &ast.Document{Path: "t.md", Cases: []ast.Case{{Name: "c", Execs: []ast.Exec{e}}}}
 	}
-	ok := ast.Exec{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{arg("a"), arg("b")}, Output: &ast.DoOutput{Key: "k", Name: "total"}}
+	ok := ast.Exec{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{arg("a"), arg("b")}, Outputs: []ast.DoOutput{{Key: "k", Name: "total"}}}
 	if errs := checkDoArgs(doc(ok)); len(errs) != 0 {
 		t.Fatalf("valid do rejected: %v", errs)
 	}
@@ -31,12 +31,12 @@ func TestCheckDoArgs(t *testing.T) {
 	}{
 		{ast.Exec{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{arg("a"), arg("a")}}, `duplicate do argument name "a"`},
 		{ast.Exec{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{arg("")}}, "do argument has an empty name"},
-		{ast.Exec{Kind: ast.DoExec, Func: f, Output: &ast.DoOutput{Key: "k"}}, "do output has an empty name"},
-		{ast.Exec{Kind: ast.DoExec, Func: f, Output: &ast.DoOutput{Name: "n"}}, "do output has an empty ctx key"},
+		{ast.Exec{Kind: ast.DoExec, Func: f, Outputs: []ast.DoOutput{{Key: "k"}}}, "do output has an empty name"},
+		{ast.Exec{Kind: ast.DoExec, Func: f, Outputs: []ast.DoOutput{{Name: "n"}}}, `do output "n" has an empty ctx key`},
 		{ast.Exec{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "1", Sub: "x"}}}, `do argument "a" has a second-level key but is not a ctx reference`},
 		{ast.Exec{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{{Name: "a", Kind: ast.CtxArg}}}, `do argument "a" has an empty ctx key`},
 		{ast.Exec{Kind: ast.UndoExec, Func: f, Args: []ast.DoArg{arg("a")}}, "UndoExec edge carries arguments/output"},
-		{ast.Exec{Kind: ast.RunExec, Case: "d", Output: &ast.DoOutput{Key: "k", Name: "n"}}, "RunExec edge carries arguments/output"},
+		{ast.Exec{Kind: ast.RunExec, Case: "d", Outputs: []ast.DoOutput{{Key: "k", Name: "n"}}}, "RunExec edge carries arguments/output"},
 	}
 	for _, c := range bad {
 		errs := checkDoArgs(doc(c.e))
@@ -48,7 +48,7 @@ func TestCheckDoArgs(t *testing.T) {
 	ep := &ast.Document{Path: "t.md", Provides: []ast.Endpoint{{Name: "p", Execs: []ast.Exec{
 		{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{arg("a"), arg("a")}, Line: 12},
 	}}}, Internals: []ast.Internal{{Line: 13, Execs: []ast.Exec{
-		{Kind: ast.DoExec, Func: f, Output: &ast.DoOutput{Key: "k"}, Line: 14},
+		{Kind: ast.DoExec, Func: f, Outputs: []ast.DoOutput{{Key: "k"}}, Line: 14},
 	}}}}
 	errs := checkDoArgs(ep)
 	if len(errs) != 2 || errs[0].Error() != `t.md:12: provides "p": duplicate do argument name "a"` ||

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestCheckRuleBindings — rules need exactly one of cond/host; bound nodes may not check or repeat rule properties
+//ff:what TestCheckRuleBindings — rules need exactly one of cond/host; bound nodes may not check or repeat rule properties (rule arguments included)
 package validate
 
 import (
@@ -26,6 +26,7 @@ func TestCheckRuleBindings(t *testing.T) {
 			{Name: "expr", Line: 13, With: []string{"w"}},
 			{Name: "host", Line: 14, Grounds: []string{"g"}},
 			{Name: "expr", Line: 15, Using: &ast.Ref{Name: "h"}},
+			{Name: "host", Line: 16, Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "1"}}},
 		}}},
 	}
 	errs := checkRuleBindings(doc)
@@ -36,6 +37,7 @@ func TestCheckRuleBindings(t *testing.T) {
 		`p.md:13: case "c": node "expr" repeats predicate properties`,
 		`p.md:14: case "c": node "host" repeats predicate properties`,
 		`p.md:15: case "c": node "expr" repeats predicate properties`,
+		`p.md:16: case "c": node "host" repeats predicate properties`,
 	}
 	if len(errs) != len(want) {
 		t.Fatalf("errs = %v, want %d", errs, len(want))
