@@ -261,7 +261,7 @@ $ tangl gen transfer.geul --target go | grep -n 'bank\.Withdraw'
 tangl encode <file.md> [-o out.geul]       # absorb a .md surface into a .geul stream (locale auto-detected)
 tangl decode <file.geul> [--locale en|ko]  # render a stream back to text (default: mode-1 byte-identical; --locale: mode-2)
 tangl check <file.md|file.geul>             # check one document: validate + lint + Funcs; prints "ok" or diagnostics
-tangl check <dir>                           # package-check every TANGL package under <dir>, recursively
+tangl check <dir>                           # package-check every TANGL package under <dir>, recursively (<dir>/.tgignore applied)
 tangl ast <file.geul>                       # load and print the AST as indented JSON
 tangl effects <file.geul> <endpoint>        # print the static effect summary of <endpoint>
 tangl effects <subject>.<endpoint> --dir DIR  # same, resolving <subject> by scanning DIR for a matching .geul (default DIR ".")
@@ -309,6 +309,23 @@ the package rules TGV-025/027…032 and TGL-005). Directories without TANGL
 documents and non-TANGL files are skipped. A document (single file) or package
 (directory) without errors then gets the Funcs check (`gen.CheckFuncs`), whose
 errors are diagnostics TGV-033…037 printed like the others.
+
+The directory walk of `tangl check <dir>` and `tangl gen <dir>` is one
+function (`walkPackages` in `internal/tanglcli`) and reads `<dir>/.tgignore` —
+that file only, no parent directory's; without it nothing is left out, and
+there are no default exclusions (`defaultIgnorePatterns`, empty, is the one
+place that would add them). The syntax and matching are gitignore's, ported
+from filefunc's `.ffignore` (`internal/tgignore`, checked against
+`git ls-files --ignored` by `TestGitParity`): `#` comments, `!` re-includes
+with the last matching pattern winning, a trailing `/` matches directories
+only, a leading or inner `/` anchors to `<dir>`, `*`/`?`/`[...]` stay within
+one path component, `**` spans components, and an ignored directory is not
+entered, so nothing below it can be re-included. A package directory that it
+or one of its parents is ignored is not checked and not generated. A See of a
+checked document that resolves to such a package is TGV-039 (its generated
+code would import a package `tangl gen <dir>` does not write). A file given
+directly is processed regardless. Patterns decide directories: one naming a
+single document file does not remove that document from its package.
 
 Every `check` diagnostic, error or warning, is one line on stderr:
 

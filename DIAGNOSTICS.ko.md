@@ -89,7 +89,7 @@
 
 ## 검증 규칙서 — TGV
 
-검증기는 모든 규칙을 돌려 위반을 모두 모은다(`pattern=error-collection`). 파서가 같은 불변식을 이미 막는 규칙은 `.geul` 스트림이나 프로그램이 만든 AST로 들어온 문서를 위해 둔다 — "도달" 칸의 P는 파싱한 `.md`에서도 나오는 것, G는 `.geul`에서 읽은 AST, H는 프로그램이 만든 AST에서만 나오는 것이다. F는 오류 없는 문서에 이어 도는 **Funcs 검사**(`gen.CheckFuncs` — `tangl check`, `gen`, tango가 부른다. 참조한 Go 패키지 소스를 읽는다)에서만 나오는 것이다. R은 한 문서만으로는 볼 수 없어 **패키지 검사**(`pkg/tangeul/registry`가 디렉터리의 문서들과 참조한 TANGL 패키지를 함께 읽어 하는 검사, `registry.DiagnosePackage`)만 내는 것이다. 패키지 검사는 패키지의 문서마다 단일 문서 규칙도 돌리되 같은 패키지 다른 문서의 사안을 아는 채로 돌린다.
+검증기는 모든 규칙을 돌려 위반을 모두 모은다(`pattern=error-collection`). 파서가 같은 불변식을 이미 막는 규칙은 `.geul` 스트림이나 프로그램이 만든 AST로 들어온 문서를 위해 둔다 — "도달" 칸의 P는 파싱한 `.md`에서도 나오는 것, G는 `.geul`에서 읽은 AST, H는 프로그램이 만든 AST에서만 나오는 것이다. F는 오류 없는 문서에 이어 도는 **Funcs 검사**(`gen.CheckFuncs` — `tangl check`, `gen`, tango가 부른다. 참조한 Go 패키지 소스를 읽는다)에서만 나오는 것이다. D는 디렉터리를 검사할 때(`tangl check <dir>`·`tangl gen <dir>`, 그 dir의 `.tgignore`를 적용한 탐색) CLI만 내는 것이다. R은 한 문서만으로는 볼 수 없어 **패키지 검사**(`pkg/tangeul/registry`가 디렉터리의 문서들과 참조한 TANGL 패키지를 함께 읽어 하는 검사, `registry.DiagnosePackage`)만 내는 것이다. 패키지 검사는 패키지의 문서마다 단일 문서 규칙도 돌리되 같은 패키지 다른 문서의 사안을 아는 채로 돌린다.
 
 | 코드 | 이름 | 조건(위반) | 예외 / 예외의 예외 | 근거 | 도달 | 구현 |
 |---|---|---|---|---|---|---|
@@ -131,6 +131,7 @@
 | TGV-036 | 인자 이름 | do 인자·규칙 인자 `{…}`의 최상위 이름이 그 함수 Usage의 `in:` 이름에 없음 | 예외: Usage를 읽을 수 없으면 보지 않는다. 예외: `in:`이 와일드카드 `"*"`면 어떤 이름이든 받는다. 중첩 객체·배열 안의 이름은 함수 몫이라 보지 않는다 | 같음 | F | if-else |
 | TGV-037 | 출력 이름 | do 출력 블록의 이름이 그 함수 Usage의 `out:` 이름에 없음 | 예외: Usage를 읽을 수 없으면 보지 않는다 | 같음 | F | if-else |
 | TGV-038 | 예약 파일 이름 | 문서 파일에서 생성할 Go 파일 이름(확장자를 `.go`로 바꾼 것)이 예약 이름임 — 보조 파일 `tangl_helpers.go`(`validate.HelperGoFile`), `_`·`.`으로 시작, `_test`로 끝남, `_<GOOS>`·`_<GOARCH>`·`_<GOOS>_<GOARCH>`로 끝남(첫 `_` 앞은 세지 않는다) | 예외: 경로가 없는 문서(프로그램이 만든 AST)는 보지 않는다. 두 문서가 같은 Go 파일 이름이 되는 일은 없다 — 같은 디렉터리의 `x.md`·`x.geul`은 한 문서로 읽는다 | ko §주제 / en §Subject | P·G | if-else(switch) |
+| TGV-039 | 제외된 패키지 참조 | `tangl check <dir>`·`tangl gen <dir>`이 검사하는 문서의 참조 경로가 그 dir의 `.tgignore`로 탐색에서 뺀 TANGL 패키지 디렉터리를 가리킴 — 생성 코드가 생성하지 않는 패키지를 import하게 된다 | 예외: 파일을 직접 지정한 검사는 `.tgignore`를 읽지 않으므로 나오지 않는다. Go 패키지를 가리키는 참조는 보지 않는다 | README §Usage(`.tgignore`) | D | if-else |
 
 ## 린트 — TGL
 

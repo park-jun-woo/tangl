@@ -43,4 +43,5 @@ const (
 	CodeFuncInName         = "TGV-036" // an argument name is not an in: name of the function's Usage
 	CodeFuncOutName        = "TGV-037" // an output name is not an out: name of the function's Usage
 	CodeReservedFileName   = "TGV-038" // the Go file generated from a document would get a reserved name
+	CodeIgnoredPackage     = "TGV-039" // a See names a TANGL package that .tgignore leaves out of the directory walk
 )

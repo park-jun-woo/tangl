@@ -25,7 +25,10 @@ holding TANGL documents (.md with a "## tangl:" section header, or .geul; a
 the package check (the single-document rules for each document, run knowing
 its package, plus the package rules). The Funcs check runs on the documents
 of every package without errors. Directories without TANGL documents and
-non-TANGL files are skipped.
+non-TANGL files are skipped. A .tgignore in the given directory (only there)
+leaves directories out of the walk, in gitignore syntax; a checked document
+whose See names a left-out package is an error (TGV-039). A file named
+directly is checked whatever .tgignore says.
 
 Every diagnostic is one line on stderr, warnings and errors alike, sorted by
 path, then line, then column:

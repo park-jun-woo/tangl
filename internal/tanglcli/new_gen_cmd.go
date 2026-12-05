@@ -16,7 +16,8 @@ an error, generate code for --target (-t), which is required; the only target
 is "go".
 
 A directory is walked like "tangl check <dir>": every directory under it that
-holds TANGL documents is one package. Each package is generated into its own
+holds TANGL documents is one package, and a .tgignore in it (only there, in
+gitignore syntax) leaves directories out. Each package is generated into its own
 folder under -o, at the same place relative to the input directory: one .go
 per document (named after the document file) and the package helper file
 tangl_helpers.go. A .md file generates the package of its directory into -o.
