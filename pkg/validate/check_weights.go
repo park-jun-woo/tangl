@@ -2,7 +2,10 @@
 //ff:what checkWeights — verifies every node qualifier and explicit attack force is a weight in [0, 1] at 4 decimals
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkWeights verifies every case node's qualifier (`qualified`/`가중치`) and
 // every explicit attack force (`with force`/`세기`) with ast.CheckUnitInterval:
@@ -17,7 +20,7 @@ func checkWeights(doc *ast.Document) []error {
 				continue
 			}
 			if err := ast.CheckUnitInterval(*n.Qualified); err != nil {
-				errs = append(errs, errAt(doc.Path, n.Line, "case %q: node %q qualified %v: %v", c.Name, n.Name, *n.Qualified, err))
+				errs = append(errs, errAt(doc.Path, n.Line, diag.CodeUnitRange, "case %q: node %q qualified %v: %v", c.Name, n.Name, *n.Qualified, err))
 			}
 		}
 		for _, a := range c.Attacks {
@@ -25,7 +28,7 @@ func checkWeights(doc *ast.Document) []error {
 				continue
 			}
 			if err := ast.CheckUnitInterval(*a.Force); err != nil {
-				errs = append(errs, errAt(doc.Path, a.Line, "case %q: attack %q -> %q force %v: %v", c.Name, a.Attacker, a.Target, *a.Force, err))
+				errs = append(errs, errAt(doc.Path, a.Line, diag.CodeUnitRange, "case %q: attack %q -> %q force %v: %v", c.Name, a.Attacker, a.Target, *a.Force, err))
 			}
 		}
 	}

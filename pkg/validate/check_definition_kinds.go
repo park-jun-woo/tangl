@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // checkDefinitionKinds reports one error per definition whose fields are invalid
@@ -15,11 +16,11 @@ func checkDefinitionKinds(doc *ast.Document) []error {
 	var errs []error
 	for _, d := range doc.Defs {
 		if definitionFieldsInvalid(d) {
-			errs = append(errs, errAt(doc.Path, d.Line, "definition %q has invalid fields for %s", d.Name, d.Kind.String()))
+			errs = append(errs, errAt(doc.Path, d.Line, diag.CodeDefinitionFields, "definition %q has invalid fields for %s", d.Name, d.Kind.String()))
 			continue
 		}
 		if d.Kind == ast.FileSpecDef && !filepath.IsAbs(d.FilePath) && doc.Path == "" {
-			errs = append(errs, errAt(doc.Path, d.Line, "definition %q uses a relative file path but Document.Path is empty", d.Name))
+			errs = append(errs, errAt(doc.Path, d.Line, diag.CodeRelativeFilePath, "definition %q uses a relative file path but Document.Path is empty", d.Name))
 		}
 	}
 	return errs

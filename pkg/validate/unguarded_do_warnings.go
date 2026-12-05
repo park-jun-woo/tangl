@@ -3,25 +3,24 @@
 package validate
 
 import (
-	"fmt"
-
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // unguardedDoWarnings warns about every do statement in a tangl:Internal body
 // (an `every` tick or an `on` event, both of which fire repeatedly) that has
 // no `once` guard (spec §tick idempotency requirement). A do statement of
 // another kind is a Validate error, not a lint subject.
-func unguardedDoWarnings(doc *ast.Document) []string {
-	var warnings []string
+func unguardedDoWarnings(doc *ast.Document) diag.List {
+	var warnings diag.List
 	for _, in := range doc.Internals {
 		for _, e := range in.Execs {
 			if e.Kind != ast.DoExec || e.Once {
 				continue
 			}
-			warnings = append(warnings, fmt.Sprintf(
-				"%s:%d: warning: %s: do %s has no once guard and runs on every tangl:Internal trigger",
-				doc.Path, e.Line, internalOwner(in), refString(e.Func)))
+			warnings = append(warnings, diag.Warnf(diag.CodeUnguardedInternalDo, doc.Path, e.Line,
+				"%s: do %s has no once guard and runs on every tangl:Internal trigger",
+				internalOwner(in), refString(e.Func)))
 		}
 	}
 	return warnings

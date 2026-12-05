@@ -2,7 +2,10 @@
 //ff:what checkSupersedeRefs — verifies supersede superseder and superseded name registered nodes
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkSupersedeRefs verifies that every Supersede's Superseder and
 // Superseded name a node registered in the same case.
@@ -12,10 +15,10 @@ func checkSupersedeRefs(doc *ast.Document) []error {
 		nodes := caseNodeSet(c)
 		for _, s := range c.Supersedes {
 			if !nodes[s.Superseder] {
-				errs = append(errs, errAt(doc.Path, s.Line, "case %q: supersedes superseder %q is not a registered node", c.Name, s.Superseder))
+				errs = append(errs, errAt(doc.Path, s.Line, diag.CodeEdgeNode, "case %q: supersedes superseder %q is not a registered node", c.Name, s.Superseder))
 			}
 			if !nodes[s.Superseded] {
-				errs = append(errs, errAt(doc.Path, s.Line, "case %q: supersedes target %q is not a registered node", c.Name, s.Superseded))
+				errs = append(errs, errAt(doc.Path, s.Line, diag.CodeEdgeNode, "case %q: supersedes target %q is not a registered node", c.Name, s.Superseded))
 			}
 		}
 	}

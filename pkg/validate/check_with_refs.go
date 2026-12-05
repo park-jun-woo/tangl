@@ -2,10 +2,15 @@
 //ff:what checkWithRefs — verifies with-clause terms name an existing Definitions entry
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
-// checkWithRefs verifies that every `with <term>` argument on a node names a
-// term declared in the document's tangl:Definitions section.
+// checkWithRefs verifies the with terms of every rule and (legacy) case
+// node: a term written in a with clause must be defined (undefinedTermGraph —
+// a term only inferred from a rule's spec operand may be undefined, TGV-013),
+// and a rule's defined term must produce a Spec (specCapable, TGV-014).
 func checkWithRefs(doc *ast.Document) []error {
 	defs := defNameSet(doc)
 	defByName := make(map[string]ast.Definition, len(doc.Defs))
@@ -25,18 +30,18 @@ func checkWithRefs(doc *ast.Document) []error {
 				continue
 			}
 			seen[term] = true
-			if !defs[term] && explicit[term] {
-				errs = append(errs, errAt(doc.Path, rule.Line, "rule %q references undefined definition %q", rule.Name, term))
+			if violates(undefinedTermGraph(), termFact{Defined: defs[term], Explicit: explicit[term]}) {
+				errs = append(errs, errAt(doc.Path, rule.Line, diag.CodeUndefinedTerm, "rule %q references undefined definition %q", rule.Name, term))
 			} else if defs[term] && !specCapable(defByName[term]) {
-				errs = append(errs, errAt(doc.Path, rule.Line, "rule %q references definition %q that cannot produce a Spec", rule.Name, term))
+				errs = append(errs, errAt(doc.Path, rule.Line, diag.CodeTermNotSpec, "rule %q references definition %q that cannot produce a Spec", rule.Name, term))
 			}
 		}
 	}
 	for _, c := range doc.Cases {
 		for _, n := range c.Nodes {
 			for _, term := range n.With {
-				if !defs[term] {
-					errs = append(errs, errAt(doc.Path, n.Line, "case %q: node %q references undefined term %q", c.Name, n.Name, term))
+				if violates(undefinedTermGraph(), termFact{Defined: defs[term], Explicit: true}) {
+					errs = append(errs, errAt(doc.Path, n.Line, diag.CodeUndefinedTerm, "case %q: node %q references undefined term %q", c.Name, n.Name, term))
 				}
 			}
 		}

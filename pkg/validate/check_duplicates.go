@@ -2,6 +2,8 @@
 //ff:what checkDuplicates — reports every repeated name in locs, keyed to its first occurrence
 package validate
 
+import "github.com/park-jun-woo/tangl/pkg/diag"
+
 // checkDuplicates walks locs in declaration order and reports every name seen
 // more than once, referencing the line of its first declaration. kind labels
 // the name space in the error message (e.g. "case name", "See alias"); scope,
@@ -21,7 +23,7 @@ func checkDuplicates(path, scope, kind string, locs []nameLoc) []error {
 			continue
 		}
 		reported[loc.Name] = true
-		errs = append(errs, errAt(path, loc.Line, "%sduplicate %s %q%s", scope, kind, loc.Name, firstDeclaredTail(line)))
+		errs = append(errs, errAt(path, loc.Line, diag.CodeDuplicateName, "%sduplicate %s %q%s", scope, kind, loc.Name, firstDeclaredTail(line)))
 	}
 	return errs
 }

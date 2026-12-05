@@ -2,7 +2,10 @@
 //ff:what checkCaseExecs — rejects execution statements inside a case (a case only judges)
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkCaseExecs reports every do/undo/run statement held by a case: a case
 // only judges, and do statements belong in a provides body. The parsers already
@@ -12,7 +15,7 @@ func checkCaseExecs(doc *ast.Document) []error {
 	var errs []error
 	for _, c := range doc.Cases {
 		for _, e := range c.Execs {
-			errs = append(errs, errAt(doc.Path, e.Line, "case %q: a case only judges; %s statements are not allowed in a case (write do in a provides body)", c.Name, execWord(e.Kind)))
+			errs = append(errs, errAt(doc.Path, e.Line, diag.CodeCaseExec, "case %q: a case only judges; %s statements are not allowed in a case (write do in a provides body)", c.Name, execWord(e.Kind)))
 		}
 	}
 	return errs

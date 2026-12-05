@@ -2,6 +2,8 @@
 //ff:what detectNameCycles — deterministic DFS reporting every independent cycle of a named-edge graph once
 package validate
 
+import "github.com/park-jun-woo/tangl/pkg/diag"
+
 // detectNameCycles runs a 3-color DFS over edges (name -> reachable names),
 // starting roots in the given declaration order (then any remaining edge
 // source, sorted), so the same document always yields the same diagnostics.
@@ -18,7 +20,7 @@ func detectNameCycles(path, label string, order []string, edges map[string][]str
 	}
 	errs := make([]error, 0, len(s.cycles))
 	for _, cyc := range s.cycles {
-		errs = append(errs, errAt(path, lineOf(cyc[0]), "%s cycle detected at %q: %s", label, cyc[0], formatCyclePath(cyc)))
+		errs = append(errs, errAt(path, lineOf(cyc[0]), diag.CodeCycle, "%s cycle detected at %q: %s", label, cyc[0], formatCyclePath(cyc)))
 	}
 	return errs
 }

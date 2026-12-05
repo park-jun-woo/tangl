@@ -2,7 +2,10 @@
 //ff:what checkRunCaseRefs — verifies run exec targets name an existing case
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkRunCaseRefs verifies that every `run <case> when <node>` edge's
 // target case exists in the document.
@@ -15,7 +18,7 @@ func checkRunCaseRefs(doc *ast.Document) []error {
 				continue
 			}
 			if !cases[e.Case] {
-				errs = append(errs, errAt(doc.Path, e.Line, "case %q: run target case %q does not exist", c.Name, e.Case))
+				errs = append(errs, errAt(doc.Path, e.Line, diag.CodeCaseExec, "case %q: run target case %q does not exist", c.Name, e.Case))
 			}
 		}
 	}

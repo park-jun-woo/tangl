@@ -1,11 +1,12 @@
 //ff:func feature=tangl type=validator control=sequence
-//ff:what specCapable — whether a definition can be bound as a Spec (list, file, or const with a Spec constructor)
+//ff:what specCapable — whether a definition materializes to a Spec (termSpecGraph finds no violation)
 package validate
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // specCapable reports whether d materializes to a Spec: string-list and file
 // definitions always do; a const does only when it names a Spec constructor.
+// The judgment is termSpecGraph's.
 func specCapable(d ast.Definition) bool {
-	return d.Kind == ast.StringListDef || d.Kind == ast.FileSpecDef || (d.Kind == ast.ConstDef && d.SpecRef != nil)
+	return !violates(termSpecGraph(), d)
 }

@@ -2,7 +2,10 @@
 //ff:what checkNameForms — rejects empty, non-UTF-8, control-character and badly spaced names
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkNameForms rejects every malformed name a document writes (see
 // nameFormProblem). The parsers already refuse most of these; Validate
@@ -12,7 +15,7 @@ func checkNameForms(doc *ast.Document) []error {
 	var errs []error
 	for _, it := range collectNamedItems(doc) {
 		if p := nameFormProblem(it.Name); p != "" {
-			errs = append(errs, errAt(doc.Path, it.Line, "%s %q %s", it.Kind, it.Name, p))
+			errs = append(errs, errAt(doc.Path, it.Line, diag.CodeNameProblem, "%s %q %s", it.Kind, it.Name, p))
 		}
 	}
 	return errs

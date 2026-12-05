@@ -2,6 +2,8 @@
 //ff:what reportIdentCollisions — reports every entry whose Go identifier is already taken in the same scope
 package validate
 
+import "github.com/park-jun-woo/tangl/pkg/diag"
+
 // reportIdentCollisions walks entries in order (reserved identifiers first)
 // and reports each entry whose Ident an earlier entry with a different owner
 // already took: `<scope><owner> becomes Go identifier "x", colliding with
@@ -22,7 +24,7 @@ func reportIdentCollisions(path, scope string, entries []goIdentEntry) []error {
 			continue
 		}
 		reported[key] = true
-		errs = append(errs, errAt(path, e.Line, "%s%s becomes Go identifier %q, colliding with %s", scope, e.Owner, e.Ident, prev.Owner))
+		errs = append(errs, errAt(path, e.Line, diag.CodeIdentCollision, "%s%s becomes Go identifier %q, colliding with %s", scope, e.Owner, e.Ident, prev.Owner))
 	}
 	return errs
 }

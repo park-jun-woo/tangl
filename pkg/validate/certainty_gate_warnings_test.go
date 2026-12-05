@@ -34,16 +34,16 @@ func TestCertaintyGateWarnings(t *testing.T) {
 	if len(w) != 4 {
 		t.Fatalf("got %v, want 4 warnings", w)
 	}
-	if !strings.HasPrefix(w[0], "g.md:4: warning:") || !strings.Contains(w[0], "'if at most 50% certain' never passes") {
-		t.Errorf("w[0] = %q", w[0])
+	if !strings.HasPrefix(w[0].Error(), "g.md:4: warning:") || !strings.Contains(w[0].Error(), "'if at most 50% certain' never passes") {
+		t.Errorf("w[0] = %q", w[0].Error())
 	}
-	if !strings.HasPrefix(w[1], "g.md:5: warning:") || !strings.Contains(w[1], "'if at least 40% certain' always passes") {
-		t.Errorf("w[1] = %q", w[1])
+	if !strings.HasPrefix(w[1].Error(), "g.md:5: warning:") || !strings.Contains(w[1].Error(), "'if at least 40% certain' always passes") {
+		t.Errorf("w[1] = %q", w[1].Error())
 	}
-	if !strings.HasPrefix(w[2], `g.md:9: warning: provides "p" gate 'if above 100% certain' never passes`) {
-		t.Errorf("w[2] = %q", w[2])
+	if !strings.HasPrefix(w[2].Error(), `g.md:9: warning: provides "p" gate 'if above 100% certain' never passes`) {
+		t.Errorf("w[2] = %q", w[2].Error())
 	}
-	if !strings.HasPrefix(w[3], `g.md:11: warning: internal line 10 gate 'if at most 30% certain' never passes`) {
-		t.Errorf("w[3] = %q", w[3])
+	if !strings.HasPrefix(w[3].Error(), `g.md:11: warning: internal line 10 gate 'if at most 30% certain' never passes`) {
+		t.Errorf("w[3] = %q", w[3].Error())
 	}
 }

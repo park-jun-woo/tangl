@@ -1,0 +1,38 @@
+//ff:func feature=tangl type=validator control=sequence pattern=error-collection
+//ff:what validationErrs — run every structural check on a Document and collect all violations
+package validate
+
+import "github.com/park-jun-woo/tangl/pkg/ast"
+
+// validationErrs runs every TGV rule of DIAGNOSTICS.ko.md on doc and collects
+// every violation, in check order (pattern=error-collection).
+func validationErrs(doc *ast.Document) []error {
+	errs := checkNameForms(doc)
+	errs = append(errs, checkDuplicateCaseNames(doc)...)
+	errs = append(errs, checkDuplicateNodeNames(doc)...)
+	errs = append(errs, checkDuplicateSeeAlias(doc)...)
+	errs = append(errs, checkSeeAliasIdents(doc)...)
+	errs = append(errs, checkDuplicateDefNames(doc)...)
+	errs = append(errs, checkDefinitionKinds(doc)...)
+	errs = append(errs, checkDuplicateRuleNames(doc)...)
+	errs = append(errs, checkRuleBindings(doc)...)
+	errs = append(errs, checkDuplicateEndpointNames(doc)...)
+	errs = append(errs, referenceErrs(doc)...)
+	errs = append(errs, checkInternalIntervals(doc)...)
+	errs = append(errs, checkWithRefs(doc)...)
+	errs = append(errs, checkRuleCallAliases(doc)...)
+	errs = append(errs, checkExistsBinders(doc)...)
+	errs = append(errs, checkWeights(doc)...)
+	errs = append(errs, checkCaseExecs(doc)...)
+	errs = append(errs, checkEndpointExecs(doc)...)
+	errs = append(errs, checkUndoRequiresDo(doc)...)
+	errs = append(errs, checkDoArgs(doc)...)
+	errs = append(errs, checkRuleArgs(doc)...)
+	errs = append(errs, checkSingleRunPerNode(doc)...)
+	errs = append(errs, checkGoIdents(doc)...)
+	errs = append(errs, checkCheckingCycle(doc)...)
+	errs = append(errs, checkRunCycle(doc)...)
+	errs = append(errs, checkAttackCycle(doc)...)
+	errs = append(errs, checkSupersedeCycle(doc)...)
+	return errs
+}

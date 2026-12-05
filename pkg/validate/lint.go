@@ -1,15 +1,18 @@
-//ff:func feature=tangl type=validator control=sequence
-//ff:what Lint — non-fatal advisories (tick-idempotency guards, unreachable/redundant certainty gates, time-of-day schedules)
+//ff:func feature=tangl type=validator control=iteration dimension=1
+//ff:what Lint — non-fatal advisories as text (tick-idempotency guards, unreachable/redundant certainty gates, time-of-day schedules)
 package validate
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
-// Lint returns advisory warnings that are not validation errors: it
-// recommends a `once` guard (or equivalent idempotency) for every `do`
-// statement in a tangl:Internal body (spec §tick idempotency requirement), and flags
-// certainty gates outside a firing handler's reachable range (50%, 100%],
-// and flags time-of-day `every` schedules, which gen does not support.
+// Lint returns the TGL warnings of doc (lintDiagnostics) as text, one
+// "path:line: warning: message" each: a missing `once` guard on a do in a
+// tangl:Internal body, a certainty gate outside a firing handler's reachable
+// range (50%, 100%], and a time-of-day `every` schedule, which gen does not
+// support. Diagnose returns the same warnings with their codes.
 func Lint(doc *ast.Document) []string {
-	warnings := append(unguardedDoWarnings(doc), certaintyGateWarnings(doc)...)
-	return append(warnings, clockScheduleWarnings(doc)...)
+	var out []string
+	for _, d := range lintDiagnostics(doc) {
+		out = append(out, d.Error())
+	}
+	return out
 }

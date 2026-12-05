@@ -3,8 +3,9 @@
 package validate
 
 import (
-	"errors"
 	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 func TestNewMultiError(t *testing.T) {
@@ -18,17 +19,17 @@ func TestNewMultiError(t *testing.T) {
 	})
 
 	t.Run("NonEmpty", func(t *testing.T) {
-		errs := []error{errors.New("boom")}
+		errs := []error{errAt("a.md", 1, "TGV-000", "boom")}
 		err := newMultiError(errs)
 		if err == nil {
 			t.Fatal("expected non-nil error")
 		}
-		me, ok := err.(*multiError)
+		l, ok := err.(diag.List)
 		if !ok {
-			t.Fatalf("expected *multiError, got %T", err)
+			t.Fatalf("expected diag.List, got %T", err)
 		}
-		if len(me.errs) != 1 || me.errs[0].Error() != "boom" {
-			t.Fatalf("expected wrapped errs to match input, got %v", me.errs)
+		if len(l) != 1 || l[0].Error() != "a.md:1: boom" {
+			t.Fatalf("expected wrapped errs to match input, got %v", l)
 		}
 	})
 }

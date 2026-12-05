@@ -2,7 +2,10 @@
 //ff:what bodyExecErrs — one body statement's checks: do only, unless/gate need a condition, unless takes no gate
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // bodyExecErrs reports, for one provides/internal body statement: a kind other
 // than do (undo and run are not accepted in a body), a negated condition
@@ -12,16 +15,16 @@ func bodyExecErrs(path string, o ownedExec) []error {
 	e := o.Exec
 	var errs []error
 	if e.Kind != ast.DoExec {
-		errs = append(errs, errAt(path, e.Line, "%s: %s statements are not accepted in a body", o.Owner, execWord(e.Kind)))
+		errs = append(errs, errAt(path, e.Line, diag.CodeBodyLegacy, "%s: %s statements are not accepted in a body", o.Owner, execWord(e.Kind)))
 	}
 	if e.Node == "" && e.Unless {
-		errs = append(errs, errAt(path, e.Line, "%s: unconditional do is marked unless; unless needs a condition case", o.Owner))
+		errs = append(errs, errAt(path, e.Line, diag.CodeDoCondition, "%s: unconditional do is marked unless; unless needs a condition case", o.Owner))
 	}
 	if e.Node == "" && e.Certainty != nil {
-		errs = append(errs, errAt(path, e.Line, "%s: unconditional do carries a certainty gate; a certainty gate needs a condition case", o.Owner))
+		errs = append(errs, errAt(path, e.Line, diag.CodeDoCondition, "%s: unconditional do carries a certainty gate; a certainty gate needs a condition case", o.Owner))
 	}
 	if e.Node != "" && e.Unless && e.Certainty != nil {
-		errs = append(errs, errAt(path, e.Line, "%s: do unless `%s` carries a certainty gate, which unless does not take", o.Owner, e.Node))
+		errs = append(errs, errAt(path, e.Line, diag.CodeDoCondition, "%s: do unless `%s` carries a certainty gate, which unless does not take", o.Owner, e.Node))
 	}
 	return errs
 }

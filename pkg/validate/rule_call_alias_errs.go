@@ -2,7 +2,10 @@
 //ff:what ruleCallAliasErrs — collect undeclared-alias errors for host calls inside one rule's condition
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // ruleCallAliasErrs walks one rule's condition tree and reports every host Call
 // whose FUNC_REF carries a package alias not present in aliases. It covers both
@@ -12,7 +15,7 @@ func ruleCallAliasErrs(doc *ast.Document, r ast.InlineRule, aliases map[string]b
 	var errs []error
 	report := func(fn ast.Ref) {
 		if fn.Alias != "" && !aliases[fn.Alias] {
-			errs = append(errs, errAt(doc.Path, r.Line, "rule %q calls host function via undeclared package alias %q", r.Name, fn.Alias))
+			errs = append(errs, errAt(doc.Path, r.Line, diag.CodeUndeclaredAlias, "rule %q calls host function via undeclared package alias %q", r.Name, fn.Alias))
 		}
 	}
 	reportOperand := func(o ast.Operand) {

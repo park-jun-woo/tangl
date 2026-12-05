@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
 	"github.com/park-jun-woo/tangl/pkg/parser"
 )
 
@@ -25,10 +26,11 @@ func TestValidateReferencesLineOrder(t *testing.T) {
 		t.Fatal("ValidateReferences accepted dangling references")
 	}
 	lines := strings.Split(verr.Error(), "\n")
+	list, _ := diag.FromError(verr)
 	prev := 0
-	for _, l := range lines {
-		n := errLine("o.md", errAtLineOnly(l))
-		if n < prev {
+	for _, d := range list {
+		n := d.Pos.Line
+		if n < prev || n == 0 {
 			t.Fatalf("violations out of line order:\n%v", verr)
 		}
 		prev = n

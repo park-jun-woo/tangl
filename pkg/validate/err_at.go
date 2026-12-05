@@ -1,11 +1,11 @@
 //ff:func feature=tangl type=validator control=sequence
-//ff:what errAt — build a "path:line: message" formatted error for validate/lint
+//ff:what errAt — build a coded "path:line: message" validation diagnostic
 package validate
 
-import "fmt"
+import "github.com/park-jun-woo/tangl/pkg/diag"
 
-// errAt formats a validation violation consistently as "path:line: message".
-func errAt(path string, line int, format string, args ...any) error {
-	msg := fmt.Sprintf(format, args...)
-	return fmt.Errorf("%s:%d: %s", path, line, msg)
+// errAt returns a validation violation as an error-severity diag.Diagnostic
+// with code (a diag.Code* TGV constant), rendered "path:line: message".
+func errAt(path string, line int, code, format string, args ...any) error {
+	return diag.Errorf(code, path, line, format, args...)
 }

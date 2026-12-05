@@ -2,7 +2,10 @@
 //ff:what checkInternalCaseRefs — verifies an Internal entry's until case and do condition cases exist
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkInternalCaseRefs verifies that every case named by a tangl:Internal
 // entry — its `until` clause and each body do statement's condition — exists
@@ -14,11 +17,11 @@ func checkInternalCaseRefs(doc *ast.Document) []error {
 	var errs []error
 	for _, in := range doc.Internals {
 		if in.Until != "" && !cases[in.Until] {
-			errs = append(errs, errAt(doc.Path, in.Line, "tangl:Internal: until case %q does not exist", in.Until))
+			errs = append(errs, errAt(doc.Path, in.Line, diag.CodeMissingCase, "tangl:Internal: until case %q does not exist", in.Until))
 		}
 		for _, e := range in.Execs {
 			if e.Node != "" && !cases[e.Node] {
-				errs = append(errs, errAt(doc.Path, e.Line, "%s: do condition case %q does not exist", internalOwner(in), e.Node))
+				errs = append(errs, errAt(doc.Path, e.Line, diag.CodeMissingCase, "%s: do condition case %q does not exist", internalOwner(in), e.Node))
 			}
 		}
 	}

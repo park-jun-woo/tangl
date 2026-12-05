@@ -2,7 +2,10 @@
 //ff:what checkExecFuncAliasRefs — verifies a do/undo exec's package alias is declared in See
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkExecFuncAliasRefs verifies that every do/undo exec's `<alias>.<name>`
 // function reference alias — in a case, a provides body or an internal body —
@@ -16,13 +19,13 @@ func checkExecFuncAliasRefs(doc *ast.Document) []error {
 				continue
 			}
 			if !aliases[e.Func.Alias] {
-				errs = append(errs, errAt(doc.Path, e.Line, "case %q: exec references undeclared package alias %q", c.Name, e.Func.Alias))
+				errs = append(errs, errAt(doc.Path, e.Line, diag.CodeCaseExec, "case %q: exec references undeclared package alias %q", c.Name, e.Func.Alias))
 			}
 		}
 	}
 	for _, o := range bodyExecs(doc) {
 		if f := o.Exec.Func; f != nil && f.Alias != "" && !aliases[f.Alias] {
-			errs = append(errs, errAt(doc.Path, o.Exec.Line, "%s: do references undeclared package alias %q", o.Owner, f.Alias))
+			errs = append(errs, errAt(doc.Path, o.Exec.Line, diag.CodeUndeclaredAlias, "%s: do references undeclared package alias %q", o.Owner, f.Alias))
 		}
 	}
 	return errs

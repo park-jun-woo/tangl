@@ -2,7 +2,10 @@
 //ff:what checkSingleRunPerNode — rejects a node carrying more than one run edge
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkSingleRunPerNode rejects a second `run <case> when <node>` on the same
 // node: the engine attaches one RunGraph per node (TANGEUL.en.md,
@@ -17,7 +20,7 @@ func checkSingleRunPerNode(doc *ast.Document) []error {
 				continue
 			}
 			if prev, seen := first[e.Node]; seen {
-				errs = append(errs, errAt(doc.Path, e.Line, "case %q: node %q already runs case %q; a node can run at most one case (split the trigger node to also run %q)", c.Name, e.Node, prev, e.Case))
+				errs = append(errs, errAt(doc.Path, e.Line, diag.CodeCaseExec, "case %q: node %q already runs case %q; a node can run at most one case (split the trigger node to also run %q)", c.Name, e.Node, prev, e.Case))
 				continue
 			}
 			first[e.Node] = e.Case

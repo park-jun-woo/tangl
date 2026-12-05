@@ -1,0 +1,14 @@
+//ff:func feature=tangl type=validator control=sequence
+//ff:what legacyCaseLocalProps — exception: without a same-name rule declaration, case-local predicate properties are legacy input
+package validate
+
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+
+// legacyCaseLocalProps is the exception of bindingGraph: a node with no
+// same-name tangl:Rules declaration may still carry its predicate properties
+// (migration input of older documents). When a same-name declaration exists
+// the exception does not hold, so the properties are repeated — an error.
+func legacyCaseLocalProps(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
+	v, _ := ctx.Get("fact")
+	return !v.(bindingFact).Declared, nil
+}

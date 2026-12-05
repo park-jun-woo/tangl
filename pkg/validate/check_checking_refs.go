@@ -2,7 +2,10 @@
 //ff:what checkCheckingRefs — verifies checking clause targets name an existing case
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkCheckingRefs verifies that every node's `checking <case>` clause
 // names a case that exists in the document.
@@ -18,7 +21,7 @@ func checkCheckingRefs(doc *ast.Document) []error {
 				continue // cross-document target — existence check deferred to Phase015's loader
 			}
 			if !cases[n.Checking.Name] {
-				errs = append(errs, errAt(doc.Path, n.Line, "case %q: node %q checking target case %q does not exist", c.Name, n.Name, n.Checking.Name))
+				errs = append(errs, errAt(doc.Path, n.Line, diag.CodeMissingCase, "case %q: node %q checking target case %q does not exist", c.Name, n.Name, n.Checking.Name))
 			}
 		}
 	}

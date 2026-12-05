@@ -2,7 +2,10 @@
 //ff:what checkExistsBinders — rejects empty exists binders and binders shadowing an enclosing binder
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkExistsBinders reports an error for every Exists whose binder name is
 // empty, or whose binder shadows an enclosing binder of the same name in a
@@ -15,9 +18,9 @@ func checkExistsBinders(doc *ast.Document) []error {
 		switch v := e.(type) {
 		case ast.Exists:
 			if v.Binder == "" {
-				errs = append(errs, errAt(doc.Path, line, "rule %q: exists quantifier has an empty binder name", rule))
+				errs = append(errs, errAt(doc.Path, line, diag.CodeBinder, "rule %q: exists quantifier has an empty binder name", rule))
 			} else if active[v.Binder] {
-				errs = append(errs, errAt(doc.Path, line, "rule %q: exists binder %q shadows an enclosing binder of the same name", rule, v.Binder))
+				errs = append(errs, errAt(doc.Path, line, diag.CodeBinder, "rule %q: exists binder %q shadows an enclosing binder of the same name", rule, v.Binder))
 			}
 			inner := make(map[string]bool, len(active)+1)
 			for k := range active {

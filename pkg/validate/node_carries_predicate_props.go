@@ -1,0 +1,15 @@
+//ff:func feature=tangl type=validator control=sequence
+//ff:what nodeCarriesPredicateProps — rule: a case node carrying predicate properties (using, with, {…}, grounded on) is a violation
+package validate
+
+import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
+
+// nodeCarriesPredicateProps is the general rule of bindingGraph: predicate
+// properties — the host function (using), with terms, rule arguments and
+// grounds — belong to the tangl:Rules declaration, not to a case node. Role,
+// weight and level are not predicate properties.
+func nodeCarriesPredicateProps(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
+	v, _ := ctx.Get("fact")
+	n := v.(bindingFact).Node
+	return n.Using != nil || len(n.With) > 0 || len(n.Args) > 0 || len(n.Grounds) > 0, nil
+}

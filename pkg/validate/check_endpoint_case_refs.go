@@ -2,7 +2,10 @@
 //ff:what checkEndpointCaseRefs — verifies provides do condition cases name existing cases
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkEndpointCaseRefs verifies that every do statement's condition case in a
 // tangl:Provides endpoint body exists in the document. An unconditional do
@@ -14,7 +17,7 @@ func checkEndpointCaseRefs(doc *ast.Document) []error {
 	for _, ep := range doc.Provides {
 		for _, e := range ep.Execs {
 			if e.Node != "" && !cases[e.Node] {
-				errs = append(errs, errAt(doc.Path, e.Line, "provides %q: do condition case %q does not exist", ep.Name, e.Node))
+				errs = append(errs, errAt(doc.Path, e.Line, diag.CodeMissingCase, "provides %q: do condition case %q does not exist", ep.Name, e.Node))
 			}
 		}
 	}

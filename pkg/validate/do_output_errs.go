@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // doOutputErrs reports, for the output entries outs of one do statement of
@@ -22,13 +23,13 @@ func doOutputErrs(path, owner string, line int, outs []ast.DoOutput) []error {
 		}
 		switch {
 		case o.Name == "":
-			errs = append(errs, errAt(path, line, "%s: do output has an empty name", owner))
+			errs = append(errs, errAt(path, line, diag.CodeOutput, "%s: do output has an empty name", owner))
 		case o.Key == "":
-			errs = append(errs, errAt(path, line, "%s: do output %q has an empty ctx key", owner, o.Name))
+			errs = append(errs, errAt(path, line, diag.CodeOutput, "%s: do output %q has an empty ctx key", owner, o.Name))
 		case names[o.Name]:
-			errs = append(errs, errAt(path, line, "%s: duplicate do output name %q", owner, o.Name))
+			errs = append(errs, errAt(path, line, diag.CodeOutput, "%s: duplicate do output name %q", owner, o.Name))
 		case paths[ctx]:
-			errs = append(errs, errAt(path, line, "%s: do outputs write %s twice", owner, ctx))
+			errs = append(errs, errAt(path, line, diag.CodeOutput, "%s: do outputs write %s twice", owner, ctx))
 		}
 		names[o.Name] = true
 		paths[ctx] = true

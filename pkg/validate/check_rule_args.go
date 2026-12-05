@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // checkRuleArgs checks the `{…}` rule arguments of every case node (owner
@@ -19,7 +20,7 @@ func checkRuleArgs(doc *ast.Document) []error {
 		for _, n := range c.Nodes {
 			owner := fmt.Sprintf("case %q node %q", c.Name, n.Name)
 			if n.Checking != nil && len(n.Args) > 0 {
-				errs = append(errs, errAt(doc.Path, n.Line, "%s: a checking node takes no rule arguments; only a rule with a host function does", owner))
+				errs = append(errs, errAt(doc.Path, n.Line, diag.CodeRuleArgPlace, "%s: a checking node takes no rule arguments; only a rule with a host function does", owner))
 			}
 			s := argSite{Path: doc.Path, Line: n.Line, Owner: owner, What: "rule argument"}
 			errs = append(errs, argEntriesErrs(s, "", ast.ObjectArg, 1, n.Args)...)
@@ -28,7 +29,7 @@ func checkRuleArgs(doc *ast.Document) []error {
 	for _, r := range doc.Rules {
 		owner := fmt.Sprintf("rule %q", r.Name)
 		if r.Cond != nil && len(r.Args) > 0 {
-			errs = append(errs, errAt(doc.Path, r.Line, "%s: an expression rule takes no rule arguments; only a rule with a host function does", owner))
+			errs = append(errs, errAt(doc.Path, r.Line, diag.CodeRuleArgPlace, "%s: an expression rule takes no rule arguments; only a rule with a host function does", owner))
 		}
 		s := argSite{Path: doc.Path, Line: r.Line, Owner: owner, What: "rule argument"}
 		errs = append(errs, argEntriesErrs(s, "", ast.ObjectArg, 1, r.Args)...)

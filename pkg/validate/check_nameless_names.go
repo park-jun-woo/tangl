@@ -4,6 +4,7 @@ package validate
 
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // checkNamelessNames rejects every non-empty case, node, expression-rule,
@@ -16,7 +17,7 @@ func checkNamelessNames(doc *ast.Document) []error {
 		if it.Name == "" || !namelessKind(it.Kind) || !isNameless(it.Name) {
 			continue
 		}
-		errs = append(errs, errAt(doc.Path, it.Line, "%s %q has no Go identifier: gen keeps only ASCII letters/digits and Hangul syllables, leaving %q", it.Kind, it.Name, goIdent(it.Name)))
+		errs = append(errs, errAt(doc.Path, it.Line, diag.CodeNamelessIdentifier, "%s %q has no Go identifier: gen keeps only ASCII letters/digits and Hangul syllables, leaving %q", it.Kind, it.Name, goIdent(it.Name)))
 	}
 	return errs
 }

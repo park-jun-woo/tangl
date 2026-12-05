@@ -2,7 +2,10 @@
 //ff:what checkCheckingAliasRefs — verifies a node's checking-clause package alias is declared in See
 package validate
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkCheckingAliasRefs verifies that every node's `checking <alias>.<case>`
 // package alias was declared in the document's tangl:See section.
@@ -15,7 +18,7 @@ func checkCheckingAliasRefs(doc *ast.Document) []error {
 				continue
 			}
 			if !aliases[n.Checking.Alias] {
-				errs = append(errs, errAt(doc.Path, n.Line, "case %q: node %q checks undeclared package alias %q", c.Name, n.Name, n.Checking.Alias))
+				errs = append(errs, errAt(doc.Path, n.Line, diag.CodeUndeclaredAlias, "case %q: node %q checks undeclared package alias %q", c.Name, n.Name, n.Checking.Alias))
 			}
 		}
 	}

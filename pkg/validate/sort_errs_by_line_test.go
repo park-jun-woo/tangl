@@ -9,10 +9,10 @@ import (
 
 func TestSortErrsByLine(t *testing.T) {
 	errs := []error{
-		errAt("a.md", 10, "ten"),
-		errAt("a.md", 7, "seven-first"),
+		errAt("a.md", 10, "TGV-000", "ten"),
+		errAt("a.md", 7, "TGV-000", "seven-first"),
 		errors.New("no line"),
-		errAt("a.md", 7, "seven-second"),
+		errAt("a.md", 7, "TGV-000", "seven-second"),
 	}
 	got := sortErrsByLine("a.md", errs)
 	want := []string{"no line", "a.md:7: seven-first", "a.md:7: seven-second", "a.md:10: ten"}
