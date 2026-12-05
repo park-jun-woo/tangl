@@ -3,8 +3,6 @@
 package en
 
 import (
-	"fmt"
-
 	"github.com/geul-org/gogeul/pkg/toulmin"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
@@ -19,8 +17,11 @@ var _ doc.Codec = (*ENCodec)(nil)
 // the English canonical statement text (README contract §3). The result is a
 // single line except for a Rules inline rule, whose nested condition tree renders
 // multi-line; the core renderer owns list markers and section indentation. A bare
-// string is either the Subject (Sec Subject) or a Line-less run/check case name,
-// disambiguated by ref.Sec and the slotKind at Path[1].
+// string is either the Subject (Sec Subject) or a legacy Line-less run/check case
+// name (only from a decoded stream), disambiguated by ref.Sec and the slotKind at
+// Path[1] (ResolveStmt yields such a string only for a 3-element Path). ResolveStmt
+// returns a closed set of element types; the one left after the cases below is
+// ast.Internal, so the default case renders it.
 func (ENCodec) RenderStmt(d *doc.Doc, ref doc.StmtRef) (string, error) {
 	el, err := doc.ResolveStmt(d, ref)
 	if err != nil {
@@ -30,9 +31,6 @@ func (ENCodec) RenderStmt(d *doc.Doc, ref doc.StmtRef) (string, error) {
 	case string:
 		if ref.Sec == toulmin.SectionSubject {
 			return renderSubject(v), nil
-		}
-		if len(ref.Path) != 3 {
-			return "", fmt.Errorf("en: string element at %v has no run/check slotKind", ref.Path)
 		}
 		return renderRunCheck(ref.Path[1], v)
 	case ast.See:
@@ -57,9 +55,7 @@ func (ENCodec) RenderStmt(d *doc.Doc, ref doc.StmtRef) (string, error) {
 		return renderExec(v)
 	case ast.Endpoint:
 		return renderEndpoint(v), nil
-	case ast.Internal:
-		return renderInternal(v)
 	default:
-		return "", fmt.Errorf("en: RenderStmt: unsupported AST element %T", el)
+		return renderInternal(el.(ast.Internal))
 	}
 }

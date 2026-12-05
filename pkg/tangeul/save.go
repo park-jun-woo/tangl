@@ -3,6 +3,7 @@
 package tangeul
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -15,7 +16,8 @@ import (
 // extension is fixed to .geul (README contract §5). The write is atomic: bytes
 // go to a temporary file in the destination directory and are then renamed over
 // path, so a reader never observes a partially written .geul file. The temp
-// file is removed on any failure before the rename. The temp file is created
+// file is always closed after the write (a write and a close error are joined)
+// and is removed on any failure before the rename. The temp file is created
 // 0600, so it is set to 0644 (an ordinary readable file) before the rename.
 func Save(d *doc.Doc, path string) error {
 	if filepath.Ext(path) != ".geul" {
@@ -30,16 +32,11 @@ func Save(d *doc.Doc, path string) error {
 		return err
 	}
 	tmpName := tmp.Name()
-	if _, err := tmp.Write(b); err != nil {
-		tmp.Close()
-		os.Remove(tmpName)
-		return err
+	_, writeErr := tmp.Write(b)
+	err = errors.Join(writeErr, tmp.Close())
+	if err == nil {
+		err = os.Chmod(tmpName, 0o644)
 	}
-	if err := tmp.Close(); err != nil {
-		os.Remove(tmpName)
-		return err
-	}
-	err = os.Chmod(tmpName, 0o644)
 	if err == nil {
 		err = os.Rename(tmpName, path)
 	}

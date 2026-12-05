@@ -36,10 +36,7 @@ func parseOperandKo(s string, line int, path string) (ast.Operand, string, bool,
 		}
 		return nil, s, true, errAtKo(path, line, "a dot-chain FUNC_REF needs a '의 결과' or '참이면' marker in %q", s)
 	}
-	steps, rest, ok3 := parsePathKo(s)
-	if !ok3 {
-		return nil, s, false, nil
-	}
+	steps, rest, _ := parsePathKo(s) // s opens with a backtick token (ok1), so the path parses
 	if r3, ok4 := takeKeywordKo(skipParticlesKo(rest), "결과"); ok4 {
 		if len(steps) != 1 {
 			return nil, s, true, errAtKo(path, line, "a '의 결과' host call requires a `별칭`.`이름` FUNC_REF, not a %d-step path", len(steps))

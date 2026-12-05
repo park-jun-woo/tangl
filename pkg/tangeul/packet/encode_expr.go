@@ -3,6 +3,8 @@
 package packet
 
 import (
+	"errors"
+
 	"github.com/geul-org/gogeul/pkg/core"
 	"github.com/geul-org/gogeul/pkg/toulmin"
 )
@@ -10,6 +12,8 @@ import (
 // EncodeExpr encodes p as a PREDICATE-DECLARE record (GEUL t002 TOULMIN EXPR):
 // the Edge Id, a node-count word, the self-contained label table, then the
 // ast.Expr flattened into prefix-order records. DecodeExpr is its exact inverse.
+// A label-table error (encodeLabels) and the record error are returned joined;
+// on any error the returned words are not usable.
 func EncodeExpr(p ExprPacket, w toulmin.Wire) ([]core.Word, error) {
 	var labels []string
 	recs, count, err := emitExpr(p.Cond, &labels)
@@ -17,10 +21,8 @@ func EncodeExpr(p ExprPacket, w toulmin.Wire) ([]core.Word, error) {
 		return nil, err
 	}
 	body := append(toulmin.PutID(nil, p.ID), core.Word(count))
-	lw, err := encodeLabels(labels)
-	if err != nil {
-		return nil, err
-	}
+	lw, labelErr := encodeLabels(labels)
 	body = append(append(body, lw...), recs...)
-	return toulmin.EdgeRecord(toulmin.CodecRef{Codec: toulmin.CodecPredicateDeclare}, body)
+	rec, err := toulmin.EdgeRecord(toulmin.CodecRef{Codec: toulmin.CodecPredicateDeclare}, body)
+	return rec, errors.Join(labelErr, err)
 }

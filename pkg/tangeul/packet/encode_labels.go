@@ -3,20 +3,24 @@
 package packet
 
 import (
+	"errors"
+
 	"github.com/geul-org/gogeul/pkg/core"
 	"github.com/geul-org/gogeul/pkg/toulmin"
 )
 
 // encodeLabels serializes an EXPR label table: a count word, then each label as
 // an embedded UTF8-TEXT Value record (verbatim bytes). The table keeps an
-// ExprPacket self-contained, so it round-trips without TEXT records.
+// ExprPacket self-contained, so it round-trips without TEXT records. A label
+// fails to encode only past the record size limit (2^32-1 words); every such
+// error is collected and returned joined, and the words are then not usable.
 func encodeLabels(labels []string) ([]core.Word, error) {
 	out := []core.Word{core.Word(len(labels))}
-	var err error
+	var errs []error
 	for _, l := range labels {
-		if out, err = toulmin.PutValue(out, core.EncodeBytesValue(core.CodecUTF8TextEven, []byte(l))); err != nil {
-			return nil, err
-		}
+		ws, err := toulmin.PutValue(nil, core.EncodeBytesValue(core.CodecUTF8TextEven, []byte(l)))
+		out = append(out, ws...)
+		errs = append(errs, err)
 	}
-	return out, nil
+	return out, errors.Join(errs...)
 }
