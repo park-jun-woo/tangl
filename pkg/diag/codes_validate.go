@@ -27,9 +27,14 @@ const (
 	CodeArgument           = "TGV-020" // malformed do or rule argument block
 	CodeOutput             = "TGV-021" // malformed do output block
 	CodeRuleArgPlace       = "TGV-022" // rule arguments on a checking node or an expression rule
-	CodeSubjectPackage     = "TGV-023" // subject that becomes Go package main or a keyword
+	CodeSubjectPackage     = "TGV-023" // package name that is not a Go identifier, or is a keyword, main or _
 	CodeNamelessIdentifier = "TGV-024" // name that leaves no Go identifier
 	CodeIdentCollision     = "TGV-025" // two names that become the same Go identifier
 	CodeNodeShadow         = "TGV-026" // node variable shadowing a later identifier in the case builder
 	CodeCycle              = "TGV-027" // checking, attack or supersede cycle
+	CodeRefKind            = "TGV-028" // a TANGL-package alias calls a function, or a Go-package alias judges a case
+	CodePackageMismatch    = "TGV-029" // documents of one directory declare different package names
+	CodePackageDuplicate   = "TGV-030" // a case, definition or rule name declared by two documents of one package
+	CodeDocumentDuplicate  = "TGV-031" // a document name declared twice in one package
+	CodePackageLoad        = "TGV-032" // a referenced TANGL package directory or its documents cannot be read
 )

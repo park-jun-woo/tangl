@@ -35,7 +35,7 @@ summaries — see [TANGEUL.en.md](./TANGEUL.en.md).
 
 | Section | Purpose |
 |---|---|
-| `tangl:Subject` | names the document (`this document is \`name\``) |
+| `tangl:Subject` | names the package and the document (`this document is \`name\` of \`package\``) |
 | `tangl:See` | imports (`see \`alias\` from \`pkg/path\``) |
 | `tangl:Definitions` | constants, struct types, inline JSON string-list Specs, and registry-loaded file Specs |
 | `tangl:Rules` | named expression or host predicates; owns `with` criteria and `grounded on` fact contracts |

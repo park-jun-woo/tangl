@@ -5,7 +5,8 @@ package ast
 // Document is the parsed AST of a single TANGEUL v0.3 markdown file.
 type Document struct {
 	Path      string       `json:"path,omitempty"`
-	Subject   string       `json:"subject"`
+	Package   string       `json:"package"` // tangl:Subject package name (`this document is `d` of `p``): the Go package clause
+	Subject   string       `json:"subject"` // tangl:Subject document name, unique within the package
 	Sees      []See        `json:"sees,omitempty"`
 	Defs      []Definition `json:"defs,omitempty"`
 	Rules     []InlineRule `json:"rules,omitempty"`
