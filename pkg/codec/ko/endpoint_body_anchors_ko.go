@@ -21,7 +21,7 @@ func endpointBodyAnchorsKo(ep *ast.Endpoint, ei int, children []scan.Item, path 
 			continue
 		}
 		var sk, si int
-		if req, ok, err := parseRequireKo(ch, path); err != nil {
+		if req, ok, err := requireItemKo(ch, path); err != nil {
 			return nil, err
 		} else if ok {
 			ep.Requires = append(ep.Requires, req)

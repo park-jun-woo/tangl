@@ -17,7 +17,7 @@ import (
 // any other head is a single inline condition ending in ~면 and takes no nested
 // items.
 func parseInlineRuleKo(it scan.Item, path string) (ast.InlineRule, error) {
-	if rule, ok, err := parseHostRuleKo(it, path); ok || err != nil {
+	if rule, ok, err := hostRuleItemKo(it, path); ok || err != nil {
 		return rule, err
 	}
 	body, ok := takeSuffixKo(it.Text, "이다")

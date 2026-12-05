@@ -1,0 +1,36 @@
+//ff:type feature=tangl type=model
+//ff:what formPatternsKo — the compiled KO sentence-form patterns, one per statement form
+package ko
+
+// modsPatKo is the fixed-order adnominal modifier run shared by case node
+// registrations and 규칙 host declarations: 기준 (terms and at most one {…}
+// block joined by 그리고), 근거, 가중치, and 보고, each optionally followed by
+// the separating comma.
+const modsPatKo = "((N:with | B:args) (그리고 (N:with | B:args))* 을/를? 기준으로 하는 ,?)? " +
+	"(N:ground (그리고 N:ground)* 을/를? 근거로 하는 ,?)? " +
+	"(가중치 D:weight 의? ,?)? " +
+	"(실패를/검토를/실패_를/검토_를:level 보고하는 ,?)? "
+
+// The sentence-form patterns (compilePatternKo notation). A particle slot
+// accepts both members of its 받침 pair; a slot marked ? may be omitted. The
+// boundary markers — 면/이면 of a condition, 이/가 아니면, 로/으로 after an
+// argument block, 해서 and 에 around the output block — are never optional.
+var (
+	// doPatKo: [`C` (면 | 이/가 아니면 | 확신 N% 문턱)] [한 번만] [{…} 로] FUNC (한다 | 해서 {…} 에 쓴다).
+	doPatKo = compilePatternKo("(N:cond (면/이면 | 이/가 아니면:neg | 확신 (P:pct | D:pct %) W:op))? " +
+		"한_번만/한번만:once? (B:args 로/으로)? R:fn (한다 | 해서 B:out (에_쓴다/에쓴다))")
+	// requirePatKo: `f` 는 필수다[, 타입 T].
+	requirePatKo = compilePatternKo("N:field 은/는? 필수다 (,? 타입 (R:type | W:type))?")
+	// nodePatKo: `X` 는 [관형절…] [FUNC 쓰는 | `Y` 판정 쓰는] (일반|반박|예외) 규칙이다.
+	nodePatKo = compilePatternKo("N:name 은/는? " + modsPatKo + "(R:fn 쓰는 | R:check 판정 쓰는)? 일반/반박/예외:role 규칙이다")
+	// hostRulePatKo: `n` 은 [관형절…] (FUNC | `Y` 판정) 쓰는 규칙이다.
+	hostRulePatKo = compilePatternKo("N:name 은/는? " + modsPatKo + "(R:fn 쓰는 | R:check 판정 쓰는) 규칙이다")
+	// attackPatKo: `Y` 면 `X` 무효다.
+	attackPatKo = compilePatternKo("N:attacker 면/이면 N:target 무효다")
+	// forceAttackPatKo: `Y` 면 `X` 를 F의 세기로 공격한다.
+	forceAttackPatKo = compilePatternKo("N:attacker 면/이면 N:target 을/를? D:force 의? 세기로 공격한다")
+	// supersedePatKo: `X` 면 `Y` 배제한다.
+	supersedePatKo = compilePatternKo("N:superseder 면/이면 N:superseded 배제한다")
+	// chainPatKo: `A` > `B` > `C` 순서로 배제한다.
+	chainPatKo = compilePatternKo("N:name (> N:name)+ 순서로 배제한다")
+)

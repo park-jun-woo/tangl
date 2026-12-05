@@ -24,7 +24,7 @@ func TestEndpointExecKo(t *testing.T) {
 	cases := []struct {
 		text, want string
 	}{
-		{"`c` 그리고 `f` 한다", "unexpected condition text"},
+		{"`c` 그리고 `f` 한다", "t.md:2: expected a do statement"},
 		{"알 수 없는 문장", `t.md:2: 업무 "e": 알 수 없는 문장: "알 수 없는 문장"`},
 		{"`c` 면 `f` 로 되돌린다", `t.md:2: 업무 "e": 되돌린다는 본문에서 받지 않는다`},
 		{"`c` 진행한다", `t.md:2: 업무 "e": 진행한다·판정한다는 본문에서 받지 않는다`},

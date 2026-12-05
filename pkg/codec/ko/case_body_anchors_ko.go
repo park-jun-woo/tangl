@@ -20,7 +20,7 @@ func caseBodyAnchorsKo(c *ast.Case, ci int, children []scan.Item, path string) (
 			continue
 		}
 		supersedeStart := len(c.Supersedes)
-		sk, err := applyCaseChildKo(c, ch, path)
+		sk, err := caseItemKo(c, ch, path)
 		if err != nil {
 			return nil, err
 		}

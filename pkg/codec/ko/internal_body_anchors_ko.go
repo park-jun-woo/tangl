@@ -21,7 +21,7 @@ func internalBodyAnchorsKo(in *ast.Internal, ii int, children []scan.Item, path 
 		if ch.Struck {
 			continue
 		}
-		exec, err := bodyDoKo(ch, owner, path)
+		exec, err := bodyItemKo(ch, owner, path)
 		if err != nil {
 			return nil, err
 		}

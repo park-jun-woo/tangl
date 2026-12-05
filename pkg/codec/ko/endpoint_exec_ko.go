@@ -12,7 +12,7 @@ import (
 // endpointExecKo parses it as a do statement (bodyDoKo — 진행한다·판정한다 and
 // 되돌린다 are rejected) and appends it to ep.Execs.
 func endpointExecKo(ep *ast.Endpoint, it scan.Item, path string) error {
-	exec, err := bodyDoKo(it, fmt.Sprintf("업무 %q", ep.Name), path)
+	exec, err := bodyItemKo(it, fmt.Sprintf("업무 %q", ep.Name), path)
 	if err != nil {
 		return err
 	}
