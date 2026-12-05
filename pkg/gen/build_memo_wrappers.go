@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
 //ff:what buildMemoWrappers — renders one memo wrapper per using function, in name order
+
+//go:build ignore
+
 package gen
 
 import (

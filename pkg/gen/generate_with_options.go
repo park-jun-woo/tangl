@@ -12,10 +12,10 @@ import (
 
 // GenerateWithOptions generates source after checking every alias-qualified
 // call against its package's Funcs (CheckFuncs) and eagerly snapshotting file
-// definitions. Every using function a case node registers goes through a memo
-// wrapper (collectMemoWrappers), so within one endpoint/internal execution the
-// same rule function with the same specs is evaluated once across cases. The
-// See aliases naming TANGL packages are imported by opts.Imports.
+// definitions. Case nodes register their using functions directly, so the
+// toulmin engine memoizes them (within one Context generation) and traces show
+// the host function's own name. The See aliases naming TANGL packages are
+// imported by opts.Imports.
 func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error) {
 	if err := CheckFuncs(doc); err != nil {
 		return "", err
@@ -26,8 +26,6 @@ func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error
 	}
 	lists := snapshotLists(materialized)
 	gc := &genContext{Doc: doc, Flags: collectFlags(doc), Rules: indexRulesByName(doc.Rules), Imports: opts.Imports}
-	gc.Memo = collectMemoWrappers(gc)
-	gc.Flags.NeedsMemo = len(gc.Memo) > 0
 	imports := buildImports(gc)
 	var body strings.Builder
 	gc.Defs = buildDefinitions(&body, doc.Defs, lists)
@@ -38,7 +36,6 @@ func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error
 	if err := buildRules(&body, doc.Rules); err != nil {
 		return "", err
 	}
-	buildMemoWrappers(&body, gc)
 	gc.CheckWrappers = buildCheckingWrappers(&body, doc)
 	if err := buildCases(&body, gc); err != nil {
 		return "", err

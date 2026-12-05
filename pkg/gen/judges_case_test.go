@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
 //ff:what TestJudgesCase — requires and unconditional dos judge nothing; a conditional do judges its case
+
+//go:build ignore
+
 package gen
 
 import (

@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
 //ff:what renderMemoWrapper — writes one named rule func that evaluates a using function through the memo
+
+//go:build ignore
+
 package gen
 
 import (

@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
 //ff:what TestWriteMemoHelper — tests writeMemoHelper emits the memo key, scope and generic tanglMemo
+
+//go:build ignore
+
 package gen
 
 import (

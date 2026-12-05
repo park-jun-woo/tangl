@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
 //ff:what TestCollectMemoWrappers — one wrapper per distinct using selector across cases; colliding names get a numeric suffix
+
+//go:build ignore
+
 package gen
 
 import (

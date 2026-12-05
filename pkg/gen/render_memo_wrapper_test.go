@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
 //ff:what TestRenderMemoWrapper — tests renderMemoWrapper writes a named rule func calling tanglMemo on the selector
+
+//go:build ignore
+
 package gen
 
 import (

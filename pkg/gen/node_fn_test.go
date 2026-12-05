@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestNodeFn — tests nodeFn for using-ref (its memo wrapper), checking-wrapper-hit, checking-wrapper-miss, and plain-name branches
+//ff:what TestNodeFn — tests nodeFn for using-ref (its selector), checking-wrapper-hit, checking-wrapper-miss, and plain-name branches
 package gen
 
 import (
@@ -17,15 +17,15 @@ func TestNodeFn(t *testing.T) {
 	}{
 		{
 			name: "using ref takes precedence",
-			gc:   &genContext{Doc: &ast.Document{}, Memo: map[string]string{"otherFn": "tanglRuleOtherFn"}},
+			gc:   &genContext{Doc: &ast.Document{}},
 			n:    ast.Node{Name: "myNode", Using: &ast.Ref{Name: "otherFn"}},
-			want: "tanglRuleOtherFn",
+			want: "otherFn",
 		},
 		{
 			name: "using ref with alias",
-			gc:   &genContext{Doc: &ast.Document{}, Memo: map[string]string{"pkg.OtherFn": "tanglRulePkgOtherFn"}},
+			gc:   &genContext{Doc: &ast.Document{}},
 			n:    ast.Node{Name: "myNode", Using: &ast.Ref{Alias: "pkg", Name: "otherFn"}},
-			want: "tanglRulePkgOtherFn",
+			want: "pkg.OtherFn",
 		},
 		{
 			name: "checking wrapper found",

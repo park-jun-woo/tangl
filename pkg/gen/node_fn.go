@@ -6,8 +6,8 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // nodeFn resolves the rule function a case node registers: a using function
 // (nodeUsing — the node's own, or its same-named tangl:Rules entry's) is
-// registered through its memo wrapper (gc.Memo, keyed by refSelector), an
-// alias-qualified "checking" target is rendered as a cross-package call to the
+// registered directly by its selector (refSelector), so the toulmin engine
+// memoizes it and traces carry its own name, an alias-qualified "checking" target is rendered as a cross-package call to the
 // referenced package's exported "alias.Checking<Case>" rule func (alias as its
 // Go import name, goImportName), an unqualified target as the "checking"
 // wrapper of this document or — for a case another document of the same
@@ -18,7 +18,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // codegen'd elsewhere).
 func nodeFn(gc *genContext, n ast.Node) string {
 	if ref := nodeUsing(gc, n); ref != nil {
-		return gc.Memo[refSelector(ref)]
+		return refSelector(ref)
 	}
 	if n.Checking == nil {
 		return goIdent(n.Name)

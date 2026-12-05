@@ -12,7 +12,7 @@ import (
 func TestRenderEndpoint(t *testing.T) {
 	t.Run("empty endpoint is a do func returning nil", func(t *testing.T) {
 		var w strings.Builder
-		renderEndpoint(&w, "s", ast.Endpoint{Name: "empty endpoint"}, true)
+		renderEndpoint(&w, "s", ast.Endpoint{Name: "empty endpoint"})
 		want := "func EmptyEndpoint(ctx toulmin.Context, specs toulmin.Specs) error {\n\treturn nil\n}\n\n"
 		if got := w.String(); got != want {
 			t.Errorf("got %q, want %q", got, want)
@@ -29,7 +29,7 @@ func TestRenderEndpoint(t *testing.T) {
 				{Kind: ast.DoExec, Func: &ast.Ref{Alias: "error", Name: "Response"}, Node: "can pay", Unless: true, Line: 5},
 			},
 		}
-		renderEndpoint(&w, "shop", ep, false)
+		renderEndpoint(&w, "shop", ep)
 		want := "func Pay(ctx toulmin.Context, specs toulmin.Specs) error {\n" +
 			"\tif err := tangl.Required(ctx, \"amount\"); err != nil {\n\t\treturn err\n\t}\n" +
 			"\tcanPayVerdict, _, err := tanglCaseVerdict(canPayGraph, ctx)\n\tif err != nil {\n\t\treturn err\n\t}\n" +

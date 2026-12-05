@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
 //ff:what writeMemoHelper — writes the per-execution rule result memo (tanglMemoKey, tanglMemoScope, tanglMemo)
+
+//go:build ignore
+
 package gen
 
 import "strings"

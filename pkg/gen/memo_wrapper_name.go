@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
 //ff:what memoWrapperName — the Go name of a using function's memo wrapper (tanglRule + alias + function)
+
+//go:build ignore
+
 package gen
 
 import "github.com/park-jun-woo/tangl/pkg/ast"

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestGenerateHostRuleBinding — a bare case binding inherits host function (through its memo wrapper) and With from Rules
+//ff:what TestGenerateHostRuleBinding — a bare case binding inherits host function (registered directly, no memo wrapper) and With from Rules
 package gen
 
 import (
@@ -27,8 +27,8 @@ func TestGenerateHostRuleBinding(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, "g.Counter(tanglRuleRatchetTriesExhausted).With(maxAttemptsSpec).Level(toulmin.Fail)") ||
-		!strings.Contains(out, "return tanglMemo(ctx, specs, ratchet.TriesExhausted)") {
+	if !strings.Contains(out, "g.Counter(ratchet.TriesExhausted).With(maxAttemptsSpec).Level(toulmin.Fail)") ||
+		strings.Contains(out, "tanglMemo") || strings.Contains(out, "tanglRule") {
 		t.Fatalf("generated binding missing:\n%s", out)
 	}
 }

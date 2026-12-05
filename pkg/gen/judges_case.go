@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
 //ff:what judgesCase — reports whether a body has a conditional do statement (so it judges a case)
+
+//go:build ignore
+
 package gen
 
 // judgesCase reports whether any step of a provides/internal body is a do

@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
 //ff:what TestMemoWrapperName — aliased and same-package using functions get a tanglRule-prefixed exported name
+
+//go:build ignore
+
 package gen
 
 import (

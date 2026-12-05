@@ -13,14 +13,10 @@ import (
 // tangl.Required check at its position, a do statement as a gated call
 // (writeDoStep). A condition case is judged once, at its first reference
 // (writeCaseJudgment), and its verdict variable is reused by every later do
-// naming it. owner is the once-key owner (onceKey); the body ends in
-// "return nil". When memo is set (the file has memo wrappers) and the body
-// judges a case, the body first opens a fresh rule result memo for this
-// execution (tanglMemoScope), restored when the do func returns.
-func writeDoBody(w *strings.Builder, subject, owner string, steps []bodyStep, memo bool) {
-	if memo && judgesCase(steps) {
-		fmt.Fprintln(w, "\tdefer tanglMemoScope(ctx)()")
-	}
+// naming it — even when a do in between changed ctx (which clears the toulmin
+// engine's rule memo), the case is not judged again in this execution. owner
+// is the once-key owner (onceKey); the body ends in "return nil".
+func writeDoBody(w *strings.Builder, subject, owner string, steps []bodyStep) {
 	verdicts := make(map[string]string)
 	for _, s := range steps {
 		if s.Require != nil {

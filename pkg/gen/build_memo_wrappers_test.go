@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
 //ff:what TestBuildMemoWrappers — renders every memo wrapper in name order; none for an empty map
+
+//go:build ignore
+
 package gen
 
 import (
