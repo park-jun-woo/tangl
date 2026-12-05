@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
 
@@ -14,18 +16,18 @@ import (
 func parseSubjectKo(it scan.Item, path string) (string, error) {
 	body, ok := takeSuffixKo(it.Text, "이다")
 	if !ok {
-		return "", errAtKo(path, it.No, "expected '이 문서는 `name` 이다', got %q", it.Text)
+		return "", errAtKo(path, it.No, diag.CodeUnknownStatement, "expected '이 문서는 `name` 이다', got %q", it.Text)
 	}
 	rest, ok := takeKeywordKo(body, "이 문서는")
 	if !ok {
-		return "", errAtKo(path, it.No, "expected '이 문서는' prefix, got %q", it.Text)
+		return "", errAtKo(path, it.No, diag.CodeSyntax, "expected '이 문서는' prefix, got %q", it.Text)
 	}
 	name, rest, ok := takeBacktick(rest)
 	if !ok {
-		return "", errAtKo(path, it.No, "expected backtick-quoted subject name")
+		return "", errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted subject name")
 	}
 	if strings.TrimSpace(rest) != "" {
-		return "", errAtKo(path, it.No, "unexpected trailing text: %q", rest)
+		return "", errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return name, nil
 }

@@ -5,6 +5,7 @@ package ko
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // parseCondListKo parses a sibling list of condition items: the first item is the
@@ -15,7 +16,7 @@ import (
 // empty so the diagnostic never points at line 0.
 func parseCondListKo(items []scan.Item, line int, path string) (ast.Expr, error) {
 	if len(items) == 0 {
-		return nil, errAtKo(path, line, "expected at least one nested condition item")
+		return nil, errAtKo(path, line, diag.CodeNestedItemsNeeded, "expected at least one nested condition item")
 	}
 	result, err := parseCondTermKo(items[0].Text, items[0].Children, items[0].No, path)
 	if err != nil {
@@ -24,7 +25,7 @@ func parseCondListKo(items []scan.Item, line int, path string) (ast.Expr, error)
 	for _, it := range items[1:] {
 		op, text, ok := takeCondPrefixKo(it.Text)
 		if !ok {
-			return nil, errAtKo(path, it.No, "expected '그리고'/'또는' prefix, got %q", it.Text)
+			return nil, errAtKo(path, it.No, diag.CodeSyntax, "expected '그리고'/'또는' prefix, got %q", it.Text)
 		}
 		term, err := parseCondTermKo(text, it.Children, it.No, path)
 		if err != nil {

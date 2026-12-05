@@ -4,6 +4,7 @@ package ko
 
 import (
 	"github.com/geul-org/gogeul/pkg/toulmin"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -15,14 +16,14 @@ import (
 func sectionOrderKo(sec scan.Section, first map[toulmin.SectionCode]int, maxCode toulmin.SectionCode, path string) (toulmin.SectionCode, error) {
 	canon, ok := koSectionNames(sec.Name)
 	if !ok {
-		return 0, errAtKo(path, sec.HeaderNo, "unknown tangl section: %q", sec.Name)
+		return 0, errAtKo(path, sec.HeaderNo, diag.CodeUnknownSection, "unknown tangl section: %q", sec.Name)
 	}
 	code, _ := sectionCodeKo(canon)
 	if line, dup := first[code]; dup {
-		return 0, errAtKo(path, sec.HeaderNo, "duplicate tangl:%s section (first declared at line %d)", sec.Name, line)
+		return 0, errAtKo(path, sec.HeaderNo, diag.CodeDuplicateSection, "duplicate tangl:%s section (first declared at line %d)", sec.Name, line)
 	}
 	if code < maxCode {
-		return 0, errAtKo(path, sec.HeaderNo, "tangl:%s appears out of order", sec.Name)
+		return 0, errAtKo(path, sec.HeaderNo, diag.CodeSectionOrder, "tangl:%s appears out of order", sec.Name)
 	}
 	return code, nil
 }

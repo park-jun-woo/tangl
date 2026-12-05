@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -21,7 +23,7 @@ func parseDoInputsKo(s string, line int, path string) ([]ast.DoArg, string, erro
 		return nil, "", err
 	}
 	if len(args) == 0 {
-		return nil, "", errAtKo(path, line, "empty do argument block {} (omit the block instead)")
+		return nil, "", errAtKo(path, line, diag.CodeArgBlock, "empty do argument block {} (omit the block instead)")
 	}
 	rest = strings.TrimLeft(rest, " \t")
 	for _, j := range []string{"으로", "로"} {
@@ -29,5 +31,5 @@ func parseDoInputsKo(s string, line int, path string) ([]ast.DoArg, string, erro
 			return args, r, nil
 		}
 	}
-	return nil, "", errAtKo(path, line, "expected 로/으로 after do arguments, got %q", rest)
+	return nil, "", errAtKo(path, line, diag.CodeArgBlock, "expected 로/으로 after do arguments, got %q", rest)
 }

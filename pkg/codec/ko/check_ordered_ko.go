@@ -2,7 +2,10 @@
 //ff:what checkOrderedKo — verify ordered list numbering is 1-based and contiguous at every level
 package ko
 
-import "github.com/park-jun-woo/tangl/pkg/codec/scan"
+import (
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkOrderedKo verifies that, within each sibling list (at every nesting
 // level), ordered ("N. ") items are numbered 1, 2, 3, ... in appearance order,
@@ -12,7 +15,7 @@ func checkOrderedKo(items []scan.Item, path string) []error {
 	expect := 1
 	for _, it := range items {
 		if it.Ordered && it.Index != expect {
-			errs = append(errs, errAtKo(path, it.No, "ordered list item numbered %d, expected %d", it.Index, expect))
+			errs = append(errs, errAtKo(path, it.No, diag.CodeListNumber, "ordered list item numbered %d, expected %d", it.Index, expect))
 		}
 		if it.Ordered {
 			expect++

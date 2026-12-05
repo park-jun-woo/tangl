@@ -2,7 +2,10 @@
 //ff:what parseInternalItem — parse one "on <event>" / "every <interval>" block
 package parser
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // parseInternalItem parses on_decl / every_decl and their nested run/check
 // declarations, collecting the errors of every child.
@@ -12,7 +15,7 @@ func parseInternalItem(it item, path string) (ast.Internal, error) {
 		return ast.Internal{}, err
 	}
 	if len(it.Children) == 0 {
-		return ast.Internal{}, errAt(path, it.Line, "%q needs at least one nested do statement", it.Text)
+		return ast.Internal{}, errAt(path, it.Line, diag.CodeNestedItemsNeeded, "%q needs at least one nested do statement", it.Text)
 	}
 	var errs []error
 	for _, child := range it.Children {

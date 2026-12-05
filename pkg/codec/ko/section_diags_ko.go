@@ -2,7 +2,10 @@
 //ff:what sectionDiagsKo — structural diagnostics of one section: unread lines, empty 주제, ordered numbering, names
 package ko
 
-import "github.com/park-jun-woo/tangl/pkg/codec/scan"
+import (
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // sectionDiagsKo reports a section's structural problems independent of
 // statement grammar: every non-blank line that is not a list item in the tree
@@ -15,7 +18,7 @@ func sectionDiagsKo(sec scan.Section, items []scan.Item, path string) []error {
 		errs = append(errs, unreadLineErrKo(ln, siblingIndentKo(flat, ln.No, indentKo(ln.Text)), path))
 	}
 	if sec.Name == "주제" && !hasLiveItemKo(items) {
-		errs = append(errs, errAtKo(path, sec.HeaderNo, "tangl:주제 requires '이 문서는 `이름` 이다'"))
+		errs = append(errs, errAtKo(path, sec.HeaderNo, diag.CodeRequiredSection, "tangl:주제 requires '이 문서는 `이름` 이다'"))
 	}
 	errs = append(errs, checkOrderedKo(items, path)...)
 	return append(errs, checkNamesKo(items, path)...)

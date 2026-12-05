@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -15,14 +17,14 @@ import (
 func parseCaseItem(it item, path string) (ast.Case, error) {
 	rest, ok := takeKeyword(it.Text, "in case of")
 	if !ok {
-		return ast.Case{}, errAt(path, it.Line, "expected 'in case of `name`', got %q", it.Text)
+		return ast.Case{}, errAt(path, it.Line, diag.CodeUnknownStatement, "expected 'in case of `name`', got %q", it.Text)
 	}
 	name, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.Case{}, errAt(path, it.Line, "expected backtick-quoted case name")
+		return ast.Case{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted case name")
 	}
 	if strings.TrimSpace(rest) != "" {
-		return ast.Case{}, errAt(path, it.Line, "unexpected trailing text: %q", rest)
+		return ast.Case{}, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	c := ast.Case{Name: name, Line: it.Line}
 	var errs []error

@@ -2,6 +2,8 @@
 //ff:what checkItemNames — reject an item whose backtick-quoted names are ill-formed
 package parser
 
+import "github.com/park-jun-woo/tangl/pkg/diag"
+
 // checkItemNames reports the first ill-formed backtick-quoted name in a
 // non-struck item (struck items are comments and are not checked). An empty
 // name (“), surrounding or doubled spaces, control characters or invalid
@@ -11,7 +13,7 @@ func checkItemNames(it item, path string) error {
 		return nil
 	}
 	if name, reason, bad := firstBadName(it.Text); bad {
-		return errAt(path, it.Line, "invalid name %q: %s", name, reason)
+		return errAt(path, it.Line, diag.CodeNameForm, "invalid name %q: %s", name, reason)
 	}
 	return nil
 }

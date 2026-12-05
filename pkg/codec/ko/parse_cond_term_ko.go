@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -58,5 +60,5 @@ func parseCondTermKo(text string, children []scan.Item, line int, path string) (
 	if steps, r, ok := parsePathKo(text); ok && strings.TrimSpace(skipParticlesKo(r)) == "" {
 		return boolCompareKo(steps), nil
 	}
-	return nil, errAtKo(path, line, "unrecognized condition %q", text)
+	return nil, errAtKo(path, line, diag.CodeSyntax, "unrecognized condition %q", text)
 }

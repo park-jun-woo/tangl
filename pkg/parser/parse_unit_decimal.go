@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -23,18 +25,18 @@ func parseUnitDecimal(s, keyword, path string, line int) (float64, string, error
 		i++
 	}
 	if i == 0 {
-		return 0, "", errAt(path, line, "expected float after '%s'", keyword)
+		return 0, "", errAt(path, line, diag.CodeNumber, "expected float after '%s'", keyword)
 	}
 	lit := s[:i]
 	v, err := strconv.ParseFloat(lit, 64)
 	if err != nil {
-		return 0, "", errAt(path, line, "invalid %s value %q: %v", keyword, lit, err)
+		return 0, "", errAt(path, line, diag.CodeNumber, "invalid %s value %q: %v", keyword, lit, err)
 	}
 	if dot := strings.IndexByte(lit, '.'); dot >= 0 && len(lit)-dot-1 > 4 {
-		return 0, "", errAt(path, line, "invalid %s value %q: more than 4 decimal places", keyword, lit)
+		return 0, "", errAt(path, line, diag.CodeNumber, "invalid %s value %q: more than 4 decimal places", keyword, lit)
 	}
 	if err := ast.CheckUnitInterval(v); err != nil {
-		return 0, "", errAt(path, line, "invalid %s value %q: %v", keyword, lit, err)
+		return 0, "", errAt(path, line, diag.CodeNumber, "invalid %s value %q: %v", keyword, lit, err)
 	}
 	return v, s[i:], nil
 }

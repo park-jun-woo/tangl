@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -28,18 +30,18 @@ func parseAttackItem(it item, path string) (ast.Attack, bool, error) {
 	}
 	target, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.Attack{}, true, errAt(path, it.Line, "expected backtick-quoted target after don't/do not")
+		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted target after don't/do not")
 	}
 	rest, ok = takeKeyword(rest, "when")
 	if !ok {
-		return ast.Attack{}, true, errAt(path, it.Line, "expected 'when' in don't edge")
+		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected 'when' in don't edge")
 	}
 	attacker, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.Attack{}, true, errAt(path, it.Line, "expected backtick-quoted attacker after 'when'")
+		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted attacker after 'when'")
 	}
 	if strings.TrimSpace(rest) != "" {
-		return ast.Attack{}, true, errAt(path, it.Line, "unexpected trailing text: %q", rest)
+		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return ast.Attack{Target: target, Attacker: attacker, Line: it.Line}, true, nil
 }

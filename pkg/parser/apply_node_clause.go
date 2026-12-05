@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -36,7 +38,7 @@ func applyNodeClause(n *ast.Node, rest string, line int, path string) error {
 		n.Level, rest = lvl, tail
 	}
 	if strings.TrimSpace(rest) != "" {
-		return errAt(path, line, "unexpected trailing text: %q", rest)
+		return errAt(path, line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return nil
 }

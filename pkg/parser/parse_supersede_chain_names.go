@@ -2,7 +2,11 @@
 //ff:what parseSupersedeChainNames — parse "`A` > `B` > ..." into at least 3 distinct names
 package parser
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // parseSupersedeChainNames reads backtick-quoted names separated by '>' until
 // the text is exhausted. A missing name, a duplicate name, a separator other
@@ -14,10 +18,10 @@ func parseSupersedeChainNames(s, path string, line int) ([]string, error) {
 	for {
 		name, tail, ok := takeBacktick(rest)
 		if !ok {
-			return nil, errAt(path, line, "expected backtick-quoted name in supersede chain")
+			return nil, errAt(path, line, diag.CodeSyntax, "expected backtick-quoted name in supersede chain")
 		}
 		if seen[name] {
-			return nil, errAt(path, line, "duplicate name %q in supersede chain", name)
+			return nil, errAt(path, line, diag.CodeSupersedeChain, "duplicate name %q in supersede chain", name)
 		}
 		seen[name] = true
 		names = append(names, name)
@@ -26,12 +30,12 @@ func parseSupersedeChainNames(s, path string, line int) ([]string, error) {
 			break
 		}
 		if !strings.HasPrefix(rest, ">") {
-			return nil, errAt(path, line, "expected '>' in supersede chain, got %q", rest)
+			return nil, errAt(path, line, diag.CodeSyntax, "expected '>' in supersede chain, got %q", rest)
 		}
 		rest = strings.TrimSpace(rest[1:])
 	}
 	if len(names) < 3 {
-		return nil, errAt(path, line, "supersede chain requires at least 3 names")
+		return nil, errAt(path, line, diag.CodeSupersedeChain, "supersede chain requires at least 3 names")
 	}
 	return names, nil
 }

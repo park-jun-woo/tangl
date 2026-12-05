@@ -2,7 +2,10 @@
 //ff:what checkNamesKo — report malformed backtick names in every non-struck item of a tree
 package ko
 
-import "github.com/park-jun-woo/tangl/pkg/codec/scan"
+import (
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // checkNamesKo walks the non-struck items of a section tree (a struck item's
 // whole subtree is a comment) and reports each statement whose backtick names
@@ -14,7 +17,7 @@ func checkNamesKo(items []scan.Item, path string) []error {
 			continue
 		}
 		if name, reason, bad := firstBadNameKo(it.Text); bad {
-			errs = append(errs, errAtKo(path, it.No, "invalid name %q: %s", name, reason))
+			errs = append(errs, errAtKo(path, it.No, diag.CodeNameForm, "invalid name %q: %s", name, reason))
 		}
 		errs = append(errs, checkNamesKo(it.Children, path)...)
 	}

@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -32,7 +34,7 @@ func parseExistsKo(text string, children []scan.Item, line int, path string) (as
 	}
 	body, ok := takeSuffixKo(skipParticlesKo(rest), "것이 있으면")
 	if !ok {
-		return nil, true, errAtKo(path, line, "expected '것이 있으면' to close the exists term in %q", text)
+		return nil, true, errAtKo(path, line, diag.CodeSyntax, "expected '것이 있으면' to close the exists term in %q", text)
 	}
 	if strings.TrimSpace(body) == "다음인" {
 		cond, err := parseCondListKo(children, line, path)

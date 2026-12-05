@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -17,7 +19,7 @@ import (
 func parseCertaintyKo(cond string, line int, path string) (*ast.Certainty, error) {
 	rest, ok := takeKeywordKo(strings.TrimSpace(cond), "확신")
 	if !ok {
-		return nil, errAtKo(path, line, "expected '확신' in certainty gate, got %q", cond)
+		return nil, errAtKo(path, line, diag.CodeSyntax, "expected '확신' in certainty gate, got %q", cond)
 	}
 	rest = strings.TrimLeft(rest, " \t")
 	i := 0
@@ -25,22 +27,22 @@ func parseCertaintyKo(cond string, line int, path string) (*ast.Certainty, error
 		i++
 	}
 	if i == 0 {
-		return nil, errAtKo(path, line, "expected integer percent in certainty gate, got %q", rest)
+		return nil, errAtKo(path, line, diag.CodeNumber, "expected integer percent in certainty gate, got %q", rest)
 	}
 	pct, err := strconv.Atoi(rest[:i])
 	if err != nil {
-		return nil, errAtKo(path, line, "invalid percent %q: %v", rest[:i], err)
+		return nil, errAtKo(path, line, diag.CodeNumber, "invalid percent %q: %v", rest[:i], err)
 	}
 	if pct > 100 {
-		return nil, errAtKo(path, line, "certainty percent %d is out of range 0..100", pct)
+		return nil, errAtKo(path, line, diag.CodeNumber, "certainty percent %d is out of range 0..100", pct)
 	}
 	rest = strings.TrimLeft(rest[i:], " \t")
 	if !strings.HasPrefix(rest, "%") {
-		return nil, errAtKo(path, line, "expected '%%' after percent, got %q", rest)
+		return nil, errAtKo(path, line, diag.CodeSyntax, "expected '%%' after percent, got %q", rest)
 	}
 	op, ok := certaintyOpKo(strings.TrimSpace(rest[1:]))
 	if !ok {
-		return nil, errAtKo(path, line, "expected certainty threshold operator, got %q", rest[1:])
+		return nil, errAtKo(path, line, diag.CodeSyntax, "expected certainty threshold operator, got %q", rest[1:])
 	}
 	return &ast.Certainty{Op: op, Percent: pct}, nil
 }

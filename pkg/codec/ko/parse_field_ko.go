@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -15,27 +17,27 @@ import (
 func parseFieldKo(it scan.Item, path string) (ast.Field, error) {
 	name, rest, ok := takeBacktick(it.Text)
 	if !ok {
-		return ast.Field{}, errAtKo(path, it.No, "expected backtick-quoted field name, got %q", it.Text)
+		return ast.Field{}, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted field name, got %q", it.Text)
 	}
 	rest = skipParticlesKo(rest)
 	idx := strings.Index(rest, "가진다")
 	if idx < 0 {
-		return ast.Field{}, errAtKo(path, it.No, "expected '가진다' in field, got %q", it.Text)
+		return ast.Field{}, errAtKo(path, it.No, diag.CodeUnknownStatement, "expected '가진다' in field, got %q", it.Text)
 	}
 	if strings.TrimSpace(rest[:idx]) != "" {
-		return ast.Field{}, errAtKo(path, it.No, "unexpected text before '가진다': %q", rest[:idx])
+		return ast.Field{}, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected text before '가진다': %q", rest[:idx])
 	}
 	tail := skipParticlesKo(strings.TrimSpace(rest[idx+len("가진다"):]))
 	tail, ok = takeKeywordKo(tail, "타입")
 	if !ok {
-		return ast.Field{}, errAtKo(path, it.No, "expected '타입' after '가진다'")
+		return ast.Field{}, errAtKo(path, it.No, diag.CodeSyntax, "expected '타입' after '가진다'")
 	}
 	typ, rest2, ok := parseTypeRefKo(strings.TrimSpace(tail))
 	if !ok {
-		return ast.Field{}, errAtKo(path, it.No, "expected type after '타입'")
+		return ast.Field{}, errAtKo(path, it.No, diag.CodeSyntax, "expected type after '타입'")
 	}
 	if strings.TrimSpace(rest2) != "" {
-		return ast.Field{}, errAtKo(path, it.No, "unexpected trailing text: %q", rest2)
+		return ast.Field{}, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text: %q", rest2)
 	}
 	return ast.Field{Name: name, Type: typ, Line: it.No}, nil
 }

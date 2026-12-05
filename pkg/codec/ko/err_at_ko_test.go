@@ -5,7 +5,7 @@ package ko
 import "testing"
 
 func TestErrAtKo(t *testing.T) {
-	err := errAtKo("t.md", 7, "bad token %q", "x")
+	err := errAtKo("t.md", 7, "TGP-000", "bad token %q", "x")
 	if err == nil {
 		t.Fatal("expected a non-nil error")
 	}

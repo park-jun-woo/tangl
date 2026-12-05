@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -19,18 +21,18 @@ import (
 func parseDefinitionKo(it scan.Item, path string) (ast.Definition, error) {
 	name, rest, ok := takeBacktick(it.Text)
 	if !ok {
-		return ast.Definition{}, errAtKo(path, it.No, "expected backtick-quoted term name, got %q", it.Text)
+		return ast.Definition{}, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted term name, got %q", it.Text)
 	}
 	rest = skipParticlesKo(rest)
 	if def, matched, err := parseFileDefinitionKo(name, rest, path, it.No); matched {
 		if len(it.Children) != 0 && err == nil {
-			return ast.Definition{}, errAtKo(path, it.No, "file definition cannot have child fields")
+			return ast.Definition{}, errAtKo(path, it.No, diag.CodeNoNestedItems, "file definition cannot have child fields")
 		}
 		return def, err
 	}
 	idx := strings.Index(rest, "뜻한다")
 	if idx < 0 {
-		return ast.Definition{}, errAtKo(path, it.No, "expected '뜻한다' in definition, got %q", it.Text)
+		return ast.Definition{}, errAtKo(path, it.No, diag.CodeUnknownStatement, "expected '뜻한다' in definition, got %q", it.Text)
 	}
 	valuePart := strings.TrimSpace(rest[:idx])
 	tail := strings.TrimSpace(rest[idx+len("뜻한다"):])

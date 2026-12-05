@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -20,7 +22,7 @@ func parseArgObjectKo(s string, line int, path string) ([]ast.DoArg, string, err
 	for !strings.HasPrefix(rest, "}") {
 		sep := len(items) > 0
 		if sep && !strings.HasPrefix(rest, ",") {
-			return nil, "", errAtKo(path, line, "expected ',' or '}' in arguments, got %q", rest)
+			return nil, "", errAtKo(path, line, diag.CodeArgBlock, "expected ',' or '}' in arguments, got %q", rest)
 		}
 		if sep {
 			rest = rest[1:]

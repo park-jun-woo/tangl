@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -14,7 +16,7 @@ import (
 func parseUsingClause(s string, path string, line int) (ast.Ref, []string, []ast.DoArg, *float64, []string, string, error) {
 	ref, rest, ok := parseRef(s)
 	if !ok {
-		return ast.Ref{}, nil, nil, nil, nil, "", errAt(path, line, "expected function reference after 'using'")
+		return ast.Ref{}, nil, nil, nil, nil, "", errAt(path, line, diag.CodeSyntax, "expected function reference after 'using'")
 	}
 	var with []string
 	var args []ast.DoArg

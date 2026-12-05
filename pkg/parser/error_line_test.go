@@ -9,7 +9,7 @@ import (
 )
 
 func TestErrorLine(t *testing.T) {
-	if errorLine(fmt.Errorf("wrap: %w", errAt("f.md", 9, "x"))) != 9 {
+	if errorLine(fmt.Errorf("wrap: %w", errAt("f.md", 9, "TGP-000", "x"))) != 9 {
 		t.Fatal("expected line 9")
 	}
 	if errorLine(errors.New("plain")) != 0 {

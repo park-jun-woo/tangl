@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -20,10 +22,10 @@ func parseSupersedeChainKo(it scan.Item, path string) ([]ast.Supersede, bool, er
 	for {
 		name, tail, ok := takeBacktick(rest)
 		if !ok {
-			return nil, true, errAtKo(path, it.No, "expected backtick-quoted name in supersede chain")
+			return nil, true, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted name in supersede chain")
 		}
 		if seen[name] {
-			return nil, true, errAtKo(path, it.No, "duplicate name %q in supersede chain", name)
+			return nil, true, errAtKo(path, it.No, diag.CodeSupersedeChain, "duplicate name %q in supersede chain", name)
 		}
 		seen[name] = true
 		names = append(names, name)
@@ -32,12 +34,12 @@ func parseSupersedeChainKo(it scan.Item, path string) ([]ast.Supersede, bool, er
 			break
 		}
 		if !strings.HasPrefix(rest, ">") {
-			return nil, true, errAtKo(path, it.No, "expected '>' in supersede chain, got %q", rest)
+			return nil, true, errAtKo(path, it.No, diag.CodeSyntax, "expected '>' in supersede chain, got %q", rest)
 		}
 		rest = strings.TrimSpace(rest[1:])
 	}
 	if len(names) < 3 {
-		return nil, true, errAtKo(path, it.No, "supersede chain requires at least 3 names")
+		return nil, true, errAtKo(path, it.No, diag.CodeSupersedeChain, "supersede chain requires at least 3 names")
 	}
 	edges := make([]ast.Supersede, 0, len(names)*(len(names)-1)/2)
 	for i := 0; i < len(names); i++ {

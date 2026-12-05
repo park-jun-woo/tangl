@@ -5,6 +5,8 @@ package ko
 import (
 	"errors"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/geul-org/gogeul/pkg/toulmin"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
@@ -25,7 +27,7 @@ func subjectAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Bl
 			continue
 		}
 		if seen {
-			errs = append(errs, errAtKo(path, it.No, "tangl:주제 takes exactly one item ('이 문서는 `이름` 이다'), found another: %q", it.Text))
+			errs = append(errs, errAtKo(path, it.No, diag.CodeRequiredSection, "tangl:주제 takes exactly one item ('이 문서는 `이름` 이다'), found another: %q", it.Text))
 			continue
 		}
 		seen = true

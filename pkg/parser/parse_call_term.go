@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -22,7 +24,7 @@ func tryParseCallTerm(text string, line int, path string) (ast.Expr, bool, error
 		return nil, false, nil
 	}
 	if strings.TrimSpace(rest) != "" {
-		return nil, true, errAt(path, line, "unexpected trailing text after 'holds': %q", rest)
+		return nil, true, errAt(path, line, diag.CodeTrailingText, "unexpected trailing text after 'holds': %q", rest)
 	}
 	return ast.Call{Fn: ref}, true, nil
 }

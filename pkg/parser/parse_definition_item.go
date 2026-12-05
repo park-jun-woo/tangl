@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -13,21 +15,21 @@ import (
 func parseDefinitionItem(it item, path string) (ast.Definition, error) {
 	name, rest, ok := takeBacktick(it.Text)
 	if !ok {
-		return ast.Definition{}, errAt(path, it.Line, "expected backtick-quoted term name, got %q", it.Text)
+		return ast.Definition{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted term name, got %q", it.Text)
 	}
 	if def, matched, err := parseFileDefinition(name, rest, path, it.Line); matched {
 		if len(it.Children) != 0 && err == nil {
-			return ast.Definition{}, errAt(path, it.Line, "file definition cannot have child fields")
+			return ast.Definition{}, errAt(path, it.Line, diag.CodeNoNestedItems, "file definition cannot have child fields")
 		}
 		return def, err
 	}
 	rest, ok = takeKeyword(rest, "means")
 	if !ok {
-		return ast.Definition{}, errAt(path, it.Line, "expected 'means' after term name")
+		return ast.Definition{}, errAt(path, it.Line, diag.CodeSyntax, "expected 'means' after term name")
 	}
 	rest = strings.TrimSpace(rest)
 	if rest == "" && len(it.Children) == 0 {
-		return ast.Definition{}, errAt(path, it.Line, "expected a value or nested 'has `field` as Type' items after 'means'")
+		return ast.Definition{}, errAt(path, it.Line, diag.CodeNestedItemsNeeded, "expected a value or nested 'has `field` as Type' items after 'means'")
 	}
 	if rest == "" {
 		fields, err := parseDefinitionFields(it.Children, path)
@@ -38,7 +40,7 @@ func parseDefinitionItem(it item, path string) (ast.Definition, error) {
 	}
 	if def, matched, err := parseStringListDefinition(name, rest, path, it.Line); matched {
 		if len(it.Children) != 0 && err == nil {
-			return ast.Definition{}, errAt(path, it.Line, "string-list definition cannot have child fields")
+			return ast.Definition{}, errAt(path, it.Line, diag.CodeNoNestedItems, "string-list definition cannot have child fields")
 		}
 		return def, err
 	}

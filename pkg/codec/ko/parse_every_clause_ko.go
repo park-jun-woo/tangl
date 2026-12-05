@@ -2,7 +2,11 @@
 //ff:what parseEveryClauseKo — parse the interval and optional `C` 까지 until clause after 매
 package ko
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // parseEveryClauseKo parses the every-tick clause after 매: the interval (split
 // off by splitEveryKo at its 마다, then normalized to the English canonical form
@@ -13,7 +17,7 @@ func parseEveryClauseKo(s string, line int, path string) (interval string, until
 	raw, rest := splitEveryKo(s)
 	iv, ok := normalizeIntervalKo(raw)
 	if !ok {
-		return "", "", errAtKo(path, line, "unrecognized interval %q (want <수>초, <수>분, <수>시간, or a clock time like 7:00)", raw)
+		return "", "", errAtKo(path, line, diag.CodeSyntax, "unrecognized interval %q (want <수>초, <수>분, <수>시간, or a clock time like 7:00)", raw)
 	}
 	rest = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(rest), ","))
 	if rest == "" {
@@ -21,14 +25,14 @@ func parseEveryClauseKo(s string, line int, path string) (interval string, until
 	}
 	untilBody, ok := takeSuffixKo(rest, "까지")
 	if !ok {
-		return "", "", errAtKo(path, line, "expected '까지' in until clause, got %q", rest)
+		return "", "", errAtKo(path, line, diag.CodeSyntax, "expected '까지' in until clause, got %q", rest)
 	}
 	name, tail, ok := takeBacktick(untilBody)
 	if !ok {
-		return "", "", errAtKo(path, line, "expected backtick-quoted case name before '까지'")
+		return "", "", errAtKo(path, line, diag.CodeSyntax, "expected backtick-quoted case name before '까지'")
 	}
 	if strings.TrimSpace(skipParticlesKo(tail)) != "" {
-		return "", "", errAtKo(path, line, "unexpected trailing text: %q", tail)
+		return "", "", errAtKo(path, line, diag.CodeTrailingText, "unexpected trailing text: %q", tail)
 	}
 	return iv, name, nil
 }

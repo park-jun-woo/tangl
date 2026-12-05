@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -31,14 +33,14 @@ func parseRequireItem(it item, path string) (ast.Require, bool, error) {
 	}
 	rest, ok = takeKeyword(rest, "as")
 	if !ok {
-		return ast.Require{}, true, errAt(path, it.Line, "unexpected trailing text: %q", rest)
+		return ast.Require{}, true, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	typ, rest, ok := parseTypeRef(rest)
 	if !ok {
-		return ast.Require{}, true, errAt(path, it.Line, "expected type after 'as'")
+		return ast.Require{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected type after 'as'")
 	}
 	if strings.TrimSpace(rest) != "" {
-		return ast.Require{}, true, errAt(path, it.Line, "unexpected trailing text: %q", rest)
+		return ast.Require{}, true, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	req.Type = typ
 	return req, true, nil

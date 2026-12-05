@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -15,7 +17,7 @@ var certaintyOps = []string{"at least", "above", "less than", "at most"}
 func parseCertaintyClause(s string, path string, line int) (*ast.Certainty, error) {
 	rest, ok := takeKeyword(s, "if")
 	if !ok {
-		return nil, errAt(path, line, "expected 'if' certainty clause, got %q", s)
+		return nil, errAt(path, line, diag.CodeSyntax, "expected 'if' certainty clause, got %q", s)
 	}
 	var op string
 	for _, o := range certaintyOps {
@@ -25,7 +27,7 @@ func parseCertaintyClause(s string, path string, line int) (*ast.Certainty, erro
 		}
 	}
 	if op == "" {
-		return nil, errAt(path, line, "expected certainty operator, got %q", rest)
+		return nil, errAt(path, line, diag.CodeSyntax, "expected certainty operator, got %q", rest)
 	}
 	rest = trimStart(rest)
 	i := 0
@@ -33,25 +35,25 @@ func parseCertaintyClause(s string, path string, line int) (*ast.Certainty, erro
 		i++
 	}
 	if i == 0 {
-		return nil, errAt(path, line, "expected integer percent, got %q", rest)
+		return nil, errAt(path, line, diag.CodeNumber, "expected integer percent, got %q", rest)
 	}
 	pct, rest, err := atoiRest(rest, i, path, line)
 	if err != nil {
 		return nil, err
 	}
 	if pct > 100 {
-		return nil, errAt(path, line, "certainty percent %d is out of range 0..100", pct)
+		return nil, errAt(path, line, diag.CodeNumber, "certainty percent %d is out of range 0..100", pct)
 	}
 	rest, ok = takeKeyword(rest, "%")
 	if !ok {
-		return nil, errAt(path, line, "expected '%%' after percent, got %q", rest)
+		return nil, errAt(path, line, diag.CodeSyntax, "expected '%%' after percent, got %q", rest)
 	}
 	rest, ok = takeKeyword(rest, "certain")
 	if !ok {
-		return nil, errAt(path, line, "expected 'certain', got %q", rest)
+		return nil, errAt(path, line, diag.CodeSyntax, "expected 'certain', got %q", rest)
 	}
 	if strings.TrimSpace(rest) != "" {
-		return nil, errAt(path, line, "unexpected trailing text: %q", rest)
+		return nil, errAt(path, line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return &ast.Certainty{Op: op, Percent: pct}, nil
 }

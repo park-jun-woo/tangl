@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -14,7 +16,7 @@ func parseInternalHead(it item, path string) (ast.Internal, error) {
 	if rest, ok := takeKeyword(it.Text, "on"); ok {
 		event := strings.TrimSpace(rest)
 		if event == "" {
-			return ast.Internal{}, errAt(path, it.Line, "expected event after 'on'")
+			return ast.Internal{}, errAt(path, it.Line, diag.CodeSyntax, "expected event after 'on'")
 		}
 		return ast.Internal{Kind: ast.OnEvent, Event: event, Line: it.Line}, nil
 	}
@@ -25,5 +27,5 @@ func parseInternalHead(it item, path string) (ast.Internal, error) {
 		}
 		return ast.Internal{Kind: ast.EveryTick, Interval: interval, Until: until, Line: it.Line}, nil
 	}
-	return ast.Internal{}, errAt(path, it.Line, "expected 'on <event>' or 'every <interval>', got %q", it.Text)
+	return ast.Internal{}, errAt(path, it.Line, diag.CodeUnknownStatement, "expected 'on <event>' or 'every <interval>', got %q", it.Text)
 }

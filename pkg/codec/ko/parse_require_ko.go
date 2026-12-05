@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -34,14 +36,14 @@ func parseRequireKo(it scan.Item, path string) (ast.Require, bool, error) {
 	t := skipParticlesKo(tail)
 	t, ok = takeKeywordKo(t, "타입")
 	if !ok {
-		return ast.Require{}, true, errAtKo(path, it.No, "unexpected trailing text after '필수다': %q", tail)
+		return ast.Require{}, true, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text after '필수다': %q", tail)
 	}
 	typ, rest2, ok := parseTypeRefKo(strings.TrimSpace(t))
 	if !ok {
-		return ast.Require{}, true, errAtKo(path, it.No, "expected type after '타입'")
+		return ast.Require{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected type after '타입'")
 	}
 	if strings.TrimSpace(rest2) != "" {
-		return ast.Require{}, true, errAtKo(path, it.No, "unexpected trailing text: %q", rest2)
+		return ast.Require{}, true, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text: %q", rest2)
 	}
 	req.Type = typ
 	return req, true, nil

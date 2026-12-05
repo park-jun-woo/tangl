@@ -2,7 +2,11 @@
 //ff:what entriesFromLines — reduce raw section lines to list-item entries, reporting every unreadable line
 package parser
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // entriesFromLines drops blank lines and records each list-item line's indent
 // width, trimmed text, and 1-based file line number. Any other non-blank line
@@ -16,7 +20,7 @@ func entriesFromLines(lines []string, lineOffset int, path string) ([]lineEntry,
 			continue
 		}
 		if _, _, _, ok := parseItemLine(trimmed); !ok {
-			errs = append(errs, errAt(path, lineOffset+i, "unreadable line in tangl section: %s: %q", nonItemLineReason(trimmed), trimmed))
+			errs = append(errs, errAt(path, lineOffset+i, diag.CodeUnreadableLine, "unreadable line in tangl section: %s: %q", nonItemLineReason(trimmed), trimmed))
 			continue
 		}
 		entries = append(entries, lineEntry{Indent: lineIndent(raw), Text: trimmed, Line: lineOffset + i})

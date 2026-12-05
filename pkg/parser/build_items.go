@@ -2,6 +2,8 @@
 //ff:what buildItems — recursively build a nested item tree from list-item entries, reporting misindented siblings
 package parser
 
+import "github.com/park-jun-woo/tangl/pkg/diag"
+
 // buildItems consumes entries at their first item's indent level as siblings,
 // recursively parsing each item's deeper-indented follower lines as Children.
 // An entry indented less than its first sibling (but still inside the parent)
@@ -19,7 +21,7 @@ func buildItems(entries []lineEntry, path string) ([]item, []error) {
 		e := entries[i]
 		i++
 		if e.Indent != baseIndent {
-			errs = append(errs, errAt(path, e.Line, "list item indented %d, but its first sibling is indented %d: %q", e.Indent, baseIndent, e.Text))
+			errs = append(errs, errAt(path, e.Line, diag.CodeListIndent, "list item indented %d, but its first sibling is indented %d: %q", e.Indent, baseIndent, e.Text))
 			i = skipDeeper(entries, i, baseIndent)
 			continue
 		}

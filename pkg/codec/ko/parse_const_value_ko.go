@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -17,7 +19,7 @@ import (
 func parseConstValueKo(valuePart, tail string, line int, path string) (string, *ast.Ref, error) {
 	head := stripAttachedParticleKo(trimTrailingParticleKo(valuePart), "을", "를", true)
 	if head == "" {
-		return "", nil, errAtKo(path, line, "expected a value before '뜻한다'")
+		return "", nil, errAtKo(path, line, diag.CodeSyntax, "expected a value before '뜻한다'")
 	}
 	value, err := parseLiteralKo(head, line, path)
 	if err != nil {
@@ -29,14 +31,14 @@ func parseConstValueKo(valuePart, tail string, line int, path string) (string, *
 	t := skipParticlesKo(tail)
 	t, ok := takeKeywordKo(t, "타입")
 	if !ok {
-		return "", nil, errAtKo(path, line, "expected '타입' in definition tail, got %q", tail)
+		return "", nil, errAtKo(path, line, diag.CodeSyntax, "expected '타입' in definition tail, got %q", tail)
 	}
 	ref, rest, ok := parseRefKo(strings.TrimSpace(t))
 	if !ok {
-		return "", nil, errAtKo(path, line, "expected reference after '타입'")
+		return "", nil, errAtKo(path, line, diag.CodeSyntax, "expected reference after '타입'")
 	}
 	if strings.TrimSpace(rest) != "" {
-		return "", nil, errAtKo(path, line, "unexpected trailing text: %q", rest)
+		return "", nil, errAtKo(path, line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return value, &ref, nil
 }

@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -15,20 +17,20 @@ import (
 func parseSeeKo(it scan.Item, path string) (ast.See, error) {
 	body, ok := takeSuffixKo(it.Text, "참조한다")
 	if !ok {
-		return ast.See{}, errAtKo(path, it.No, "expected '`p` 는 `path` 에서 참조한다', got %q", it.Text)
+		return ast.See{}, errAtKo(path, it.No, diag.CodeUnknownStatement, "expected '`p` 는 `path` 에서 참조한다', got %q", it.Text)
 	}
 	alias, rest, ok := takeBacktick(body)
 	if !ok {
-		return ast.See{}, errAtKo(path, it.No, "expected backtick-quoted alias")
+		return ast.See{}, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted alias")
 	}
 	rest = skipParticlesKo(rest)
 	pkg, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.See{}, errAtKo(path, it.No, "expected backtick-quoted package path")
+		return ast.See{}, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted package path")
 	}
 	rest = skipParticlesKo(rest)
 	if strings.TrimSpace(rest) != "" {
-		return ast.See{}, errAtKo(path, it.No, "unexpected trailing text: %q", rest)
+		return ast.See{}, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return ast.See{Alias: alias, Package: pkg, Line: it.No}, nil
 }

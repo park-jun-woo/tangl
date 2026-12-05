@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -22,7 +24,7 @@ func takeJSONScalarKo(s string, line int, path string) (ast.DoArg, string, error
 	dec.UseNumber()
 	tok, err := dec.Token()
 	if err != nil {
-		return ast.DoArg{}, "", errAtKo(path, line, "invalid argument value %q: %v", s, err)
+		return ast.DoArg{}, "", errAtKo(path, line, diag.CodeArgBlock, "invalid argument value %q: %v", s, err)
 	}
 	rest := s[dec.InputOffset():]
 	switch v := tok.(type) {
@@ -35,6 +37,6 @@ func takeJSONScalarKo(s string, line int, path string) (ast.DoArg, string, error
 	case nil:
 		return ast.DoArg{Kind: ast.NullArg}, rest, nil
 	default:
-		return ast.DoArg{}, "", errAtKo(path, line, "invalid argument value %q: not a JSON scalar", s)
+		return ast.DoArg{}, "", errAtKo(path, line, diag.CodeArgBlock, "invalid argument value %q: not a JSON scalar", s)
 	}
 }

@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -12,18 +14,18 @@ import (
 func parseRunExec(rest string, line int, path string) (ast.Exec, bool, error) {
 	caseName, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.Exec{}, true, errAt(path, line, "expected backtick-quoted case name after 'run'")
+		return ast.Exec{}, true, errAt(path, line, diag.CodeSyntax, "expected backtick-quoted case name after 'run'")
 	}
 	rest, ok = takeKeyword(rest, "when")
 	if !ok {
-		return ast.Exec{}, true, errAt(path, line, "expected 'when' in run edge")
+		return ast.Exec{}, true, errAt(path, line, diag.CodeSyntax, "expected 'when' in run edge")
 	}
 	node, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.Exec{}, true, errAt(path, line, "expected backtick-quoted node name after 'when'")
+		return ast.Exec{}, true, errAt(path, line, diag.CodeSyntax, "expected backtick-quoted node name after 'when'")
 	}
 	if strings.TrimSpace(rest) != "" {
-		return ast.Exec{}, true, errAt(path, line, "unexpected trailing text: %q", rest)
+		return ast.Exec{}, true, errAt(path, line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return ast.Exec{Kind: ast.RunExec, Case: caseName, Node: node, Line: line}, true, nil
 }

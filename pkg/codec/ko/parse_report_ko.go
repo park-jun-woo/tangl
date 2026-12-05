@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -32,7 +34,7 @@ func parseReportKo(s string, line int, path string) (ast.Level, string, bool, er
 	rest := head[len(tok):]
 	r, ok := takeKeywordKo(skipParticlesKo(rest), "보고하는")
 	if !ok {
-		return ast.LevelUnset, "", false, errAtKo(path, line, "expected '보고하는' after level word, got %q", rest)
+		return ast.LevelUnset, "", false, errAtKo(path, line, diag.CodeSyntax, "expected '보고하는' after level word, got %q", rest)
 	}
 	return lvl, r, true, nil
 }

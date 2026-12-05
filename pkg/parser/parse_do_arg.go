@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -14,11 +16,11 @@ import (
 func parseDoArg(s string, line int, path string) (ast.DoArg, string, error) {
 	name, rest, ok := takeNameWord(s)
 	if !ok {
-		return ast.DoArg{}, "", errAt(path, line, "expected argument name in do arguments: %q", s)
+		return ast.DoArg{}, "", errAt(path, line, diag.CodeArgBlock, "expected argument name in do arguments: %q", s)
 	}
 	rest, ok = strings.CutPrefix(trimStart(rest), ":")
 	if !ok {
-		return ast.DoArg{}, "", errAt(path, line, "expected ':' after do argument name %q", name)
+		return ast.DoArg{}, "", errAt(path, line, diag.CodeArgBlock, "expected ':' after do argument name %q", name)
 	}
 	a, rest, err := parseDoArgValue(rest, line, path)
 	if err != nil {

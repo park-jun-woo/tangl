@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -22,22 +24,22 @@ func parseForceAttackKo(it scan.Item, path string) (ast.Attack, bool, error) {
 	}
 	body, ok = takeSuffixKo(body, "세기로")
 	if !ok {
-		return ast.Attack{}, true, errAtKo(path, it.No, "expected '세기로' before '공격한다'")
+		return ast.Attack{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected '세기로' before '공격한다'")
 	}
 	attacker, rest, ok := takeBacktick(body)
 	if !ok {
-		return ast.Attack{}, true, errAtKo(path, it.No, "expected backtick-quoted attacker before '공격한다'")
+		return ast.Attack{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted attacker before '공격한다'")
 	}
 	target, rest, ok := takeBacktick(skipParticlesKo(rest))
 	if !ok {
-		return ast.Attack{}, true, errAtKo(path, it.No, "expected backtick-quoted target in '공격한다' edge")
+		return ast.Attack{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted target in '공격한다' edge")
 	}
 	force, rest, err := parseUnitDecimalKo(skipParticlesKo(rest), "세기", it.No, path)
 	if err != nil {
 		return ast.Attack{}, true, err
 	}
 	if strings.TrimSpace(skipParticlesKo(rest)) != "" {
-		return ast.Attack{}, true, errAtKo(path, it.No, "unexpected trailing text before '세기로': %q", rest)
+		return ast.Attack{}, true, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text before '세기로': %q", rest)
 	}
 	return ast.Attack{Target: target, Attacker: attacker, Force: &force, Line: it.No}, true, nil
 }

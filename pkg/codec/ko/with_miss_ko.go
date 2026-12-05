@@ -2,7 +2,10 @@
 //ff:what withMissKo — the result of a 기준 clause that did not parse: backtrack, or an error once a {…} block was read
 package ko
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // withMissKo is parseWithModifierKo's failure result. err (a malformed or
 // second block) is returned as is. Otherwise a clause that already read a {…}
@@ -13,7 +16,7 @@ func withMissKo(s string, hasBlock bool, err error, line int, path string) ([]st
 	case err != nil:
 		return nil, nil, s, false, err
 	case hasBlock:
-		return nil, nil, s, false, errAtKo(path, line, "expected 그리고 `term` or 을 기준으로 하는 after the rule argument block, got %q", s)
+		return nil, nil, s, false, errAtKo(path, line, diag.CodeArgBlock, "expected 그리고 `term` or 을 기준으로 하는 after the rule argument block, got %q", s)
 	default:
 		return nil, nil, s, false, nil
 	}

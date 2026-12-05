@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -15,11 +17,11 @@ import (
 func parseDoArgKo(s string, line int, path string) (ast.DoArg, string, error) {
 	name, rest, ok := takeNameWordKo(s)
 	if !ok {
-		return ast.DoArg{}, "", errAtKo(path, line, "expected argument name in arguments: %q", s)
+		return ast.DoArg{}, "", errAtKo(path, line, diag.CodeArgBlock, "expected argument name in arguments: %q", s)
 	}
 	rest, ok = strings.CutPrefix(strings.TrimLeft(rest, " \t"), ":")
 	if !ok {
-		return ast.DoArg{}, "", errAtKo(path, line, "expected ':' after argument name %q", name)
+		return ast.DoArg{}, "", errAtKo(path, line, diag.CodeArgBlock, "expected ':' after argument name %q", name)
 	}
 	a, rest, err := parseDoArgValueKo(rest, line, path)
 	if err != nil {

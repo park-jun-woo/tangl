@@ -2,7 +2,10 @@
 //ff:what applyCaseChild — dispatch and append one case-body statement
 package parser
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // applyCaseChild tries each case-body statement form in turn (required
 // field, node registration, don't attack edge, supersede edge) and appends the
@@ -43,7 +46,7 @@ func applyCaseChild(c *ast.Case, child item, path string) error {
 	if _, ok, err := parseExecItem(child, path); err != nil {
 		return err
 	} else if ok {
-		return errAt(path, child.Line, "case %q: a case only judges; do/run/undo statements are not allowed in a case (write do in a provides body)", c.Name)
+		return errAt(path, child.Line, diag.CodeRemovedForm, "case %q: a case only judges; do/run/undo statements are not allowed in a case (write do in a provides body)", c.Name)
 	}
-	return errAt(path, child.Line, "unrecognized case statement: %q", child.Text)
+	return errAt(path, child.Line, diag.CodeUnknownStatement, "unrecognized case statement: %q", child.Text)
 }

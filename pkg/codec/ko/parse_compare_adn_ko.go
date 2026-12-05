@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -26,7 +28,7 @@ func parseCompareAdnKo(cond string, line int, path string) (ast.Expr, error) {
 			return nil, err
 		}
 		if !ok {
-			return nil, errAtKo(path, line, "expected backtick-quoted field in %q", cond)
+			return nil, errAtKo(path, line, diag.CodeSyntax, "expected backtick-quoted field in %q", cond)
 		}
 		cmp.Op = o.Op
 		cmp, err = parseCompareRhsKo(cmp, rest, line, path)
@@ -48,5 +50,5 @@ func parseCompareAdnKo(cond string, line int, path string) (ast.Expr, error) {
 			return boolCompareKo(steps), nil
 		}
 	}
-	return nil, errAtKo(path, line, "unrecognized adnominal comparison in %q", cond)
+	return nil, errAtKo(path, line, diag.CodeSyntax, "unrecognized adnominal comparison in %q", cond)
 }

@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -16,14 +18,14 @@ import (
 func parseEndpointKo(it scan.Item, path string) (ast.Endpoint, error) {
 	body, ok := takeSuffixKo(it.Text, "한다면")
 	if !ok {
-		return ast.Endpoint{}, errAtKo(path, it.No, "expected '`X` 를 한다면', got %q", it.Text)
+		return ast.Endpoint{}, errAtKo(path, it.No, diag.CodeUnknownStatement, "expected '`X` 를 한다면', got %q", it.Text)
 	}
 	name, rest, ok := takeBacktick(body)
 	if !ok {
-		return ast.Endpoint{}, errAtKo(path, it.No, "expected backtick-quoted endpoint name")
+		return ast.Endpoint{}, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted endpoint name")
 	}
 	if strings.TrimSpace(skipParticlesKo(rest)) != "" {
-		return ast.Endpoint{}, errAtKo(path, it.No, "unexpected trailing text: %q", rest)
+		return ast.Endpoint{}, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return ast.Endpoint{Name: name, Line: it.No}, nil
 }

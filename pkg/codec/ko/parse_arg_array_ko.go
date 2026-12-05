@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -19,7 +21,7 @@ func parseArgArrayKo(s string, line int, path string) ([]ast.DoArg, string, erro
 	for !strings.HasPrefix(rest, "]") {
 		sep := len(items) > 0
 		if sep && !strings.HasPrefix(rest, ",") {
-			return nil, "", errAtKo(path, line, "expected ',' or ']' in an argument array, got %q", rest)
+			return nil, "", errAtKo(path, line, diag.CodeArgBlock, "expected ',' or ']' in an argument array, got %q", rest)
 		}
 		if sep {
 			rest = rest[1:]

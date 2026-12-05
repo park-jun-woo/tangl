@@ -4,6 +4,7 @@ package ko
 
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // parseOperandKo parses one value operand and returns it with the remaining text.
@@ -18,7 +19,7 @@ func parseOperandKo(s string, line int, path string) (ast.Operand, string, bool,
 	if rest, ok := takeKeywordKo(s, "기준"); ok {
 		steps, r2, ok2 := parsePathKo(rest)
 		if !ok2 {
-			return nil, s, true, errAtKo(path, line, "expected a backtick-quoted spec term after '기준'")
+			return nil, s, true, errAtKo(path, line, diag.CodeSyntax, "expected a backtick-quoted spec term after '기준'")
 		}
 		return ast.SpecRef{Steps: steps}, r2, true, nil
 	}
@@ -29,17 +30,17 @@ func parseOperandKo(s string, line int, path string) (ast.Operand, string, bool,
 	if len(after1) > 0 && after1[0] == '.' {
 		ref, rest, ok2 := parseRefKo(s)
 		if !ok2 {
-			return nil, s, true, errAtKo(path, line, "malformed FUNC_REF in %q", s)
+			return nil, s, true, errAtKo(path, line, diag.CodeCallMarker, "malformed FUNC_REF in %q", s)
 		}
 		if r3, ok3 := takeKeywordKo(skipParticlesKo(rest), "결과"); ok3 {
 			return ast.Call{Fn: ref}, r3, true, nil
 		}
-		return nil, s, true, errAtKo(path, line, "a dot-chain FUNC_REF needs a '의 결과' or '참이면' marker in %q", s)
+		return nil, s, true, errAtKo(path, line, diag.CodeCallMarker, "a dot-chain FUNC_REF needs a '의 결과' or '참이면' marker in %q", s)
 	}
 	steps, rest, _ := parsePathKo(s) // s opens with a backtick token (ok1), so the path parses
 	if r3, ok4 := takeKeywordKo(skipParticlesKo(rest), "결과"); ok4 {
 		if len(steps) != 1 {
-			return nil, s, true, errAtKo(path, line, "a '의 결과' host call requires a `별칭`.`이름` FUNC_REF, not a %d-step path", len(steps))
+			return nil, s, true, errAtKo(path, line, diag.CodeCallMarker, "a '의 결과' host call requires a `별칭`.`이름` FUNC_REF, not a %d-step path", len(steps))
 		}
 		return ast.Call{Fn: ast.Ref{Name: steps[0]}}, r3, true, nil
 	}

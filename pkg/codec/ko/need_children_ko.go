@@ -2,7 +2,10 @@
 //ff:what needChildrenKo — require at least one non-struck nested item under a body-bearing statement
 package ko
 
-import "github.com/park-jun-woo/tangl/pkg/codec/scan"
+import (
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // needChildrenKo returns an error at the statement's line when it has no
 // non-struck nested item: struct definitions (field_decl+), endpoints
@@ -12,5 +15,5 @@ func needChildrenKo(it scan.Item, msg, path string) error {
 	if hasLiveItemKo(it.Children) {
 		return nil
 	}
-	return errAtKo(path, it.No, "%s", msg)
+	return errAtKo(path, it.No, diag.CodeNestedItemsNeeded, "%s", msg)
 }

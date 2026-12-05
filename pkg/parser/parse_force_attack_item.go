@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -24,18 +26,18 @@ func parseForceAttackItem(it item, path string) (ast.Attack, bool, error) {
 	}
 	target, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.Attack{}, true, errAt(path, it.Line, "expected backtick-quoted target after 'attacks'")
+		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted target after 'attacks'")
 	}
 	rest, ok = takeKeyword(rest, "with force")
 	if !ok {
-		return ast.Attack{}, true, errAt(path, it.Line, "expected 'with force' in attacks edge")
+		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected 'with force' in attacks edge")
 	}
 	force, rest, err := parseUnitDecimal(rest, "force", path, it.Line)
 	if err != nil {
 		return ast.Attack{}, true, err
 	}
 	if strings.TrimSpace(rest) != "" {
-		return ast.Attack{}, true, errAt(path, it.Line, "unexpected trailing text: %q", rest)
+		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return ast.Attack{Target: target, Attacker: attacker, Force: &force, Line: it.Line}, true, nil
 }

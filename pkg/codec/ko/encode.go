@@ -5,6 +5,7 @@ package ko
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
@@ -18,15 +19,17 @@ import (
 // collected and returned together, one "path:N: message" per line in source
 // order; the required 주제/사안 sections are checked last. The result must pass
 // doc.VerifyTiling — the encoder's own gate — which is returned to the caller.
+// A parse error is a diag.List: every diagnostic carries its TGP code (the
+// same code the EN parser reports for the same problem) and its statement span.
 func (KoCodec) Encode(src []byte, path string) (*doc.Doc, error) {
 	lines := scan.ScanLines(src)
 	_, secs := scan.ScanSections(lines)
 	var errs []error
 	for _, ln := range scan.MalformedHeaders(lines) {
-		errs = append(errs, errAtKo(path, ln.No, "malformed tangl section header %q: expected `## tangl:<이름>`", ln.Text))
+		errs = append(errs, errAtKo(path, ln.No, diag.CodeSectionHeader, "malformed tangl section header %q: expected `## tangl:<이름>`", ln.Text))
 	}
 	if err := joinErrorsKo(append(errs, checkSectionsKo(secs, path))); err != nil {
-		return nil, err
+		return nil, diagnosticsKo(err, src)
 	}
 	a := &ast.Document{Path: path}
 	anchors, err := collectAnchorsKo(a, secs, path)
@@ -34,7 +37,7 @@ func (KoCodec) Encode(src []byte, path string) (*doc.Doc, error) {
 		err = requiredSectionsKo(a, secs, path)
 	}
 	if err != nil {
-		return nil, err
+		return nil, diagnosticsKo(err, src)
 	}
 	d := &doc.Doc{
 		AST:    a,

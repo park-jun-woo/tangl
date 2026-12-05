@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -22,23 +24,23 @@ func parseDoInto(rest string, line int, path string) ([]ast.DoOutput, string, er
 	}
 	r = trimStart(r)
 	if strings.HasPrefix(r, "ctx[") {
-		return nil, "", errAt(path, line, "the output form 'into ctx[\"k\"] as name' is no longer accepted; write 'into {name: ctx[\"k\"]}'")
+		return nil, "", errAt(path, line, diag.CodeRemovedForm, "the output form 'into ctx[\"k\"] as name' is no longer accepted; write 'into {name: ctx[\"k\"]}'")
 	}
 	r, ok = strings.CutPrefix(r, "{")
 	if !ok {
-		return nil, "", errAt(path, line, "expected '{' after 'into' in do edge, got %q", r)
+		return nil, "", errAt(path, line, diag.CodeArgBlock, "expected '{' after 'into' in do edge, got %q", r)
 	}
 	args, r, err := parseArgObject(r, line, path)
 	if err != nil {
 		return nil, "", err
 	}
 	if len(args) == 0 {
-		return nil, "", errAt(path, line, "empty output block 'into {}' is not allowed")
+		return nil, "", errAt(path, line, diag.CodeArgBlock, "empty output block 'into {}' is not allowed")
 	}
 	outs := make([]ast.DoOutput, 0, len(args))
 	for _, a := range args {
 		if a.Kind != ast.CtxArg {
-			return nil, "", errAt(path, line, "do output %q must be written to a ctx reference (ctx[\"key\"]), got a %s value", a.Name, a.Kind)
+			return nil, "", errAt(path, line, diag.CodeArgBlock, "do output %q must be written to a ctx reference (ctx[\"key\"]), got a %s value", a.Name, a.Kind)
 		}
 		outs = append(outs, ast.DoOutput{Key: a.Value, Sub: a.Sub, Name: a.Name})
 	}

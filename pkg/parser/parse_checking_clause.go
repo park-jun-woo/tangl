@@ -2,7 +2,10 @@
 //ff:what parseCheckingClause — parse the CASE_REF of a "checking" clause
 package parser
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // parseCheckingClause parses the CASE_REF following "checking": either a
 // qualified `alias`.`case` reference or a bare local `case` reference.
@@ -11,7 +14,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func parseCheckingClause(s string, path string, line int) (ast.Ref, string, error) {
 	ref, rest, ok := parseRef(s)
 	if !ok {
-		return ast.Ref{}, "", errAt(path, line, "expected backtick-quoted case name after 'checking'")
+		return ast.Ref{}, "", errAt(path, line, diag.CodeSyntax, "expected backtick-quoted case name after 'checking'")
 	}
 	return ref, rest, nil
 }

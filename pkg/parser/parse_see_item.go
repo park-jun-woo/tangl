@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -12,22 +14,22 @@ import (
 func parseSeeItem(it item, path string) (ast.See, error) {
 	rest, ok := takeKeyword(it.Text, "see")
 	if !ok {
-		return ast.See{}, errAt(path, it.Line, "expected 'see `alias` from `package`', got %q", it.Text)
+		return ast.See{}, errAt(path, it.Line, diag.CodeUnknownStatement, "expected 'see `alias` from `package`', got %q", it.Text)
 	}
 	alias, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.See{}, errAt(path, it.Line, "expected backtick-quoted alias after 'see'")
+		return ast.See{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted alias after 'see'")
 	}
 	rest, ok = takeKeyword(rest, "from")
 	if !ok {
-		return ast.See{}, errAt(path, it.Line, "expected 'from' after alias")
+		return ast.See{}, errAt(path, it.Line, diag.CodeSyntax, "expected 'from' after alias")
 	}
 	pkg, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.See{}, errAt(path, it.Line, "expected backtick-quoted package path after 'from'")
+		return ast.See{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted package path after 'from'")
 	}
 	if strings.TrimSpace(rest) != "" {
-		return ast.See{}, errAt(path, it.Line, "unexpected trailing text: %q", rest)
+		return ast.See{}, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	if err := rejectChildren(it, path); err != nil {
 		return ast.See{}, err

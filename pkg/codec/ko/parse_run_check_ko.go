@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
 
@@ -23,10 +25,10 @@ func parseRunCheckKo(it scan.Item, path string) (name string, kind int, ok bool,
 	}
 	name, rest, found := takeBacktick(body)
 	if !found {
-		return "", 0, true, errAtKo(path, it.No, "expected backtick-quoted case name")
+		return "", 0, true, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted case name")
 	}
 	if strings.TrimSpace(skipParticlesKo(rest)) != "" {
-		return "", 0, true, errAtKo(path, it.No, "unexpected trailing text: %q", rest)
+		return "", 0, true, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return name, kind, true, nil
 }

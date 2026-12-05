@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -34,7 +36,7 @@ func parseDoExecKo(body string, write bool, line int, path string) (ast.Exec, er
 	}
 	ref, tail, ok := parseRefKo(rest)
 	if !ok {
-		return ast.Exec{}, errAtKo(path, line, "expected function reference in do statement: %q", rest)
+		return ast.Exec{}, errAtKo(path, line, diag.CodeSyntax, "expected function reference in do statement: %q", rest)
 	}
 	var outs []ast.DoOutput
 	if write {
@@ -42,7 +44,7 @@ func parseDoExecKo(body string, write bool, line int, path string) (ast.Exec, er
 			return ast.Exec{}, err
 		}
 	} else if strings.TrimSpace(skipParticlesKo(tail)) != "" {
-		return ast.Exec{}, errAtKo(path, line, "unexpected trailing text: %q", tail)
+		return ast.Exec{}, errAtKo(path, line, diag.CodeTrailingText, "unexpected trailing text: %q", tail)
 	}
 	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Outputs: outs, Node: node, Unless: unless, Once: once, Certainty: cert, Line: line}, nil
 }

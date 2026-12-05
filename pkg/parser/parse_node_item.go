@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -26,7 +28,7 @@ func parseNodeItem(it item, path string) (ast.Node, bool, error) {
 	}
 	role, rest, ok := parseRoleExpr(rest)
 	if !ok {
-		return ast.Node{}, false, errAt(path, it.Line, "%q: expected role (general/counter/except rule)", it.Text)
+		return ast.Node{}, false, errAt(path, it.Line, diag.CodeSyntax, "%q: expected role (general/counter/except rule)", it.Text)
 	}
 	n := ast.Node{Name: name, Role: role, Line: it.Line}
 	rest = strings.TrimSpace(rest)
@@ -39,7 +41,7 @@ func parseNodeItem(it item, path string) (ast.Node, bool, error) {
 			return ast.Node{}, true, err
 		}
 		if strings.TrimSpace(tail) != "" {
-			return ast.Node{}, true, errAt(path, it.Line, "unexpected trailing text: %q", tail)
+			return ast.Node{}, true, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", tail)
 		}
 		n.Level = lvl
 		return n, true, nil

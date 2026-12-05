@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -16,33 +18,33 @@ import (
 func parseExistsTerm(text string, it item, path string) (ast.Expr, error) {
 	kw, rest, ok := takeQuantifier(text)
 	if !ok {
-		return nil, errAt(path, it.Line, "expected a quantifier, got %q", text)
+		return nil, errAt(path, it.Line, diag.CodeSyntax, "expected a quantifier, got %q", text)
 	}
 	if kw != "any" {
-		return nil, errAt(path, it.Line, "quantifier %q is reserved and not yet supported", kw)
+		return nil, errAt(path, it.Line, diag.CodeReserved, "quantifier %q is reserved and not yet supported", kw)
 	}
 	rest, ok = takeKeyword(rest, "of")
 	if !ok {
-		return nil, errAt(path, it.Line, "expected 'of' after 'any'")
+		return nil, errAt(path, it.Line, diag.CodeSyntax, "expected 'of' after 'any'")
 	}
 	src, rest, ok, err := parseOperand(rest, it.Line, path)
 	if err != nil {
 		return nil, err
 	}
 	if !ok {
-		return nil, errAt(path, it.Line, "expected a collection operand after 'any of'")
+		return nil, errAt(path, it.Line, diag.CodeSyntax, "expected a collection operand after 'any of'")
 	}
 	rest, ok = takeKeyword(rest, "as")
 	if !ok {
-		return nil, errAt(path, it.Line, "expected 'as' after the collection operand")
+		return nil, errAt(path, it.Line, diag.CodeSyntax, "expected 'as' after the collection operand")
 	}
 	binder, rest, ok := takeBacktick(rest)
 	if !ok {
-		return nil, errAt(path, it.Line, "expected a backtick-quoted binder after 'as'")
+		return nil, errAt(path, it.Line, diag.CodeSyntax, "expected a backtick-quoted binder after 'as'")
 	}
 	rest, ok = takeKeyword(rest, "satisfies")
 	if !ok {
-		return nil, errAt(path, it.Line, "expected 'satisfies' after the binder")
+		return nil, errAt(path, it.Line, diag.CodeSyntax, "expected 'satisfies' after the binder")
 	}
 	var cond ast.Expr
 	if strings.TrimSpace(rest) == "" {

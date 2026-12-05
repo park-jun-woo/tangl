@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -18,11 +20,11 @@ func takeWithTermKo(s string, hasBlock bool, line int, path string) (term string
 	t := strings.TrimLeft(s, " \t")
 	switch {
 	case strings.HasPrefix(t, "{") && hasBlock:
-		return "", nil, s, false, errAtKo(path, line, "a 기준 clause takes at most one {…} rule argument block")
+		return "", nil, s, false, errAtKo(path, line, diag.CodeArgBlock, "a 기준 clause takes at most one {…} rule argument block")
 	case strings.HasPrefix(t, "{"):
 		args, tail, err = parseArgObjectKo(t, line, path)
 		if err == nil && len(args) == 0 {
-			err = errAtKo(path, line, "empty rule argument block {} (omit the block instead)")
+			err = errAtKo(path, line, diag.CodeArgBlock, "empty rule argument block {} (omit the block instead)")
 		}
 		return "", args, tail, err == nil, err
 	}

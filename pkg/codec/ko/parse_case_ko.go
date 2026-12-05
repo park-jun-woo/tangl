@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -17,14 +19,14 @@ import (
 func parseCaseKo(it scan.Item, path string) (ast.Case, error) {
 	body, ok := takeSuffixKo(it.Text, "경우에")
 	if !ok {
-		return ast.Case{}, errAtKo(path, it.No, "expected '`X` 의 경우에', got %q", it.Text)
+		return ast.Case{}, errAtKo(path, it.No, diag.CodeUnknownStatement, "expected '`X` 의 경우에', got %q", it.Text)
 	}
 	name, rest, ok := takeBacktick(body)
 	if !ok {
-		return ast.Case{}, errAtKo(path, it.No, "expected backtick-quoted case name")
+		return ast.Case{}, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted case name")
 	}
 	if strings.TrimSpace(skipParticlesKo(rest)) != "" {
-		return ast.Case{}, errAtKo(path, it.No, "unexpected trailing text: %q", rest)
+		return ast.Case{}, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return ast.Case{Name: name, Line: it.No}, nil
 }

@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -14,7 +16,7 @@ import (
 func parseLevelClause(s string, path string, line int) (ast.Level, string, error) {
 	rest, ok := takeKeyword(s, "level")
 	if !ok {
-		return ast.LevelUnset, s, errAt(path, line, "expected 'level' after ','")
+		return ast.LevelUnset, s, errAt(path, line, diag.CodeSyntax, "expected 'level' after ','")
 	}
 	if tail, ok := takeKeyword(rest, "fail"); ok {
 		return ast.LevelFail, tail, nil
@@ -22,5 +24,5 @@ func parseLevelClause(s string, path string, line int) (ast.Level, string, error
 	if tail, ok := takeKeyword(rest, "review"); ok {
 		return ast.LevelReview, tail, nil
 	}
-	return ast.LevelUnset, s, errAt(path, line, "expected 'fail' or 'review' after 'level': %q", strings.TrimSpace(rest))
+	return ast.LevelUnset, s, errAt(path, line, diag.CodeSyntax, "expected 'fail' or 'review' after 'level': %q", strings.TrimSpace(rest))
 }

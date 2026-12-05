@@ -2,6 +2,8 @@
 //ff:what takeDoCondKeyword — consume a do statement's 'when' or 'unless' keyword
 package parser
 
+import "github.com/park-jun-woo/tangl/pkg/diag"
+
 // takeDoCondKeyword consumes the keyword that introduces a do statement's
 // condition: "when" (unless=false) or "unless" (unless=true, a negated
 // condition). Anything else is an error.
@@ -12,5 +14,5 @@ func takeDoCondKeyword(s string, line int, path string) (rest string, unless boo
 	if rest, ok := takeKeyword(s, "unless"); ok {
 		return rest, true, nil
 	}
-	return s, false, errAt(path, line, "expected 'when' or 'unless' in do edge")
+	return s, false, errAt(path, line, diag.CodeSyntax, "expected 'when' or 'unless' in do edge")
 }

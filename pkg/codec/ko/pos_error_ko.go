@@ -8,5 +8,6 @@ package ko
 type posErrorKo struct {
 	Path string
 	Line int
+	Code string
 	Msg  string
 }

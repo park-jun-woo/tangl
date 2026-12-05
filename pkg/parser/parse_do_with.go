@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -20,14 +22,14 @@ func parseDoWith(rest string, line int, path string) ([]ast.DoArg, string, error
 	}
 	r, ok = strings.CutPrefix(trimStart(r), "{")
 	if !ok {
-		return nil, "", errAt(path, line, "expected '{' after 'with' in do edge, got %q", r)
+		return nil, "", errAt(path, line, diag.CodeArgBlock, "expected '{' after 'with' in do edge, got %q", r)
 	}
 	args, r, err := parseArgObject(r, line, path)
 	if err != nil {
 		return nil, "", err
 	}
 	if len(args) == 0 {
-		return nil, "", errAt(path, line, "empty argument block 'with {}' is not allowed")
+		return nil, "", errAt(path, line, diag.CodeArgBlock, "empty argument block 'with {}' is not allowed")
 	}
 	return args, r, nil
 }

@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -22,13 +24,13 @@ func parseDoCond(rest string, line int, path string) (node string, unless bool, 
 	}
 	node, rest, ok := takeBacktick(rest)
 	if !ok {
-		return "", false, nil, errAt(path, line, "expected backtick-quoted node name after 'when'/'unless'")
+		return "", false, nil, errAt(path, line, diag.CodeSyntax, "expected backtick-quoted node name after 'when'/'unless'")
 	}
 	if rest = strings.TrimSpace(rest); rest == "" {
 		return node, unless, nil, nil
 	}
 	if unless {
-		return "", false, nil, errAt(path, line, "a certainty clause cannot follow 'unless'")
+		return "", false, nil, errAt(path, line, diag.CodeGatePlace, "a certainty clause cannot follow 'unless'")
 	}
 	cert, err = parseCertaintyClause(rest, path, line)
 	return node, false, cert, err

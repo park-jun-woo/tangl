@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -21,15 +23,15 @@ func parseSupersedeKo(it scan.Item, path string) (ast.Supersede, bool, error) {
 	}
 	superseder, rest, ok := takeBacktick(body)
 	if !ok {
-		return ast.Supersede{}, true, errAtKo(path, it.No, "expected backtick-quoted superseder before '배제한다'")
+		return ast.Supersede{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted superseder before '배제한다'")
 	}
 	rest = skipParticlesKo(rest)
 	superseded, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.Supersede{}, true, errAtKo(path, it.No, "expected backtick-quoted superseded target in '배제한다' edge")
+		return ast.Supersede{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted superseded target in '배제한다' edge")
 	}
 	if strings.TrimSpace(skipParticlesKo(rest)) != "" {
-		return ast.Supersede{}, true, errAtKo(path, it.No, "unexpected trailing text: %q", rest)
+		return ast.Supersede{}, true, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return ast.Supersede{Superseder: superseder, Superseded: superseded, Line: it.No}, true, nil
 }

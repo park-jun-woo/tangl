@@ -2,7 +2,10 @@
 //ff:what parseDoExec — parse "FUNC_REF [once] [with {…}] [into {name: ctx["k"], …}] [when NAME [certainty_clause] | unless NAME]"
 package parser
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // parseDoExec parses do_edge (the "do" keyword already consumed by the caller):
 // "do F [once] [with {name: value, …}] [into {name: ctx["key"], …}] [when `X` [gate] |
@@ -13,7 +16,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func parseDoExec(rest string, line int, path string) (ast.Exec, bool, error) {
 	ref, rest, ok := parseRef(rest)
 	if !ok {
-		return ast.Exec{}, true, errAt(path, line, "expected function reference after 'do'")
+		return ast.Exec{}, true, errAt(path, line, diag.CodeSyntax, "expected function reference after 'do'")
 	}
 	rest, once := takeKeyword(rest, "once")
 	args, rest, err := parseDoWith(rest, line, path)

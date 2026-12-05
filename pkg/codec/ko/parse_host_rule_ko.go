@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -21,7 +23,7 @@ func parseHostRuleKo(it scan.Item, path string) (ast.InlineRule, bool, error) {
 	}
 	name, rest, ok := takeBacktick(body)
 	if !ok {
-		return ast.InlineRule{}, true, errAtKo(path, it.No, "expected backtick-quoted rule name")
+		return ast.InlineRule{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted rule name")
 	}
 	n := ast.Node{}
 	rest, err := parseNodeModifiersKo(&n, rest, it.No, path)
@@ -34,16 +36,16 @@ func parseHostRuleKo(it scan.Item, path string) (ast.InlineRule, bool, error) {
 	}
 	usingPart, ok := takeSuffixKo(rest, "쓰는")
 	if !ok {
-		return ast.InlineRule{}, true, errAtKo(path, it.No, "expected function reference followed by '쓰는'")
+		return ast.InlineRule{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected function reference followed by '쓰는'")
 	}
 	if err := applyNodeUsingKo(&n, usingPart, it.No, path); err != nil {
 		return ast.InlineRule{}, true, err
 	}
 	if n.Using == nil || n.Checking != nil {
-		return ast.InlineRule{}, true, errAtKo(path, it.No, "rule declaration requires a host function, not a checking case")
+		return ast.InlineRule{}, true, errAtKo(path, it.No, diag.CodeOwnership, "rule declaration requires a host function, not a checking case")
 	}
 	if n.Qualified != nil || n.Level != ast.LevelUnset {
-		return ast.InlineRule{}, true, errAtKo(path, it.No, "weight and level belong to a case binding")
+		return ast.InlineRule{}, true, errAtKo(path, it.No, diag.CodeOwnership, "weight and level belong to a case binding")
 	}
 	if err := noChildrenKo(it, path); err != nil {
 		return ast.InlineRule{}, true, err

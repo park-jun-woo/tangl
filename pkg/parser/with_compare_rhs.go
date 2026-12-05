@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -20,13 +22,13 @@ func withCompareRhs(cmp ast.Compare, rhs string, line int, path string) (ast.Com
 	}
 	if !ok {
 		if reason := literalHazard(rhs); reason != "" {
-			return ast.Compare{}, errAt(path, line, "comparison literal %q %s", strings.TrimSpace(rhs), reason)
+			return ast.Compare{}, errAt(path, line, diag.CodeLiteral, "comparison literal %q %s", strings.TrimSpace(rhs), reason)
 		}
 		cmp.Value = normalizeLiteralValue(cmp.Op, strings.TrimSpace(rhs))
 		return cmp, nil
 	}
 	if strings.TrimSpace(rest) != "" {
-		return ast.Compare{}, errAt(path, line, "unexpected trailing text after operand: %q", rest)
+		return ast.Compare{}, errAt(path, line, diag.CodeTrailingText, "unexpected trailing text after operand: %q", rest)
 	}
 	cmp.Rhs = op
 	return cmp, nil

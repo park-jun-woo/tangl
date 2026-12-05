@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -22,10 +24,10 @@ func parseSupersedeItem(it item, path string) (ast.Supersede, bool, error) {
 	}
 	superseded, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.Supersede{}, true, errAt(path, it.Line, "expected backtick-quoted target after 'supersedes'")
+		return ast.Supersede{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted target after 'supersedes'")
 	}
 	if strings.TrimSpace(rest) != "" {
-		return ast.Supersede{}, true, errAt(path, it.Line, "unexpected trailing text: %q", rest)
+		return ast.Supersede{}, true, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return ast.Supersede{Superseder: superseder, Superseded: superseded, Line: it.Line}, true, nil
 }

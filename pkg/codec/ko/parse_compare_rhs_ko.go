@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -25,7 +27,7 @@ func parseCompareRhsKo(cmp ast.Compare, rhs string, line int, path string) (ast.
 		return ast.Compare{}, err
 	}
 	if ok && strings.TrimSpace(skipParticlesKo(rest)) != "" {
-		return ast.Compare{}, errAtKo(path, line, "unexpected trailing text after operand: %q", rest)
+		return ast.Compare{}, errAtKo(path, line, diag.CodeTrailingText, "unexpected trailing text after operand: %q", rest)
 	}
 	if ok {
 		cmp.Rhs = op

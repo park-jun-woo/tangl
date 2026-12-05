@@ -4,6 +4,7 @@ package parser
 
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // compareOps lists the eight recognized comparison operators.
@@ -24,7 +25,7 @@ func parseCompare(text string, line int, path string) (ast.Compare, error) {
 		return ast.Compare{}, err
 	}
 	if !ok {
-		return ast.Compare{}, errAt(path, line, "expected backtick-quoted field, got %q", text)
+		return ast.Compare{}, errAt(path, line, diag.CodeSyntax, "expected backtick-quoted field, got %q", text)
 	}
 	cmp := ast.Compare{}
 	if p, isPath := lhs.(ast.Path); isPath && len(p.Steps) == 1 {
@@ -40,5 +41,5 @@ func parseCompare(text string, line int, path string) (ast.Compare, error) {
 		cmp.Op = op
 		return withCompareRhs(cmp, r2, line, path)
 	}
-	return ast.Compare{}, errAt(path, line, "unrecognized comparison operator in %q", text)
+	return ast.Compare{}, errAt(path, line, diag.CodeSyntax, "unrecognized comparison operator in %q", text)
 }

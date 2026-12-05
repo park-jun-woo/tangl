@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -17,20 +19,20 @@ import (
 func parseWithTerm(s string, hasArgs bool, path string, line int) (string, []ast.DoArg, string, error) {
 	if r, ok := strings.CutPrefix(trimStart(s), "{"); ok {
 		if hasArgs {
-			return "", nil, "", errAt(path, line, "a with clause takes at most one {…} argument block")
+			return "", nil, "", errAt(path, line, diag.CodeArgBlock, "a with clause takes at most one {…} argument block")
 		}
 		args, tail, err := parseArgObject(r, line, path)
 		if err != nil {
 			return "", nil, "", err
 		}
 		if len(args) == 0 {
-			return "", nil, "", errAt(path, line, "empty argument block {} is not allowed in a with clause")
+			return "", nil, "", errAt(path, line, diag.CodeArgBlock, "empty argument block {} is not allowed in a with clause")
 		}
 		return "", args, tail, nil
 	}
 	name, tail, ok := takeBacktick(s)
 	if !ok {
-		return "", nil, "", errAt(path, line, "expected backtick-quoted term or {…} arguments after 'with'/'and'")
+		return "", nil, "", errAt(path, line, diag.CodeSyntax, "expected backtick-quoted term or {…} arguments after 'with'/'and'")
 	}
 	return name, nil, tail, nil
 }

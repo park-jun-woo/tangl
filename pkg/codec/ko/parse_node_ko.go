@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -29,7 +31,7 @@ func parseNodeKo(it scan.Item, path string) (ast.Node, bool, error) {
 	roleWord := lastTokenKo(head)
 	role, ok := parseRoleKo(roleWord)
 	if !ok {
-		return ast.Node{}, true, errAtKo(path, it.No, "expected role (일반/반박/예외) before '규칙이다', got %q", head)
+		return ast.Node{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected role (일반/반박/예외) before '규칙이다', got %q", head)
 	}
 	before := strings.TrimSpace(strings.TrimSuffix(head, roleWord))
 	n := ast.Node{Name: name, Role: role, Line: it.No}
@@ -40,7 +42,7 @@ func parseNodeKo(it scan.Item, path string) (ast.Node, bool, error) {
 	if rest != "" {
 		usingPart, ok := takeSuffixKo(rest, "쓰는")
 		if !ok {
-			return ast.Node{}, true, errAtKo(path, it.No, "expected '쓰는' before the role, got %q", rest)
+			return ast.Node{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected '쓰는' before the role, got %q", rest)
 		}
 		if err := applyNodeUsingKo(&n, usingPart, it.No, path); err != nil {
 			return ast.Node{}, true, err

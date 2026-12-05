@@ -5,6 +5,7 @@ package ko
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // bodyDoKo parses it, an item of an 업무 or 내부 body (owner is the message
@@ -14,17 +15,17 @@ import (
 // but not accepted; anything else is unrecognized.
 func bodyDoKo(it scan.Item, owner, path string) (ast.Exec, error) {
 	if _, _, ok, _ := parseRunCheckKo(it, path); ok {
-		return ast.Exec{}, errAtKo(path, it.No, "%s: 진행한다·판정한다는 본문에서 받지 않는다 — do 문장의 조건에 사안 이름을 쓴다", owner)
+		return ast.Exec{}, errAtKo(path, it.No, diag.CodeRemovedForm, "%s: 진행한다·판정한다는 본문에서 받지 않는다 — do 문장의 조건에 사안 이름을 쓴다", owner)
 	}
 	exec, ok, err := parseExecKo(it, path)
 	if err != nil {
 		return ast.Exec{}, err
 	}
 	if !ok {
-		return ast.Exec{}, errAtKo(path, it.No, "%s: 알 수 없는 문장: %q", owner, it.Text)
+		return ast.Exec{}, errAtKo(path, it.No, diag.CodeUnknownStatement, "%s: 알 수 없는 문장: %q", owner, it.Text)
 	}
 	if exec.Kind != ast.DoExec {
-		return ast.Exec{}, errAtKo(path, it.No, "%s: 되돌린다는 본문에서 받지 않는다", owner)
+		return ast.Exec{}, errAtKo(path, it.No, diag.CodeRemovedForm, "%s: 되돌린다는 본문에서 받지 않는다", owner)
 	}
 	return exec, nil
 }

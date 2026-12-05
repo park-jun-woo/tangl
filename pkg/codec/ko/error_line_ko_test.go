@@ -9,7 +9,7 @@ import (
 )
 
 func TestErrorLineKo(t *testing.T) {
-	pe := errAtKo("t.md", 7, "x")
+	pe := errAtKo("t.md", 7, "TGP-000", "x")
 	cases := []struct {
 		err  error
 		want int

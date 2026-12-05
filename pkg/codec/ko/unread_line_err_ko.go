@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
 
@@ -16,7 +18,7 @@ func unreadLineErrKo(ln scan.Line, siblingIndent int, path string) error {
 	trimmed := strings.TrimSpace(ln.Text)
 	lines := scan.ScanLines([]byte(ln.Text))
 	if items, _ := scan.ScanItems(lines); len(items) == 1 {
-		return errAtKo(path, ln.No, "list item indented %d, but its first sibling is indented %d: %q", items[0].Indent, siblingIndent, trimmed)
+		return errAtKo(path, ln.No, diag.CodeListIndent, "list item indented %d, but its first sibling is indented %d: %q", items[0].Indent, siblingIndent, trimmed)
 	}
-	return errAtKo(path, ln.No, "unreadable line in tangl section: %s: %q", unreadReasonKo(trimmed), trimmed)
+	return errAtKo(path, ln.No, diag.CodeUnreadableLine, "unreadable line in tangl section: %s: %q", unreadReasonKo(trimmed), trimmed)
 }

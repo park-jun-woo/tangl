@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -22,10 +24,10 @@ func parseDoOutputBlockKo(s string, line int, path string) ([]ast.DoOutput, stri
 		name, r, ok := takeNameWordKo(rest)
 		r, colon := strings.CutPrefix(strings.TrimLeft(r, " \t"), ":")
 		if !ok || !colon {
-			return nil, "", errAtKo(path, line, "expected '이름:' in the do output block, got %q", rest)
+			return nil, "", errAtKo(path, line, diag.CodeArgBlock, "expected '이름:' in the do output block, got %q", rest)
 		}
 		if !strings.HasPrefix(strings.TrimLeft(r, " \t"), "맥락") {
-			return nil, "", errAtKo(path, line, "do output %q: the value must be a 맥락[\"키\"] reference, got %q", name, r)
+			return nil, "", errAtKo(path, line, diag.CodeArgBlock, "do output %q: the value must be a 맥락[\"키\"] reference, got %q", name, r)
 		}
 		key, sub, r, err := parseCtxRefKo(r, line, path)
 		if err != nil {
@@ -37,7 +39,7 @@ func parseDoOutputBlockKo(s string, line int, path string) ([]ast.DoOutput, stri
 			return outs, rest[1:], nil
 		}
 		if rest, ok = strings.CutPrefix(rest, ","); !ok {
-			return nil, "", errAtKo(path, line, "expected ',' or '}' in the do output block, got %q", rest)
+			return nil, "", errAtKo(path, line, diag.CodeArgBlock, "expected ',' or '}' in the do output block, got %q", rest)
 		}
 	}
 }

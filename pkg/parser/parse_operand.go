@@ -4,6 +4,7 @@ package parser
 
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // parseOperand parses one value operand and returns it with the remaining
@@ -15,18 +16,18 @@ func parseOperand(s string, line int, path string) (ast.Operand, string, bool, e
 	if rest, ok := takeKeyword(s, "spec"); ok {
 		p, r2, ok2 := parsePath(rest)
 		if !ok2 {
-			return nil, s, true, errAt(path, line, "expected backtick-quoted spec term after 'spec'")
+			return nil, s, true, errAt(path, line, diag.CodeSyntax, "expected backtick-quoted spec term after 'spec'")
 		}
 		return ast.SpecRef{Steps: p.Steps}, r2, true, nil
 	}
 	if rest, ok := takeKeyword(s, "result"); ok {
 		rest, ok = takeKeyword(rest, "of")
 		if !ok {
-			return nil, s, true, errAt(path, line, "expected 'of' after 'result'")
+			return nil, s, true, errAt(path, line, diag.CodeSyntax, "expected 'of' after 'result'")
 		}
 		ref, r2, ok2 := parseRef(rest)
 		if !ok2 {
-			return nil, s, true, errAt(path, line, "expected backtick-quoted function reference after 'result of'")
+			return nil, s, true, errAt(path, line, diag.CodeSyntax, "expected backtick-quoted function reference after 'result of'")
 		}
 		return ast.Call{Fn: ref}, r2, true, nil
 	}

@@ -5,6 +5,7 @@ package ko
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // requiredSectionsKo mirrors the EN checkRequiredSections: a missing 주제 or 사안
@@ -17,14 +18,14 @@ func requiredSectionsKo(a *ast.Document, secs []scan.Section, path string) error
 		headers[sec.Name] = sec.HeaderNo
 	}
 	if _, ok := headers["주제"]; !ok {
-		return errAtKo(path, 1, "tangl:주제 section is required")
+		return errAtKo(path, 1, diag.CodeRequiredSection, "tangl:주제 section is required")
 	}
 	casesLine, ok := headers["사안"]
 	if !ok {
-		return errAtKo(path, 1, "tangl:사안 section is required")
+		return errAtKo(path, 1, diag.CodeRequiredSection, "tangl:사안 section is required")
 	}
 	if len(a.Cases) == 0 {
-		return errAtKo(path, casesLine, "tangl:사안 requires at least one '`이름` 의 경우에' item")
+		return errAtKo(path, casesLine, diag.CodeRequiredSection, "tangl:사안 requires at least one '`이름` 의 경우에' item")
 	}
 	return nil
 }

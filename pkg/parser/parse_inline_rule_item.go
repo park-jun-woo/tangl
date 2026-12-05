@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -13,7 +15,7 @@ import (
 func parseInlineRuleItem(it item, path string) (ast.InlineRule, error) {
 	name, rest, ok := takeBacktick(it.Text)
 	if !ok {
-		return ast.InlineRule{}, errAt(path, it.Line, "expected backtick-quoted rule name, got %q", it.Text)
+		return ast.InlineRule{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted rule name, got %q", it.Text)
 	}
 	if using, host := takeKeyword(rest, "uses"); host {
 		ref, with, args, qual, grounds, tail, err := parseUsingClause(using, path, it.Line)
@@ -21,10 +23,10 @@ func parseInlineRuleItem(it item, path string) (ast.InlineRule, error) {
 			return ast.InlineRule{}, err
 		}
 		if qual != nil {
-			return ast.InlineRule{}, errAt(path, it.Line, "qualified belongs to a case binding, not a rule declaration")
+			return ast.InlineRule{}, errAt(path, it.Line, diag.CodeOwnership, "qualified belongs to a case binding, not a rule declaration")
 		}
 		if strings.TrimSpace(tail) != "" {
-			return ast.InlineRule{}, errAt(path, it.Line, "unexpected trailing text: %q", tail)
+			return ast.InlineRule{}, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", tail)
 		}
 		if err := rejectChildren(it, path); err != nil {
 			return ast.InlineRule{}, err
@@ -33,7 +35,7 @@ func parseInlineRuleItem(it item, path string) (ast.InlineRule, error) {
 	}
 	rest, ok = takeKeyword(rest, "when")
 	if !ok {
-		return ast.InlineRule{}, errAt(path, it.Line, "expected 'when' after rule name (or 'uses' for a host rule)")
+		return ast.InlineRule{}, errAt(path, it.Line, diag.CodeSyntax, "expected 'when' after rule name (or 'uses' for a host rule)")
 	}
 	rest = strings.TrimSpace(rest)
 	cond, err := parseInlineRuleHead(rest, it, path)

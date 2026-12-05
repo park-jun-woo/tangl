@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -12,22 +14,22 @@ import (
 func parseFieldItem(it item, path string) (ast.Field, error) {
 	rest, ok := takeKeyword(it.Text, "has")
 	if !ok {
-		return ast.Field{}, errAt(path, it.Line, "expected 'has `field` as Type', got %q", it.Text)
+		return ast.Field{}, errAt(path, it.Line, diag.CodeUnknownStatement, "expected 'has `field` as Type', got %q", it.Text)
 	}
 	name, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.Field{}, errAt(path, it.Line, "expected backtick-quoted field name after 'has'")
+		return ast.Field{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted field name after 'has'")
 	}
 	rest, ok = takeKeyword(rest, "as")
 	if !ok {
-		return ast.Field{}, errAt(path, it.Line, "expected 'as Type' after field name")
+		return ast.Field{}, errAt(path, it.Line, diag.CodeSyntax, "expected 'as Type' after field name")
 	}
 	typ, rest, ok := parseTypeRef(rest)
 	if !ok {
-		return ast.Field{}, errAt(path, it.Line, "expected type after 'as'")
+		return ast.Field{}, errAt(path, it.Line, diag.CodeSyntax, "expected type after 'as'")
 	}
 	if strings.TrimSpace(rest) != "" {
-		return ast.Field{}, errAt(path, it.Line, "unexpected trailing text: %q", rest)
+		return ast.Field{}, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	if err := rejectChildren(it, path); err != nil {
 		return ast.Field{}, err

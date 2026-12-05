@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -27,7 +29,7 @@ func parseCompareKo(cond string, line int, path string) (ast.Expr, error) {
 			return nil, err
 		}
 		if !ok {
-			return nil, errAtKo(path, line, "expected backtick-quoted field in %q", cond)
+			return nil, errAtKo(path, line, diag.CodeSyntax, "expected backtick-quoted field in %q", cond)
 		}
 		cmp.Op = o.Op
 		cmp, err = parseCompareRhsKo(cmp, rest, line, path)
@@ -39,5 +41,5 @@ func parseCompareKo(cond string, line int, path string) (ast.Expr, error) {
 		}
 		return cmp, nil
 	}
-	return nil, errAtKo(path, line, "unrecognized comparison operator in %q", cond)
+	return nil, errAtKo(path, line, diag.CodeSyntax, "unrecognized comparison operator in %q", cond)
 }

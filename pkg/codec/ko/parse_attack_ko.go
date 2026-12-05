@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -22,15 +24,15 @@ func parseAttackKo(it scan.Item, path string) (ast.Attack, bool, error) {
 	}
 	attacker, rest, ok := takeBacktick(body)
 	if !ok {
-		return ast.Attack{}, true, errAtKo(path, it.No, "expected backtick-quoted attacker before '무효다'")
+		return ast.Attack{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted attacker before '무효다'")
 	}
 	rest = skipParticlesKo(rest)
 	target, rest, ok := takeBacktick(rest)
 	if !ok {
-		return ast.Attack{}, true, errAtKo(path, it.No, "expected backtick-quoted target in '무효다' edge")
+		return ast.Attack{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted target in '무효다' edge")
 	}
 	if strings.TrimSpace(skipParticlesKo(rest)) != "" {
-		return ast.Attack{}, true, errAtKo(path, it.No, "unexpected trailing text: %q", rest)
+		return ast.Attack{}, true, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return ast.Attack{Target: target, Attacker: attacker, Line: it.No}, true, nil
 }

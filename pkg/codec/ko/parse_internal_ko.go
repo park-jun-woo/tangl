@@ -5,6 +5,7 @@ package ko
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // parseInternalHeadKo parses the tangl:내부 trigger head: "<이벤트> 발생 시" (OnEvent;
@@ -15,13 +16,13 @@ func parseInternalHeadKo(it scan.Item, path string) (ast.Internal, error) {
 	if body, ok := takeSuffixKo(it.Text, "발생 시"); ok {
 		event, ok := eventTextKo(body)
 		if !ok {
-			return ast.Internal{}, errAtKo(path, it.No, "expected an event (`이름`, `별칭`.`이름`, `별칭`.name, or name) before '발생 시', got %q", body)
+			return ast.Internal{}, errAtKo(path, it.No, diag.CodeSyntax, "expected an event (`이름`, `별칭`.`이름`, `별칭`.name, or name) before '발생 시', got %q", body)
 		}
 		return ast.Internal{Kind: ast.OnEvent, Event: event, Line: it.No}, nil
 	}
 	rest, ok := takeKeywordKo(it.Text, "매")
 	if !ok {
-		return ast.Internal{}, errAtKo(path, it.No, "expected '`이벤트` 발생 시' or '매 <간격>마다', got %q", it.Text)
+		return ast.Internal{}, errAtKo(path, it.No, diag.CodeUnknownStatement, "expected '`이벤트` 발생 시' or '매 <간격>마다', got %q", it.Text)
 	}
 	interval, until, err := parseEveryClauseKo(rest, it.No, path)
 	if err != nil {

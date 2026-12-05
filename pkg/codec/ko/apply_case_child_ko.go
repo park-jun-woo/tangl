@@ -5,6 +5,7 @@ package ko
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // applyCaseChildKo tries each case-body statement form in turn — required field
@@ -48,7 +49,7 @@ func applyCaseChildKo(c *ast.Case, it scan.Item, path string) (int, error) {
 	if _, ok, err := parseExecKo(it, path); err != nil {
 		return 0, err
 	} else if ok {
-		return 0, errAtKo(path, it.No, "사안 %q: 사안은 판정만 한다 — do·진행한다·되돌린다 문장은 사안에 쓸 수 없다(do 문장은 업무 본문에 쓴다)", c.Name)
+		return 0, errAtKo(path, it.No, diag.CodeRemovedForm, "사안 %q: 사안은 판정만 한다 — do·진행한다·되돌린다 문장은 사안에 쓸 수 없다(do 문장은 업무 본문에 쓴다)", c.Name)
 	}
-	return 0, errAtKo(path, it.No, "unrecognized case statement: %q", it.Text)
+	return 0, errAtKo(path, it.No, diag.CodeUnknownStatement, "unrecognized case statement: %q", it.Text)
 }

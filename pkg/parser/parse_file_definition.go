@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -16,16 +18,16 @@ func parseFileDefinition(name, rest, path string, line int) (ast.Definition, boo
 	rest = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(rest), "reads"))
 	typeName, rest, ok := takeBacktick(rest)
 	if !ok || typeName == "" {
-		return ast.Definition{}, true, errAt(path, line, "expected backtick-quoted loader type after 'reads'")
+		return ast.Definition{}, true, errAt(path, line, diag.CodeSyntax, "expected backtick-quoted loader type after 'reads'")
 	}
 	rest, ok = takeKeyword(rest, "from")
 	if !ok {
-		return ast.Definition{}, true, errAt(path, line, "expected 'from' after loader type")
+		return ast.Definition{}, true, errAt(path, line, diag.CodeSyntax, "expected 'from' after loader type")
 	}
 	rest = strings.TrimSpace(rest)
 	filePath, err := strconv.Unquote(rest)
 	if err != nil || filePath == "" {
-		return ast.Definition{}, true, errAt(path, line, "expected one non-empty quoted file path")
+		return ast.Definition{}, true, errAt(path, line, diag.CodeDefinitionValue, "expected one non-empty quoted file path")
 	}
 	return ast.Definition{Name: name, Kind: ast.FileSpecDef, LoadType: typeName, FilePath: filePath, Line: line}, true, nil
 }

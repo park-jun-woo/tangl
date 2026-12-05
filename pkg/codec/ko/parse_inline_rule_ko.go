@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 )
@@ -20,11 +22,11 @@ func parseInlineRuleKo(it scan.Item, path string) (ast.InlineRule, error) {
 	}
 	body, ok := takeSuffixKo(it.Text, "이다")
 	if !ok {
-		return ast.InlineRule{}, errAtKo(path, it.No, "expected '이다' at end of rule, got %q", it.Text)
+		return ast.InlineRule{}, errAtKo(path, it.No, diag.CodeSyntax, "expected '이다' at end of rule, got %q", it.Text)
 	}
 	name, prefix, ok := takeTrailingBacktick(body)
 	if !ok {
-		return ast.InlineRule{}, errAtKo(path, it.No, "expected backtick-quoted rule name before '이다'")
+		return ast.InlineRule{}, errAtKo(path, it.No, diag.CodeSyntax, "expected backtick-quoted rule name before '이다'")
 	}
 	prefix = strings.TrimSpace(prefix)
 	var cond ast.Expr

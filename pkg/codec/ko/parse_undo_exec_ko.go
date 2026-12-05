@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -14,15 +16,15 @@ import (
 func parseUndoExecKo(body string, line int, path string) (ast.Exec, error) {
 	node, rest, ok := takeBacktick(body)
 	if !ok {
-		return ast.Exec{}, errAtKo(path, line, "expected backtick-quoted node name in undo edge")
+		return ast.Exec{}, errAtKo(path, line, diag.CodeSyntax, "expected backtick-quoted node name in undo edge")
 	}
 	rest = skipParticlesKo(rest)
 	ref, r2, ok := parseRefKo(rest)
 	if !ok {
-		return ast.Exec{}, errAtKo(path, line, "expected function reference in undo edge")
+		return ast.Exec{}, errAtKo(path, line, diag.CodeSyntax, "expected function reference in undo edge")
 	}
 	if strings.TrimSpace(skipParticlesKo(r2)) != "" {
-		return ast.Exec{}, errAtKo(path, line, "unexpected trailing text: %q", r2)
+		return ast.Exec{}, errAtKo(path, line, diag.CodeTrailingText, "unexpected trailing text: %q", r2)
 	}
 	return ast.Exec{Kind: ast.UndoExec, Func: &ref, Node: node, Line: line}, nil
 }

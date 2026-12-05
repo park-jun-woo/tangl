@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -22,10 +24,10 @@ func parseCallPredKo(text string, line int, path string) (ast.Expr, bool, error)
 	}
 	ref, rest, ok := parseRefKo(trimTrailingParticleKo(before))
 	if !ok {
-		return nil, true, errAtKo(path, line, "expected a FUNC_REF before '참이면' in %q", text)
+		return nil, true, errAtKo(path, line, diag.CodeSyntax, "expected a FUNC_REF before '참이면' in %q", text)
 	}
 	if strings.TrimSpace(skipParticlesKo(rest)) != "" {
-		return nil, true, errAtKo(path, line, "unexpected trailing text before '참이면': %q", rest)
+		return nil, true, errAtKo(path, line, diag.CodeTrailingText, "unexpected trailing text before '참이면': %q", rest)
 	}
 	return ast.Call{Fn: ref}, true, nil
 }

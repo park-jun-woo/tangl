@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -20,10 +22,10 @@ func parseConstValue(s string, path string, line int) (string, *ast.Ref, error) 
 	refPart := strings.TrimSpace(s[idx+len(" as "):])
 	ref, rest, ok := parseRef(refPart)
 	if !ok {
-		return "", nil, errAt(path, line, "expected reference after 'as'")
+		return "", nil, errAt(path, line, diag.CodeSyntax, "expected reference after 'as'")
 	}
 	if strings.TrimSpace(rest) != "" {
-		return "", nil, errAt(path, line, "unexpected trailing text: %q", rest)
+		return "", nil, errAt(path, line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
 	return value, &ref, nil
 }

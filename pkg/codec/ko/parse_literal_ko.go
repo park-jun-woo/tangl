@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 	"unicode"
+
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // parseLiteralKo reads one literal value (its trailing standalone particles
@@ -19,21 +21,21 @@ func parseLiteralKo(raw string, line int, path string) (string, error) {
 	if value, suffix, ok := quotedLiteralKo(raw); ok {
 		rest := strings.TrimSpace(skipParticlesKo(suffix))
 		if rest != "" {
-			return "", errAtKo(path, line, "unexpected text after quoted literal %q: %q", raw[:len(raw)-len(suffix)], suffix)
+			return "", errAtKo(path, line, diag.CodeLiteral, "unexpected text after quoted literal %q: %q", raw[:len(raw)-len(suffix)], suffix)
 		}
 		return value, nil
 	}
 	if strings.Contains(raw, "`") {
-		return "", errAtKo(path, line, "unexpected backtick in literal %q (a backtick name is an operand, not part of a value)", raw)
+		return "", errAtKo(path, line, diag.CodeLiteral, "unexpected backtick in literal %q (a backtick name is an operand, not part of a value)", raw)
 	}
 	words := strings.Fields(raw)
 	for _, w := range words {
 		if len(words) > 1 && strings.IndexFunc(w, isHangulKo) >= 0 {
-			return "", errAtKo(path, line, "unquoted literal %q contains the separate word %q; quote the value (\"…\")", raw, w)
+			return "", errAtKo(path, line, diag.CodeLiteral, "unquoted literal %q contains the separate word %q; quote the value (\"…\")", raw, w)
 		}
 	}
 	if strings.IndexFunc(raw, unicode.IsControl) >= 0 {
-		return "", errAtKo(path, line, "literal %q contains a control character", raw)
+		return "", errAtKo(path, line, diag.CodeLiteral, "literal %q contains a control character", raw)
 	}
 	return raw, nil
 }

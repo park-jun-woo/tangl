@@ -5,6 +5,8 @@ package ko
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -21,7 +23,7 @@ func parseDoCondKo(condText string, line int, path string) (*ast.Certainty, bool
 	case rest == "아니면":
 		return nil, true, nil
 	case rest != "":
-		return nil, false, errAtKo(path, line, "unexpected condition text in do statement: %q", condText)
+		return nil, false, errAtKo(path, line, diag.CodeTrailingText, "unexpected condition text in do statement: %q", condText)
 	default:
 		return nil, false, nil
 	}

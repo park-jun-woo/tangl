@@ -5,6 +5,8 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
+
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
@@ -31,7 +33,7 @@ func parseArgArray(s string, line int, path string) ([]ast.DoArg, string, error)
 			return items, r[1:], nil
 		}
 		if !strings.HasPrefix(r, ",") {
-			return nil, "", errAt(path, line, "expected ',' or ']' in array value, got %q", r)
+			return nil, "", errAt(path, line, diag.CodeArgBlock, "expected ',' or ']' in array value, got %q", r)
 		}
 		r = r[1:]
 	}
