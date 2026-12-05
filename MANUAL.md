@@ -86,20 +86,22 @@ create them.
 An endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec`,
 an Internal trigger's in `ast.Internal.Execs` (source order; `Exec.Node` =
 condition case, empty for an unconditional `do`; `Exec.Unless` = negated condition).
-A `do` may carry semi-JSON named arguments and a json-like output block — EN
+A `do` may carry named arguments (JSON plus unquoted keys and ctx references) and a json-like output block — EN
 `` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into {total: ctx["total"]} when `C` ``,
 KO `` `C` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 {total: 맥락["total"]} 에 쓴다 `` —
 carried as `ast.Exec.Args []ast.DoArg` / `ast.Exec.Outputs []ast.DoOutput`. A ctx
 reference may go two levels deep (`ctx["user"]["id"]`, `Sub`), never three. An
 argument value may also be a nested object or array (`DoArg` Kind
 `object`/`array`, `Items`): level 2 is an object or an array, level 3 only an
-object inside a level-2 array, with scalar values
+object inside a level-2 array, with scalar values; a scalar is a ctx reference
+or any JSON literal — string (standard escapes), number, `true`/`false`, `null`
 (`` do `auth`.`IssueToken` with {claims: {id: ctx["user"]["id"], sid: ctx["user-sessions"]["id"]}} ``).
 The output block has one or more `name: ctx[…]` entries
 (`` into {token: ctx["mt"], hash: ctx["mt-hash"]} ``, KO `해서 {…} 에 쓴다`); the
 old `into ctx["k"] as name` / `해서 맥락["k"] 에 name 을 쓴다` forms are errors.
 Such a `do` round-trips between EN and KO. `gen` passes them as `toulmin.Specs`
-of `toulmin.InSpec` (ctx `Path`; string, `int64`, or a `map[string]any`/`[]any`
+of `toulmin.InSpec` (ctx `Path`; string, `int64` for an integer, `float64` for any other number,
+`bool`, `nil` for `null`, or a `map[string]any`/`[]any`
 built at call time whose ctx references are read when the `do` runs, `nil` if
 missing) and one `toulmin.OutSpec` per output entry. A host rule takes arguments
 the same way through its `with` clause
