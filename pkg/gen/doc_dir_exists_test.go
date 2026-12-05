@@ -18,10 +18,10 @@ func TestDocDirExists(t *testing.T) {
 		t.Fatal(err)
 	}
 	cases := map[string]bool{
-		"":                                  false,
+		"":                                 false,
 		filepath.Join(dir, "none", "a.md"): false,
-		filepath.Join(file, "a.md"):         false,
-		filepath.Join(dir, "a.md"):          true,
+		filepath.Join(file, "a.md"):        false,
+		filepath.Join(dir, "a.md"):         true,
 	}
 	for path, want := range cases {
 		if got := docDirExists(&ast.Document{Path: path}); got != want {
