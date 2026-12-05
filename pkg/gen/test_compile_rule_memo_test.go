@@ -15,7 +15,7 @@ import (
 // TestCompileRuleMemo generates, from a hand-built document, three cases whose
 // nodes use the same-package rule `expensive` — cases a and b with the same
 // `{…}` arguments (a ctx reference and a literal object), case c with a
-// different literal — plus a bool rule in b, and an endpoint whose do
+// different literal — plus a second rule `flagRule` in b, and an endpoint whose do
 // statements are, in order: unless a (does not fire), when b (fires), unless c
 // (fires), when a (fires). The do `mark` counts its calls and writes ctx (so
 // it clears the toulmin engine memo) and spoils req.pw. It runs `go test` on
@@ -49,7 +49,7 @@ func TestCompileRuleMemo(t *testing.T) {
 			{Name: "a", Nodes: []ast.Node{{Name: "verified", Role: ast.GeneralRule, Using: using, Args: args(shared)}}},
 			{Name: "b", Nodes: []ast.Node{
 				{Name: "checked", Role: ast.GeneralRule, Using: using, Args: args(shared)},
-				{Name: "flag", Role: ast.GeneralRule, Using: &ast.Ref{Name: "boolRule"}},
+				{Name: "flag", Role: ast.GeneralRule, Using: &ast.Ref{Name: "flagRule"}},
 			}},
 			{Name: "c", Nodes: []ast.Node{{Name: "other", Role: ast.GeneralRule, Using: using, Args: args(ast.DoArg{Kind: ast.StringArg, Value: "x"})}}},
 		},
@@ -75,13 +75,13 @@ func TestCompileRuleMemo(t *testing.T) {
 	files := map[string]string{
 		"memo.go": out,
 		"stub.go": "package memo\n\nimport \"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"\n\n" +
-			"var calls, boolCalls int\n\n" +
+			"var calls, flagCalls int\n\n" +
 			"func expensive(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {\n\tcalls++\n" +
 			"\tpw, err := toulmin.Arg[string](ctx, specs, \"pw\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n" +
 			"\topts, err := toulmin.Arg[map[string]any](ctx, specs, \"opts\")\n\tif err != nil || opts[\"min\"] != int64(2) {\n\t\tpanic(opts)\n\t}\n" +
 			"\treq, _ := ctx.Get(\"req\")\n\tif deep := opts[\"deep\"].([]any)[0].(map[string]any); deep[\"pw\"] != req.(map[string]any)[\"pw\"] {\n\t\tpanic(deep)\n\t}\n" +
 			"\tif pw == \"ok\" {\n\t\treturn 1, nil\n\t}\n\treturn -1, nil\n}\n\n" +
-			"func boolRule(ctx toulmin.Context, specs toulmin.Specs) (bool, any) {\n\tboolCalls++\n\treturn true, nil\n}\n\n" +
+			"func flagRule(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {\n\tflagCalls++\n\treturn 1, nil\n}\n\n" +
 			"func mark(ctx toulmin.Context, specs toulmin.Specs) error {\n\tn, _ := ctx.Get(\"marks\")\n" +
 			"\tinfo, err := toulmin.Arg[map[string]any](ctx, specs, \"info\")\n\treq, _ := ctx.Get(\"req\")\n" +
 			"\tif err != nil || info[\"who\"] != req.(map[string]any)[\"pw\"] || info[\"seen\"].([]any)[0] != n {\n\t\tpanic(info)\n\t}\n" +
@@ -91,12 +91,12 @@ func TestCompileRuleMemo(t *testing.T) {
 			"func TestMemo(t *testing.T) {\n\tctx := toulmin.NewContext()\n\tctx.Set(\"marks\", 0)\n" +
 			"\tfor run := 1; run <= 2; run++ {\n\t\tctx.Set(\"req\", map[string]any{\"pw\": \"ok\"})\n" +
 			"\t\tif err := Login(ctx, nil); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n" +
-			"\t\tif calls != 2*run || boolCalls != run {\n\t\t\tt.Fatalf(\"run %d: expensive ran %d times, boolRule %d times\", run, calls, boolCalls)\n\t\t}\n" +
+			"\t\tif calls != 2*run || flagCalls != run {\n\t\t\tt.Fatalf(\"run %d: expensive ran %d times, flagRule %d times\", run, calls, flagCalls)\n\t\t}\n" +
 			"\t\tif m, _ := ctx.Get(\"marks\"); m != 3*run {\n\t\t\tt.Fatalf(\"run %d: marks = %v\", run, m)\n\t\t}\n\t}\n" +
 			"\tctx.Set(\"req\", map[string]any{\"pw\": \"ok\"})\n" +
 			"\tif _, err := aGraph.Evaluate(ctx); err != nil {\n\t\tt.Fatal(err)\n\t}\n" +
 			"\tif _, err := bGraph.Evaluate(ctx); err != nil {\n\t\tt.Fatal(err)\n\t}\n" +
-			"\tif calls != 5 || boolCalls != 3 {\n\t\tt.Fatalf(\"outside an execution: expensive ran %d times (want 5), boolRule %d (want 3)\", calls, boolCalls)\n\t}\n}\n",
+			"\tif calls != 5 || flagCalls != 3 {\n\t\tt.Fatalf(\"outside an execution: expensive ran %d times (want 5), flagRule %d (want 3)\", calls, flagCalls)\n\t}\n}\n",
 	}
 	for name, body := range files {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {

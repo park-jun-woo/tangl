@@ -20,8 +20,9 @@ import "strings"
 //   - tanglMemo evaluates fn at most once per execution for the same specs:
 //     the key is the function's address plus the %#v rendering of the specs
 //     (one registration always renders the same), a hit returns the recorded
-//     verdict and evidence, a miss calls fn and records the result. A bool
-//     rule's verdict becomes +1/−1 as toulmin itself maps it. A panicking rule
+//     verdict and evidence, a miss calls fn and records the result. A
+//     (bool, any) rule's verdict becomes +1/−1 as toulmin itself
+//     maps it (deprecated, removed in the next cleanup). A panicking rule
 //     records nothing.
 func writeMemoHelper(w *strings.Builder) {
 	w.WriteString(`const tanglMemoKey = "tangl:memo"

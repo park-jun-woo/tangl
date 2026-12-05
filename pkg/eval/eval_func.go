@@ -3,5 +3,5 @@
 package eval
 
 // evalFunc is a compiled rule closure: given a runtime scope it returns the
-// boolean verdict and the evidence the host rule function reported.
-type evalFunc func(sc *scope) (bool, any)
+// verdict in [−1, 1] and the evidence the host rule function reported.
+type evalFunc func(sc *scope) (float64, any)

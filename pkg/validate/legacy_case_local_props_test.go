@@ -11,8 +11,8 @@ import (
 func TestLegacyCaseLocalProps(t *testing.T) {
 	for _, c := range []struct {
 		fact any
-		want bool
-	}{{bindingFact{Declared: false}, true}, {bindingFact{Declared: true}, false}} {
+		want float64
+	}{{bindingFact{Declared: false}, 1}, {bindingFact{Declared: true}, -1}} {
 		ctx := toulmin.NewContext()
 		ctx.Set("fact", c.fact)
 		if got, _ := legacyCaseLocalProps(ctx, nil); got != c.want {

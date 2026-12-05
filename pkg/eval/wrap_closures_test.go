@@ -11,9 +11,12 @@ import (
 func TestWrapClosures(t *testing.T) {
 	rules := []ast.InlineRule{{Name: "r"}}
 	compiled := map[string]evalFunc{
-		"r": func(sc *scope) (bool, any) {
+		"r": func(sc *scope) (float64, any) {
 			v, ok := sc.ctx.Get("x")
-			return ok, v
+			if !ok {
+				return -1, v
+			}
+			return 1, v
 		},
 	}
 	out := wrapClosures(rules, compiled)
@@ -21,7 +24,7 @@ func TestWrapClosures(t *testing.T) {
 		t.Fatalf("want 1 wrapped rule, got %d", len(out))
 	}
 	b, w := out["r"](testCtx(), nil)
-	if !b || w != "1" {
+	if b != 1 || w != "1" {
 		t.Fatalf("wrapped rule should run on a fresh seeded scope, got %v,%v", b, w)
 	}
 }

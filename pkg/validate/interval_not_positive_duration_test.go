@@ -11,8 +11,8 @@ import (
 func TestIntervalNotPositiveDuration(t *testing.T) {
 	for _, c := range []struct {
 		fact any
-		want bool
-	}{{"0s", true}, {"30s", false}} {
+		want float64
+	}{{"0s", 1}, {"30s", -1}} {
 		ctx := toulmin.NewContext()
 		ctx.Set("fact", c.fact)
 		if got, _ := intervalNotPositiveDuration(ctx, nil); got != c.want {

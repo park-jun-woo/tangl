@@ -9,7 +9,7 @@ import (
 )
 
 func TestDefinitionNotSpec(t *testing.T) {
-	if got, ev := definitionNotSpec(toulmin.NewContext(), nil); !got || ev != nil {
-		t.Fatalf("definitionNotSpec = %v, %v; want true, nil", got, ev)
+	if got, ev := definitionNotSpec(toulmin.NewContext(), nil); got != 1 || ev != nil {
+		t.Fatalf("definitionNotSpec = %v, %v; want 1, nil", got, ev)
 	}
 }

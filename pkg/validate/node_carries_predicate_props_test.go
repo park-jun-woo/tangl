@@ -12,8 +12,8 @@ import (
 func TestNodeCarriesPredicateProps(t *testing.T) {
 	for _, c := range []struct {
 		fact any
-		want bool
-	}{{bindingFact{Node: ast.Node{Grounds: []string{"g"}}}, true}, {bindingFact{Node: ast.Node{Name: "n"}}, false}} {
+		want float64
+	}{{bindingFact{Node: ast.Node{Grounds: []string{"g"}}}, 1}, {bindingFact{Node: ast.Node{Name: "n"}}, -1}} {
 		ctx := toulmin.NewContext()
 		ctx.Set("fact", c.fact)
 		if got, _ := nodeCarriesPredicateProps(ctx, nil); got != c.want {

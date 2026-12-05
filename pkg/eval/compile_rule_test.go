@@ -21,14 +21,19 @@ func TestCompileRule(t *testing.T) {
 	if _, err := compileRule(host, fakeResolver{}); err == nil || !strings.Contains(err.Error(), "unresolved host predicate nlp.isSpam") {
 		t.Fatalf("unresolved host predicate: err = %v", err)
 	}
-	res := fakeResolver{predicates: map[string]func(toulmin.Context, toulmin.Specs) (bool, any){
-		"nlp\x00isSpam": func(c toulmin.Context, s toulmin.Specs) (bool, any) { return len(s) == 1, "host" },
+	res := fakeResolver{predicates: map[string]func(toulmin.Context, toulmin.Specs) (float64, any){
+		"nlp\x00isSpam": func(c toulmin.Context, s toulmin.Specs) (float64, any) {
+			if len(s) != 1 {
+				return -1, "host"
+			}
+			return 1, "host"
+		},
 	}}
 	fn, err := compileRule(host, res)
 	if err != nil {
 		t.Fatalf("resolved host rule: %v", err)
 	}
-	if got, ev := fn(newScope(testCtx(), toulmin.Specs{&testSpec{Name: "s"}})); !got || ev != "host" {
+	if got, ev := fn(newScope(testCtx(), toulmin.Specs{&testSpec{Name: "s"}})); got != 1 || ev != "host" {
 		t.Fatalf("host closure must forward ctx and specs: got %v,%v", got, ev)
 	}
 }

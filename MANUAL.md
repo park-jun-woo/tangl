@@ -91,7 +91,7 @@ create them.
 
 | Use | Go signature |
 |---|---|
-| rule (`uses`) | `func(toulmin.Context, toulmin.Specs) (float64, any)` or the older `(bool, any)` (the toulmin engine accepts both) |
+| rule (`uses`) | `func(toulmin.Context, toulmin.Specs) (float64, any)` — verdict in `[−1, 1]`, positive means the rule holds (the old `(bool, any)` is deprecated, removed in the next cleanup) |
 | `do` action | `func(ctx toulmin.Context, specs toulmin.Specs) error` — values through ctx, criteria and addresses through Specs |
 
 An endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec`,

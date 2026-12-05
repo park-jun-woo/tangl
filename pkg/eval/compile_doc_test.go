@@ -21,7 +21,7 @@ func TestCompileDoc(t *testing.T) {
 		if err != nil {
 			t.Fatalf("compile: %v", err)
 		}
-		if b, ev := out["A"](testCtx(), nil); !b || ev != "1" {
+		if b, ev := out["A"](testCtx(), nil); b != 1 || ev != "1" {
 			t.Fatalf("A should hold through B, got %v %v", b, ev)
 		}
 	})
@@ -45,7 +45,7 @@ func TestCompileDoc(t *testing.T) {
 		}
 		b1, e1 := out["A"](testCtx(), nil)
 		b2, e2 := out["A"](testCtx(), nil)
-		if !b1 || b1 != b2 || !reflect.DeepEqual(e1, e2) {
+		if b1 != 1 || b1 != b2 || !reflect.DeepEqual(e1, e2) {
 			t.Fatalf("non-deterministic: (%v,%v) vs (%v,%v)", b1, e1, b2, e2)
 		}
 	})

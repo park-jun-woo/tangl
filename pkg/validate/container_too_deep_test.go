@@ -11,8 +11,8 @@ import (
 func TestContainerTooDeep(t *testing.T) {
 	for _, c := range []struct {
 		fact any
-		want bool
-	}{{nestingFact{Depth: 3}, true}, {nestingFact{Depth: 2}, false}} {
+		want float64
+	}{{nestingFact{Depth: 3}, 1}, {nestingFact{Depth: 2}, -1}} {
 		ctx := toulmin.NewContext()
 		ctx.Set("fact", c.fact)
 		if got, _ := containerTooDeep(ctx, nil); got != c.want {

@@ -9,6 +9,6 @@ import (
 
 // wrapClosures wraps every compiled rule closure with a fresh-scope seeder,
 // producing the public rule-func map keyed by rule name.
-func wrapClosures(rules []ast.InlineRule, compiled map[string]evalFunc) map[string]func(toulmin.Context, toulmin.Specs) (bool, any) {
+func wrapClosures(rules []ast.InlineRule, compiled map[string]evalFunc) map[string]func(toulmin.Context, toulmin.Specs) (float64, any) {
 	return wrapClosuresWithSpecs(rules, compiled, nil)
 }

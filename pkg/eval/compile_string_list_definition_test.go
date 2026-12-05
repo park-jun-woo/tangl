@@ -18,7 +18,7 @@ func TestCompileDocumentStringListSpec(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, n := rules["listed"](toulmin.NewContext(), nil); !got || n != 1 {
+	if got, n := rules["listed"](toulmin.NewContext(), nil); got != 1 || n != 1 {
 		t.Fatalf("the list Spec did not reach the rule: %v %v", got, n)
 	}
 }

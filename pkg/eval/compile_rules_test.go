@@ -21,7 +21,7 @@ func TestCompileRules(t *testing.T) {
 	if len(compiled) != 2 {
 		t.Fatalf("want 2 compiled rules, got %d", len(compiled))
 	}
-	if b, _ := compiled["b"](newScope(testCtx(), nil)); !b {
+	if b, _ := compiled["b"](newScope(testCtx(), nil)); b != 1 {
 		t.Fatal("rule b should hold via its sibling rule a")
 	}
 	if err := compileRules([]ast.InlineRule{{Name: "c"}}, dr, map[string]evalFunc{}); err == nil {

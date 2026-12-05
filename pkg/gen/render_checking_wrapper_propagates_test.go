@@ -42,7 +42,7 @@ func TestRenderCheckingWrapperPropagates(t *testing.T) {
 	files := map[string]string{
 		"demo.go": out,
 		"stub.go": "package demo\n\nimport \"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"\n\n" +
-			"func explode(ctx toulmin.Context, specs toulmin.Specs) (bool, any) { panic(\"boom\") }\n",
+			"func explode(ctx toulmin.Context, specs toulmin.Specs) (float64, any) { panic(\"boom\") }\n",
 		"demo_test.go": "package demo\n\nimport (\n\t\"strings\"\n\t\"testing\"\n\n\t\"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"\n)\n\n" +
 			"func TestPropagates(t *testing.T) {\n" +
 			"\t_, err := canReviewGraph.Evaluate(toulmin.NewContext())\n" +

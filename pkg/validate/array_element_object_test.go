@@ -12,8 +12,8 @@ import (
 func TestArrayElementObject(t *testing.T) {
 	for _, c := range []struct {
 		fact any
-		want bool
-	}{{nestingFact{Depth: 3, Parent: ast.ArrayArg, Kind: ast.ObjectArg}, true}, {nestingFact{Depth: 3, Parent: ast.ObjectArg, Kind: ast.ObjectArg}, false}} {
+		want float64
+	}{{nestingFact{Depth: 3, Parent: ast.ArrayArg, Kind: ast.ObjectArg}, 1}, {nestingFact{Depth: 3, Parent: ast.ObjectArg, Kind: ast.ObjectArg}, -1}} {
 		ctx := toulmin.NewContext()
 		ctx.Set("fact", c.fact)
 		if got, _ := arrayElementObject(ctx, nil); got != c.want {

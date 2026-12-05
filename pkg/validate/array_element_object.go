@@ -11,8 +11,11 @@ import (
 // element of an argument's array (depth 3, parent array) is allowed. It
 // covers that object alone — anything nested inside it is depth 4, which the
 // exception does not reach (the exception's exception).
-func arrayElementObject(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
+func arrayElementObject(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
 	v, _ := ctx.Get("fact")
 	f := v.(nestingFact)
-	return f.Depth == 3 && f.Parent == ast.ArrayArg && f.Kind == ast.ObjectArg, nil
+	if f.Depth == 3 && f.Parent == ast.ArrayArg && f.Kind == ast.ObjectArg {
+		return 1, nil
+	}
+	return -1, nil
 }

@@ -8,8 +8,11 @@ import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 // properties — the host function (using), with terms, rule arguments and
 // grounds — belong to the tangl:Rules declaration, not to a case node. Role,
 // weight and level are not predicate properties.
-func nodeCarriesPredicateProps(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
+func nodeCarriesPredicateProps(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
 	v, _ := ctx.Get("fact")
 	n := v.(bindingFact).Node
-	return n.Using != nil || len(n.With) > 0 || len(n.Args) > 0 || len(n.Grounds) > 0, nil
+	if n.Using != nil || len(n.With) > 0 || len(n.Args) > 0 || len(n.Grounds) > 0 {
+		return 1, nil
+	}
+	return -1, nil
 }

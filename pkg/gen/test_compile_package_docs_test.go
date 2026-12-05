@@ -114,17 +114,23 @@ import (
 
 var calls []string
 
-func hasStock(ctx toulmin.Context, specs toulmin.Specs) (bool, any) {
+func hasStock(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
 	sku, _ := toulmin.Arg[string](ctx, specs, "sku")
 	opts, _ := toulmin.Arg[map[string]any](ctx, specs, "opts")
-	return sku == "A1" && opts["who"] == "kim" && opts["min"] == int64(1), nil
+	if sku == "A1" && opts["who"] == "kim" && opts["min"] == int64(1) {
+		return 1, nil
+	}
+	return -1, nil
 }
 
-func cardValid(ctx toulmin.Context, specs toulmin.Specs) (bool, any) {
+func cardValid(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {
 	card, _ := toulmin.Arg[string](ctx, specs, "card")
 	meta, _ := toulmin.Arg[map[string]any](ctx, specs, "meta")
 	list, _ := toulmin.Arg[[]any](ctx, specs, "list")
-	return card == "visa" && meta["who"] == "kim" && list[0] == "kim", nil
+	if card == "visa" && meta["who"] == "kim" && list[0] == "kim" {
+		return 1, nil
+	}
+	return -1, nil
 }
 
 func reserve(ctx toulmin.Context, specs toulmin.Specs) error {

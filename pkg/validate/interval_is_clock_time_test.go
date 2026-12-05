@@ -11,8 +11,8 @@ import (
 func TestIntervalIsClockTime(t *testing.T) {
 	for _, c := range []struct {
 		fact any
-		want bool
-	}{{"7:00", true}, {"30s", false}} {
+		want float64
+	}{{"7:00", 1}, {"30s", -1}} {
 		ctx := toulmin.NewContext()
 		ctx.Set("fact", c.fact)
 		if got, _ := intervalIsClockTime(ctx, nil); got != c.want {

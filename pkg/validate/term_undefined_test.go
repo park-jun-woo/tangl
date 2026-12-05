@@ -11,8 +11,8 @@ import (
 func TestTermUndefined(t *testing.T) {
 	for _, c := range []struct {
 		fact any
-		want bool
-	}{{termFact{Defined: false}, true}, {termFact{Defined: true}, false}} {
+		want float64
+	}{{termFact{Defined: false}, 1}, {termFact{Defined: true}, -1}} {
 		ctx := toulmin.NewContext()
 		ctx.Set("fact", c.fact)
 		if got, _ := termUndefined(ctx, nil); got != c.want {

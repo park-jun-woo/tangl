@@ -157,19 +157,19 @@ qualifiers.
 
 **Bool and graded rules.** A `checking` composition produces a boolean judgment,
 which the engine reads as a verdict of `+1` (applies) or `−1` (does not apply).
-A graded verdict in `[−1, 1]` comes from a `uses` host function with the
-signature `func(toulmin.Context, toulmin.Specs) (float64, any)` — the code
-generator binds the host function as-is, so either signature
-(`(bool, any)` or `(float64, any)`) works there. The reference evaluator
-(`eval`) is bool-only: its `Resolver` returns
-`func(toulmin.Context, toulmin.Specs) (bool, any)` predicates and
-`CompileDocument` yields bool closures, so a graded host rule cannot be checked
-through `eval` today.
+A graded verdict in `[−1, 1]` comes from a `uses` host function. A host rule
+function has the signature `func(toulmin.Context, toulmin.Specs) (float64, any)`
+(positive means the rule holds). The code generator binds the host function
+as-is, and the reference evaluator (`eval`) uses the same signature: its
+`Resolver` returns `(float64, any)` predicates and `CompileDocument` yields
+closures that pass the verdict through, so a graded host rule can be checked
+through `eval` as well. The old `(bool, any)` signature is deprecated and will
+be removed in the next cleanup.
 
 `with` and `grounded on` are predicate properties and therefore belong to the
 Rules declaration. A Case that cites the rule does not repeat these properties.
 
-- **Execution binding** — predicate execution is **not built into the engine** (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`). The implementation provides a **reference evaluator** (`eval`): a consumer loads a document, injects a host-function `Resolver`, and binds each `tangl:Rules` entry to a `func(toulmin.Context, toulmin.Specs) (bool, any)` that receives the rule's `with` Specs. A bare (alias-less) function name resolves to a document rule of that name first, then to the `Resolver`. The code generator (`gen`) is the other path: it registers the host function directly in each case graph.
+- **Execution binding** — predicate execution is **not built into the engine** (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`). The implementation provides a **reference evaluator** (`eval`): a consumer loads a document, injects a host-function `Resolver`, and binds each `tangl:Rules` entry to a `func(toulmin.Context, toulmin.Specs) (float64, any)` that receives the rule's `with` Specs. A bare (alias-less) function name resolves to a document rule of that name first, then to the `Resolver`. The code generator (`gen`) is the other path: it registers the host function directly in each case graph.
 
 ### Rule arguments — `{…}` in the `with` clause
 

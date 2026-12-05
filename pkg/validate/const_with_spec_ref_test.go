@@ -12,8 +12,8 @@ import (
 func TestConstWithSpecRef(t *testing.T) {
 	for _, c := range []struct {
 		fact any
-		want bool
-	}{{ast.Definition{Kind: ast.ConstDef, SpecRef: &ast.Ref{Name: "T"}}, true}, {ast.Definition{Kind: ast.ConstDef}, false}} {
+		want float64
+	}{{ast.Definition{Kind: ast.ConstDef, SpecRef: &ast.Ref{Name: "T"}}, 1}, {ast.Definition{Kind: ast.ConstDef}, -1}} {
 		ctx := toulmin.NewContext()
 		ctx.Set("fact", c.fact)
 		if got, _ := constWithSpecRef(ctx, nil); got != c.want {

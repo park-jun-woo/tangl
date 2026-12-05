@@ -13,7 +13,7 @@ func TestCompile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("compile: %v", err)
 	}
-	if b, ev := fn(testCtx(), nil); !b || ev != "1" {
+	if b, ev := fn(testCtx(), nil); b != 1 || ev != "1" {
 		t.Fatalf("compiled rule should hold with the host evidence, got %v %+v", b, ev)
 	}
 	if _, err := Compile(ast.InlineRule{Name: "r"}, hostResolver()); err == nil {

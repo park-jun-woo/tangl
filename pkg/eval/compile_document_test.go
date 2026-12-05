@@ -29,7 +29,7 @@ func TestCompileDocument(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, n := fns["r"](toulmin.NewContext(), nil); !got || n != 1 {
+	if got, n := fns["r"](toulmin.NewContext(), nil); got != 1 || n != 1 {
 		t.Fatalf("derived Spec limit must be visible to the rule, got %v %v", got, n)
 	}
 }

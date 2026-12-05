@@ -9,7 +9,7 @@ import (
 )
 
 // CompileDocument compiles a document after eagerly materializing its definitions.
-func CompileDocument(doc *ast.Document, opts CompileOptions) (map[string]func(toulmin.Context, toulmin.Specs) (bool, any), error) {
+func CompileDocument(doc *ast.Document, opts CompileOptions) (map[string]func(toulmin.Context, toulmin.Specs) (float64, any), error) {
 	lists, err := materialize.Lists(doc, opts.Loaders)
 	if err != nil {
 		return nil, err

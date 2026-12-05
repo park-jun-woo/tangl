@@ -6,7 +6,7 @@ import "testing"
 
 func TestDocResolverPredicateNoHost(t *testing.T) {
 	d := docResolver{ruleSet: map[string]bool{"r": true}, compiled: map[string]evalFunc{
-		"r": func(sc *scope) (bool, any) { return false, "sibling" },
+		"r": func(sc *scope) (float64, any) { return -1, "sibling" },
 	}}
 	if fn, ok := d.Predicate("nlp", "spam"); ok || fn != nil {
 		t.Fatalf("aliased call with no host = (%v, %v), want (nil, false)", fn != nil, ok)
@@ -18,7 +18,7 @@ func TestDocResolverPredicateNoHost(t *testing.T) {
 	if !ok {
 		t.Fatal("sibling rule must resolve even without a host")
 	}
-	if got, ev := fn(testCtx(), nil); got || ev != "sibling" {
+	if got, ev := fn(testCtx(), nil); got != -1 || ev != "sibling" {
 		t.Fatalf("sibling closure = %v,%v", got, ev)
 	}
 }

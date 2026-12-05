@@ -9,8 +9,11 @@ import (
 
 // listOrFileDefinition is an exception of termSpecGraph: a JSON string list
 // and a file-backed list always materialize to a Spec.
-func listOrFileDefinition(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
+func listOrFileDefinition(ctx toulmin.Context, _ toulmin.Specs) (float64, any) {
 	v, _ := ctx.Get("fact")
 	k := v.(ast.Definition).Kind
-	return k == ast.StringListDef || k == ast.FileSpecDef, nil
+	if k == ast.StringListDef || k == ast.FileSpecDef {
+		return 1, nil
+	}
+	return -1, nil
 }
