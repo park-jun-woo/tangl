@@ -1,0 +1,12 @@
+//ff:type feature=tangl type=model
+//ff:what funcsTable — a resolved package's Funcs registry as read from its Go source
+package gen
+
+// funcsTable is the Funcs registry of the package one See alias resolves to.
+// Declared is false when the package has no top-level Funcs variable, so
+// nothing in it is callable from TANGL; Entries is keyed by Go function name.
+type funcsTable struct {
+	ImportPath string
+	Declared   bool
+	Entries    map[string]funcsEntry
+}

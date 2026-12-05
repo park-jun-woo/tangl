@@ -1,0 +1,18 @@
+// Package toulmin stands in for the toulmin types a Funcs registry uses. It
+// declares no Funcs itself, so it is also the "package without Funcs" fixture.
+package toulmin
+
+// Context is the evaluation context.
+type Context interface{}
+
+// Specs holds a call's arguments.
+type Specs map[string]any
+
+// FuncEntry is one registered function.
+type FuncEntry struct {
+	Fn    any
+	Usage string
+}
+
+// Registry lists a package's callable functions.
+type Registry map[string]FuncEntry

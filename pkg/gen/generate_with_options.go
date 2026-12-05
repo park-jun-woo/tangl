@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what GenerateWithOptions — snapshot file definitions, then emit the document as one formatted Go file
+//ff:what GenerateWithOptions — check calls against Funcs, snapshot file definitions, then emit the document as one formatted Go file
 package gen
 
 import (
@@ -10,8 +10,13 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/materialize"
 )
 
-// GenerateWithOptions generates source after eagerly snapshotting file definitions.
+// GenerateWithOptions generates source after checking every alias-qualified
+// call against its package's Funcs (CheckFuncs) and eagerly snapshotting file
+// definitions.
 func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error) {
+	if err := CheckFuncs(doc); err != nil {
+		return "", err
+	}
 	materialized, err := materialize.Lists(doc, opts.Loaders)
 	if err != nil {
 		return "", err

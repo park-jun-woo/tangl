@@ -1,0 +1,20 @@
+package calls
+
+import "example.com/funcsmod/toulmin"
+
+type helper struct{}
+
+// Allow is a method named like a registered function; fnKind skips it.
+func (helper) Allow() {}
+
+// Respond is a do.
+func Respond(ctx toulmin.Context, specs toulmin.Specs) error { return nil }
+
+// Allow is a rule.
+func Allow(toulmin.Context, toulmin.Specs) (float64, any) { return 1, nil }
+
+// Gate is a bool rule.
+func Gate(_ toulmin.Context, _ toulmin.Specs) (bool, interface{}) { return true, nil }
+
+// Bad matches neither form.
+func Bad(x, y int) error { return nil }
