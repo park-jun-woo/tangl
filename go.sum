@@ -3,6 +3,10 @@ github.com/geul-org/gogeul v0.0.0-20261030172829-fa01bc88711c h1:LlCTepdZ6X8eIVD
 github.com/geul-org/gogeul v0.0.0-20261030172829-fa01bc88711c/go.mod h1:Tk+96pdiRaY3fCBmbDPzHjs467785ed5+C45L3wbyVQ=
 github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
+github.com/park-jun-woo/tanglstd v0.0.0-20261205162015-74f05b258e39 h1:f0NotzwE5FFmuaQGuQX9bAML8qCfM0kEC4gMnaMsolg=
+github.com/park-jun-woo/tanglstd v0.0.0-20261205162015-74f05b258e39/go.mod h1:M1NBOLOYqxKhktDoCdPHEdIn92K5WdBITiVem5iUNQU=
+github.com/park-jun-woo/toulmin/go v0.10.1-0.20261205161816-1366fa9093e7 h1:KxW/ZC2rU5O94DUewFqEAV892ZpF5YPu1Uw3oZEeFdE=
+github.com/park-jun-woo/toulmin/go v0.10.1-0.20261205161816-1366fa9093e7/go.mod h1:H1Ms4Iu/uBgMuDj/up7EhxomliOSbc82u2joCDFqORI=
 github.com/russross/blackfriday/v2 v2.1.0/go.mod h1:+Rmxgy9KzJVeS9/2gXHxylqXiyQDYRxCVz55jmeOWTM=
 github.com/spf13/cobra v1.10.2 h1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=
 github.com/spf13/cobra v1.10.2/go.mod h1:7C1pvHqHw5A4vrJfjNwvOdzYu0Gml16OCs2GRiTUUS4=
