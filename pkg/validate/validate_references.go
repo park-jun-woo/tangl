@@ -12,5 +12,5 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // location. Every other check (cycles, undo-without-do, ...) stays in
 // Validate, run by `tangl check`. Violations are reported in .md line order.
 func ValidateReferences(doc *ast.Document) error {
-	return newMultiError(sortErrsByLine(doc.Path, referenceErrs(doc)))
+	return newMultiError(sortErrsByLine(doc.Path, referenceErrs(doc, nil)))
 }

@@ -12,8 +12,8 @@ import (
 // in the document. An unconditional do (empty condition) names no case.
 // Legacy run/check statements are rejected as a whole by checkEndpointExecs,
 // so their targets are not checked here.
-func checkInternalCaseRefs(doc *ast.Document) []error {
-	cases := caseNameSet(doc)
+func checkInternalCaseRefs(doc *ast.Document, pkgCases map[string]bool) []error {
+	cases := knownCases(doc, pkgCases)
 	var errs []error
 	for _, in := range doc.Internals {
 		if in.Until != "" && !cases[in.Until] {

@@ -12,7 +12,7 @@ import (
 func TestCheckCheckingRefs(t *testing.T) {
 	t.Run("NoCases", func(t *testing.T) {
 		doc := &ast.Document{}
-		errs := checkCheckingRefs(doc)
+		errs := checkCheckingRefs(doc, nil)
 		if len(errs) != 0 {
 			t.Fatalf("expected no errors, got %v", errs)
 		}
@@ -29,7 +29,7 @@ func TestCheckCheckingRefs(t *testing.T) {
 				},
 			},
 		}
-		errs := checkCheckingRefs(doc)
+		errs := checkCheckingRefs(doc, nil)
 		if len(errs) != 0 {
 			t.Fatalf("expected no errors, got %v", errs)
 		}
@@ -47,7 +47,7 @@ func TestCheckCheckingRefs(t *testing.T) {
 				{Name: "y"},
 			},
 		}
-		errs := checkCheckingRefs(doc)
+		errs := checkCheckingRefs(doc, nil)
 		if len(errs) != 0 {
 			t.Fatalf("expected no errors, got %v", errs)
 		}
@@ -67,7 +67,7 @@ func TestCheckCheckingRefs(t *testing.T) {
 				},
 			},
 		}
-		errs := checkCheckingRefs(doc)
+		errs := checkCheckingRefs(doc, nil)
 		if len(errs) != 0 {
 			t.Fatalf("expected no errors for alias-qualified checking, got %v", errs)
 		}
@@ -84,7 +84,7 @@ func TestCheckCheckingRefs(t *testing.T) {
 				},
 			},
 		}
-		errs := checkCheckingRefs(doc)
+		errs := checkCheckingRefs(doc, nil)
 		if len(errs) != 1 {
 			t.Fatalf("expected 1 error, got %v", errs)
 		}

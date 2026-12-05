@@ -9,5 +9,5 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // "path:line: message" per violation — or nil when doc has none. Diagnose
 // returns the same violations, followed by the Lint warnings.
 func Validate(doc *ast.Document) error {
-	return newMultiError(validationErrs(doc))
+	return newMultiError(validationErrs(doc, nil))
 }

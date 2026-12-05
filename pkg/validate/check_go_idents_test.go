@@ -15,10 +15,10 @@ func TestCheckGoIdents(t *testing.T) {
 		Defs:  []ast.Definition{{Name: "s", Kind: ast.StructDef, Fields: []ast.Field{{Name: "a"}, {Name: "A"}}}},
 		Cases: []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "g"}}}},
 	}
-	if errs := checkGoIdents(doc); len(errs) != 5 {
+	if errs := checkGoIdents(doc, nil); len(errs) != 5 {
 		t.Fatalf("want 5 errors (subject, nameless, rule, node, field), got %v", errs)
 	}
-	if errs := checkGoIdents(&ast.Document{Package: "p", Subject: "ok"}); len(errs) != 0 {
+	if errs := checkGoIdents(&ast.Document{Package: "p", Subject: "ok"}, nil); len(errs) != 0 {
 		t.Fatalf("clean: %v", errs)
 	}
 }

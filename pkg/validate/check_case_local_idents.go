@@ -13,8 +13,8 @@ import (
 // variable, a node becoming a Go keyword or one of the builder's own names
 // (g, toulmin, tangl), and a node variable shadowing an identifier a later
 // statement of the builder references.
-func checkCaseLocalIdents(doc *ast.Document) []error {
-	idx := newIdentIndex(doc)
+func checkCaseLocalIdents(doc *ast.Document, pkgCases map[string]bool) []error {
+	idx := newIdentIndex(doc, pkgCases)
 	var errs []error
 	for _, c := range doc.Cases {
 		entries := reservedEntries("Go keyword", goKeywords())

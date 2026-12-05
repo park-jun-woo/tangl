@@ -12,7 +12,7 @@ func TestCheckCaseLocalIdents(t *testing.T) {
 	doc := &ast.Document{Path: "x.geul", Cases: []ast.Case{{Name: "c", Nodes: []ast.Node{
 		{Name: "a b", Line: 1}, {Name: "aB", Line: 2}, {Name: "for", Line: 3}, {Name: "中", Line: 4},
 	}}}}
-	errs := checkCaseLocalIdents(doc)
+	errs := checkCaseLocalIdents(doc, nil)
 	if len(errs) != 2 {
 		t.Fatalf("got %v", errs)
 	}

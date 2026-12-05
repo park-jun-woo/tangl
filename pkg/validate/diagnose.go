@@ -12,5 +12,5 @@ import (
 // (warning-severity, TGL codes). Positions carry the line only; a caller with
 // the source fills the statement span with diag.List.Locate.
 func Diagnose(doc *ast.Document) diag.List {
-	return append(toList(validationErrs(doc)), lintDiagnostics(doc)...)
+	return append(toList(validationErrs(doc, nil)), lintDiagnostics(doc)...)
 }

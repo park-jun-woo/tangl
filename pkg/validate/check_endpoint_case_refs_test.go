@@ -10,7 +10,7 @@ import (
 
 func TestCheckEndpointCaseRefs(t *testing.T) {
 	t.Run("NoEndpoints", func(t *testing.T) {
-		if errs := checkEndpointCaseRefs(&ast.Document{}); len(errs) != 0 {
+		if errs := checkEndpointCaseRefs(&ast.Document{}, nil); len(errs) != 0 {
 			t.Fatalf("expected no errors, got %v", errs)
 		}
 	})
@@ -27,7 +27,7 @@ func TestCheckEndpointCaseRefs(t *testing.T) {
 				}},
 			},
 		}
-		errs := checkEndpointCaseRefs(doc)
+		errs := checkEndpointCaseRefs(doc, nil)
 		if len(errs) != 1 || errs[0].Error() != `e.md:6: provides "ep": do condition case "ghost" does not exist` {
 			t.Fatalf("expected one do condition error at line 6, got %v", errs)
 		}
@@ -35,7 +35,7 @@ func TestCheckEndpointCaseRefs(t *testing.T) {
 
 	t.Run("LegacyRunCheckNotResolved", func(t *testing.T) {
 		doc := &ast.Document{Provides: []ast.Endpoint{{Name: "ep", Runs: []string{"missing"}, Checks: []string{"missing"}, Line: 2}}}
-		if errs := checkEndpointCaseRefs(doc); len(errs) != 0 {
+		if errs := checkEndpointCaseRefs(doc, nil); len(errs) != 0 {
 			t.Fatalf("legacy run/check targets are rejected by checkEndpointExecs, not here; got %v", errs)
 		}
 	})

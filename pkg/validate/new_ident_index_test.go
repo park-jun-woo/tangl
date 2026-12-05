@@ -14,7 +14,7 @@ func TestNewIdentIndex(t *testing.T) {
 		Rules: []ast.InlineRule{{Name: "r", Line: 1}, {Name: "r", Line: 2}},
 		Cases: []ast.Case{{Name: "c"}},
 	}
-	idx := newIdentIndex(doc)
+	idx := newIdentIndex(doc, nil)
 	if idx.defArg["k"] != "k" || idx.rules["r"].Line != 1 || !idx.cases["c"] {
 		t.Fatalf("idx = %+v", idx)
 	}

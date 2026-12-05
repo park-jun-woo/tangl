@@ -11,8 +11,8 @@ import (
 // tangl:Provides endpoint body exists in the document. An unconditional do
 // (empty condition) names no case. Legacy run/check statements are rejected
 // as a whole by checkEndpointExecs, so their targets are not checked here.
-func checkEndpointCaseRefs(doc *ast.Document) []error {
-	cases := caseNameSet(doc)
+func checkEndpointCaseRefs(doc *ast.Document, pkgCases map[string]bool) []error {
+	cases := knownCases(doc, pkgCases)
 	var errs []error
 	for _, ep := range doc.Provides {
 		for _, e := range ep.Execs {

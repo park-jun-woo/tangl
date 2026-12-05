@@ -6,7 +6,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // validationErrs runs every TGV rule of DIAGNOSTICS.ko.md on doc and collects
 // every violation, in check order (pattern=error-collection).
-func validationErrs(doc *ast.Document) []error {
+func validationErrs(doc *ast.Document, pkgCases map[string]bool) []error {
 	errs := checkNameForms(doc)
 	errs = append(errs, checkDuplicateCaseNames(doc)...)
 	errs = append(errs, checkDuplicateNodeNames(doc)...)
@@ -17,7 +17,7 @@ func validationErrs(doc *ast.Document) []error {
 	errs = append(errs, checkDuplicateRuleNames(doc)...)
 	errs = append(errs, checkRuleBindings(doc)...)
 	errs = append(errs, checkDuplicateEndpointNames(doc)...)
-	errs = append(errs, referenceErrs(doc)...)
+	errs = append(errs, referenceErrs(doc, pkgCases)...)
 	errs = append(errs, checkInternalIntervals(doc)...)
 	errs = append(errs, checkWithRefs(doc)...)
 	errs = append(errs, checkRuleCallAliases(doc)...)
@@ -29,7 +29,7 @@ func validationErrs(doc *ast.Document) []error {
 	errs = append(errs, checkDoArgs(doc)...)
 	errs = append(errs, checkRuleArgs(doc)...)
 	errs = append(errs, checkSingleRunPerNode(doc)...)
-	errs = append(errs, checkGoIdents(doc)...)
+	errs = append(errs, checkGoIdents(doc, pkgCases)...)
 	errs = append(errs, checkCheckingCycle(doc)...)
 	errs = append(errs, checkRunCycle(doc)...)
 	errs = append(errs, checkAttackCycle(doc)...)

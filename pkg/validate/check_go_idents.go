@@ -10,10 +10,10 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // package scope, inside a case builder or inside a struct, Go keywords and
 // reserved names, shadowed later references, and an unusable package name.
 // Passing it is what makes "check ok" imply "gen output builds".
-func checkGoIdents(doc *ast.Document) []error {
+func checkGoIdents(doc *ast.Document, pkgCases map[string]bool) []error {
 	errs := checkSubjectPackage(doc)
 	errs = append(errs, checkNamelessNames(doc)...)
 	errs = append(errs, checkPackageIdents(doc)...)
-	errs = append(errs, checkCaseLocalIdents(doc)...)
+	errs = append(errs, checkCaseLocalIdents(doc, pkgCases)...)
 	return append(errs, checkStructFieldIdents(doc)...)
 }

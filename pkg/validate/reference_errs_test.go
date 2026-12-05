@@ -14,11 +14,11 @@ func TestReferenceErrs(t *testing.T) {
 		Rules: []ast.InlineRule{{Name: "r", Cond: ast.Call{Fn: ast.Ref{Alias: "q", Name: "f"}}}},
 		Cases: []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "a"}}, Attacks: []ast.Attack{{Attacker: "a", Target: "a", Line: 2}}}},
 	}
-	if errs := referenceErrs(doc); len(errs) != 0 {
+	if errs := referenceErrs(doc, nil); len(errs) != 0 {
 		t.Fatalf("self-attack and host-call alias are not reference errors: %v", errs)
 	}
 	doc.Cases[0].Attacks[0].Target = "ghost"
-	if errs := referenceErrs(doc); len(errs) != 1 {
+	if errs := referenceErrs(doc, nil); len(errs) != 1 {
 		t.Fatalf("want 1 error, got %v", errs)
 	}
 }

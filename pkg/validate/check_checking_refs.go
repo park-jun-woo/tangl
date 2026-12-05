@@ -9,8 +9,8 @@ import (
 
 // checkCheckingRefs verifies that every node's `checking <case>` clause
 // names a case that exists in the document.
-func checkCheckingRefs(doc *ast.Document) []error {
-	cases := caseNameSet(doc)
+func checkCheckingRefs(doc *ast.Document, pkgCases map[string]bool) []error {
+	cases := knownCases(doc, pkgCases)
 	var errs []error
 	for _, c := range doc.Cases {
 		for _, n := range c.Nodes {

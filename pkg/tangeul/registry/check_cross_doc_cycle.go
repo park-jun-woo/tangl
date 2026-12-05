@@ -4,7 +4,9 @@ package registry
 
 import (
 	"sort"
+	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
 	"github.com/park-jun-woo/tangl/pkg/validate"
 )
 
@@ -13,7 +15,7 @@ import (
 // keys (addDocEdges): same-document checking targets keep their path prefix,
 // an alias-qualified target resolves to its sibling document's path, so a
 // mixed cycle (A's case -> a local case -> B's case -> back to A) is caught
-// alongside a pure two-document one. The generic cycle detector is reused from
+// alongside a pure two-document one. The generic cycle search is reused from
 // validate over deterministically sorted document paths.
 func CheckCrossDocCycle(reg *Registry) error {
 	paths := make([]string, 0, len(reg.Docs))
@@ -28,5 +30,9 @@ func CheckCrossDocCycle(reg *Registry) error {
 			return err
 		}
 	}
-	return validate.DetectNameCycle("<cross-document>", "cross-document checking", edges, func(name string) int { return lines[name] })
+	var errs diag.List
+	for _, cyc := range validate.DetectNameCycle(edges) {
+		errs = append(errs, diag.Errorf(diag.CodeCycle, "<cross-document>", lines[cyc[0]], "cross-document checking cycle detected at %q: %q", cyc[0], strings.Join(cyc, " -> ")))
+	}
+	return errs.Err()
 }

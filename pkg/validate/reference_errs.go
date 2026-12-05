@@ -10,15 +10,15 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // Internal case targets, and the checking / using / do / undo package
 // aliases. (A host call's alias in a tangl:Rules expression is stored by
 // name, so the stream can carry it; Validate checks it.)
-func referenceErrs(doc *ast.Document) []error {
+func referenceErrs(doc *ast.Document, pkgCases map[string]bool) []error {
 	errs := checkAttackRefs(doc)
 	errs = append(errs, checkSupersedeRefs(doc)...)
 	errs = append(errs, checkExecNodeRefs(doc)...)
 	errs = append(errs, checkRunCaseRefs(doc)...)
-	errs = append(errs, checkCheckingRefs(doc)...)
+	errs = append(errs, checkCheckingRefs(doc, pkgCases)...)
 	errs = append(errs, checkCheckingAliasRefs(doc)...)
-	errs = append(errs, checkEndpointCaseRefs(doc)...)
-	errs = append(errs, checkInternalCaseRefs(doc)...)
+	errs = append(errs, checkEndpointCaseRefs(doc, pkgCases)...)
+	errs = append(errs, checkInternalCaseRefs(doc, pkgCases)...)
 	errs = append(errs, checkUsingAliasRefs(doc)...)
 	return append(errs, checkExecFuncAliasRefs(doc)...)
 }

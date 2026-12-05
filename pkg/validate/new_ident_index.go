@@ -6,8 +6,8 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // newIdentIndex indexes doc's Definitions (term -> `with` identifier, the
 // first declaration winning), its tangl:Rules entries and its case names.
-func newIdentIndex(doc *ast.Document) identIndex {
-	idx := identIndex{defArg: make(map[string]string), rules: make(map[string]ast.InlineRule), cases: caseNameSet(doc)}
+func newIdentIndex(doc *ast.Document, pkgCases map[string]bool) identIndex {
+	idx := identIndex{defArg: make(map[string]string), rules: make(map[string]ast.InlineRule), cases: knownCases(doc, pkgCases)}
 	for _, d := range doc.Defs {
 		if _, ok := idx.defArg[d.Name]; !ok && d.Kind != ast.StructDef {
 			idx.defArg[d.Name] = defIdent(d)
