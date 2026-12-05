@@ -1,0 +1,22 @@
+//ff:func feature=tangl type=parser control=sequence
+//ff:what caseHeadKo — match a 사안 head '`X` 의 경우에' against caseHeadPatKo
+package ko
+
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+)
+
+// caseHeadKo matches a 사안 head against caseHeadPatKo and returns the case
+// with its name and line (the body is the caller's).
+func caseHeadKo(it scan.Item, path string) (ast.Case, error) {
+	toks, err := stmtToksKo(it, path)
+	if err != nil {
+		return ast.Case{}, err
+	}
+	caps, ok := matchPatternKo(caseHeadPatKo, toks)
+	if !ok {
+		return ast.Case{}, formMissKo(toks, "경우에", "`X` 의 경우에", it.No, path)
+	}
+	return ast.Case{Name: caps["name"][0].Parts[0], Line: it.No}, nil
+}

@@ -31,7 +31,7 @@ func subjectAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Bl
 			continue
 		}
 		seen = true
-		name, err := parseSubjectKo(it, path)
+		name, err := subjectItemKo(it, path)
 		errs = append(errs, err, noChildrenKo(it, path))
 		if err != nil {
 			continue

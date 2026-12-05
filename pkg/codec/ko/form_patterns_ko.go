@@ -31,6 +31,23 @@ var (
 	forceAttackPatKo = compilePatternKo("N:attacker 면/이면 N:target 을/를? D:force 의? 세기로 공격한다")
 	// supersedePatKo: `X` 면 `Y` 배제한다.
 	supersedePatKo = compilePatternKo("N:superseder 면/이면 N:superseded 배제한다")
+	// seePatKo: `p` 는 `path` 에서 참조한다.
+	seePatKo = compilePatternKo("N:alias 은/는? N:path 에서? 참조한다")
+	// subjectPatKo: 이 문서는 `x` 이다.
+	subjectPatKo = compilePatternKo("이_문서는 N:name 이다")
+	// caseHeadPatKo: `X` 의 경우에.
+	caseHeadPatKo = compilePatternKo("N:name 의? 경우에")
+	// endpointHeadPatKo: `X` 를 한다면.
+	endpointHeadPatKo = compilePatternKo("N:name 을/를? 한다면")
+	// fieldPatKo: `f` 를 가진다, 타입 T.
+	fieldPatKo = compilePatternKo("N:name 을/를? 가진다 ,? 타입 (R:type | W:type)")
+	// defPatKo: `x` 는 <값> 을 뜻한다 [꼬리] — the value is read verbatim
+	// (constant, JSON string list, or 다음 for a struct head).
+	defPatKo = compilePatternKo("N:name 은/는? A:value+ 뜻한다 A:tail*")
+	// defTailPatKo: the ', 타입 <심볼>' tail of a constant definition.
+	defTailPatKo = compilePatternKo(",? 타입 R:spec")
+	// fileDefPatKo: `x` 는 `loader` 을 "./x.json" 파일에서 읽는다.
+	fileDefPatKo = compilePatternKo("N:name 은/는? N:loader 을/를? S:file? 파일에서 읽는다")
 	// chainPatKo: `A` > `B` > `C` 순서로 배제한다.
 	chainPatKo = compilePatternKo("N:name (> N:name)+ 순서로 배제한다")
 )

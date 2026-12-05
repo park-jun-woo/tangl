@@ -23,7 +23,7 @@ func definitionAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc
 		if it.Struck {
 			continue
 		}
-		def, err := parseDefinitionKo(it, path)
+		def, err := defItemKo(it, path)
 		if err != nil {
 			errs = append(errs, err)
 			continue

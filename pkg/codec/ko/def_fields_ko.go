@@ -1,0 +1,26 @@
+//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:what defFieldsKo — parse a struct definition's non-struck field children
+package ko
+
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
+)
+
+// defFieldsKo parses the non-struck field children of a struct definition
+// (fieldItemKo). Struck fields are comments, as in the EN parser, so the
+// fields line up with their anchors (definitionFieldAnchorsKo).
+func defFieldsKo(items []scan.Item, path string) ([]ast.Field, error) {
+	fields := make([]ast.Field, 0, len(items))
+	for _, it := range items {
+		if it.Struck {
+			continue
+		}
+		f, err := fieldItemKo(it, path)
+		if err != nil {
+			return nil, err
+		}
+		fields = append(fields, f)
+	}
+	return fields, nil
+}

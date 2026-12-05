@@ -3,11 +3,12 @@
 package ko
 
 // matchElemKo matches the element p ('k' or 'w') at toks[i] and returns the
-// number of tokens it spans: one for a token kind (a name chain also within
+// number of tokens it spans: one for a token kind (any kind when Kind < 0; a
+// name chain also within
 // MaxParts names), the word count of the first matching keyword alternative.
 func matchElemKo(p *patKo, toks []tokKo, i int) (int, bool) {
 	if p.Op == 'k' {
-		ok := i < len(toks) && toks[i].Kind == p.Kind && (p.MaxParts == 0 || len(toks[i].Parts) <= p.MaxParts)
+		ok := i < len(toks) && (p.Kind < 0 || toks[i].Kind == p.Kind) && (p.MaxParts == 0 || len(toks[i].Parts) <= p.MaxParts)
 		return 1, ok
 	}
 	for _, ws := range p.Words {

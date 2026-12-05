@@ -25,7 +25,7 @@ func caseAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block
 		}
 		errs = append(errs, orderedBodyKo(it.Children, "사안", path)...)
 		errs = append(errs, leafChildrenKo(it.Children, path)...)
-		c, err := parseCaseKo(it, path)
+		c, err := caseHeadKo(it, path)
 		if err != nil {
 			errs = append(errs, err)
 			continue
