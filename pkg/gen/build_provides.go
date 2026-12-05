@@ -10,7 +10,7 @@ import (
 // buildProvides renders every tangl:Provides entry as an exported do func
 // (renderEndpoint), in document order, stopping at the first endpoint that
 // carries the legacy run/check lists (checkLegacyRunsChecks) or a do statement
-// with arguments/output (checkDoSpecs).
+// with a number argument int64 cannot hold (checkDoSpecs).
 func buildProvides(w *strings.Builder, gc *genContext) error {
 	for _, ep := range gc.Doc.Provides {
 		owner := fmt.Sprintf("provides %q", ep.Name)

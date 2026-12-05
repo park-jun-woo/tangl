@@ -13,7 +13,7 @@ import (
 // writeDoStep writes one do statement of a do func: wrapped in its condition
 // (doCondExpr on the case verdict variable v; none for an unconditional do),
 // optionally in a tangl.OnceDone/OnceMark guard on key that is consumed only
-// after the call succeeds, calling the function as fn(ctx, nil) (doCallExpr)
+// after the call succeeds, calling the function as fn(ctx, specs) (doCallExpr)
 // and returning its error immediately — a failing do stops the execution.
 func writeDoStep(w *strings.Builder, e ast.Exec, v, key string) {
 	call := doCallExpr(e, "ctx")

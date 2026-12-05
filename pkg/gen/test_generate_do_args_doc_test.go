@@ -1,27 +1,32 @@
-//ff:func feature=tangl type=codegen control=sequence
-//ff:what TestGenerateDoArgsDoc — gen stops with the explicit do-specs error on a KO document whose do statements carry named arguments/output
+//ff:func feature=tangl type=codegen control=iteration dimension=1
+//ff:what TestGenerateDoArgsDoc — gen hands a KO document's named arguments/outputs to the host as toulmin.InSpec/OutSpec
 package gen
 
 import (
-	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
 // TestGenerateDoArgsDoc generates Go for codec/ko/testdata/do_args-ko.md, whose
-// do statements carry named arguments and outputs. How they become the host
-// function's toulmin.Specs is not decided yet, so Generate must refuse the
-// document with the do-specs error (checkDoSpecs) naming the endpoint and the
-// first such do's line, rather than emit code that silently drops them.
+// do statements carry named arguments (ctx paths, strings, numbers, kebab-case
+// names) and outputs, and checks each becomes the expected toulmin.Specs
+// literal in the generated call.
 func TestGenerateDoArgsDoc(t *testing.T) {
 	doc := loadExampleDoc(t, filepath.Join("..", "codec", "ko", "testdata", "do_args-ko.md"))
-	_, err := Generate(doc)
-	if err == nil {
-		t.Fatal("Generate accepted do arguments/output; want an explicit not-supported error")
+	src, err := Generate(doc)
+	if err != nil {
+		t.Fatalf("Generate: %v", err)
 	}
-	want := fmt.Sprintf(`gen: provides "합계" line %d: do calc.Sum has arguments/output; generating their toulmin.Specs is not supported yet`, doc.Provides[0].Execs[0].Line)
-	if !strings.Contains(err.Error(), want) {
-		t.Errorf("error = %v, want it to contain %s", err, want)
+	for _, want := range []string{
+		`calc.Sum(ctx, toulmin.Specs{toulmin.InSpec{Name: "list", Path: []string{"list"}}, toulmin.InSpec{Name: "key", Value: "money"}, toulmin.OutSpec{Name: "total", Path: []string{"total"}}})`,
+		`toulmin.InSpec{Name: "한도", Value: int64(100)}`,
+		`log.Deny(ctx, toulmin.Specs{toulmin.InSpec{Name: "code", Value: int64(403)}, toulmin.InSpec{Name: "message", Value: "exam_close"}})`,
+		`calc.FindByID(ctx, toulmin.Specs{toulmin.InSpec{Name: "session-id", Path: []string{"me", "sid"}}, toulmin.OutSpec{Name: "token-hash", Path: []string{"sess"}}})`,
+		`calc.Begin(ctx, nil)`,
+	} {
+		if !strings.Contains(src, want) {
+			t.Errorf("generated source lacks %s", want)
+		}
 	}
 }

@@ -88,7 +88,7 @@ func TestRenderNodeExecBlock(t *testing.T) {
 
 	t.Run("error from checkDoSpecs propagates", func(t *testing.T) {
 		var w strings.Builder
-		execs := []ast.Exec{{Node: "nodeA", Kind: ast.DoExec, Func: &ast.Ref{Name: "doIt"}, Output: &ast.DoOutput{Key: "total", Name: "total"}}}
+		execs := []ast.Exec{{Node: "nodeA", Kind: ast.DoExec, Func: &ast.Ref{Name: "doIt"}, Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "99999999999999999999"}}}}
 		if err := renderNodeExecBlock(&w, "subj", "caseA", ni, execs); err == nil {
 			t.Fatal("expected error, got nil")
 		}

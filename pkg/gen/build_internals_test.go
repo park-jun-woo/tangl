@@ -45,12 +45,12 @@ func TestBuildInternals(t *testing.T) {
 		}
 	})
 
-	t.Run("do with arguments", func(t *testing.T) {
+	t.Run("do with a number argument beyond int64", func(t *testing.T) {
 		doc := &ast.Document{Internals: []ast.Internal{{Kind: ast.OnEvent, Event: "start", Execs: []ast.Exec{
-			{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Args: []ast.DoArg{{Name: "a", Kind: ast.CtxArg, Value: "a"}}, Line: 5},
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "99999999999999999999"}}, Line: 5},
 		}}}}
 		var w strings.Builder
-		if err := buildInternals(&w, doc); err == nil || !strings.Contains(err.Error(), "gen: internal line 5: do f has arguments/output") {
+		if err := buildInternals(&w, doc); err == nil || !strings.Contains(err.Error(), `gen: internal line 5: do f argument "a": number 99999999999999999999 does not fit int64`) {
 			t.Errorf("err = %v, want the do-specs error", err)
 		}
 	})

@@ -51,13 +51,13 @@ func TestBuildProvides(t *testing.T) {
 		}
 	})
 
-	t.Run("do with arguments is refused", func(t *testing.T) {
+	t.Run("do with a number argument beyond int64 is refused", func(t *testing.T) {
 		gc := &genContext{Doc: &ast.Document{Provides: []ast.Endpoint{{Name: "pay", Execs: []ast.Exec{
-			{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Output: &ast.DoOutput{Key: "k", Name: "n"}, Line: 4},
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "99999999999999999999"}}, Line: 4},
 		}}}}}
 		var w strings.Builder
 		err := buildProvides(&w, gc)
-		if err == nil || !strings.Contains(err.Error(), `gen: provides "pay" line 4: do f has arguments/output`) {
+		if err == nil || !strings.Contains(err.Error(), `gen: provides "pay" line 4: do f argument "a": number 99999999999999999999 does not fit int64`) {
 			t.Fatalf("err = %v, want the do-specs error", err)
 		}
 	})
