@@ -10,9 +10,9 @@ import "testing"
 // whose case `c` registers node `a` at line 6.
 func TestParseUnreadableLines(t *testing.T) {
 	const subj = "## tangl:Subject\n- this document is `t`\n\n"
-	const cases = subj + "## tangl:Cases\n- in case of `c`\n  - `a` is a general rule\n"
+	const cases = subj + "## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n"
 	const rules = subj + "## tangl:Rules\n"
-	tail := "\n## tangl:Cases\n- in case of `c`\n  - `a` is a general rule\n"
+	tail := "\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n"
 	for _, tc := range []parseErrorCase{
 		{"l03 star marker", cases + "  * do `f` when `a`\n", 7, "unsupported list marker"},
 		{"l04 plus marker", cases + "  + do `f` when `a`\n", 7, "unsupported list marker"},
@@ -25,7 +25,7 @@ func TestParseUnreadableLines(t *testing.T) {
 		{"prose paragraph", cases + "\nSome prose.\n", 8, "not a list item"},
 		{"thematic break", cases + "\n---\n", 8, "unsupported list marker"},
 		{"i04 shallower sibling", cases + " - do `f` when `a`\n", 7, "list item indented 1, but its first sibling is indented 2"},
-		{"i12 dedent top", subj + "## tangl:Cases\n  - in case of `c`\n    - `a` is a general rule\n- in case of `d`\n", 7, "list item indented 0, but its first sibling is indented 2"},
+		{"i12 dedent top", subj + "## tangl:Cases\n  - in case of `c`\n    1. `a` is a general rule\n- in case of `d`\n", 7, "list item indented 0, but its first sibling is indented 2"},
 		{"i13 nested cond shallower", rules + "- `r` when\n    - `x` is empty\n  - and `y` is empty\n" + tail, 7, "list item indented 2, but its first sibling is indented 4"},
 		{"h03 no space", cases + "\n##tangl:Provides\n", 8, "malformed tangl section header"},
 		{"h04 level 3", cases + "\n### tangl:Provides\n", 8, "malformed tangl section header"},
@@ -44,16 +44,19 @@ func TestParseUnreadableLines(t *testing.T) {
 		{"field child", subj + "## tangl:Definitions\n- `x` means\n  - has `y` as Integer\n    - has `z` as Integer\n" + tail, 7, "takes no nested items"},
 		{"i09 see child", subj + "## tangl:See\n- see `x` from `y`\n  - garbage item\n" + tail, 6, "takes no nested items"},
 		{"c21 node child", cases + "    - `x` is a general rule\n", 7, "takes no nested items"},
-		{"c26 exec child", cases + "  - do `f` when `a`\n    - undo `g` when `a`\n", 8, "takes no nested items"},
-		{"required child", cases + "  - `n` is required\n    - `m` is required\n", 8, "takes no nested items"},
-		{"i14 provides run child", cases + "\n## tangl:Provides\n- provides `p`\n  - run `c`\n    - check `c`\n", 11, "takes no nested items"},
-		{"provides required child", cases + "\n## tangl:Provides\n- provides `p`\n  - `n` is required\n    - run `c`\n", 11, "takes no nested items"},
-		{"internal run child", cases + "\n## tangl:Internal\n- every 1s\n  - run `c`\n    - check `c`\n", 11, "takes no nested items"},
+		{"c26 exec child", cases + "\n## tangl:Provides\n- provides `p`\n  1. do `f` when `c`\n    - do `g` when `c`\n", 11, "takes no nested items"},
+		{"required child", cases + "  2. `n` is required\n    - `m` is required\n", 8, "takes no nested items"},
+		{"i14 provides unless child", cases + "\n## tangl:Provides\n- provides `p`\n  1. do `f` unless `c`\n    - check `c`\n", 11, "takes no nested items"},
+		{"provides required child", cases + "\n## tangl:Provides\n- provides `p`\n  1. `n` is required\n    - `m` is required\n", 11, "takes no nested items"},
+		{"internal run child", cases + "\n## tangl:Internal\n- every 1s\n  1. run `c`\n    - check `c`\n", 11, "takes no nested items"},
 		{"r18 inline and", rules + "- `r` when `x` is greater than 100 and `x` is less than 500\n" + tail, 5, "contains 'and'"},
 		{"r20 inline or literal", rules + "- `r` when `x` equals 1 or 2\n" + tail, 5, "contains 'or'"},
 		{"literal backtick", rules + "- `r` when `x` equals 1 `y`\n" + tail, 5, "contains a backtick"},
 		{"quoted literal ok", rules + "- `r` when `x` equals \"rock and `roll`\"\n" + tail, 0, ""},
 		{"quoted is-in ok", rules + "- `r` when `x` is in \"a or b\", c\n" + tail, 0, ""},
+		{"dash case body item", subj + "## tangl:Cases\n- in case of `c`\n  - `a` is a general rule\n", 6, "case body item \"`a` is a general rule\" must be a numbered list item"},
+		{"dash provides body item", cases + "\n## tangl:Provides\n- provides `p`\n  - `n` is required\n", 10, "provides body item \"`n` is required\" must be a numbered list item"},
+		{"dash internal body item", cases + "\n## tangl:Internal\n- every 1s\n  - run `c`\n", 10, "internal body item \"run `c`\" must be a numbered list item"},
 		{"subheading closes section", cases + "\n### Notes\n- free documentation\n", 0, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) { checkParseErrorCase(t, tc) })

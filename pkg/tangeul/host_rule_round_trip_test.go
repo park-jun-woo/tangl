@@ -19,7 +19,7 @@ func TestHostRuleRoundTrip(t *testing.T) {
 		"## tangl:Definitions\n- `limit` means 5\n\n" +
 		"## tangl:Rules\n- `ip blocked` uses `check`.`IsBlocked` with `limit`\n" +
 		"- `source lacks email` uses `check`.`SourceLacks` grounded on `source-body` and `mx`\n\n" +
-		"## tangl:Cases\n- in case of `can send`\n  - `ip blocked` is a counter rule\n  - `source lacks email` is a counter rule\n"
+		"## tangl:Cases\n- in case of `can send`\n  1. `ip blocked` is a counter rule\n  2. `source lacks email` is a counter rule\n"
 	dir := t.TempDir()
 	md := filepath.Join(dir, "mail.md")
 	if err := os.WriteFile(md, []byte(src), 0o644); err != nil {

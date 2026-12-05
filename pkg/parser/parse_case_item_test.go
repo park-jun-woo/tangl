@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestParseCaseItem — tests parseCaseItem for header parsing errors, empty/populated children, and child-error propagation
+//ff:what TestParseCaseItem — tests parseCaseItem for header parsing errors, empty/populated children, and child-error propagation, and the numbered-body check
 package parser
 
 import (
@@ -47,7 +47,7 @@ func TestParseCaseItem(t *testing.T) {
 			Text: "in case of `c1`",
 			Line: 5,
 			Children: []item{
-				{Text: "`amount` is required", Line: 6},
+				{Text: "`amount` is required", Ordered: true, Number: 1, Line: 6},
 			},
 		}, "test.md")
 		if err != nil {
@@ -63,11 +63,24 @@ func TestParseCaseItem(t *testing.T) {
 			Text: "in case of `c1`",
 			Line: 7,
 			Children: []item{
-				{Text: "unrecognized child statement", Line: 8},
+				{Text: "unrecognized child statement", Ordered: true, Number: 1, Line: 8},
 			},
 		}, "test.md")
 		if err == nil || !strings.Contains(err.Error(), "unrecognized case statement") {
 			t.Fatalf("expected child error to propagate, got %v", err)
+		}
+	})
+
+	t.Run("UnorderedChild", func(t *testing.T) {
+		_, err := parseCaseItem(item{
+			Text: "in case of `c1`",
+			Line: 20,
+			Children: []item{
+				{Text: "`amount` is required", Line: 21},
+			},
+		}, "test.md")
+		if err == nil || !strings.Contains(err.Error(), "test.md:21: case body item \"`amount` is required\" must be a numbered list item") {
+			t.Fatalf("expected the numbered-body error, got %v", err)
 		}
 	})
 }

@@ -16,6 +16,7 @@ func parseInternalItem(it item, path string) (ast.Internal, error) {
 	}
 	var errs []error
 	for _, child := range it.Children {
+		errs = appendError(errs, requireOrderedBody(child, "internal", path))
 		errs = appendError(errs, applyInternalChild(&in, child, path))
 		errs = appendError(errs, rejectChildren(child, path))
 	}

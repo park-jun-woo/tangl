@@ -1,12 +1,14 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what applyEndpointChild — parse one required/run/check child of a provides endpoint onto it
+//ff:what applyEndpointChild — parse one required/do child of a provides endpoint onto it (run/check rejected)
 package parser
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // applyEndpointChild parses child as a "`field` is required" declaration or a
-// ("run" | "check") `case` endpoint body and appends it onto ep; anything
-// else is an error.
+// do statement (applyEndpointExec) and appends it onto ep. A provides body
+// never calls a case explicitly — naming a case in a do statement's condition
+// is the judgment — so a "run" or "check" statement is an error; anything else
+// is an error too.
 func applyEndpointChild(ep *ast.Endpoint, child item, path string) error {
 	req, ok, err := parseRequireItem(child, path)
 	if err != nil {
@@ -16,17 +18,10 @@ func applyEndpointChild(ep *ast.Endpoint, child item, path string) error {
 		ep.Requires = append(ep.Requires, req)
 		return nil
 	}
-	caseName, kind, ok, err := parseRunCheckItem(child, path)
-	if err != nil {
-		return err
+	_, isRun := takeKeyword(child.Text, "run")
+	_, isCheck := takeKeyword(child.Text, "check")
+	if isRun || isCheck {
+		return errAt(path, child.Line, "provides %q: run/check statements are not accepted in a provides body; name the case in a do statement's condition", ep.Name)
 	}
-	if !ok {
-		return errAt(path, child.Line, "unrecognized provides statement: %q", child.Text)
-	}
-	if kind == "run" {
-		ep.Runs = append(ep.Runs, caseName)
-		return nil
-	}
-	ep.Checks = append(ep.Checks, caseName)
-	return nil
+	return applyEndpointExec(ep, child, path)
 }

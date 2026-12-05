@@ -13,7 +13,7 @@ func TestEncodeErrorsKo(t *testing.T) {
 		{"OutOfOrder", "## tangl:사안\n- `c` 의 경우에\n\n## tangl:주제\n- 이 문서는 `x` 이다\n"},
 		{"MissingSubject", "## tangl:사안\n- `c` 의 경우에\n"},
 		{"MissingCases", "## tangl:주제\n- 이 문서는 `x` 이다\n"},
-		{"BadStatement", "## tangl:주제\n- 이 문서는 `x` 이다\n\n## tangl:사안\n- `c` 의 경우에\n  - 알 수 없는 문장\n"},
+		{"BadStatement", "## tangl:주제\n- 이 문서는 `x` 이다\n\n## tangl:사안\n- `c` 의 경우에\n  1. 알 수 없는 문장\n"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

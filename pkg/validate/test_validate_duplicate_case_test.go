@@ -15,9 +15,9 @@ func TestValidateDuplicateCase(t *testing.T) {
 	src := "## tangl:Subject\n- this document is `t`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `x`\n" +
-		"  - `a` is a general rule\n\n" +
+		"  1. `a` is a general rule\n\n" +
 		"- in case of `x`\n" +
-		"  - `b` is a general rule\n"
+		"  1. `b` is a general rule\n"
 	doc, err := parser.ParseSource(src, "dup_case.md")
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)

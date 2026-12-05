@@ -1,4 +1,4 @@
-//ff:func feature=tangl type=parser control=sequence
+//ff:func feature=tangl type=parser control=iteration dimension=1
 //ff:what TestRoundtripDoArgs — KO do arguments/output fixture survives KO→EN→KO: same AST both ways, canonical KO bytes back
 package ko
 
@@ -14,7 +14,7 @@ import (
 )
 
 // TestRoundtripDoArgs encodes testdata/do_args-ko.md (named arguments with ctx,
-// string and number values, a named output, once and certainty gates), renders
+// string and number values, a named output, once and certainty gates, and negated 이 아니면/가 아니면 conditions rendered as EN unless), renders
 // it to EN (with {…} / into ctx["k"] as name), re-encodes the EN text to the
 // same AST, and renders that back to KO byte-identical to the canonical source.
 // The documents stay in memory: .geul has no slot for do arguments/output.
@@ -31,8 +31,13 @@ func TestRoundtripDoArgs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("EN Render: %v", err)
 	}
-	if !bytes.Contains(enOut, []byte("do `calc`.`Sum` once with {list: ctx[\"list\"], key: \"money\"} into ctx[\"total\"] as total when `목록 있음`")) {
+	if !bytes.Contains(enOut, []byte("do `calc`.`Sum` once with {list: ctx[\"list\"], key: \"money\"} into ctx[\"total\"] as total when `합계 가능`")) {
 		t.Errorf("EN rendering lacks the canonical do statement\n%s", enOut)
+	}
+	for _, want := range []string{"do `log`.`Deny` with {code: 403, message: \"exam_close\"} unless `합계 가능`", "do `log`.`Pass` once unless `한도 초과`"} {
+		if !bytes.Contains(enOut, []byte(want)) {
+			t.Errorf("EN rendering lacks %q\n%s", want, enOut)
+		}
 	}
 	back, err := en.ENCodec{}.Encode(enOut, "do_args-ko.md")
 	if err != nil {

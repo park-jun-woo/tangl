@@ -1,8 +1,9 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestEndpointBodyAnchorsKo — struck skip, require/run/check dispatch, and each error path
+//ff:what TestEndpointBodyAnchorsKo — struck skip, require/do dispatch, run/check rejected, and each error path
 package ko
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
@@ -15,8 +16,8 @@ func TestEndpointBodyAnchorsKo(t *testing.T) {
 		children := []scan.Item{
 			{Text: "삭제됨", No: 1, Struck: true},
 			{Text: "`사용자` 는 필수다", No: 2, Span: scan.Span{Off: 0, Len: 10}},
-			{Text: "`물 붓기 가능` 진행한다", No: 3, Span: scan.Span{Off: 10, Len: 10}},
-			{Text: "`온도 확인` 판정한다", No: 4, Span: scan.Span{Off: 20, Len: 10}},
+			{Text: "`온도 확인` 면 `f` 한다", No: 5, Span: scan.Span{Off: 30, Len: 10}},
+			{Text: "`온도 확인` 이 아니면 `g` 한다", No: 6, Span: scan.Span{Off: 40, Len: 10}},
 		}
 		anchors, err := endpointBodyAnchorsKo(ep, 0, children, "t.md")
 		if err != nil {
@@ -25,8 +26,17 @@ func TestEndpointBodyAnchorsKo(t *testing.T) {
 		if len(anchors) != 3 {
 			t.Fatalf("anchors = %d, want 3", len(anchors))
 		}
-		if len(ep.Requires) != 1 || len(ep.Runs) != 1 || len(ep.Checks) != 1 {
-			t.Fatalf("req=%d run=%d check=%d", len(ep.Requires), len(ep.Runs), len(ep.Checks))
+		if len(ep.Requires) != 1 || len(ep.Runs) != 0 || len(ep.Checks) != 0 || len(ep.Execs) != 2 {
+			t.Fatalf("req=%d run=%d check=%d exec=%d", len(ep.Requires), len(ep.Runs), len(ep.Checks), len(ep.Execs))
+		}
+		// do statements anchor as slotKind 3 in source order.
+		for i, want := range [][]int{{0, 0, 0}, {0, 3, 0}, {0, 3, 1}} {
+			if got := anchors[i].Ref.Path; len(got) != 3 || got[0] != want[0] || got[1] != want[1] || got[2] != want[2] {
+				t.Errorf("anchor %d path = %v, want %v", i, got, want)
+			}
+		}
+		if ep.Execs[0].Unless || !ep.Execs[1].Unless {
+			t.Errorf("Unless = %v, %v, want false, true", ep.Execs[0].Unless, ep.Execs[1].Unless)
 		}
 	})
 
@@ -38,11 +48,30 @@ func TestEndpointBodyAnchorsKo(t *testing.T) {
 		}
 	})
 
-	t.Run("RunCheckError", func(t *testing.T) {
+	t.Run("RunCheckRejected", func(t *testing.T) {
+		for _, text := range []string{"`물 붓기 가능` 진행한다", "`온도 확인` 판정한다"} {
+			ep := &ast.Endpoint{Name: "e"}
+			children := []scan.Item{{Text: text, No: 1}}
+			_, err := endpointBodyAnchorsKo(ep, 0, children, "t.md")
+			if err == nil || !strings.Contains(err.Error(), `t.md:1: 업무 "e": 진행한다·판정한다는 업무 본문에서 받지 않는다`) {
+				t.Errorf("%q: err = %v, want the run/check rejection", text, err)
+			}
+		}
+	})
+
+	t.Run("MalformedRunError", func(t *testing.T) {
 		ep := &ast.Endpoint{}
 		children := []scan.Item{{Text: "진행한다", No: 1}}
 		if _, err := endpointBodyAnchorsKo(ep, 0, children, "t.md"); err == nil {
 			t.Fatal("expected error for a run clause missing its backtick name")
+		}
+	})
+
+	t.Run("ExecError", func(t *testing.T) {
+		ep := &ast.Endpoint{Name: "e"}
+		children := []scan.Item{{Text: "`c` 면 `f` 로 되돌린다", No: 1}}
+		if _, err := endpointBodyAnchorsKo(ep, 0, children, "t.md"); err == nil {
+			t.Fatal("expected error for 되돌린다 in an 업무 body")
 		}
 	})
 

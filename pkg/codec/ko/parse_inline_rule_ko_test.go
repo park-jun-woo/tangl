@@ -81,7 +81,7 @@ func TestParseInlineRuleKo(t *testing.T) {
 			"      - `등급` equals \"VIP\"\n" +
 			"      - and `연체 이력` is empty\n" +
 			"    - or `직원` equals true\n\n" +
-			"## tangl:Cases\n- in case of `x`\n  - `a` is required\n"
+			"## tangl:Cases\n- in case of `x`\n  1. `a` is required\n"
 		doc, err := parser.ParseSource(enSrc, "en.md")
 		if err != nil {
 			t.Fatalf("EN parse error: %v", err)

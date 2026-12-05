@@ -9,7 +9,8 @@ import (
 
 // TestGoldenRegen is the golden regeneration harness for Phase 008 step 1. Run
 // with TANGEUL_UPDATE=1 to rewrite tangeul/testdata/{transfer,access}.geul
-// from the authored .md via parser.Parse -> assembleDoc -> Save; without the env
+// from the authored .md via parser.Parse -> judgmentOnly -> assembleDoc -> Save;
+// without the env
 // it only verifies each golden reloads and matches the text-parse AST. The
 // per-fixture work is in regenGolden. The americano exclusion is pinned separately
 // by TestAmericanoExcluded.

@@ -22,6 +22,9 @@ import (
 // stand-in, per assembleDoc) while the encoder emits the real authored prose, so the
 // two streams differ in bytes by design. Mode-1 byte identity on the encoder's own
 // output is covered separately by the CLI e2e (TestEncodeDecodeEN in tanglcli).
+// The golden holds the judgment-only form of the fixture (a provides do statement
+// has no stream slot), so the encoder side is reduced the same way first: its AST
+// by judgmentOnly and its blocks by judgmentOnlyBlocks.
 func checkEncoderXCheck(t *testing.T, name string) {
 	t.Helper()
 	md := filepath.Join("..", "parser", "testdata", name+".md")
@@ -37,11 +40,12 @@ func checkEncoderXCheck(t *testing.T, name string) {
 	if err != nil {
 		t.Fatalf("load golden %s: %v", name, err)
 	}
-	enc.AST.Path = golden.AST.Path
-	if !EqualIgnoringLine(enc.AST, golden.AST) {
+	encAST := judgmentOnly(enc.AST)
+	encAST.Path = golden.AST.Path
+	if !EqualIgnoringLine(encAST, golden.AST) {
 		t.Errorf("%s: encoder AST differs from step-1 golden AST (ignoring Line)", name)
 	}
-	encSigs := stmtBlockSignatures(enc.Blocks)
+	encSigs := stmtBlockSignatures(judgmentOnlyBlocks(enc.Blocks))
 	goldenSigs := stmtBlockSignatures(golden.Blocks)
 	if !reflect.DeepEqual(encSigs, goldenSigs) {
 		t.Errorf("%s: non-prose block sequence differs:\n encoder %v\n  golden %v", name, encSigs, goldenSigs)

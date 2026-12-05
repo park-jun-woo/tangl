@@ -15,33 +15,29 @@
 
 ## tangl:Cases
 - in case of `can place cup`
-  - `order received` is a general rule using `sensor`.`isOrdered`
-  - `no cup` is a counter rule using `sensor`.`noCupAvailable`
-  - don't `order received` when `no cup`
-  - do `arm`.`placeCup` once when `order received`
-  - run `can pour water` when `order received`
+  1. `order received` is a general rule using `sensor`.`isOrdered`
+  2. `no cup` is a counter rule using `sensor`.`noCupAvailable`
+  3. don't `order received` when `no cup`
 
 - in case of `can pour water`
-  - `cup placed` is a general rule using `sensor`.`cupIsPlaced`
-  - do `arm`.`pourWater` once when `cup placed`
-  - run `can brew espresso` when `cup placed`
+  1. `cup placed` is a general rule using `sensor`.`cupIsPlaced`
 
 - in case of `can brew espresso`
-  - `water poured` is a general rule using `sensor`.`waterIsPoured`
-  - do `arm`.`extractShot` once when `water poured`
-  - run `can serve coffee` when `water poured`
+  1. `water poured` is a general rule using `sensor`.`waterIsPoured`
 
 - in case of `can serve coffee`
-  - `brewing complete` is a general rule using `sensor`.`isComplete`
-  - `low temperature` is an except rule using `sensor`.`temperatureLow` with `serve temperature`
-  - don't `brewing complete` when `low temperature`
-  - do `arm`.`serve` once when `brewing complete`
-  - do `log`.`CoffeeStatus` when `brewing complete`
+  1. `brewing complete` is a general rule using `sensor`.`isComplete`
+  2. `low temperature` is an except rule using `sensor`.`temperatureLow` with `serve temperature`
+  3. don't `brewing complete` when `low temperature`
 
 ## tangl:Provides
 - provides `make coffee`
-  - run `can place cup`
+  1. do `arm`.`placeCup` once when `can place cup`
+  2. do `arm`.`pourWater` once when `can pour water`
+  3. do `arm`.`extractShot` once when `can brew espresso`
+  4. do `arm`.`serve` once when `can serve coffee`
+  5. do `log`.`CoffeeStatus` when `can serve coffee`
 
 ## tangl:Internal
 - every 1s until `can serve coffee`
-  - run `can place cup`
+  1. run `can place cup`

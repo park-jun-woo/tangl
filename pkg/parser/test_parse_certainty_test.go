@@ -4,19 +4,21 @@ package parser
 
 import "testing"
 
-// TestParseCertainty exercises a do edge's certainty clause.
+// TestParseCertainty exercises a provides-body do statement's certainty clause.
 func TestParseCertainty(t *testing.T) {
 	src := "" +
 		"## tangl:Subject\n- this document is `t`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `x`\n" +
-		"  - `a` is a general rule\n" +
-		"  - do `arm`.`placeCup` once when `a` if at least 75% certain\n"
+		"  1. `a` is a general rule\n\n" +
+		"## tangl:Provides\n" +
+		"- provides `p`\n" +
+		"  1. do `arm`.`placeCup` once when `x` if at least 75% certain\n"
 	doc, err := ParseSource(src, "certainty.md")
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)
 	}
-	execs := doc.Cases[0].Execs
+	execs := doc.Provides[0].Execs
 	if len(execs) != 1 {
 		t.Fatalf("Execs = %+v, want 1", execs)
 	}

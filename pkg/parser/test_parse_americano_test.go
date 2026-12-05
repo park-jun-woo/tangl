@@ -35,16 +35,8 @@ func TestParseAmericano(t *testing.T) {
 	if place.Name != "can place cup" {
 		t.Errorf("Cases[0].Name = %q, want 'can place cup'", place.Name)
 	}
-	if len(place.Nodes) != 2 || len(place.Attacks) != 1 || len(place.Execs) != 2 {
-		t.Fatalf("can place cup: nodes=%d attacks=%d execs=%d, want 2/1/2", len(place.Nodes), len(place.Attacks), len(place.Execs))
-	}
-	doExec := place.Execs[0]
-	if doExec.Kind != ast.DoExec || !doExec.Once || doExec.Node != "order received" {
-		t.Errorf("place.Execs[0] = %+v, want DoExec once when 'order received'", doExec)
-	}
-	runExec := place.Execs[1]
-	if runExec.Kind != ast.RunExec || runExec.Case != "can pour water" {
-		t.Errorf("place.Execs[1] = %+v, want RunExec to 'can pour water'", runExec)
+	if len(place.Nodes) != 2 || len(place.Attacks) != 1 || len(place.Execs) != 0 {
+		t.Fatalf("can place cup: nodes=%d attacks=%d execs=%d, want 2/1/0", len(place.Nodes), len(place.Attacks), len(place.Execs))
 	}
 
 	serve := doc.Cases[3]
@@ -57,12 +49,18 @@ func TestParseAmericano(t *testing.T) {
 	if len(serve.Nodes[1].With) != 1 || serve.Nodes[1].With[0] != "serve temperature" {
 		t.Errorf("low temperature node With = %+v, want ['serve temperature']", serve.Nodes[1].With)
 	}
-	if len(serve.Execs) != 2 || !serve.Execs[0].Once || serve.Execs[1].Once {
-		t.Fatalf("can serve coffee execs = %+v, want [once, not-once]", serve.Execs)
-	}
-
-	if len(doc.Provides) != 1 || len(doc.Provides[0].Runs) != 1 || doc.Provides[0].Runs[0] != "can place cup" {
+	if len(doc.Provides) != 1 || len(doc.Provides[0].Runs) != 0 {
 		t.Fatalf("Provides = %+v", doc.Provides)
+	}
+	execs := doc.Provides[0].Execs
+	if len(execs) != 5 {
+		t.Fatalf("len(Provides[0].Execs) = %d, want 5", len(execs))
+	}
+	if e := execs[0]; e.Kind != ast.DoExec || !e.Once || e.Node != "can place cup" || e.Func == nil || e.Func.Name != "placeCup" {
+		t.Errorf("Provides[0].Execs[0] = %+v, want DoExec arm.placeCup once when 'can place cup'", e)
+	}
+	if !execs[3].Once || execs[4].Once || execs[4].Node != "can serve coffee" {
+		t.Errorf("serve execs = %+v / %+v, want [once, not-once] on 'can serve coffee'", execs[3], execs[4])
 	}
 	if len(doc.Internals) != 1 {
 		t.Fatalf("len(Internals) = %d, want 1", len(doc.Internals))

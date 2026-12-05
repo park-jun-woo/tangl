@@ -25,7 +25,7 @@ func TestScanItemsParity(t *testing.T) {
 		return n
 	}
 
-	cases := map[string]int{"americano": 28, "access": 16, "transfer": 22}
+	cases := map[string]int{"americano": 24, "access": 15, "transfer": 19}
 	for name, want := range cases {
 		src, err := os.ReadFile(filepath.Join("..", "..", "parser", "testdata", name+".md"))
 		if err != nil {

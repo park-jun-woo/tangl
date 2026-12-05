@@ -1,8 +1,9 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestInternalAnchorsKo — struck skip, head/body success, and head/body error propagation
+//ff:what TestInternalAnchorsKo — numbered-body check, struck skip, head/body success, and head/body error propagation
 package ko
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
@@ -19,7 +20,7 @@ func TestInternalAnchorsKo(t *testing.T) {
 				No:   2,
 				Span: scan.Span{Off: 0, Len: 20},
 				Children: []scan.Item{
-					{Text: "`물 붓기 가능` 진행한다", No: 3, Span: scan.Span{Off: 20, Len: 10}},
+					{Ordered: true, Text: "`물 붓기 가능` 진행한다", No: 3, Span: scan.Span{Off: 20, Len: 10}},
 				},
 			},
 		}
@@ -50,12 +51,30 @@ func TestInternalAnchorsKo(t *testing.T) {
 				Text: "`이벤트` 발생 시",
 				No:   1,
 				Children: []scan.Item{
-					{Text: "알 수 없는 문장", No: 2},
+					{Ordered: true, Text: "알 수 없는 문장", No: 2},
 				},
 			},
 		}
 		if _, err := internalAnchorsKo(a, items, "t.md"); err == nil {
 			t.Fatal("expected error propagated from internalBodyAnchorsKo")
+		}
+	})
+
+	t.Run("UnorderedBody", func(t *testing.T) {
+		a := &ast.Document{}
+		items := []scan.Item{
+			{
+				Text: "`이벤트` 발생 시",
+				No:   1,
+				Children: []scan.Item{
+					{Text: "삭제됨", No: 2, Struck: true},
+					{Text: "`사용자` 는 필수다", No: 3},
+				},
+			},
+		}
+		_, err := internalAnchorsKo(a, items, "t.md")
+		if err == nil || !strings.Contains(err.Error(), "t.md:3: 내부 본문 항목") || strings.Contains(err.Error(), "t.md:2:") {
+			t.Fatalf("err = %v, want the numbered-list error for line 3 only", err)
 		}
 	})
 }

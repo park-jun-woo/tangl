@@ -11,7 +11,7 @@ import (
 
 func TestRenderStmtSupersede(t *testing.T) {
 	src := []byte("## tangl:Subject\n- this document is `x`\n\n## tangl:Cases\n- in case of `c`\n" +
-		"  - `A` is a general rule\n  - `B` is a counter rule\n  - `A` supersedes `B`\n")
+		"  1. `A` is a general rule\n  2. `B` is a counter rule\n  3. `A` supersedes `B`\n")
 	d, err := (ENCodec{}).Encode(src, "t.md")
 	if err != nil {
 		t.Fatal(err)

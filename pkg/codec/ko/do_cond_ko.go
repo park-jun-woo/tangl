@@ -1,16 +1,26 @@
-//ff:func feature=tangl type=parser control=sequence
-//ff:what doCondKo — render a do edge's condition (a bare 면 or a 확신 gate replacing it)
+//ff:func feature=tangl type=parser control=selection
+//ff:what doCondKo — render a do statement's condition (a bare 면, a negated 이/가 아니면, or a 확신 gate)
 package ko
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"fmt"
 
-// doCondKo renders the condition that follows the node in a do edge: the bare
-// 받침-selected 면/이면 when there is no confidence gate, or the 확신 gate (which
-// replaces the 면) when one is present. Extracting it keeps renderExecKo's DoExec
-// branch flat.
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
+
+// doCondKo renders the condition that follows the condition name in a do
+// statement: the bare 받침-selected 면/이면, the negated 이/가 아니면 (받침-selected)
+// when Unless is set, or the 확신 gate (which replaces the 면). A negated
+// condition with a 확신 gate has no surface form and is an error.
 func doCondKo(e ast.Exec) (string, error) {
-	if e.Certainty == nil {
+	switch {
+	case e.Unless && e.Certainty != nil:
+		return "", fmt.Errorf("ko: do statement %q 아니면 carries a certainty gate, which a negated condition does not take", e.Node)
+	case e.Unless:
+		return josaFor(e.Node, "이", "가") + " 아니면", nil
+	case e.Certainty == nil:
 		return josaFor(e.Node, "이면", "면"), nil
+	default:
+		return renderCertaintyKo(*e.Certainty)
 	}
-	return renderCertaintyKo(*e.Certainty)
 }

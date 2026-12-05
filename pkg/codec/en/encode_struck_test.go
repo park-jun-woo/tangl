@@ -11,7 +11,7 @@ import (
 
 // TestEncodeStruckProse encodes a case containing a `~~...~~` struck item and
 // asserts the struck line is covered by a ProseBlock (not a StmtBlock, matching the
-// parser's filterStruck), so the StmtBlock count still equals the four real AST
+// parser's filterStruck), so the StmtBlock count still equals the five real AST
 // terminals and the tiling holds.
 func TestEncodeStruckProse(t *testing.T) {
 	src := []byte("## tangl:Subject\n" +
@@ -19,9 +19,12 @@ func TestEncodeStruckProse(t *testing.T) {
 		"\n" +
 		"## tangl:Cases\n" +
 		"- in case of `c`\n" +
-		"  - `r` is a general rule using `p`.`fn`\n" +
-		"  - ~~commented out~~\n" +
-		"  - do `p`.`act` when `r`\n")
+		"  1. `r` is a general rule using `p`.`fn`\n" +
+		"  2. ~~commented out~~\n" +
+		"\n" +
+		"## tangl:Provides\n" +
+		"- provides `e`\n" +
+		"  1. do `p`.`act` when `c`\n")
 
 	d, err := ENCodec{}.Encode(src, "struck.md")
 	if err != nil {
@@ -33,8 +36,8 @@ func TestEncodeStruckProse(t *testing.T) {
 			stmts++
 		}
 	}
-	if stmts != 4 { // Subject + case + node + exec
-		t.Errorf("StmtBlocks = %d, want 4", stmts)
+	if stmts != 5 { // Subject + case + node + endpoint + endpoint do
+		t.Errorf("StmtBlocks = %d, want 5", stmts)
 	}
 
 	needle := []byte("~~commented out~~")

@@ -20,8 +20,8 @@
 
 ## tangl:Cases
 - in case of `승인`
-  - `신뢰 사용자` is a general rule
-  - `쿠폰 있음` is a general rule
-  - `IP 목록` is a general rule
-  - `활성 프로모션` is a general rule
-  - `게시 가능` is a general rule
+  1. `신뢰 사용자` is a general rule
+  2. `쿠폰 있음` is a general rule
+  3. `IP 목록` is a general rule
+  4. `활성 프로모션` is a general rule
+  5. `게시 가능` is a general rule

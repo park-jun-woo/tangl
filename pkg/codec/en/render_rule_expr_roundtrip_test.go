@@ -35,7 +35,7 @@ func TestRenderRuleExprRoundtrip(t *testing.T) {
 		"  - either\n" +
 		"    - any of `coupons` as `c` satisfies `c`.`minPrice` is at most `basePrice`\n" +
 		"    - and `credit score` is at least 700\n\n" +
-		"## tangl:Cases\n- in case of `x`\n  - `spammy` is a general rule\n"
+		"## tangl:Cases\n- in case of `x`\n  1. `spammy` is a general rule\n"
 
 	d, err := ENCodec{}.Encode([]byte(src), "rule_expr.md")
 	if err != nil {

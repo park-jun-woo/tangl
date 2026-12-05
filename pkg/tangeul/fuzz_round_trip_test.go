@@ -3,6 +3,7 @@
 package tangeul
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
@@ -13,13 +14,21 @@ import (
 // fuzzRoundTrip encodes src with c. Source the codec rejects, or whose AST
 // Validate rejects (the reference errors encode is to report), is skipped;
 // anything else must write, read back, pass the tiling gate and equal the
-// encoder's AST up to Line — the in-memory form of encode→Save→Load.
+// encoder's AST up to Line — the in-memory form of encode→Save→Load. A document
+// whose provides body holds do statements has no stream form: WriteDoc must
+// reject it with the explicit cannot-be-encoded error.
 func fuzzRoundTrip(t *testing.T, c doc.Codec, src []byte) {
 	d, err := c.Encode(src, "fuzz.md")
 	if err != nil || validate.Validate(d.AST) != nil {
 		return
 	}
 	b, err := stream.WriteDoc(d)
+	if hasEndpointDo(d.AST) {
+		if err == nil || !strings.Contains(err.Error(), "a do statement cannot be encoded") {
+			t.Fatalf("%s: WriteDoc of a provides do statement: err = %v, want the explicit cannot-be-encoded error", c.Locale(), err)
+		}
+		return
+	}
 	if err != nil {
 		t.Fatalf("%s: WriteDoc of a valid document: %v", c.Locale(), err)
 	}

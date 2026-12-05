@@ -6,7 +6,7 @@
 
 ## tangl:Cases
 - in case of `can pass`
-  - `has license` is a general rule using `policy`.`HasLicense`
-  - `overdrawn` is a counter rule using `policy`.`IsOverdrawn`, level fail
-  - `pending` is a counter rule using `policy`.`IsPending`, level review
-  - `overdrawn` supersedes `pending`
+  1. `has license` is a general rule using `policy`.`HasLicense`
+  2. `overdrawn` is a counter rule using `policy`.`IsOverdrawn`, level fail
+  3. `pending` is a counter rule using `policy`.`IsPending`, level review
+  4. `overdrawn` supersedes `pending`

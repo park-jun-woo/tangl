@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestRenderCompareKo — renderCompareKo covers value/empty/negated operators and the bare boolean
+//ff:what TestRenderCompareKo — renderCompareKo covers value/empty/negated operators, the bare boolean, and operator/operand errors
 package ko
 
 import (
@@ -10,7 +10,8 @@ import (
 
 // TestRenderCompareKo checks the KO predicate for value operators (with the equals
 // 와/과 object particle), the value-less 비어 있음 forms, negated variants, and the bare
-// boolean Compare{equals,true} → `x` 이면 / `x` 이 아니고. An unknown operator errors.
+// boolean Compare{equals,true} → `x` 이면 / `x` 이 아니고. An unknown operator and
+// unsupported Lhs/Rhs operands error.
 func TestRenderCompareKo(t *testing.T) {
 	cases := []struct {
 		c       ast.Compare
@@ -39,5 +40,11 @@ func TestRenderCompareKo(t *testing.T) {
 	}
 	if _, err := renderCompareKo(ast.Compare{Field: "x", Op: "bogus", Value: "1"}, false); err == nil {
 		t.Error("renderCompareKo accepted an unknown operator")
+	}
+	if _, err := renderCompareKo(ast.Compare{Lhs: &ast.Path{Steps: []string{"x"}}, Op: "is at least", Value: "1"}, false); err == nil {
+		t.Error("renderCompareKo accepted an unsupported Lhs operand")
+	}
+	if _, err := renderCompareKo(ast.Compare{Field: "x", Op: "is at least", Rhs: &ast.Path{Steps: []string{"y"}}}, false); err == nil {
+		t.Error("renderCompareKo accepted an unsupported Rhs operand")
 	}
 }

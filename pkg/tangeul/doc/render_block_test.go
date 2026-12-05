@@ -13,7 +13,8 @@ import (
 // with an in-bounds span (success) and both out-of-bounds shapes (overflowing
 // Off+Len, and a span past end of Source); a SectionBlock with a known locale
 // (success) and an unknown locale (sectionHeader error); a StmtBlock at the top
-// level (level 0) and nested two deep (level 1), plus a section with no canned
+// level (level 0) and nested two deep (level 1, `- ` and an authored `N. `
+// marker), plus a section with no canned
 // RenderStmt (error); and an unrecognized BlockKind hitting the default branch.
 func TestRenderBlock(t *testing.T) {
 	src := []byte("hello\n")
@@ -69,6 +70,16 @@ func TestRenderBlock(t *testing.T) {
 	}
 	if string(got) != "  - `a` is a general rule\n" {
 		t.Errorf("StmtBlock level 1 = %q, want %q", got, "  - `a` is a general rule\n")
+	}
+
+	// StmtBlock: a nested body item keeps its authored numbered marker.
+	numbered := &Doc{Source: []byte("  12. `a` is a general rule\n")}
+	got, err = renderBlock(numbered, c, Block{Kind: StmtBlock, Span: Span{Off: 0, Len: uint32(len(numbered.Source))}, Ref: StmtRef{Sec: toulmin.SectionCases, Path: []int{0, 1, 0}}}, 9)
+	if err != nil {
+		t.Fatalf("StmtBlock numbered: unexpected error: %v", err)
+	}
+	if string(got) != "  12. `a` is a general rule\n" {
+		t.Errorf("StmtBlock numbered = %q, want %q", got, "  12. `a` is a general rule\n")
 	}
 
 	// StmtBlock: a section stubCodec has no canned text for propagates RenderStmt's error.

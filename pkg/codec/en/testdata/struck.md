@@ -3,6 +3,9 @@
 
 ## tangl:Cases
 - in case of `can enter`
-  - `badge valid` is a general rule using `door`.`checkBadge`
-  - ~~`legacy pin` is a general rule using `door`.`checkPin`~~
-  - do `door`.`unlock` when `badge valid`
+  1. `badge valid` is a general rule using `door`.`checkBadge`
+  2. ~~`legacy pin` is a general rule using `door`.`checkPin`~~
+
+## tangl:Provides
+- provides `enter`
+  1. do `door`.`unlock` when `can enter`

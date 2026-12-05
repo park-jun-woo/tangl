@@ -7,17 +7,16 @@
 
 ## tangl:Cases
 - in case of `can access`
-  - `user` is required
-  - `authenticate` is a general rule
-  - `block ip` is a counter rule using `policy`.`IsIPBlocked` with `blocklist`
-  - `exempt internal ip` is an except rule using `policy`.`IsInternalIP`
-  - don't `authenticate` when `block ip`
-  - don't `block ip` when `exempt internal ip`
-  - do `policy`.`Allow` when `authenticate`
-  - do `log`.`AccessResult` when `authenticate`
-  - do `policy`.`Deny` when `block ip`
+  1. `user` is required
+  2. `authenticate` is a general rule
+  3. `block ip` is a counter rule using `policy`.`IsIPBlocked` with `blocklist`
+  4. `exempt internal ip` is an except rule using `policy`.`IsInternalIP`
+  5. don't `authenticate` when `block ip`
+  6. don't `block ip` when `exempt internal ip`
 
 ## tangl:Provides
 - provides `access`
-  - `user` is required
-  - run `can access`
+  1. `user` is required
+  2. do `policy`.`Allow` when `can access`
+  3. do `log`.`AccessResult` when `can access`
+  4. do `policy`.`Deny` unless `can access`

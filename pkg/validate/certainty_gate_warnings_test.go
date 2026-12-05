@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=sequence
-//ff:what TestCertaintyGateWarnings — never-passing and always-passing gates warn; ungated and in-range gates stay silent
+//ff:what TestCertaintyGateWarnings — never-passing and always-passing gates on case edges and provides-body do statements warn; ungated and in-range gates stay silent
 package validate
 
 import (
@@ -18,15 +18,24 @@ func TestCertaintyGateWarnings(t *testing.T) {
 			{Kind: ast.DoExec, Node: "n", Certainty: &ast.Certainty{Op: "at most", Percent: 50}, Line: 4},
 			{Kind: ast.DoExec, Node: "n", Certainty: &ast.Certainty{Op: "at least", Percent: 40}, Line: 5},
 		},
+	}}, Provides: []ast.Endpoint{{
+		Name: "p",
+		Execs: []ast.Exec{
+			{Kind: ast.DoExec, Node: "c"},
+			{Kind: ast.DoExec, Node: "c", Certainty: &ast.Certainty{Op: "above", Percent: 100}, Line: 9},
+		},
 	}}}
 	w := certaintyGateWarnings(doc)
-	if len(w) != 2 {
-		t.Fatalf("got %v, want 2 warnings", w)
+	if len(w) != 3 {
+		t.Fatalf("got %v, want 3 warnings", w)
 	}
 	if !strings.HasPrefix(w[0], "g.md:4: warning:") || !strings.Contains(w[0], "'if at most 50% certain' never passes") {
 		t.Errorf("w[0] = %q", w[0])
 	}
 	if !strings.HasPrefix(w[1], "g.md:5: warning:") || !strings.Contains(w[1], "'if at least 40% certain' always passes") {
 		t.Errorf("w[1] = %q", w[1])
+	}
+	if !strings.HasPrefix(w[2], `g.md:9: warning: provides "p" gate 'if above 100% certain' never passes`) {
+		t.Errorf("w[2] = %q", w[2])
 	}
 }

@@ -15,8 +15,8 @@ func TestValidateMissingNodeRef(t *testing.T) {
 	src := "## tangl:Subject\n- this document is `t`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `x`\n" +
-		"  - `a` is a general rule\n" +
-		"  - don't `a` when `ghost`\n"
+		"  1. `a` is a general rule\n" +
+		"  2. don't `a` when `ghost`\n"
 	doc, err := parser.ParseSource(src, "missing_ref.md")
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)

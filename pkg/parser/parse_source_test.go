@@ -16,7 +16,7 @@ func TestParseSource(t *testing.T) {
 	for _, tc := range []struct{ src, want string }{
 		{"##tangl:Subject\n", "f.md:1: malformed tangl section header"},
 		{"## tangl:Cases\n- in case of `c`\n## tangl:Subject\n- this document is `t`\n", "f.md:3: tangl:Subject appears out of order"},
-		{"## tangl:Subject\n- this document is `t`\n## tangl:Cases\n- in case of `c`\n  - bogus\n", "f.md:5: unrecognized case statement"},
+		{"## tangl:Subject\n- this document is `t`\n## tangl:Cases\n- in case of `c`\n  1. bogus\n", "f.md:5: unrecognized case statement"},
 		{"## tangl:Subject\n- this document is `t`\n", "f.md:1: tangl:Cases section is required"},
 	} {
 		if _, err := ParseSource(tc.src, "f.md"); err == nil || !strings.HasPrefix(err.Error(), tc.want) {

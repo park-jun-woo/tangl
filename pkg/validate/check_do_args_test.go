@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestCheckDoArgs — duplicate/empty argument names, empty output name, empty ctx keys, a second-level key off a ctx reference, and arguments on undo/run are rejected
+//ff:what TestCheckDoArgs — duplicate/empty argument names, empty output name, empty ctx keys, a second-level key off a ctx reference, and arguments on undo/run are rejected, in a case or a provides body
 package validate
 
 import (
@@ -11,7 +11,8 @@ import (
 
 // TestCheckDoArgs checks that checkDoArgs accepts a do edge with distinct named
 // arguments and an output, and reports each syntax-level violation with its
-// path, line, and case.
+// path, line, and owner (the case, or the provides endpoint of a provides-body
+// do).
 func TestCheckDoArgs(t *testing.T) {
 	f := &ast.Ref{Name: "F"}
 	arg := func(n string) ast.DoArg { return ast.DoArg{Name: n, Kind: ast.CtxArg, Value: n} }
@@ -42,5 +43,12 @@ func TestCheckDoArgs(t *testing.T) {
 		if len(errs) != 1 || !strings.Contains(errs[0].Error(), `t.md:9: case "c": `+c.want) {
 			t.Errorf("%+v: got %v, want %q", c.e, errs, c.want)
 		}
+	}
+
+	ep := &ast.Document{Path: "t.md", Provides: []ast.Endpoint{{Name: "p", Execs: []ast.Exec{
+		{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{arg("a"), arg("a")}, Line: 12},
+	}}}}
+	if errs := checkDoArgs(ep); len(errs) != 1 || errs[0].Error() != `t.md:12: provides "p": duplicate do argument name "a"` {
+		t.Errorf("provides do: got %v, want the provides-prefixed duplicate-name error", errs)
 	}
 }

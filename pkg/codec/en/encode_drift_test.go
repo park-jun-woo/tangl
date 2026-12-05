@@ -2,7 +2,10 @@
 //ff:what TestEncodeDrift — a nested line under a require is rejected (by the parser, ahead of the collectAnchors drift guard)
 package en
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // TestEncodeDrift feeds Encode a nested line under a Cases `requires` item. The
 // parser used to drop such a child silently and the scanner then hit it as an item
@@ -14,11 +17,14 @@ func TestEncodeDrift(t *testing.T) {
 		"- this document is `x`\n" +
 		"## tangl:Cases\n" +
 		"- in case of `c`\n" +
-		"  - `q` is required\n" +
+		"  1. `q` is required\n" +
 		"    - orphaned nested line under a require\n")
 	d, err := ENCodec{}.Encode(src, "drift.md")
 	if err == nil {
 		t.Fatal("Encode accepted an orphaned nested line under a require with no AST ref")
+	}
+	if !strings.Contains(err.Error(), "takes no nested items") {
+		t.Fatalf("Encode error = %v, want the parser's takes-no-nested-items error", err)
 	}
 	if d != nil {
 		t.Fatalf("Encode returned a Doc alongside an error: %+v", d)

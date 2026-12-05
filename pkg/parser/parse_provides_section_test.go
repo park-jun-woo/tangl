@@ -33,7 +33,7 @@ func TestParseProvidesSection(t *testing.T) {
 	})
 
 	t.Run("Success", func(t *testing.T) {
-		sec := section{Lines: []string{"- provides `a`", "  - run `c`", "- provides `b`", "  - check `c`"}, LineOffset: 1}
+		sec := section{Lines: []string{"- provides `a`", "  1. `n` is required", "- provides `b`", "  1. do `f` unless `c`"}, LineOffset: 1}
 		eps, err := parseProvidesSection(sec, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)

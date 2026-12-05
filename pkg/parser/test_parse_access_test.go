@@ -9,7 +9,7 @@ import (
 )
 
 // TestParseAccess parses the spec's "접근 제어" example verbatim and checks
-// section counts plus the with/attack fields it exercises.
+// section counts plus the with/attack fields plus the provides-body do/unless statements it exercises.
 func TestParseAccess(t *testing.T) {
 	doc, err := Parse("testdata/access.md")
 	if err != nil {
@@ -44,15 +44,19 @@ func TestParseAccess(t *testing.T) {
 	if len(c.Attacks) != 2 {
 		t.Fatalf("len(Attacks) = %d, want 2", len(c.Attacks))
 	}
-	if len(c.Execs) != 3 {
-		t.Fatalf("len(Execs) = %d, want 3", len(c.Execs))
+	if len(c.Execs) != 0 {
+		t.Fatalf("len(Execs) = %d, want 0 (a case only judges)", len(c.Execs))
 	}
-	for i, e := range c.Execs {
-		if e.Kind != ast.DoExec || e.Once {
-			t.Errorf("Execs[%d] = %+v, want DoExec without once", i, e)
-		}
-	}
-	if len(doc.Provides) != 1 || len(doc.Provides[0].Requires) != 1 || doc.Provides[0].Runs[0] != "can access" {
+	if len(doc.Provides) != 1 || len(doc.Provides[0].Requires) != 1 || len(doc.Provides[0].Runs) != 0 {
 		t.Fatalf("Provides = %+v", doc.Provides)
+	}
+	execs := doc.Provides[0].Execs
+	if len(execs) != 3 {
+		t.Fatalf("len(Provides[0].Execs) = %d, want 3", len(execs))
+	}
+	for i, e := range execs {
+		if e.Kind != ast.DoExec || e.Once || e.Node != "can access" || e.Unless != (i == 2) {
+			t.Errorf("Provides[0].Execs[%d] = %+v, want DoExec on 'can access' (unless only for the last)", i, e)
+		}
 	}
 }

@@ -20,7 +20,7 @@ import (
 //	Cases       [caseIdx]         case declaration itself
 //	Cases       [caseIdx, sk, si] case body: sk 0 Require 1 Node 2 Attack 3 Exec
 //	Provides    [epIdx]           endpoint declaration itself
-//	Provides    [epIdx, sk, si]   endpoint body: sk 0 Require 1 Run 2 Check
+//	Provides    [epIdx, sk, si]   endpoint body: sk 0 Require 1 Run 2 Check 3 Exec (do)
 //	Internal    [i]               internal trigger declaration itself
 //	Internal    [i, sk, si]       internal body: sk 1 Run 2 Check (0 unused)
 type StmtRef struct {

@@ -11,7 +11,8 @@ import "testing"
 // two independent stream constructions agree, without conflating them: the golden stays
 // a hand-built stand-in (placeholder prose spans) so the check is not tautological, and
 // byte-level identity of the encoder's real prose is verified elsewhere (TestEncodeDecodeEN).
-// americano is excluded — it has no golden (its undeclared `log` alias fails stream Save).
+// The goldens hold each fixture's judgment-only form (no provides do statements).
+// americano is excluded — it has no golden (see TestAmericanoExcluded).
 // Per-fixture work is in checkEncoderXCheck.
 func TestEncoderGoldenXCheck(t *testing.T) {
 	for _, name := range []string{"transfer", "access"} {

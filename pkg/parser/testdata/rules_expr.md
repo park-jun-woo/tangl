@@ -35,8 +35,8 @@
 
 ## tangl:Cases
 - in case of `approve`
-  - `credit ok` is a general rule
-  - `trusted author` is a general rule
-  - `hasCoupon` is a general rule
-  - `activePromotion` is a general rule
-  - `ipInList` is a general rule
+  1. `credit ok` is a general rule
+  2. `trusted author` is a general rule
+  3. `hasCoupon` is a general rule
+  4. `activePromotion` is a general rule
+  5. `ipInList` is a general rule

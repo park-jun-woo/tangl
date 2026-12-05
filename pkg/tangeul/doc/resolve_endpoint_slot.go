@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=selection
-//ff:what resolveEndpointSlot — resolve an endpoint body slot (0 Require·1 Run·2 Check)
+//ff:what resolveEndpointSlot — resolve an endpoint body slot (0 Require·1 Run·2 Check·3 Exec)
 package doc
 
 import (
@@ -9,7 +9,7 @@ import (
 )
 
 // resolveEndpointSlot returns the slotIdx-th element of the endpoint body slice
-// selected by slotKind (0 Require, 1 Run, 2 Check). Runs/Checks are []string
+// selected by slotKind (0 Require, 1 Run, 2 Check, 3 Exec — a do statement). Runs/Checks are []string
 // without Line, so the encoder assigns slotIdx per kind and Blocks carry the
 // original interleaving (README contract §2).
 func resolveEndpointSlot(ep *ast.Endpoint, slotKind, slotIdx int) (any, error) {
@@ -29,6 +29,11 @@ func resolveEndpointSlot(ep *ast.Endpoint, slotKind, slotIdx int) (any, error) {
 			return nil, fmt.Errorf("tangeul/doc: Endpoint Check index %d out of range (%d)", slotIdx, len(ep.Checks))
 		}
 		return ep.Checks[slotIdx], nil
+	case 3:
+		if slotIdx < 0 || slotIdx >= len(ep.Execs) {
+			return nil, fmt.Errorf("tangeul/doc: Endpoint Exec index %d out of range (%d)", slotIdx, len(ep.Execs))
+		}
+		return ep.Execs[slotIdx], nil
 	default:
 		return nil, fmt.Errorf("tangeul/doc: unknown Endpoint slotKind %d", slotKind)
 	}

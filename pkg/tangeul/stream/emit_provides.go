@@ -13,7 +13,8 @@ import (
 )
 
 // emitProvides routes a Provides coordinate: the endpoint declaration, a required
-// field (owner = endpoint), a run edge (PropRuns) or a check edge (PropEvaluates).
+// field (owner = endpoint), a run edge (PropRuns) or a check edge (PropEvaluates);
+// a do statement (slotKind 3) has no TOULMIN slot and is an explicit error.
 // Runs/Checks are case names resolved through the pass-1 case map.
 func emitProvides(e *enc, ref doc.StmtRef, elem any, span toulmin.Span) ([]core.Word, error) {
 	if len(ref.Path) == 1 {
@@ -27,6 +28,8 @@ func emitProvides(e *enc, ref doc.StmtRef, elem any, span toulmin.Span) ([]core.
 		return emitCaseEdge(e, toulmin.PropRuns, owner, elem.(string), span)
 	case 2:
 		return emitCaseEdge(e, toulmin.PropEvaluates, owner, elem.(string), span)
+	case 3:
+		return nil, fmt.Errorf("tangeul/stream: provides %q: a do statement cannot be encoded: GEUL TOULMIN has no slot for a provides do statement", e.ast.Provides[ref.Path[0]].Name)
 	default:
 		return nil, fmt.Errorf("tangeul/stream: unknown provides slotKind %d", ref.Path[1])
 	}

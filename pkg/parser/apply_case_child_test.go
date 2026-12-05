@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestApplyCaseChild — tests applyCaseChild for require/node/attack/exec success branches, plus the unrecognized fallback
+//ff:what TestApplyCaseChild — tests applyCaseChild for require/node/attack success branches, the exec rejection (a case only judges), plus the unrecognized fallback
 package parser
 
 import (
@@ -43,14 +43,16 @@ func TestApplyCaseChild(t *testing.T) {
 		}
 	})
 
-	t.Run("ExecSuccess", func(t *testing.T) {
-		c := &ast.Case{}
-		err := applyCaseChild(c, item{Text: "do `act1` when `node1`", Line: 7}, "test.md")
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		if len(c.Execs) != 1 || c.Execs[0].Kind != ast.DoExec || c.Execs[0].Node != "node1" {
-			t.Fatalf("expected Execs to contain a do exec on node1, got %+v", c.Execs)
+	t.Run("ExecRejected", func(t *testing.T) {
+		for _, text := range []string{"do `act1` when `node1`", "undo `act1` when `node1`", "run `other` when `node1`"} {
+			c := &ast.Case{Name: "c1"}
+			err := applyCaseChild(c, item{Text: text, Line: 7}, "test.md")
+			if err == nil || !strings.Contains(err.Error(), `test.md:7: case "c1": a case only judges`) {
+				t.Fatalf("%q: expected the case-only-judges error, got %v", text, err)
+			}
+			if len(c.Execs) != 0 {
+				t.Fatalf("%q: expected no Execs, got %+v", text, c.Execs)
+			}
 		}
 	})
 

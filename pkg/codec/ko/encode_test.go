@@ -8,7 +8,7 @@ import (
 )
 
 func TestKoCodecEncode(t *testing.T) {
-	ok := "## tangl:주제\n- 이 문서는 `t` 이다\n\n## tangl:사안\n- `c` 의 경우에\n  - `x` 은 필수다\n"
+	ok := "## tangl:주제\n- 이 문서는 `t` 이다\n\n## tangl:사안\n- `c` 의 경우에\n  1. `x` 은 필수다\n"
 	d, err := KoCodec{}.Encode([]byte(ok), "t.md")
 	if err != nil || d.Locale != "ko" || d.AST.Subject != "t" || len(d.AST.Cases) != 1 {
 		t.Fatalf("valid: d=%+v err=%v", d, err)

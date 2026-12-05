@@ -14,7 +14,8 @@ import (
 
 // TestBuildRefIndex builds an AST with one element of each line-bearing kind at a
 // distinct line and asserts the resulting line→StmtRef map matches the README §2
-// path table (Cases slotKinds, Definition fields, endpoint requires). Subject and
+// path table (Cases slotKinds, Definition fields, endpoint requires, endpoint do
+// statements as slotKind 3). Subject and
 // the run/check bodies carry no Line and must be absent.
 func TestBuildRefIndex(t *testing.T) {
 	a := &ast.Document{
@@ -41,7 +42,10 @@ func TestBuildRefIndex(t *testing.T) {
 			Name:     "ep",
 			Line:     50,
 			Requires: []ast.Require{{Field: "q", Line: 51}},
-			Runs:     []string{"c"},
+			Execs: []ast.Exec{
+				{Kind: ast.DoExec, Node: "c", Line: 52},
+				{Kind: ast.DoExec, Node: "c", Unless: true, Line: 53},
+			},
 		}},
 		Internals: []ast.Internal{{Line: 60, Runs: []string{"c"}}},
 	}
@@ -60,6 +64,8 @@ func TestBuildRefIndex(t *testing.T) {
 		45: {Sec: toulmin.SectionCases, Path: []int{0, 4, 0}},
 		50: {Sec: toulmin.SectionProvides, Path: []int{0}},
 		51: {Sec: toulmin.SectionProvides, Path: []int{0, 0, 0}},
+		52: {Sec: toulmin.SectionProvides, Path: []int{0, 3, 0}},
+		53: {Sec: toulmin.SectionProvides, Path: []int{0, 3, 1}},
 		60: {Sec: toulmin.SectionInternal, Path: []int{0}},
 	}
 	if !reflect.DeepEqual(got, want) {

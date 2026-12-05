@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestParseDoExecKo — do statement success paths (한다/쓴다, 한 번만/한번만, 확신, arguments, output, particle spacing) and malformed bodies
+//ff:what TestParseDoExecKo — do statement success paths (한다/쓴다, 한 번만/한번만, 확신, 아니면, arguments, output, particle spacing) and malformed bodies
 package ko
 
 import (
@@ -31,6 +31,8 @@ func TestParseDoExecKo(t *testing.T) {
 		{"`X` 면 {list: 맥락[\"list\"], key: \"money\"} 로 `math`.`Sum`", false, ast.Exec{Func: sum, Args: args}},
 		{"`X` 면 한 번만 {list: 맥락[\"list\"], key: \"money\"} 로 `math`.`Sum` 해서 맥락[\"total\"] 에 total 을 ", true, ast.Exec{Func: sum, Once: true, Args: args, Output: total}},
 		{"`X` 면 {list:맥락[\"list\"],key:\"money\"}로`math`.`Sum`해서맥락[\"total\"]에 total을", true, ast.Exec{Func: sum, Args: args, Output: total}},
+		{"`X` 이 아니면 `F`", false, ast.Exec{Func: &ast.Ref{Name: "F"}, Unless: true}},
+		{"`X` 가 아니면 {code: 403, message: \"exam_close\"} 로 `error`.`response`", false, ast.Exec{Func: &ast.Ref{Alias: "error", Name: "response"}, Unless: true, Args: []ast.DoArg{{Name: "code", Kind: ast.NumberArg, Value: "403"}, {Name: "message", Kind: ast.StringArg, Value: "exam_close"}}}},
 		{"`X` 면 `math`.`Sum` 해서 맥락[\"total\"] 에 total 를 ", true, ast.Exec{Func: sum, Output: total}},
 	}
 	for _, c := range ok {

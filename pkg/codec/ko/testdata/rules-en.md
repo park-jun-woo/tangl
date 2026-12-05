@@ -11,5 +11,5 @@
 
 ## tangl:Cases
 - in case of `승인 가능`
-  - `신용 충분` is a general rule
-  - `우대 대상` is a general rule
+  1. `신용 충분` is a general rule
+  2. `우대 대상` is a general rule

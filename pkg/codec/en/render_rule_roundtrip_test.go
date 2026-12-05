@@ -28,7 +28,7 @@ func TestRenderRuleRoundtrip(t *testing.T) {
 		"      - and `t` is not empty\n" +
 		"- `c` when\n" +
 		"    - not `u` is empty\n\n" +
-		"## tangl:Cases\n- in case of `x`\n  - `f` is required\n"
+		"## tangl:Cases\n- in case of `x`\n  1. `f` is required\n"
 
 	d, err := ENCodec{}.Encode([]byte(src), "rule.md")
 	if err != nil {

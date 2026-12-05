@@ -32,7 +32,7 @@ func TestParseInternalItem(t *testing.T) {
 			Text: "on start",
 			Line: 3,
 			Children: []item{
-				{Text: "run notbacktick", Line: 4},
+				{Text: "run notbacktick", Ordered: true, Number: 1, Line: 4},
 			},
 		}
 		_, err := parseInternalItem(it, "test.md")
@@ -49,7 +49,7 @@ func TestParseInternalItem(t *testing.T) {
 			Text: "on start",
 			Line: 5,
 			Children: []item{
-				{Text: "unrecognized child statement", Line: 6},
+				{Text: "unrecognized child statement", Ordered: true, Number: 1, Line: 6},
 			},
 		}
 		_, err := parseInternalItem(it, "test.md")
@@ -66,7 +66,7 @@ func TestParseInternalItem(t *testing.T) {
 			Text: "on start",
 			Line: 7,
 			Children: []item{
-				{Text: "run `case1`", Line: 8},
+				{Text: "run `case1`", Ordered: true, Number: 1, Line: 8},
 			},
 		}
 		in, err := parseInternalItem(it, "test.md")
@@ -86,7 +86,7 @@ func TestParseInternalItem(t *testing.T) {
 			Text: "on start",
 			Line: 9,
 			Children: []item{
-				{Text: "check `case2`", Line: 10},
+				{Text: "check `case2`", Ordered: true, Number: 1, Line: 10},
 			},
 		}
 		in, err := parseInternalItem(it, "test.md")
@@ -100,4 +100,5 @@ func TestParseInternalItem(t *testing.T) {
 			t.Fatalf("expected empty Runs, got %+v", in.Runs)
 		}
 	})
+
 }

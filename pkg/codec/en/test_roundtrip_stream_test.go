@@ -17,7 +17,10 @@ import (
 // .geul file, loads it back, and asserts RenderVerbatim of the loaded Doc equals
 // the original source. americano is excluded because it does a `do` on the
 // undeclared alias `log`, which the stream Writer rejects at Save (pinned by
-// tangeul.TestAmericanoExcluded); it stays an L1-only fixture.
+// tangeul.TestAmericanoExcluded); it stays an L1-only fixture. A fixture whose
+// provides body holds do statements cannot be streamed at all (GEUL TOULMIN has
+// no slot for a provides do statement), so for those the test pins the explicit
+// Save error instead of the byte identity.
 func TestRoundtripStream(t *testing.T) {
 	td := func(name string) string {
 		return filepath.Join("..", "..", "parser", "testdata", name)
@@ -42,7 +45,12 @@ func TestRoundtripStream(t *testing.T) {
 			continue
 		}
 		out := filepath.Join(t.TempDir(), "roundtrip.geul")
-		if err := tangeul.Save(d, out); err != nil {
+		err = tangeul.Save(d, out)
+		if hasEndpointDo(d.AST) {
+			checkDoSaveRejected(t, p, err)
+			continue
+		}
+		if err != nil {
 			t.Errorf("%s: Save: %v", p, err)
 			continue
 		}

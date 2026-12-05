@@ -14,7 +14,7 @@ import (
 func TestParseCollectErrors(t *testing.T) {
 	src := "## tangl:Subject\n- this document is `t`\n\n" +
 		"## tangl:Rules\n- `r1` when\n- `r2` when\n  - either\n- `r3` when any of `xs` as `x` satisfies\n* stray\n\n" +
-		"## tangl:Cases\n- in case of `c`\n  - `a` is a general rule\n  - bogus statement\n  - `` is required\n\n" +
+		"## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n  2. bogus statement\n  3. `` is required\n\n" +
 		"## tangl:Provides\n- provides `p`\n"
 	_, err := ParseSource(src, "t.md")
 	if err == nil {
@@ -34,7 +34,7 @@ func TestParseCollectErrors(t *testing.T) {
 	}
 	for _, tc := range []parseErrorCase{
 		{"bom before subject", "\uFEFF## tangl:Subject\n- this document is `t`\n\n## tangl:Cases\n- in case of `c`\n", 0, ""},
-		{"bom keeps line numbers", "\uFEFF## tangl:Subject\n- this document is `t`\n\n## tangl:Cases\n- in case of `c`\n  - bogus\n", 6, "unrecognized case statement"},
+		{"bom keeps line numbers", "\uFEFF## tangl:Subject\n- this document is `t`\n\n## tangl:Cases\n- in case of `c`\n  1. bogus\n", 6, "unrecognized case statement"},
 	} {
 		t.Run(tc.name, func(t *testing.T) { checkParseErrorCase(t, tc) })
 	}

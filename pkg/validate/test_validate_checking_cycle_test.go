@@ -15,9 +15,9 @@ func TestValidateCheckingCycle(t *testing.T) {
 	src := "## tangl:Subject\n- this document is `t`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `x`\n" +
-		"  - `a` is a general rule checking `y`\n\n" +
+		"  1. `a` is a general rule checking `y`\n\n" +
 		"- in case of `y`\n" +
-		"  - `b` is a general rule checking `x`\n"
+		"  1. `b` is a general rule checking `x`\n"
 	doc, err := parser.ParseSource(src, "checking_cycle.md")
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)

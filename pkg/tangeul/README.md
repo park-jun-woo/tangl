@@ -45,6 +45,12 @@ The `Blocks` slice is the single source of truth for element order (since
 is the integrity gate: the blocks must tile `Source` exactly, and it runs on every
 `Load` and every encoder output.
 
+A Provides `StmtRef` path `[epIdx, sk, si]` selects an endpoint body element: `sk`
+0 Require, 1 Run, 2 Check (read from older streams; provides bodies no longer
+accept run/check), 3 Exec (a do statement). GEUL TOULMIN has no slot for a
+provides do statement, so the stream rejects slotKind 3: `Save`/`WriteDoc` of a
+document whose provides body holds do statements fails with an explicit error.
+
 ## Binary format
 
 A `.geul` file is one GEUL t002 document (TOULMIN codec):
@@ -113,7 +119,9 @@ CLI wires them in `internal/tanglcli/register_codecs.go`.
 - **Step-1 golden fixtures** (`testdata/{transfer,access}.geul`) are
   hand-assembled with placeholder prose spans — a pre-encoder stand-in enough for
   AST/validate/effects/gen parity, deliberately not for byte identity. The parity
-  tests (`Test*Parity`) assert `Load(golden).AST == parser.Parse(.md)` up to `Line`.
+  tests (`Test*Parity`) assert `Load(golden).AST == parser.Parse(.md)` up to `Line`,
+  on the judgment-only form of the fixture (provides do statements removed, since
+  the stream cannot carry them; `TANGEUL_UPDATE=1` regenerates the goldens).
 - **Step-2 cross-check** (`TestEncoderGoldenXCheck`) confirms the tangl-en encoder
   now produces a stream structurally equivalent to the step-1 golden: same AST (up
   to `Line`) and the same ordered sequence of statement/section blocks (`StmtRef`

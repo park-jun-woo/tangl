@@ -1,26 +1,36 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestApplyEndpointChild — required, run and check are appended; malformed and unrecognized children are errors
+//ff:what TestApplyEndpointChild — required and do are appended; run/check are rejected; malformed and unrecognized children are errors
 package parser
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 func TestApplyEndpointChild(t *testing.T) {
-	var ep ast.Endpoint
-	for _, text := range []string{"`n` is required", "run `a`", "check `b`"} {
+	ep := ast.Endpoint{Name: "p"}
+	for _, text := range []string{"`n` is required", "do `f` when `a`", "do `g` unless `a`"} {
 		if err := applyEndpointChild(&ep, item{Text: text, Line: 2}, "f.md"); err != nil {
 			t.Fatalf("%q: unexpected error: %v", text, err)
 		}
 	}
-	if len(ep.Requires) != 1 || len(ep.Runs) != 1 || len(ep.Checks) != 1 {
+	if len(ep.Requires) != 1 || len(ep.Execs) != 2 || !ep.Execs[1].Unless {
 		t.Fatalf("unexpected %+v", ep)
 	}
-	for _, text := range []string{"`n` is required x", "run a", "do `f` when `a`"} {
-		if err := applyEndpointChild(&ep, item{Text: text, Line: 3}, "f.md"); err == nil {
+	for _, text := range []string{"run `a`", "check `b`", "run a"} {
+		err := applyEndpointChild(&ep, item{Text: text, Line: 3}, "f.md")
+		if err == nil || !strings.Contains(err.Error(), `f.md:3: provides "p": run/check statements are not accepted in a provides body`) {
+			t.Errorf("%q: expected the run/check rejection, got %v", text, err)
+		}
+	}
+	for _, text := range []string{"`n` is required x", "do `f`", "undo `f` when `a`", "bogus"} {
+		if err := applyEndpointChild(&ep, item{Text: text, Line: 4}, "f.md"); err == nil {
 			t.Errorf("%q: expected an error", text)
 		}
+	}
+	if len(ep.Runs) != 0 || len(ep.Checks) != 0 || len(ep.Execs) != 2 {
+		t.Fatalf("rejected children must not be appended: %+v", ep)
 	}
 }

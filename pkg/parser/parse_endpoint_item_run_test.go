@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestParseEndpointItem_Run — tests parseEndpointItem for the run/check child error, unrecognized statement, and run/check success branches
+//ff:what TestParseEndpointItem_Run — tests parseEndpointItem for the run/check rejection, unrecognized statement, and do/unless success branches
 package parser
 
 import (
@@ -8,20 +8,19 @@ import (
 )
 
 func TestParseEndpointItem_Run(t *testing.T) {
-	t.Run("RunCheckError", func(t *testing.T) {
-		it := item{
-			Text: "provides `x`",
-			Line: 9,
-			Children: []item{
-				{Text: "run notbacktick", Line: 10},
-			},
-		}
-		_, err := parseEndpointItem(it, "test.md")
-		if err == nil {
-			t.Fatal("expected an error from parseRunCheckItem")
-		}
-		if !strings.Contains(err.Error(), "expected backtick-quoted case name after") {
-			t.Errorf("unexpected error: %v", err)
+	t.Run("RunCheckRejected", func(t *testing.T) {
+		for _, text := range []string{"run `case1`", "check `case2`", "run notbacktick"} {
+			it := item{
+				Text: "provides `x`",
+				Line: 9,
+				Children: []item{
+					{Text: text, Ordered: true, Number: 1, Line: 10},
+				},
+			}
+			_, err := parseEndpointItem(it, "test.md")
+			if err == nil || !strings.Contains(err.Error(), `test.md:10: provides "x": run/check statements are not accepted in a provides body`) {
+				t.Errorf("%q: expected the run/check rejection, got %v", text, err)
+			}
 		}
 	})
 
@@ -30,7 +29,7 @@ func TestParseEndpointItem_Run(t *testing.T) {
 			Text: "provides `x`",
 			Line: 11,
 			Children: []item{
-				{Text: "unrecognized child statement", Line: 12},
+				{Text: "unrecognized child statement", Ordered: true, Number: 1, Line: 12},
 			},
 		}
 		_, err := parseEndpointItem(it, "test.md")
@@ -42,43 +41,24 @@ func TestParseEndpointItem_Run(t *testing.T) {
 		}
 	})
 
-	t.Run("RunSuccess", func(t *testing.T) {
+	t.Run("DoSuccess", func(t *testing.T) {
 		it := item{
 			Text: "provides `x`",
 			Line: 13,
 			Children: []item{
-				{Text: "run `case1`", Line: 14},
+				{Text: "do `f` when `case1`", Ordered: true, Number: 1, Line: 14},
+				{Text: "do `g` unless `case1`", Ordered: true, Number: 2, Line: 15},
 			},
 		}
 		ep, err := parseEndpointItem(it, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if len(ep.Runs) != 1 || ep.Runs[0] != "case1" {
-			t.Fatalf("expected Runs=[case1], got %+v", ep.Runs)
+		if len(ep.Execs) != 2 || ep.Execs[0].Node != "case1" || ep.Execs[0].Unless || !ep.Execs[1].Unless {
+			t.Fatalf("expected Execs [when case1, unless case1], got %+v", ep.Execs)
 		}
-		if len(ep.Checks) != 0 {
-			t.Fatalf("expected empty Checks, got %+v", ep.Checks)
-		}
-	})
-
-	t.Run("CheckSuccess", func(t *testing.T) {
-		it := item{
-			Text: "provides `x`",
-			Line: 15,
-			Children: []item{
-				{Text: "check `case2`", Line: 16},
-			},
-		}
-		ep, err := parseEndpointItem(it, "test.md")
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		if len(ep.Checks) != 1 || ep.Checks[0] != "case2" {
-			t.Fatalf("expected Checks=[case2], got %+v", ep.Checks)
-		}
-		if len(ep.Runs) != 0 {
-			t.Fatalf("expected empty Runs, got %+v", ep.Runs)
+		if len(ep.Runs) != 0 || len(ep.Checks) != 0 {
+			t.Fatalf("expected empty Runs/Checks, got %+v / %+v", ep.Runs, ep.Checks)
 		}
 	})
 }

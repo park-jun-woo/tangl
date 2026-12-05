@@ -16,7 +16,7 @@ func TestParseStructDef(t *testing.T) {
 		"- `applicant` means\n" +
 		"  - has `annual income` as Currency\n" +
 		"  - has `credit score` as Integer\n\n" +
-		"## tangl:Cases\n- in case of `x`\n  - `a` is required\n"
+		"## tangl:Cases\n- in case of `x`\n  1. `a` is required\n"
 	doc, err := ParseSource(src, "struct_def.md")
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)

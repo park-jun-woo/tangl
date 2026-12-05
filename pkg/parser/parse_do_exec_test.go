@@ -31,7 +31,7 @@ func TestParseDoExec(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected an error for a missing 'when'")
 		}
-		if !strings.Contains(err.Error(), "expected 'when' in do edge") {
+		if !strings.Contains(err.Error(), "expected 'when' or 'unless' in do edge") {
 			t.Errorf("unexpected error: %v", err)
 		}
 	})

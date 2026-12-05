@@ -11,7 +11,8 @@ import (
 )
 
 // astPair returns the two ASTs the Phase 008 step-1 parity tests compare: the
-// "old" path (parser.Parse over the authored .md, the pre-TANGEUL text route) and
+// "old" path (parser.Parse over the authored .md, the pre-TANGEUL text route,
+// reduced by judgmentOnly since the stream cannot carry provides do statements) and
 // the "new" path (tangeul.Load over the frozen golden .geul). Both are returned
 // unnormalized — Document.Path differs (.md vs .geul) and Line differs (Load
 // leaves 0), so callers normalize per their comparison (EqualIgnoringLine for the
@@ -20,10 +21,11 @@ import (
 func astPair(t *testing.T, name string) (old, loaded *ast.Document) {
 	t.Helper()
 	md := filepath.Join("..", "parser", "testdata", name+".md")
-	old, err := parser.Parse(md)
+	parsed, err := parser.Parse(md)
 	if err != nil {
 		t.Fatalf("parse %s: %v", name, err)
 	}
+	old = judgmentOnly(parsed)
 	d, err := Load(filepath.Join("testdata", name+".geul"))
 	if err != nil {
 		t.Fatalf("load golden %s: %v", name, err)

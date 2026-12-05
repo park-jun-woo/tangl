@@ -9,7 +9,8 @@ import (
 )
 
 // renderExec renders an execution edge back to its surface form by kind:
-// "do <ref> [once] [with {…}] [into ctx["k"]] when `<node>` [if <op> N% certain]"
+// "do <ref> [once] [with {…}] [into ctx["k"]] (when `<node>` [if <op> N% certain] |
+// unless `<node>`)"
 // (the with/into clauses by renderDoTail), "undo <ref> when `<node>`", or
 // "run `<case>` when `<node>`". Arguments/output belong to a do edge only; an
 // undo/run edge carrying them is an error. It inverts
@@ -27,6 +28,12 @@ func renderExec(e ast.Exec) (string, error) {
 		tail, err := renderDoTail(e)
 		if err != nil {
 			return "", err
+		}
+		if e.Unless && e.Certainty != nil {
+			return "", fmt.Errorf("en: do edge unless `%s` carries a certainty gate, which unless does not take", e.Node)
+		}
+		if e.Unless {
+			return s + tail + " unless `" + e.Node + "`", nil
 		}
 		s += tail + " when `" + e.Node + "`"
 		if e.Certainty != nil {

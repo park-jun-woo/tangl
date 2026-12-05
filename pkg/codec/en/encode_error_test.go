@@ -11,7 +11,7 @@ import (
 // document with no tangl:Subject section), Encode returns that error and no Doc,
 // rather than proceeding to tiling.
 func TestEncodeParserError(t *testing.T) {
-	src := []byte("## tangl:Cases\n- in case of `c`\n  - `r` is a general rule\n")
+	src := []byte("## tangl:Cases\n- in case of `c`\n  1. `r` is a general rule\n")
 	d, err := ENCodec{}.Encode(src, "bad.md")
 	if err == nil {
 		t.Fatal("Encode accepted source with no Subject section")

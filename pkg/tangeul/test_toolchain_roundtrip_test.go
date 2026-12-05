@@ -5,10 +5,8 @@ package tangeul
 import (
 	"go/format"
 	"path/filepath"
-	"reflect"
 	"testing"
 
-	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/effects"
 	"github.com/park-jun-woo/tangl/pkg/gen"
 	"github.com/park-jun-woo/tangl/pkg/validate"
@@ -17,8 +15,8 @@ import (
 // TestToolchainRoundtrip confirms the retargeting contract: an AST recovered via
 // Save→Load feeds the unmodified toolchain (validate.Validate, validate.Lint,
 // effects.Closure, gen.Generate) with results identical to the direct in-memory
-// AST. validate passes and lint is empty, the effect closure matches the §10
-// expected do/undo entries, and gen output equals the direct-AST output and is
+// AST. validate passes and lint is empty, the effect closure is empty (the cases
+// of the judgment-only document only judge), and gen output equals the direct-AST output and is
 // gofmt-clean (Path/Line are unused by gen, so the .geul path stamp is inert).
 func TestToolchainRoundtrip(t *testing.T) {
 	direct := buildTransferDoc()
@@ -43,13 +41,8 @@ func TestToolchainRoundtrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Closure: %v", err)
 	}
-	want := []effects.Entry{
-		{Kind: "do", Func: ast.Ref{Alias: "bank", Name: "withdraw"}, Once: true, Case: "can withdraw", Node: "balance sufficient"},
-		{Kind: "undo", Func: ast.Ref{Alias: "bank", Name: "refund"}, Once: false, Case: "can withdraw", Node: "balance sufficient"},
-		{Kind: "do", Func: ast.Ref{Alias: "bank", Name: "deposit"}, Once: true, Case: "can deposit", Node: "recipient valid"},
-	}
-	if !reflect.DeepEqual(cl, want) {
-		t.Fatalf("Closure = %+v, want %+v", cl, want)
+	if len(cl) != 0 {
+		t.Fatalf("Closure = %+v, want none (cases only judge)", cl)
 	}
 
 	loadedCode, err := gen.Generate(loaded.AST)

@@ -18,7 +18,7 @@ func TestParseEither(t *testing.T) {
 		"      - `income` is at least 1000\n" +
 		"      - and `score` is at least 700\n" +
 		"    - or `vip` equals true\n\n" +
-		"## tangl:Cases\n- in case of `x`\n  - `a` is required\n"
+		"## tangl:Cases\n- in case of `x`\n  1. `a` is required\n"
 	doc, err := ParseSource(src, "either.md")
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)

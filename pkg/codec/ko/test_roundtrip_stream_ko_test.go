@@ -1,11 +1,12 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestRoundtripStreamKo — mode-1 byte identity through a full .geul serialization (Save then Load)
+//ff:what TestRoundtripStreamKo — mode-1 byte identity through a full .geul serialization (Save then Load); 업무 do fixtures fail Save
 package ko
 
 import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/tangeul"
@@ -18,9 +19,26 @@ import (
 // of the loaded Doc must equal the original source byte-for-byte. americano-ko is
 // excluded because it does a `한다` on the undeclared alias `기록`, which the
 // stream Writer rejects at Save (the same reason the EN suite excludes americano);
-// it stays an in-memory-only fixture covered by TestFixtureParity.
+// it stays an in-memory-only fixture covered by TestFixtureParity. access-ko and
+// transfer-ko carry 업무-body do statements, which GEUL TOULMIN has no slot for:
+// their Save must fail with the explicit stream error instead.
 func TestRoundtripStreamKo(t *testing.T) {
-	for _, name := range []string{"access", "transfer", "rules", "rules_expr"} {
+	for name, ep := range map[string]string{"access": "접근", "transfer": "이체"} {
+		p := filepath.Join("testdata", name+"-ko.md")
+		src, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatalf("read %s: %v", p, err)
+		}
+		d, err := KoCodec{}.Encode(src, p)
+		if err != nil {
+			t.Fatalf("%s: Encode: %v", name, err)
+		}
+		want := "tangeul/stream: provides \"" + ep + "\": a do statement cannot be encoded"
+		if err := tangeul.Save(d, filepath.Join(t.TempDir(), "x.geul")); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: Save err = %v, want %q", name, err, want)
+		}
+	}
+	for _, name := range []string{"rules", "rules_expr"} {
 		p := filepath.Join("testdata", name+"-ko.md")
 		src, err := os.ReadFile(p)
 		if err != nil {

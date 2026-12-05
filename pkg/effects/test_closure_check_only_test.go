@@ -5,31 +5,26 @@ package effects
 import (
 	"testing"
 
-	"github.com/park-jun-woo/tangl/pkg/parser"
+	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 // TestClosureCheckOnly verifies that an endpoint with only a `check` clause
 // (Evaluate mode, no execution) always yields an empty effect summary, even
-// though the checked case has a `do` edge.
+// though the checked case has a `do` edge. Provides bodies no longer accept
+// check and cases no longer accept do, so the document is built by hand in
+// the previous form Closure still walks.
 func TestClosureCheckOnly(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `t`\n\n" +
-		"## tangl:See\n- see `f` from `pkg/f`\n\n" +
-		"## tangl:Cases\n" +
-		"- in case of `x`\n" +
-		"  - `a` is a general rule\n" +
-		"  - do `f`.`act` when `a`\n\n" +
-		"## tangl:Provides\n" +
-		"- provides `peek`\n" +
-		"  - check `x`\n"
-	doc, err := parser.ParseSource(src, "check_only.md")
-	if err != nil {
-		t.Fatalf("ParseSource: %v", err)
+	doc := &ast.Document{
+		Cases: []ast.Case{{Name: "x", Execs: []ast.Exec{
+			{Kind: ast.DoExec, Func: &ast.Ref{Alias: "f", Name: "act"}, Node: "a"},
+		}}},
+		Provides: []ast.Endpoint{{Name: "peek", Checks: []string{"x"}}},
 	}
 	entries, err := Closure(doc, "peek")
 	if err != nil {
 		t.Fatalf("Closure: %v", err)
 	}
-	if len(entries) != 0 {
+	if entries == nil || len(entries) != 0 {
 		t.Errorf("Closure(peek) = %+v, want empty slice", entries)
 	}
 }

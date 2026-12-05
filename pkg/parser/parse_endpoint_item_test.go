@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestParseEndpointItem — tests parseEndpointItem for header parsing errors and the no-children/require branches
+//ff:what TestParseEndpointItem — tests parseEndpointItem for header parsing errors and the no-children/require branches and the numbered-body check
 package parser
 
 import (
@@ -54,7 +54,7 @@ func TestParseEndpointItem(t *testing.T) {
 			Text: "provides `x`",
 			Line: 5,
 			Children: []item{
-				{Text: "`f` is required extra", Line: 6},
+				{Text: "`f` is required extra", Ordered: true, Number: 1, Line: 6},
 			},
 		}
 		_, err := parseEndpointItem(it, "test.md")
@@ -71,7 +71,7 @@ func TestParseEndpointItem(t *testing.T) {
 			Text: "provides `x`",
 			Line: 7,
 			Children: []item{
-				{Text: "`f` is required", Line: 8},
+				{Text: "`f` is required", Ordered: true, Number: 1, Line: 8},
 			},
 		}
 		ep, err := parseEndpointItem(it, "test.md")
@@ -80,6 +80,19 @@ func TestParseEndpointItem(t *testing.T) {
 		}
 		if len(ep.Requires) != 1 || ep.Requires[0].Field != "f" {
 			t.Fatalf("expected one require for field f, got %+v", ep.Requires)
+		}
+	})
+
+	t.Run("UnorderedChild", func(t *testing.T) {
+		_, err := parseEndpointItem(item{
+			Text: "provides `x`",
+			Line: 20,
+			Children: []item{
+				{Text: "`f` is required", Line: 21},
+			},
+		}, "test.md")
+		if err == nil || !strings.Contains(err.Error(), "test.md:21: provides body item \"`f` is required\" must be a numbered list item") {
+			t.Fatalf("expected the numbered-body error, got %v", err)
 		}
 	})
 }

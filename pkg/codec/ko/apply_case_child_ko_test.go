@@ -1,8 +1,9 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestApplyCaseChildKo — each slot kind (require/node/attack/exec) appends and reports its index
+//ff:what TestApplyCaseChildKo — each slot kind (require/node/attack) appends and reports its index; exec is rejected
 package ko
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
@@ -18,7 +19,6 @@ func TestApplyCaseChildKo(t *testing.T) {
 		{"`사용자` 는 필수다", 0},
 		{"`인증` 은 일반 규칙이다", 1},
 		{"`컵 없음` 이면 `주문 접수` 무효다", 2},
-		{"`주문 접수` 면 `물 붓기 가능` 진행한다", 3},
 	}
 	for _, s := range steps {
 		sk, err := applyCaseChildKo(c, scan.Item{Text: s.text, No: 1}, "t.md")
@@ -29,8 +29,19 @@ func TestApplyCaseChildKo(t *testing.T) {
 			t.Errorf("%q: slotKind=%d, want %d", s.text, sk, s.kind)
 		}
 	}
-	if len(c.Requires) != 1 || len(c.Nodes) != 1 || len(c.Attacks) != 1 || len(c.Execs) != 1 {
-		t.Fatalf("appended counts: req=%d node=%d atk=%d exec=%d", len(c.Requires), len(c.Nodes), len(c.Attacks), len(c.Execs))
+	if len(c.Requires) != 1 || len(c.Nodes) != 1 || len(c.Attacks) != 1 {
+		t.Fatalf("appended counts: req=%d node=%d atk=%d", len(c.Requires), len(c.Nodes), len(c.Attacks))
+	}
+	// A case only judges: a well-formed do/run/undo statement is rejected and
+	// nothing is appended.
+	for _, text := range []string{"`주문 접수` 면 `물 붓기 가능` 진행한다", "`주문 접수` 면 `f` 한다", "`주문 접수` 면 `물 붓기 가능` 되돌린다"} {
+		_, err := applyCaseChildKo(c, scan.Item{Text: text, No: 4}, "t.md")
+		if err == nil || !strings.Contains(err.Error(), `사안 "c": 사안은 판정만 한다`) {
+			t.Errorf("%q: err = %v, want the case-only-judges rejection", text, err)
+		}
+	}
+	if len(c.Execs) != 0 {
+		t.Errorf("Execs = %d, want 0", len(c.Execs))
 	}
 	if _, err := applyCaseChildKo(c, scan.Item{Text: "알 수 없는 문장", No: 2}, "t.md"); err == nil {
 		t.Fatal("expected error for an unrecognized case statement")

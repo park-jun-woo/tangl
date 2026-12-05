@@ -19,4 +19,15 @@ func TestValidate(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), `Subject "" is empty`) || !strings.Contains(err.Error(), `duplicate case name "c"`) {
 		t.Fatalf("got %v", err)
 	}
+	execs := &ast.Document{Path: "e.md", Subject: "t",
+		Cases: []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "a"}},
+			Execs: []ast.Exec{{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Node: "a", Line: 3}}}},
+		Provides: []ast.Endpoint{{Name: "p", Line: 4,
+			Execs: []ast.Exec{{Kind: ast.UndoExec, Func: &ast.Ref{Name: "f"}, Node: "c", Line: 5}}}},
+	}
+	err = Validate(execs)
+	if err == nil || !strings.Contains(err.Error(), `e.md:3: case "c": a case only judges`) ||
+		!strings.Contains(err.Error(), `e.md:5: provides "p": undo statements are not accepted in a provides body`) {
+		t.Fatalf("execs: got %v", err)
+	}
 }

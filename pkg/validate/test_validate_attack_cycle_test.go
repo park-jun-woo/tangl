@@ -15,10 +15,10 @@ func TestValidateAttackCycle(t *testing.T) {
 	src := "## tangl:Subject\n- this document is `t`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `x`\n" +
-		"  - `a` is a general rule\n" +
-		"  - `b` is a general rule\n" +
-		"  - don't `a` when `b`\n" +
-		"  - don't `b` when `a`\n"
+		"  1. `a` is a general rule\n" +
+		"  2. `b` is a general rule\n" +
+		"  3. don't `a` when `b`\n" +
+		"  4. don't `b` when `a`\n"
 	doc, err := parser.ParseSource(src, "attack_cycle.md")
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)

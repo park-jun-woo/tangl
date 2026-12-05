@@ -16,10 +16,10 @@ func TestParseCheckingQualified(t *testing.T) {
 		"## tangl:Subject\n- this document is `t`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `inner`\n" +
-		"  - `a` is a general rule\n\n" +
+		"  1. `a` is a general rule\n\n" +
 		"- in case of `outer`\n" +
-		"  - `b` is a general rule using `svc`.`check` qualified 0.8\n" +
-		"  - `c` is a general rule checking `inner`\n"
+		"  1. `b` is a general rule using `svc`.`check` qualified 0.8\n" +
+		"  2. `c` is a general rule checking `inner`\n"
 	doc, err := ParseSource(src, "checking_qualified.md")
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)

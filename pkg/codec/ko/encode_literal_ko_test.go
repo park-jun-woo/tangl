@@ -14,13 +14,13 @@ import (
 // every wanted fragment.
 func TestEncodeLiteralKo(t *testing.T) {
 	head := "## tangl:주제\n- 이 문서는 `t` 이다\n\n"
-	tail := "\n## tangl:사안\n- `c` 의 경우에\n  - `r` 은 일반 규칙이다\n"
+	tail := "\n## tangl:사안\n- `c` 의 경우에\n  1. `r` 은 일반 규칙이다\n"
 	rule := func(cond string) string { return head + "## tangl:규칙\n- " + cond + " `r` 이다\n" + tail }
 	def := func(stmt string) string {
 		return head + "## tangl:정의\n- " + stmt + "\n\n## tangl:규칙\n- `x` 이면 `r` 이다\n" + tail
 	}
 	every := func(trig string) string {
-		return head + "## tangl:규칙\n- `x` 이면 `r` 이다\n" + tail + "\n## tangl:내부\n- " + trig + "\n  - `c` 진행한다\n"
+		return head + "## tangl:규칙\n- `x` 이면 `r` 이다\n" + tail + "\n## tangl:내부\n- " + trig + "\n  1. `c` 진행한다\n"
 	}
 	cases := []struct {
 		name    string

@@ -12,24 +12,21 @@
 
 ## tangl:Cases
 - in case of `can withdraw`
-  - `from account` is required
-  - `amount` is required
-  - `balance sufficient` is a general rule using `bank`.`hasBalance`
-  - `account frozen` is a counter rule using `bank`.`isFrozen`
-  - don't `balance sufficient` when `account frozen`
-  - do `bank`.`withdraw` once when `balance sufficient`
-  - undo `bank`.`refund` when `balance sufficient`
-  - run `can deposit` when `balance sufficient`
+  1. `from account` is required
+  2. `amount` is required
+  3. `balance sufficient` is a general rule using `bank`.`hasBalance`
+  4. `account frozen` is a counter rule using `bank`.`isFrozen`
+  5. don't `balance sufficient` when `account frozen`
 
 - in case of `can deposit`
-  - `to account` is required
-  - `recipient valid` is a general rule using `bank`.`isValidAccount`
-  - do `bank`.`deposit` once when `recipient valid`
-  - do `log`.`TransferComplete` when `recipient valid`
+  1. `to account` is required
+  2. `recipient valid` is a general rule using `bank`.`isValidAccount`
 
 ## tangl:Provides
 - provides `transfer`
-  - `from account` is required
-  - `to account` is required
-  - `amount` is required
-  - run `can withdraw`
+  1. `from account` is required
+  2. `to account` is required
+  3. `amount` is required
+  4. do `bank`.`withdraw` once when `can withdraw`
+  5. do `bank`.`deposit` once when `can deposit`
+  6. do `log`.`TransferComplete` when `can deposit`

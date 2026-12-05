@@ -5,8 +5,10 @@ package parser
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // applyCaseChild tries each case-body statement form in turn (required
-// field, node registration, don't attack edge, supersede edge, do/undo/run
-// exec edge) and appends the match onto c.
+// field, node registration, don't attack edge, supersede edge) and appends the
+// match onto c. A case only judges: a do/undo/run statement is still parsed (so
+// its own syntax errors surface) but is then rejected — do statements belong
+// in a provides body.
 func applyCaseChild(c *ast.Case, child item, path string) error {
 	if req, ok, err := parseRequireItem(child, path); err != nil {
 		return err
@@ -38,11 +40,10 @@ func applyCaseChild(c *ast.Case, child item, path string) error {
 		c.Supersedes = append(c.Supersedes, sup)
 		return nil
 	}
-	if exec, ok, err := parseExecItem(child, path); err != nil {
+	if _, ok, err := parseExecItem(child, path); err != nil {
 		return err
 	} else if ok {
-		c.Execs = append(c.Execs, exec)
-		return nil
+		return errAt(path, child.Line, "case %q: a case only judges; do/run/undo statements are not allowed in a case (write do in a provides body)", c.Name)
 	}
 	return errAt(path, child.Line, "unrecognized case statement: %q", child.Text)
 }

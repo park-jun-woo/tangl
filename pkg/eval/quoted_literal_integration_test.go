@@ -17,7 +17,7 @@ func TestQuotedLiteralIntegration(t *testing.T) {
 		"- `grade listed` when `grade` is in \"VIP\", \"GOLD\"\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `gate`\n" +
-		"  - `version matches` is a general rule\n"
+		"  1. `version matches` is a general rule\n"
 
 	doc, err := parser.ParseSource(src, "quoted.md")
 	if err != nil {

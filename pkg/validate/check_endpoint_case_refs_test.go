@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=sequence
-//ff:what TestCheckEndpointCaseRefs — tests checkEndpointCaseRefs for valid, missing-run-case, and missing-check-case branches via subtests
+//ff:what TestCheckEndpointCaseRefs — tests checkEndpointCaseRefs for valid, missing-run-case, do-condition-case, and missing-check-case branches via subtests
 package validate
 
 import (
@@ -46,6 +46,23 @@ func TestCheckEndpointCaseRefs(t *testing.T) {
 		}
 		if !strings.Contains(errs[0].Error(), "run case") {
 			t.Errorf("expected run case error, got %v", errs[0])
+		}
+	})
+
+	t.Run("DoConditionCase", func(t *testing.T) {
+		doc := &ast.Document{
+			Path:  "e.md",
+			Cases: []ast.Case{{Name: "x"}},
+			Provides: []ast.Endpoint{
+				{Name: "ep", Line: 4, Execs: []ast.Exec{
+					{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Node: "x", Line: 5},
+					{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Node: "ghost", Unless: true, Line: 6},
+				}},
+			},
+		}
+		errs := checkEndpointCaseRefs(doc)
+		if len(errs) != 1 || errs[0].Error() != `e.md:6: provides "ep": do condition case "ghost" does not exist` {
+			t.Fatalf("expected one do condition error at line 6, got %v", errs)
 		}
 	})
 

@@ -8,7 +8,9 @@ import "fmt"
 // ProseBlock is replayed verbatim from Source, a SectionBlock heading is
 // regenerated in the codec's locale, and a StmtBlock is rendered via the codec's
 // RenderStmt with a core-owned list marker and section indent (top level, or one
-// level for a body sub-item whose Path indexes into a sub-slice).
+// level for a body sub-item whose Path indexes into a sub-slice; a body item
+// keeps its authored marker — `N. ` for the numbered case/provides/internal
+// bodies — via sourceMarker).
 func renderBlock(d *Doc, c Codec, b Block, i int) ([]byte, error) {
 	switch b.Kind {
 	case ProseBlock:
@@ -28,11 +30,11 @@ func renderBlock(d *Doc, c Codec, b Block, i int) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		level := 0
+		level, marker := 0, "- "
 		if len(b.Ref.Path) >= 2 {
-			level = 1
+			level, marker = 1, sourceMarker(d.Source, b.Span.Off)
 		}
-		return renderStmtBlock(stmt, level), nil
+		return renderStmtBlock(stmt, level, marker), nil
 	default:
 		return nil, fmt.Errorf("tangeul/doc: block %d has unknown BlockKind %d", i, uint8(b.Kind))
 	}

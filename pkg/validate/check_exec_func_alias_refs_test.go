@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=sequence
-//ff:what TestCheckExecFuncAliasRefs — tests checkExecFuncAliasRefs for nil-func, empty-alias, declared-alias, and undeclared-alias branches
+//ff:what TestCheckExecFuncAliasRefs — tests checkExecFuncAliasRefs for nil-func, empty-alias, declared-alias, and undeclared-alias branches, in cases and provides bodies
 package validate
 
 import (
@@ -61,6 +61,25 @@ func TestCheckExecFuncAliasRefs(t *testing.T) {
 		errs := checkExecFuncAliasRefs(doc)
 		if len(errs) != 0 {
 			t.Fatalf("expected no errors, got %v", errs)
+		}
+	})
+
+	t.Run("ProvidesDo", func(t *testing.T) {
+		doc := &ast.Document{
+			Path: "a.md",
+			Sees: []ast.See{{Alias: "pkg"}},
+			Provides: []ast.Endpoint{
+				{Name: "ep", Execs: []ast.Exec{
+					{Func: nil, Line: 1},
+					{Func: &ast.Ref{Name: "fn"}, Line: 2},
+					{Func: &ast.Ref{Alias: "pkg", Name: "fn"}, Line: 3},
+					{Func: &ast.Ref{Alias: "missing", Name: "fn"}, Line: 4},
+				}},
+			},
+		}
+		errs := checkExecFuncAliasRefs(doc)
+		if len(errs) != 1 || errs[0].Error() != `a.md:4: provides "ep": do references undeclared package alias "missing"` {
+			t.Fatalf("expected one provides alias error at line 4, got %v", errs)
 		}
 	})
 

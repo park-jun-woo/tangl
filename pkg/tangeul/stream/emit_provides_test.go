@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=iteration dimension=1
-//ff:what TestEmitProvides — dispatches endpoint decl, require, run, check and rejects an unknown slotKind
+//ff:what TestEmitProvides — dispatches endpoint decl, require, run, check and rejects a do statement and an unknown slotKind
 package stream
 
 import (
@@ -13,7 +13,8 @@ import (
 
 // TestEmitProvides walks every path emitProvides routes: a one-element path
 // (endpoint declaration), and each Path[1] slotKind (0 require, 1 run edge,
-// 2 check edge, and an unrecognized slotKind, a hard error). Every switch arm
+// 2 check edge, 3 do statement — an explicit error, since TOULMIN has no slot for
+// it — and an unrecognized slotKind, a hard error). Every switch arm
 // here is a bare `return someEmitter(...)` statement, so it is fully covered
 // regardless of whether the delegated emitter itself succeeds.
 func TestEmitProvides(t *testing.T) {
@@ -29,7 +30,8 @@ func TestEmitProvides(t *testing.T) {
 		{"require", doc.StmtRef{Sec: toulmin.SectionProvides, Path: []int{0, 0, 0}}, ast.Require{Field: "f"}, false},
 		{"run edge", doc.StmtRef{Sec: toulmin.SectionProvides, Path: []int{0, 1, 0}}, "target", false},
 		{"check edge", doc.StmtRef{Sec: toulmin.SectionProvides, Path: []int{0, 2, 0}}, "target", false},
-		{"unknown slotKind", doc.StmtRef{Sec: toulmin.SectionProvides, Path: []int{0, 3, 0}}, "x", true},
+		{"do statement", doc.StmtRef{Sec: toulmin.SectionProvides, Path: []int{0, 3, 0}}, ast.Exec{Kind: ast.DoExec, Node: "target"}, true},
+		{"unknown slotKind", doc.StmtRef{Sec: toulmin.SectionProvides, Path: []int{0, 4, 0}}, "x", true},
 	}
 
 	check := func(t *testing.T, ref doc.StmtRef, elem any, wantErr bool) {
@@ -39,7 +41,7 @@ func TestEmitProvides(t *testing.T) {
 			caseByName:  map[string]toulmin.TID{"target": 9},
 			nodeByCase:  map[string]toulmin.TID{},
 		}
-		e := &enc{tt: tt, wire: testWire, next: 100}
+		e := &enc{tt: tt, wire: testWire, next: 100, ast: &ast.Document{Provides: []ast.Endpoint{{Name: "ep"}}}}
 		_, err := emitProvides(e, ref, elem, span)
 		if wantErr && err == nil {
 			t.Fatalf("emitProvides(%+v): expected error, got nil", ref)

@@ -25,6 +25,7 @@ func internalAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.B
 			continue
 		}
 		errs = append(errs, needChildrenKo(it, fmt.Sprintf("%q needs at least one nested `사안` 진행한다 or `사안` 판정한다 item", it.Text), path))
+		errs = append(errs, orderedBodyKo(it.Children, "내부", path)...)
 		errs = append(errs, leafChildrenKo(it.Children, path)...)
 		in, err := parseInternalHeadKo(it, path)
 		if err != nil {

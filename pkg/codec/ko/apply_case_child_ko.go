@@ -9,9 +9,10 @@ import (
 
 // applyCaseChildKo tries each case-body statement form in turn — required field
 // (필수다), node registration (규칙이다), don't attack edge (무효다), supersede edge
-// (배제한다), then do/undo/run exec edge (실행한다/되돌린다/진행한다) — appends the match
-// onto c, and returns the StmtRef slot kind (0 Require · 1 Node · 2 Attack · 3 Exec ·
-// 4 Supersede) so the encoder can assign the body coordinate. It mirrors
+// (배제한다) — appends the match onto c, and returns the StmtRef slot kind (0 Require
+// · 1 Node · 2 Attack · 4 Supersede) so the encoder can assign the body coordinate.
+// A case only judges: a do/run/undo statement (한다·쓴다/진행한다/되돌린다) is still
+// parsed so its own syntax errors surface, then rejected. It mirrors
 // parser.applyCaseChild.
 func applyCaseChildKo(c *ast.Case, it scan.Item, path string) (int, error) {
 	if req, ok, err := parseRequireKo(it, path); err != nil {
@@ -44,11 +45,10 @@ func applyCaseChildKo(c *ast.Case, it scan.Item, path string) (int, error) {
 		c.Supersedes = append(c.Supersedes, sup)
 		return 4, nil
 	}
-	if exec, ok, err := parseExecKo(it, path); err != nil {
+	if _, ok, err := parseExecKo(it, path); err != nil {
 		return 0, err
 	} else if ok {
-		c.Execs = append(c.Execs, exec)
-		return 3, nil
+		return 0, errAtKo(path, it.No, "사안 %q: 사안은 판정만 한다 — do·진행한다·되돌린다 문장은 사안에 쓸 수 없다(do 문장은 업무 본문에 쓴다)", c.Name)
 	}
 	return 0, errAtKo(path, it.No, "unrecognized case statement: %q", it.Text)
 }
