@@ -30,13 +30,16 @@ func parseDefinitionKo(it scan.Item, path string) (ast.Definition, error) {
 		}
 		return def, err
 	}
-	idx := strings.Index(rest, "뜻한다")
+	idx := indexOutsideQuotesKo(rest, "뜻한다")
 	if idx < 0 {
 		return ast.Definition{}, errAtKo(path, it.No, diag.CodeUnknownStatement, "expected '뜻한다' in definition, got %q", it.Text)
 	}
 	valuePart := strings.TrimSpace(rest[:idx])
 	tail := strings.TrimSpace(rest[idx+len("뜻한다"):])
 	if head := trimTrailingParticleKo(valuePart); head == "다음" || head == "다음을" || head == "다음를" {
+		if tail != "" {
+			return ast.Definition{}, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text after '다음을 뜻한다': %q", tail)
+		}
 		fields, err := parseDefinitionFieldsKo(it.Children, path)
 		if err != nil {
 			return ast.Definition{}, err

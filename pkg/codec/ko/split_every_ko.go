@@ -11,7 +11,7 @@ import "strings"
 // or blank.
 func splitEveryKo(s string) (raw, rest string) {
 	s = strings.TrimSpace(s)
-	if i := strings.Index(s, "마다"); i >= 0 {
+	if i := indexOutsideQuotesKo(s, "마다"); i >= 0 {
 		return strings.TrimSpace(s[:i]), s[i+len("마다"):]
 	}
 	if j := strings.IndexAny(s, ", \t"); j >= 0 {
