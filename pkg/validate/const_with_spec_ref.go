@@ -8,7 +8,7 @@ import (
 )
 
 // constWithSpecRef is an exception of termSpecGraph: a value definition that
-// names a Spec constructor (`means 650 as `credit`.`Threshold``, `타입 …`)
+// names a Spec constructor (means 650 as `credit`.`Threshold`, or 타입 …)
 // produces a Spec; without one it does not (the exception does not hold).
 func constWithSpecRef(ctx toulmin.Context, _ toulmin.Specs) (bool, any) {
 	v, _ := ctx.Get("fact")

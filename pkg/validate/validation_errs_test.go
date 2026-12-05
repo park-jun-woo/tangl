@@ -1,0 +1,25 @@
+//ff:func feature=tangl type=validator control=sequence
+//ff:what TestValidationErrs — a clean document has no violation; violations come back in check order
+package validate
+
+import (
+	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
+
+func TestValidationErrs(t *testing.T) {
+	clean := &ast.Document{Path: "v.md", Subject: "v", Cases: []ast.Case{{Name: "c", Line: 2}}}
+	if errs := validationErrs(clean); len(errs) != 0 {
+		t.Fatalf("clean document: %v", errs)
+	}
+	bad := &ast.Document{Path: "v.md", Subject: "v",
+		Sees:  []ast.See{{Alias: "a b", Package: "x/ab", Line: 1}},
+		Cases: []ast.Case{{Name: "c", Line: 2}, {Name: "c", Line: 3}},
+	}
+	errs := validationErrs(bad)
+	if len(errs) != 2 || errs[0].(diag.Diagnostic).Code != diag.CodeDuplicateName || errs[1].(diag.Diagnostic).Code != diag.CodeAliasIdent {
+		t.Fatalf("violations = %v", errs)
+	}
+}
