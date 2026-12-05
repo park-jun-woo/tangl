@@ -1,36 +1,22 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what resolveAliasImport — resolves one See alias into its importSpec by usage kind
+//ff:what resolveAliasImport — resolves one See alias into its importSpec: a TANGL package by the registry's path, a Go package by its See path
 package gen
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
-// resolveAliasImport resolves a single See alias into an importSpec. A
-// checking alias names a sibling TANGEUL document, so its import path is
-// derived from that document's location (resolveCheckingAliasPath +
-// deriveGoImportPath); it returns ok=false when the alias has no See
-// declaration (validate rejects that upstream, so gen just skips it). A
-// "using" alias is a Go import path resolved by resolveSeePath, falling back
-// to "tangl/<alias>" when no See declares it. Either way the import is bound
-// to the alias's Go import name (goImportName).
-func resolveAliasImport(doc *ast.Document, alias string, isChecking bool) (importSpec, bool, error) {
-	if isChecking {
-		see, ok := findSee(doc, alias)
-		if !ok {
-			return importSpec{}, false, nil
-		}
-		sibling, err := resolveCheckingAliasPath(doc.Path, see.Package)
-		if err != nil {
-			return importSpec{}, false, err
-		}
-		path, err := deriveGoImportPath(sibling)
-		if err != nil {
-			return importSpec{}, false, err
-		}
-		return importSpec{Alias: goImportName(alias), Path: path}, true, nil
+// resolveAliasImport resolves a single See alias into an importSpec bound to
+// the alias's Go import name (goImportName). An alias in tangl names a TANGL
+// package, whose generated code's import path the registry resolved
+// (GenerateOptions.Imports). Any other alias is a Go package: its See path
+// mapped by resolveSeePath (the `tangl/` shortcut), or "tangl/<alias>" when
+// no See declares it.
+func resolveAliasImport(doc *ast.Document, alias string, tangl map[string]string) importSpec {
+	if path, ok := tangl[alias]; ok {
+		return importSpec{Alias: goImportName(alias), Path: path}
 	}
 	path := "tangl/" + alias
 	if see, ok := findSee(doc, alias); ok {
 		path = see.Package
 	}
-	return importSpec{Alias: goImportName(alias), Path: resolveSeePath(path)}, true, nil
+	return importSpec{Alias: goImportName(alias), Path: resolveSeePath(path)}
 }

@@ -5,8 +5,8 @@ package gen
 // buildImports assembles the generated file's import list: the always-
 // present toulmin runtime, the tangl runtime and standard library
 // packages gated by flags, and every See alias actually used by the
-// document.
-func buildImports(gc *genContext) ([]importSpec, error) {
+// document (TANGL-package aliases by gc.Imports).
+func buildImports(gc *genContext) []importSpec {
 	specs := []importSpec{{Alias: "toulmin", Path: "github.com/park-jun-woo/toulmin/go/pkg/toulmin"}}
 	if gc.Flags.NeedsTangl {
 		specs = append(specs, importSpec{Alias: "tangl", Path: "github.com/park-jun-woo/tangl/pkg/tangl"})
@@ -26,10 +26,5 @@ func buildImports(gc *genContext) ([]importSpec, error) {
 	if gc.Flags.NeedsCompareVal || gc.Flags.NeedsWalk {
 		specs = append(specs, importSpec{Path: "strings"})
 	}
-	aliasSpecs, err := buildAliasImports(gc.Doc)
-	if err != nil {
-		return nil, err
-	}
-	specs = append(specs, aliasSpecs...)
-	return specs, nil
+	return append(specs, buildAliasImports(gc.Doc, gc.Imports)...)
 }

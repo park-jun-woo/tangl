@@ -14,7 +14,8 @@ import (
 // call against its package's Funcs (CheckFuncs) and eagerly snapshotting file
 // definitions. Every using function a case node registers goes through a memo
 // wrapper (collectMemoWrappers), so within one endpoint/internal execution the
-// same rule function with the same specs is evaluated once across cases.
+// same rule function with the same specs is evaluated once across cases. The
+// See aliases naming TANGL packages are imported by opts.Imports.
 func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error) {
 	if err := CheckFuncs(doc); err != nil {
 		return "", err
@@ -24,13 +25,10 @@ func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error
 		return "", err
 	}
 	lists := snapshotLists(materialized)
-	gc := &genContext{Doc: doc, Flags: collectFlags(doc), Rules: indexRulesByName(doc.Rules)}
+	gc := &genContext{Doc: doc, Flags: collectFlags(doc), Rules: indexRulesByName(doc.Rules), Imports: opts.Imports}
 	gc.Memo = collectMemoWrappers(gc)
 	gc.Flags.NeedsMemo = len(gc.Memo) > 0
-	imports, err := buildImports(gc)
-	if err != nil {
-		return "", err
-	}
+	imports := buildImports(gc)
 	var body strings.Builder
 	gc.Defs = buildDefinitions(&body, doc.Defs, lists)
 	writeRuleHelpers(&body, gc.Flags)

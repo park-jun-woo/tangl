@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what nodeFn — resolves the rule function a case node registers
+//ff:what nodeFn — the rule function identifier a case node registers
 package gen
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
@@ -8,11 +8,14 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // (nodeUsing — the node's own, or its same-named tangl:Rules entry's) is
 // registered through its memo wrapper (gc.Memo, keyed by refSelector), an
 // alias-qualified "checking" target is rendered as a cross-package call to the
-// referenced document's exported "alias.Checking<Case>" rule func (alias as its
-// Go import name, goImportName), a local target as the same-document
-// "checking" wrapper, and with none of these the node's own name is a bare
-// local identifier, which Go resolves to a package-level function of that name
-// (hand-written, or a same-named tangl:Rules entry codegen'd elsewhere).
+// referenced package's exported "alias.Checking<Case>" rule func (alias as its
+// Go import name, goImportName), an unqualified target as the "checking"
+// wrapper of this document or — for a case another document of the same
+// package declares (the package check vouches for it) — that document's
+// "Checking<Case>" in the same Go package; with none of these the node's own
+// name is a bare local identifier, which Go resolves to a package-level
+// function of that name (hand-written, or a same-named tangl:Rules entry
+// codegen'd elsewhere).
 func nodeFn(gc *genContext, n ast.Node) string {
 	if ref := nodeUsing(gc, n); ref != nil {
 		return gc.Memo[refSelector(ref)]
@@ -26,5 +29,5 @@ func nodeFn(gc *genContext, n ast.Node) string {
 	if fn, ok := gc.CheckWrappers[n.Checking.Name]; ok {
 		return fn
 	}
-	return goIdent(n.Name)
+	return "Checking" + goIdentExported(n.Checking.Name)
 }

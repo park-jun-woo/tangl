@@ -34,10 +34,10 @@ func TestNodeFn(t *testing.T) {
 			want: "check1",
 		},
 		{
-			name: "checking set but wrapper missing falls back to goIdent",
+			name: "checking a case of another document of the package calls its wrapper",
 			gc:   &genContext{Doc: &ast.Document{}, CheckWrappers: map[string]string{}},
-			n:    ast.Node{Name: "my node", Checking: &ast.Ref{Name: "caseB"}},
-			want: "myNode",
+			n:    ast.Node{Name: "my node", Checking: &ast.Ref{Name: "case b"}},
+			want: "CheckingCaseB",
 		},
 		{
 			name: "no using no checking falls back to goIdent",

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestNodeUsing — own using wins; a resolvable checking clause has none; otherwise the Rules entry's using, or nil
+//ff:what TestNodeUsing — own using wins; any checking clause has none; otherwise the Rules entry's using, or nil
 package gen
 
 import (
@@ -26,7 +26,7 @@ func TestNodeUsing(t *testing.T) {
 		{"own using", ast.Node{Name: "n", Using: own}, own},
 		{"alias checking", ast.Node{Name: "n", Checking: &ast.Ref{Alias: "a", Name: "x"}}, nil},
 		{"local checking", ast.Node{Name: "n", Checking: &ast.Ref{Name: "here"}}, nil},
-		{"unresolved checking falls to the rule", ast.Node{Name: "n", Checking: &ast.Ref{Name: "elsewhere"}}, ruleRef},
+		{"same-package checking of another document", ast.Node{Name: "n", Checking: &ast.Ref{Name: "elsewhere"}}, nil},
 		{"rule using", ast.Node{Name: "n"}, ruleRef},
 		{"expression rule", ast.Node{Name: "expr"}, nil},
 		{"plain", ast.Node{Name: "p"}, nil},

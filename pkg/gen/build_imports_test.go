@@ -11,10 +11,7 @@ import (
 func TestBuildImports(t *testing.T) {
 	t.Run("all flags off", func(t *testing.T) {
 		gc := &genContext{Doc: &ast.Document{}, Flags: genFlags{}}
-		specs, err := buildImports(gc)
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
+		specs := buildImports(gc)
 		if len(specs) != 1 || specs[0].Alias != "toulmin" {
 			t.Errorf("expected only toulmin import, got %+v", specs)
 		}
@@ -31,10 +28,7 @@ func TestBuildImports(t *testing.T) {
 				NeedsItoa:       true,
 			},
 		}
-		specs, err := buildImports(gc)
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
+		specs := buildImports(gc)
 		wantPaths := []string{
 			"github.com/park-jun-woo/toulmin/go/pkg/toulmin",
 			"github.com/park-jun-woo/tangl/pkg/tangl",
@@ -55,18 +49,15 @@ func TestBuildImports(t *testing.T) {
 	})
 
 	t.Run("memo alone gates fmt only", func(t *testing.T) {
-		specs, err := buildImports(&genContext{Doc: &ast.Document{}, Flags: genFlags{NeedsMemo: true}})
-		if err != nil || len(specs) != 2 || specs[1].Path != "fmt" {
-			t.Errorf("got %+v, %v; want toulmin and fmt", specs, err)
+		specs := buildImports(&genContext{Doc: &ast.Document{}, Flags: genFlags{NeedsMemo: true}})
+		if len(specs) != 2 || specs[1].Path != "fmt" {
+			t.Errorf("got %+v; want toulmin and fmt", specs)
 		}
 	})
 
 	t.Run("itoa alone gates strconv only", func(t *testing.T) {
 		gc := &genContext{Doc: &ast.Document{}, Flags: genFlags{NeedsItoa: true}}
-		specs, err := buildImports(gc)
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
+		specs := buildImports(gc)
 		if len(specs) != 2 || specs[1].Path != "strconv" {
 			t.Errorf("expected toulmin+strconv, got %+v", specs)
 		}

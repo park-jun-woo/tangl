@@ -1,9 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestGenerateWithOptionsBranches — import, rule, case, provides legacy run/check and internal-interval errors abort; a case pulls in the case helper
+//ff:what TestGenerateWithOptionsBranches — rule, case, provides legacy run/check and internal-interval errors abort; a case pulls in the case helper
 package gen
 
 import (
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -11,16 +10,6 @@ import (
 )
 
 func TestGenerateWithOptionsBranches(t *testing.T) {
-	importErr := &ast.Document{
-		Package: "p", Subject: "t",
-		Path:  filepath.Join(t.TempDir(), "doc.geul"),
-		Sees:  []ast.See{{Alias: "gate", Package: "gate"}},
-		Cases: []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "n", Role: ast.GeneralRule, Checking: &ast.Ref{Alias: "gate", Name: "x"}}}}},
-	}
-	if out, err := GenerateWithOptions(importErr, GenerateOptions{}); err == nil || out != "" {
-		t.Fatalf("import error: out=%q err=%v", out, err)
-	}
-
 	ruleErr := &ast.Document{Package: "p", Subject: "t", Rules: []ast.InlineRule{{Name: "bad"}}}
 	if out, err := GenerateWithOptions(ruleErr, GenerateOptions{}); err == nil || out != "" {
 		t.Fatalf("rule error: out=%q err=%v", out, err)

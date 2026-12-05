@@ -11,10 +11,7 @@ import (
 func TestBuildAliasImports(t *testing.T) {
 	t.Run("no aliases", func(t *testing.T) {
 		doc := &ast.Document{}
-		specs, err := buildAliasImports(doc)
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
+		specs := buildAliasImports(doc, nil)
 		if len(specs) != 0 {
 			t.Errorf("expected no import specs, got %+v", specs)
 		}
@@ -36,10 +33,7 @@ func TestBuildAliasImports(t *testing.T) {
 				},
 			},
 		}
-		specs, err := buildAliasImports(doc)
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
+		specs := buildAliasImports(doc, nil)
 		if len(specs) != 2 {
 			t.Fatalf("expected 2 import specs, got %+v", specs)
 		}
