@@ -49,7 +49,15 @@ This output was produced under the previous case-attached model and is out of da
 | `pkg/eval`, `pkg/gen`, `pkg/materialize`, `pkg/types` | Reference evaluator; Go codegen; file-backed list snapshots; field types | `eval.CompileDocument`, `gen.GenerateWithOptions` |
 | `pkg/codec/en`, `pkg/codec/ko`, `pkg/codec/scan` | EN and KO surface codecs over a shared locale-blind span scanner | `codec/en.ENCodec`, `codec/ko.KoCodec` |
 | `pkg/tangeul` | TANGEUL binary SSOT (`.geul` = one GEUL t002 DOC, TOULMIN codec): load/save, AST+prose tiling | `tangeul.Load`, `tangeul.Save` |
+| `pkg/tangeul/registry` | TANGL packages: See path kind, package loading, the package check | `registry.DiagnosePackage`, `registry.CheckPackage`, `registry.TanglImports` |
+| `pkg/tango` | Single entry point of the direct translation path (`.md` → `.go`, not via `.geul`) | `tango.Translate` |
 | `cmd/tangl`, `internal/tanglcli` | CLI entry point and implementation | |
+
+## tango — the direct translation path
+
+`pkg/tango` is the single entry point of the direct path that translates `.md` documents to Go without going through `.geul`. The long-term canonical path is `.md → .geul → .go`; tango bridges `.md → .go` directly in the meantime.
+
+`tango.Translate(dirs, opts)` checks each directory (one directory, one TANGL package) — Korean and English documents, the language told by their `## tangl:` section headers — with `registry.CheckPackage` (parse TGP, per-document rules, package rules and references TGV/TGL). If any diagnostic is an error, nothing is generated and the error diagnostics are returned. Otherwise the calls are checked against Funcs (`gen.CheckFuncs`) and each package is generated with `gen.GeneratePackage`. Only `registry.TanglImports` decides the import paths of TANGL-package references. The output is `<document file name>.go` beside each document plus `tangl_helpers.go` per package; writing them is the caller's job.
 
 ## Documentation
 

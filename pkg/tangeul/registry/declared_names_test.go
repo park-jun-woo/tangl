@@ -14,8 +14,8 @@ func TestDeclaredNames(t *testing.T) {
 		t.Fatalf("empty document: %v", got)
 	}
 	d := &ast.Document{
-		Cases: []ast.Case{{Name: "c", Line: 9}},
-		Rules: []ast.InlineRule{{Name: "r", Line: 5}},
+		Cases:    []ast.Case{{Name: "c", Line: 9}},
+		Rules:    []ast.InlineRule{{Name: "r", Line: 5}},
 		Defs:     []ast.Definition{{Name: "d", Line: 2}},
 		Provides: []ast.Endpoint{{Name: "e", Line: 12}},
 	}

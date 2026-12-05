@@ -49,7 +49,15 @@ do   log.TransferComplete      (can deposit / recipient valid)
 | `pkg/eval`, `pkg/gen`, `pkg/materialize`, `pkg/types` | 참조 평가기, Go 코드 생성, 파일 목록 스냅샷, 필드 타입 | `eval.CompileDocument`, `gen.GenerateWithOptions` |
 | `pkg/codec/en`, `pkg/codec/ko`, `pkg/codec/scan` | 로케일 무관 span 스캐너 위의 한·영 표면 코덱 | `codec/en.ENCodec`, `codec/ko.KoCodec` |
 | `pkg/tangeul` | TANGEUL 이진 단일 진실(`.geul` = GEUL t002 DOC 하나, TOULMIN 코덱): 로드/저장, AST+prose 타일링 | `tangeul.Load`, `tangeul.Save` |
+| `pkg/tangeul/registry` | TANGL 패키지: 참조 경로의 종류 판정, 패키지 적재, 패키지 검사 | `registry.DiagnosePackage`, `registry.CheckPackage`, `registry.TanglImports` |
+| `pkg/tango` | `.geul`을 거치지 않는 직접 번역 경로(`.md` → `.go`)의 단일 진입점 | `tango.Translate` |
 | `cmd/tangl`, `internal/tanglcli` | CLI 진입점과 구현 | |
+
+## tango — 직접 번역 경로
+
+`pkg/tango`는 `.md` 문서를 `.geul`을 거치지 않고 Go로 바로 옮기는 직접 경로의 단일 진입점이다. 장기적으로 정규 경로는 `.md → .geul → .go`이고, tango는 그 사이에 `.md → .go`를 직접 잇는다.
+
+`tango.Translate(dirs, opts)`는 디렉터리마다(디렉터리 하나가 TANGL 패키지 하나) 한국어·영어 문서(언어는 `## tangl:` 섹션 머리로 정한다)를 `registry.CheckPackage`로 검사한다(파싱 TGP, 문서별 규칙, 패키지 규칙·참조 TGV·TGL). 오류 진단이 하나라도 있으면 생성하지 않고 오류 진단을 돌려준다. 오류가 없으면 `gen.CheckFuncs`로 Funcs를 검사하고, 패키지마다 `gen.GeneratePackage`로 생성한다. TANGL 패키지 참조의 import 경로는 `registry.TanglImports`만 정한다. 결과 파일은 문서마다 문서 옆의 `<문서 파일 이름>.go`, 패키지마다 `tangl_helpers.go`이며, 쓰는 일은 호출자가 한다.
 
 ## 문서
 
