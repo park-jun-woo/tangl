@@ -1,5 +1,5 @@
 ## tangl:Subject
-- this document is `접근제어`
+- this document is `접근제어` of `testdata`
 
 ## tangl:See
 - see `정책` from `bank/policy`

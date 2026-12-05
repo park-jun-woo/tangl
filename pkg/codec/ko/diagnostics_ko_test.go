@@ -14,7 +14,7 @@ func TestDiagnosticsKo(t *testing.T) {
 	if !ok || len(l) != 1 || l[0].Code != diag.CodeUnknownSection || l[0].Pos.Col != 1 {
 		t.Fatalf("section error: %#v", l)
 	}
-	src := "## tangl:주제\n- 이 문서는 `x` 이다\n\n## tangl:사안\n- `c` 의 경우에\n  1. `a` 는 일반 규칙이다\n  1. `b` 는 일반 규칙이다\n"
+	src := "## tangl:주제\n- 이 문서는 `p` 의 `x` 이다\n\n## tangl:사안\n- `c` 의 경우에\n  1. `a` 는 일반 규칙이다\n  1. `b` 는 일반 규칙이다\n"
 	_, err = KoCodec{}.Encode([]byte(src), "a.md")
 	l, ok = diag.FromError(err)
 	if !ok || len(l) != 1 || l[0].Code != diag.CodeListNumber || l[0].Pos.Line != 7 || l[0].Pos.Col != 6 {

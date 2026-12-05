@@ -1,5 +1,5 @@
 ## tangl:Subject
-- this document is `대출심사`
+- this document is `대출심사` of `testdata`
 
 ## tangl:Rules
 - `신용 충분` when `신용점수` is at least 650

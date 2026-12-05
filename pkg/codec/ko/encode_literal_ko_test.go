@@ -13,7 +13,7 @@ import (
 // with every wanted "t.md:N: …" fragment, or succeeds and its AST JSON holds
 // every wanted fragment.
 func TestEncodeLiteralKo(t *testing.T) {
-	head := "## tangl:주제\n- 이 문서는 `t` 이다\n\n"
+	head := "## tangl:주제\n- 이 문서는 `p` 의 `t` 이다\n\n"
 	tail := "\n## tangl:사안\n- `c` 의 경우에\n  1. `r` 은 일반 규칙이다\n"
 	rule := func(cond string) string { return head + "## tangl:규칙\n- " + cond + " `r` 이다\n" + tail }
 	def := func(stmt string) string {

@@ -21,7 +21,7 @@ func TestSectionAnchorsKo(t *testing.T) {
 		{
 			name:  "Subject",
 			code:  toulmin.SectionSubject,
-			items: []scan.Item{{Text: "이 문서는 `아메리카노` 이다", No: 1}},
+			items: []scan.Item{{Text: "이 문서는 `p` 의 `아메리카노` 이다", No: 1}},
 			check: func(t *testing.T, a *ast.Document) {
 				if a.Subject != "아메리카노" {
 					t.Fatalf("subject = %q", a.Subject)

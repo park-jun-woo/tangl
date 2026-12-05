@@ -1,5 +1,5 @@
 ## tangl:Subject
-- this document is `퀘스트 판정`
+- this document is `퀘스트 판정` of `testdata`
 
 ## tangl:See
 - see `게이트` from `reins/gate`

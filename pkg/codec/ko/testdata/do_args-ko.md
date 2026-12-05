@@ -5,7 +5,7 @@ do 문장은 이름 인자(맥락 참조, JSON 리터럴, 중첩 객체·배열)
 읽거나 쓸 곳의 주소다.
 
 ## tangl:주제
-- 이 문서는 `ledger` 이다
+- 이 문서는 `testdata` 의 `ledger` 이다
 
 ## tangl:참조
 - `calc` 는 `app/calc` 에서 참조한다

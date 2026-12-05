@@ -33,8 +33,10 @@ var (
 	supersedePatKo = compilePatternKo("N:superseder 면/이면 N:superseded 배제한다")
 	// seePatKo: `p` 는 `path` 에서 참조한다.
 	seePatKo = compilePatternKo("N:alias 은/는? N:path 에서? 참조한다")
-	// subjectPatKo: 이 문서는 `x` 이다.
-	subjectPatKo = compilePatternKo("이_문서는 N:name 이다")
+	// subjectPatKo: 이 문서는 `p` 의 `d` 이다 (package p, document d).
+	subjectPatKo = compilePatternKo("이_문서는 N:pkg 의 N:name 이다")
+	// oldSubjectPatKo: the removed one-name form 이 문서는 `x` 이다.
+	oldSubjectPatKo = compilePatternKo("이_문서는 N:name 이다")
 	// caseHeadPatKo: `X` 의 경우에.
 	caseHeadPatKo = compilePatternKo("N:name 의? 경우에")
 	// endpointHeadPatKo: `X` 를 한다면.

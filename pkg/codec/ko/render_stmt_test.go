@@ -21,6 +21,7 @@ import (
 // and one Check string.
 func TestRenderStmt(t *testing.T) {
 	a := &ast.Document{
+		Package: "p",
 		Subject: "환불 정책",
 		Sees:    []ast.See{{Alias: "센서", Package: "robot/sensor"}},
 		Defs: []ast.Definition{{
@@ -55,7 +56,7 @@ func TestRenderStmt(t *testing.T) {
 		ref  doc.StmtRef
 		want string
 	}{
-		{"Subject", doc.StmtRef{Sec: toulmin.SectionSubject}, "이 문서는 `환불 정책` 이다"},
+		{"Subject", doc.StmtRef{Sec: toulmin.SectionSubject}, "이 문서는 `p` 의 `환불 정책` 이다"},
 		{"See", doc.StmtRef{Sec: toulmin.SectionSee, Path: []int{0}}, "`센서` 는 `robot/sensor` 에서 참조한다"},
 		{"Definition", doc.StmtRef{Sec: toulmin.SectionDefinitions, Path: []int{0}}, "`신청인` 은 다음을 뜻한다"},
 		{"Field", doc.StmtRef{Sec: toulmin.SectionDefinitions, Path: []int{0, 0}}, "`연소득` 을 가진다, 타입 Currency"},

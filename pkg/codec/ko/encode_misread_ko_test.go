@@ -11,7 +11,7 @@ import (
 
 func TestEncodeMisreadKo(t *testing.T) {
 	doc := func(see, rule, caseLine, do string) string {
-		return "## tangl:주제\n- 이 문서는 `t` 이다\n\n## tangl:참조\n- " + see +
+		return "## tangl:주제\n- 이 문서는 `p` 의 `t` 이다\n\n## tangl:참조\n- " + see +
 			"\n\n## tangl:규칙\n- " + rule +
 			"\n\n## tangl:사안\n- `C` 의 경우에\n  1. `r` 은 일반 규칙이다\n  2. " + caseLine +
 			"\n\n## tangl:업무\n- `E` 를 한다면\n  1. " + do + "\n"

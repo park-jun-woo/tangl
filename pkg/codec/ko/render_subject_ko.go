@@ -1,10 +1,12 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what renderSubjectKo — render the Subject declaration (`이 문서는 `x` 이다`)
+//ff:what renderSubjectKo — render the Subject declaration (`이 문서는 `p` 의 `d` 이다`)
 package ko
 
-// renderSubjectKo renders the tangl:주제 namespace back to its canonical form,
-// "이 문서는 `<namespace>` 이다". Document.Subject is a Line-less plain string, so the
-// value is quoted directly.
-func renderSubjectKo(subject string) string {
-	return "이 문서는 `" + subject + "` 이다"
+import "github.com/park-jun-woo/tangl/pkg/tangeul/doc"
+
+// renderSubjectKo renders the tangl:주제 statement in its canonical form
+// '이 문서는 `p` 의 `d` 이다' (의 spaced), from the package and document name
+// ResolveStmt hands out for the Subject (doc.Subject).
+func renderSubjectKo(s doc.Subject) string {
+	return "이 문서는 `" + s.Package + "` 의 `" + s.Name + "` 이다"
 }

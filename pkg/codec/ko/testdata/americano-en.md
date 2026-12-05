@@ -1,5 +1,5 @@
 ## tangl:Subject
-- this document is `아메리카노`
+- this document is `아메리카노` of `testdata`
 
 ## tangl:See
 - see `팔` from `robot/arm`

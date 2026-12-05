@@ -18,7 +18,7 @@ func sectionDiagsKo(sec scan.Section, items []scan.Item, path string) []error {
 		errs = append(errs, unreadLineErrKo(ln, siblingIndentKo(flat, ln.No, indentKo(ln.Text)), path))
 	}
 	if sec.Name == "주제" && !hasLiveItemKo(items) {
-		errs = append(errs, errAtKo(path, sec.HeaderNo, diag.CodeRequiredSection, "tangl:주제 requires '이 문서는 `이름` 이다'"))
+		errs = append(errs, errAtKo(path, sec.HeaderNo, diag.CodeRequiredSection, "tangl:주제 requires '이 문서는 `패키지` 의 `이름` 이다'"))
 	}
 	errs = append(errs, checkOrderedKo(items, path)...)
 	return append(errs, checkNamesKo(items, path)...)

@@ -74,7 +74,7 @@ func TestParseInlineRuleKo(t *testing.T) {
 			t.Fatalf("KO parse error: %v", err)
 		}
 
-		enSrc := "## tangl:Subject\n- this document is `t`\n\n" +
+		enSrc := "## tangl:Subject\n- this document is `t` of `p`\n\n" +
 			"## tangl:Rules\n" +
 			"1. `우대 대상` when\n" +
 			"    - either\n" +

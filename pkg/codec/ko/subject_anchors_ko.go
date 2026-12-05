@@ -14,7 +14,7 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
-// subjectAnchorsKo parses each non-struck 주제 item into a.Subject and anchors it as
+// subjectAnchorsKo parses each non-struck 주제 item into a.Package and a.Subject and anchors it as
 // a StmtBlock with the position-assigned ref {Subject, nil} (Subject has no Line).
 // The section holds exactly one statement and it takes no nested items; every
 // problem is collected. Struck items are left for mergeProseKo to cover as prose.
@@ -27,16 +27,16 @@ func subjectAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Bl
 			continue
 		}
 		if seen {
-			errs = append(errs, errAtKo(path, it.No, diag.CodeRequiredSection, "tangl:주제 takes exactly one item ('이 문서는 `이름` 이다'), found another: %q", it.Text))
+			errs = append(errs, errAtKo(path, it.No, diag.CodeRequiredSection, "tangl:주제 takes exactly one item ('이 문서는 `패키지` 의 `이름` 이다'), found another: %q", it.Text))
 			continue
 		}
 		seen = true
-		name, err := subjectItemKo(it, path)
+		pkg, name, err := subjectItemKo(it, path)
 		errs = append(errs, err, noChildrenKo(it, path))
 		if err != nil {
 			continue
 		}
-		a.Subject = name
+		a.Package, a.Subject = pkg, name
 		anchors = append(anchors, doc.Block{Kind: doc.StmtBlock, Span: it.Span.Doc(), Ref: doc.StmtRef{Sec: toulmin.SectionSubject}})
 	}
 	return anchors, errors.Join(errs...)

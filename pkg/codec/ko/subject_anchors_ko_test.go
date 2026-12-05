@@ -15,7 +15,7 @@ import (
 func TestSubjectAnchorsKo(t *testing.T) {
 	t.Run("StruckSkipped", func(t *testing.T) {
 		a := &ast.Document{}
-		items := []scan.Item{{Text: "이 문서는 `x` 이다", No: 1, Struck: true}}
+		items := []scan.Item{{Text: "이 문서는 `p` 의 `x` 이다", No: 1, Struck: true}}
 		anchors, err := subjectAnchorsKo(a, items, "t.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -27,7 +27,7 @@ func TestSubjectAnchorsKo(t *testing.T) {
 
 	t.Run("Valid", func(t *testing.T) {
 		a := &ast.Document{}
-		items := []scan.Item{{Text: "이 문서는 `아메리카노` 이다", No: 1}}
+		items := []scan.Item{{Text: "이 문서는 `p` 의 `아메리카노` 이다", No: 1}}
 		anchors, err := subjectAnchorsKo(a, items, "t.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -49,7 +49,7 @@ func TestSubjectAnchorsKo(t *testing.T) {
 	})
 	t.Run("SecondItemAfterFailedFirst", func(t *testing.T) {
 		a := &ast.Document{}
-		items := []scan.Item{{Text: "이 문서는 x 이다", No: 1}, {Text: "이 문서는 `y` 이다", No: 2}}
+		items := []scan.Item{{Text: "이 문서는 x 이다", No: 1}, {Text: "이 문서는 `p` 의 `y` 이다", No: 2}}
 		_, err := subjectAnchorsKo(a, items, "t.md")
 		if err == nil || !strings.Contains(err.Error(), "t.md:2: tangl:주제 takes exactly one item") {
 			t.Fatalf("got %v, want the second item rejected even after a failed first", err)

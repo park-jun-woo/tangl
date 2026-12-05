@@ -1,5 +1,5 @@
 ## tangl:Subject
-- this document is `pricing`
+- this document is `pricing` of `testdata`
 
 ## tangl:See
 - see `분류` from `mail/분류`

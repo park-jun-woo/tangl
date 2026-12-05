@@ -21,7 +21,7 @@ func TestSectionDiagsKo(t *testing.T) {
 		}
 		return strings.Join(out, "\n")
 	}
-	if got := diags("주제", "- 이 문서는 `t` 이다\n"); got != "" {
+	if got := diags("주제", "- 이 문서는 `p` 의 `t` 이다\n"); got != "" {
 		t.Errorf("clean subject: got %q", got)
 	}
 	if got := diags("주제", "\n"); !strings.Contains(got, "t.md:1: tangl:주제 requires") {

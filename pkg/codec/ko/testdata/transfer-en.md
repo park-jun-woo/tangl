@@ -1,5 +1,5 @@
 ## tangl:Subject
-- this document is `계좌이체`
+- this document is `계좌이체` of `testdata`
 
 ## tangl:See
 - see `은행` from `bank/core`

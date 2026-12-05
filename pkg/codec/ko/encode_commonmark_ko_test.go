@@ -9,7 +9,7 @@ import (
 )
 
 func TestEncodeCommonMarkKo(t *testing.T) {
-	head := "## tangl:주제\n- 이 문서는 `x` 이다\n\n"
+	head := "## tangl:주제\n- 이 문서는 `p` 의 `x` 이다\n\n"
 	cases := "## tangl:사안\n- `c` 의 경우에\n  1. `a` 는 일반 규칙이다\n"
 	_, err := KoCodec{}.Encode([]byte(head+cases+"    ## tangl:업무\n"), "t.md")
 	if l, _ := diag.FromError(err); len(l) != 1 || l[0].Code != diag.CodeSectionHeader {

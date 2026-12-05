@@ -16,21 +16,22 @@ var _ doc.Codec = (*KoCodec)(nil)
 // RenderStmt resolves ref to its AST element via doc.ResolveStmt and regenerates the
 // Korean canonical statement text (README contract §3). The result is a single line
 // except for a Rules inline rule, whose nested condition tree renders multi-line; the
-// core renderer owns list markers and section indentation. A bare string is either the
-// Subject (Sec 주제) or a Line-less run/check case name, disambiguated by ref.Sec and the
-// slotKind at Path[1] (ResolveStmt yields a run/check name only for a 3-step
-// [i, slotKind, j] path). ResolveStmt yields no element type besides those listed,
+// core renderer owns list markers and section indentation. The Subject (Sec 주제)
+// renders from the package and document name (doc.Subject, read off d.AST so it
+// does not depend on the element type ResolveStmt yields for it). A bare string is
+// a Line-less run/check case name, rendered by the slotKind at Path[1]
+// (ResolveStmt yields a run/check name only for a 3-step [i, slotKind, j] path). ResolveStmt yields no element type besides those listed,
 // so the remaining one is ast.Internal (the EN codec's RenderStmt does the same).
 func (KoCodec) RenderStmt(d *doc.Doc, ref doc.StmtRef) (string, error) {
 	el, err := doc.ResolveStmt(d, ref)
 	if err != nil {
 		return "", err
 	}
+	if ref.Sec == toulmin.SectionSubject {
+		return renderSubjectKo(doc.Subject{Package: d.AST.Package, Name: d.AST.Subject}), nil
+	}
 	switch v := el.(type) {
 	case string:
-		if ref.Sec == toulmin.SectionSubject {
-			return renderSubjectKo(v), nil
-		}
 		return renderRunCheckKo(ref.Path[1], v)
 	case ast.See:
 		return renderSeeKo(v), nil

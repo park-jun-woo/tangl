@@ -4,7 +4,7 @@
 받는다. 정의 용어와 함께 쓰면 그리고로 잇는다.
 
 ## tangl:주제
-- 이 문서는 `login` 이다
+- 이 문서는 `testdata` 의 `login` 이다
 
 ## tangl:참조
 - `auth` 는 `app/auth` 에서 참조한다

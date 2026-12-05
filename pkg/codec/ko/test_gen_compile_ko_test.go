@@ -29,7 +29,7 @@ import (
 // Hangul name collapsed to "_" and the output could not compile.
 func TestGenCompileKo(t *testing.T) {
 	src := strings.Join([]string{
-		"## tangl:주제", "- 이 문서는 `demo` 이다", "",
+		"## tangl:주제", "- 이 문서는 `p` 의 `demo` 이다", "",
 		"## tangl:정의", "- `기준값` 는 5 를 뜻한다", "",
 		"## tangl:규칙", "- `점수` 가 5 이상이면 `자격` 이다", "",
 		"## tangl:사안",

@@ -13,7 +13,7 @@ import (
 // from the AST (the case keeps only its one real node) but its bytes are covered as
 // prose, so the tiling holds and RenderVerbatim reproduces the source exactly.
 func TestEncodeStruckKo(t *testing.T) {
-	src := []byte("## tangl:주제\n- 이 문서는 `x` 이다\n\n## tangl:사안\n- `c` 의 경우에\n  1. `인증` 은 일반 규칙이다\n  2. ~~`레거시` 은 일반 규칙이다~~\n")
+	src := []byte("## tangl:주제\n- 이 문서는 `p` 의 `x` 이다\n\n## tangl:사안\n- `c` 의 경우에\n  1. `인증` 은 일반 규칙이다\n  2. ~~`레거시` 은 일반 규칙이다~~\n")
 	d, err := KoCodec{}.Encode(src, "t.md")
 	if err != nil {
 		t.Fatalf("Encode: %v", err)

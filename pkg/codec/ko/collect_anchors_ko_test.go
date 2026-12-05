@@ -42,7 +42,7 @@ func TestCollectAnchorsKo(t *testing.T) {
 
 	t.Run("ValidMultiSection", func(t *testing.T) {
 		secs := []scan.Section{
-			{Name: "주제", Lines: []scan.Line{{Text: "- 이 문서는 `아메리카노` 이다", No: 1}}},
+			{Name: "주제", Lines: []scan.Line{{Text: "- 이 문서는 `p` 의 `아메리카노` 이다", No: 1}}},
 			{Name: "참조", Lines: []scan.Line{{Text: "- `a` 는 `b` 에서 참조한다", No: 2}}},
 		}
 		a := &ast.Document{}

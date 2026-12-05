@@ -3,7 +3,7 @@
 package doc
 
 // Subject is the element ResolveStmt returns for the tangl:Subject statement
-// (`this document is `Name` of `Package``): ast.Document.Package and
+// (this document is `Name` of `Package`): ast.Document.Package and
 // ast.Document.Subject.
 type Subject struct {
 	Package string

@@ -1,5 +1,5 @@
 ## tangl:주제
-- 이 문서는 `pricing` 이다
+- 이 문서는 `testdata` 의 `pricing` 이다
 
 ## tangl:참조
 - `분류` 는 `mail/분류` 에서 참조한다
