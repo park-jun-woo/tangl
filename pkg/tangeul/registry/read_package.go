@@ -6,7 +6,7 @@ import "path/filepath"
 
 // readPackage reads the documents of directory dir (absolute path abs) in
 // file name order (documentFiles). A document that cannot be read adds its
-// diagnostics to Diags (readDocument) and is left out of Docs; a directory
+// diagnostics to Diags (ReadDocument) and is left out of Docs; a directory
 // that cannot be read sets Err.
 func readPackage(dir, abs string) *tanglPackage {
 	p := &tanglPackage{Dir: dir, Abs: abs}
@@ -16,7 +16,7 @@ func readPackage(dir, abs string) *tanglPackage {
 		return p
 	}
 	for _, name := range names {
-		d, diags := readDocument(filepath.Join(dir, name))
+		d, diags := ReadDocument(filepath.Join(dir, name))
 		p.Diags = append(p.Diags, diags...)
 		if d != nil {
 			p.Docs = append(p.Docs, &packageDoc{Path: d.Path, AST: d, Tangl: make(map[string]*tanglPackage)})

@@ -12,7 +12,7 @@ import (
 )
 
 func TestTanglImports(t *testing.T) {
-	d, diags := readDocument("testdata/shop/order.md")
+	d, diags := ReadDocument("testdata/shop/order.md")
 	if diags != nil {
 		t.Fatal(diags)
 	}

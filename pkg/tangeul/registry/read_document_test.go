@@ -9,15 +9,15 @@ import (
 )
 
 func TestReadDocument(t *testing.T) {
-	d, diags := readDocument("testdata/shop/pay.md")
+	d, diags := ReadDocument("testdata/shop/pay.md")
 	if d == nil || d.Subject != "pay" || diags != nil {
 		t.Fatalf("readable: %+v, %v", d, diags)
 	}
-	d, diags = readDocument("testdata/parseerr/x.md")
+	d, diags = ReadDocument("testdata/parseerr/x.md")
 	if d != nil || len(diags) == 0 || diags[0].Code == diag.CodePackageLoad {
 		t.Fatalf("parse error: %+v, %v", d, diags)
 	}
-	d, diags = readDocument("testdata/none.md")
+	d, diags = ReadDocument("testdata/none.md")
 	if d != nil || len(diags) != 1 || diags[0].Code != diag.CodePackageLoad || diags[0].Path != "testdata/none.md" {
 		t.Fatalf("missing: %+v, %v", d, diags)
 	}
