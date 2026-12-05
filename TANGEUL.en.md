@@ -88,6 +88,8 @@ The document's namespace, used for human-readable graph labels. External case re
 ```
 Rule functions and Spec factories of the referenced package are used as `` `alias`.`Name` ``.
 
+`gen` uses the alias itself as the Go import name, so an alias must be a **Go identifier** — a letter (Hangul included) or `_` followed by letters, digits and `_`. An alias with a space or punctuation such as `-` or `.` (`` `account funcs` ``), or the lone `_`, is a `tangl check` error (TGV-011). A Go keyword or predeclared identifier (`error`, …) is accepted (imported as `<alias>pkg`, §Provides).
+
 A `<package_path>` that begins with `tangl/` names a package inside this module: `gen` imports `tangl/<pkg>` as `github.com/park-jun-woo/tangl/pkg/<pkg>` (the module ships `tangl/types`). Any other path is the Go import path as written, so an application's own packages (`app/log`, `bank/core`) are written in full.
 
 The **same** `see` declaration is read two ways, decided by where the alias is used:
@@ -469,7 +471,7 @@ A `do` statement has one form: `` do <func> [once] [with {<name>: <value>, …}]
 - The **output** is a json-like output block `into {<output name>: ctx["<key>"], …}`: each entry writes one function output to one ctx path (`into {token: ctx["mt"], hash: ctx["mt-hash"]}` writes output `token` to `"mt"` and `hash` to `"mt-hash"`). There is one or more entries, and a single output uses the same form (`into {total: ctx["total"]}`). Rules:
   - an output name (key) follows the argument-name rule (`{token-hash: ctx["sess"]}`); the same output name twice is an error;
   - a value is a ctx reference only — one or two levels (`{token: ctx["user"]["token"]}`); a third level and an empty key are errors; JSON literals (strings, numbers, `true`/`false`, `null`) and nested objects/arrays are errors;
-  - the same path twice is an error (`{a: ctx["x"], b: ctx["x"]}`);
+  - the same path twice is an error (`{a: ctx["x"], b: ctx["x"]}`), and so are overlapping paths — a whole key together with a second-level path under it (`{a: ctx["x"], b: ctx["x"]["y"]}`, in either order);
   - an empty output block `{}` is an error;
   - the old form `into ctx["key"] as name` is not accepted (parser error).
 - The `with` of a rule declaration (`` uses … with `term` ``, `uses … with {…}`) is a separate clause that injects Specs into a rule (§Rule arguments); only the `{…}` value grammar is shared.
