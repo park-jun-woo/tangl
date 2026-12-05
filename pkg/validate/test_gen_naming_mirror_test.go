@@ -30,8 +30,11 @@ func TestGenNamingMirror(t *testing.T) {
 			t.Errorf("packageName(%q) = %q, gen %q", n, got, want)
 		}
 		for i, in := range []ast.Internal{{Kind: ast.OnEvent, Event: n}, {Kind: ast.EveryTick, Execs: []ast.Exec{{Node: n}}}, {Kind: ast.EveryTick, Execs: []ast.Exec{{}, {Node: n}}}, {Kind: ast.EveryTick}} {
-			if got, want := internalFuncName(in, i), gen.InternalFuncName(in, i); got != want {
-				t.Errorf("internalFuncName(%+v) = %q, gen %q", in, got, want)
+			if got, want := internalFuncName("doc", in, i), gen.InternalFuncName("doc", in, i); got != want {
+				t.Errorf("internalFuncName(doc, %+v) = %q, gen %q", in, got, want)
+			}
+			if got, want := internalFuncName(n, in, i), gen.InternalFuncName(n, in, i); got != want {
+				t.Errorf("internalFuncName(%q, %+v) = %q, gen %q", n, in, got, want)
 			}
 		}
 	}

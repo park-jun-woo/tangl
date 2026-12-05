@@ -20,10 +20,10 @@ func TestRenderInternalEvery(t *testing.T) {
 		}
 		out := w.String()
 		for _, want := range []string{
-			"func tickCaseA0(ctx toulmin.Context) {\n",
+			"func tickNewsCaseA0(ctx toulmin.Context) {\n",
 			"\ttick := func(ctx toulmin.Context, specs toulmin.Specs) error {\n",
 			"caseAVerdict, _, err := tanglCaseVerdict(caseAGraph, ctx)",
-			`tangl.OnceDone(ctx, "once:news.tickCaseA0#0")`,
+			`tangl.OnceDone(ctx, "once:news.tickNewsCaseA0#0")`,
 			"mailer.Send(ctx, nil)",
 			`interval: "30s"`,
 			"\t\t_ = tick(ctx, nil) // a do error ends this tick only\n",

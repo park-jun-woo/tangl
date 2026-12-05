@@ -81,8 +81,8 @@ func TestCompileSyntheticDoc(t *testing.T) {
 			"\tif err := run(t, low, []string{\"deny\", \"audit\"}); err == nil || err.Error() != \"audit failed\" {\n\t\tt.Fatalf(\"failing do: %v\", err)\n\t}\n\tfailAudit = false\n" +
 			"\tif v, ev := CheckingCanApprove(ctx, nil); v != 1 || len(ev.([]toulmin.EvalResult)) != 1 {\n\t\tt.Fatalf(\"CheckingCanApprove = %v, %v\", v, ev)\n\t}\n" +
 			"\tif v, ev := CheckingCanApprove(low, nil); v != -1 || ev == nil {\n\t\tt.Fatalf(\"CheckingCanApprove(low) = %v, %v\", v, ev)\n\t}\n" +
-			"\tcalls = nil\n\tif err := onStart0(ctx, nil); err != nil || !reflect.DeepEqual(calls, []string{\"audit\"}) {\n\t\tt.Fatalf(\"onStart0 = %v, %v\", err, calls)\n\t}\n" +
-			"\t_ = tickCanApprove1\n}\n",
+			"\tcalls = nil\n\tif err := onDemoStart0(ctx, nil); err != nil || !reflect.DeepEqual(calls, []string{\"audit\"}) {\n\t\tt.Fatalf(\"onDemoStart0 = %v, %v\", err, calls)\n\t}\n" +
+			"\t_ = tickDemoCanApprove1\n}\n",
 	}
 	repoRoot, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {

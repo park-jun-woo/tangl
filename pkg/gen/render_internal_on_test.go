@@ -13,8 +13,8 @@ func TestRenderInternalOn(t *testing.T) {
 	t.Run("empty body", func(t *testing.T) {
 		var w strings.Builder
 		renderInternalOn(&w, "s", ast.Internal{Kind: ast.OnEvent, Event: "sensor.press"}, 0)
-		want := "// onSensorpress0 handles the \"sensor.press\" event. TODO: wire this to the event source.\n" +
-			"func onSensorpress0(ctx toulmin.Context, specs toulmin.Specs) error {\n\treturn nil\n}\n\n"
+		want := "// onSSensorpress0 handles the \"sensor.press\" event. TODO: wire this to the event source.\n" +
+			"func onSSensorpress0(ctx toulmin.Context, specs toulmin.Specs) error {\n\treturn nil\n}\n\n"
 		if got := w.String(); got != want {
 			t.Errorf("got %q, want %q", got, want)
 		}
@@ -29,10 +29,10 @@ func TestRenderInternalOn(t *testing.T) {
 		renderInternalOn(&w, "s", in, 1)
 		out := w.String()
 		for _, want := range []string{
-			"func onStart1(ctx toulmin.Context, specs toulmin.Specs) error {\n",
+			"func onSStart1(ctx toulmin.Context, specs toulmin.Specs) error {\n",
 			"\tif err := boot(ctx, nil); err != nil {\n",
 			"\treadyVerdict, _, err := tanglCaseVerdict(readyGraph, ctx)\n",
-			`tangl.OnceDone(ctx, "once:s.onStart1#1")`,
+			`tangl.OnceDone(ctx, "once:s.onSStart1#1")`,
 		} {
 			if !strings.Contains(out, want) {
 				t.Errorf("missing %q in:\n%s", want, out)

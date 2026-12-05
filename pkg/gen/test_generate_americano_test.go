@@ -35,7 +35,7 @@ func TestGenerateAmericano(t *testing.T) {
 		"arm.PlaceCup(ctx, nil)",
 		"time.NewTicker(",
 		"tanglCaseVerdict(canServeCoffeeGraph, ctx); err == nil && v > 0 {",
-		`tangl.OnceDone(ctx, "once:americano.tickCanPlaceCup0#0")`,
+		`tangl.OnceDone(ctx, "once:americano.tickAmericanoCanPlaceCup0#0")`,
 	} {
 		if !strings.Contains(src, want) {
 			t.Errorf("missing %q; got:\n%s", want, src)

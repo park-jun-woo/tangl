@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestBuildImports — tests buildImports for all-flags-off and all-flags-on branches
+//ff:what TestBuildImports — the document's imports, then each helper import not already present (toulmin and strconv deduplicated)
 package gen
 
 import (
@@ -9,50 +9,48 @@ import (
 )
 
 func TestBuildImports(t *testing.T) {
+	paths := func(specs []importSpec) []string {
+		out := make([]string, len(specs))
+		for i, s := range specs {
+			out[i] = s.Path
+		}
+		return out
+	}
 	t.Run("all flags off", func(t *testing.T) {
-		gc := &genContext{Doc: &ast.Document{}, Flags: genFlags{}}
-		specs := buildImports(gc)
+		specs := buildImports(&genContext{Doc: &ast.Document{}})
 		if len(specs) != 1 || specs[0].Alias != "toulmin" {
 			t.Errorf("expected only toulmin import, got %+v", specs)
 		}
 	})
 
-	t.Run("all flags on", func(t *testing.T) {
-		gc := &genContext{
-			Doc: &ast.Document{},
-			Flags: genFlags{
-				NeedsTangl:      true,
-				NeedsTime:       true,
-				NeedsCompareVal: true,
-				NeedsWalk:       true,
-				NeedsItoa:       true,
-			},
-		}
-		specs := buildImports(gc)
-		wantPaths := []string{
-			"github.com/park-jun-woo/toulmin/go/pkg/toulmin",
-			"github.com/park-jun-woo/tangl/pkg/tangl",
-			"time",
-			"fmt",
-			"reflect",
-			"strconv",
-			"strings",
-		}
-		if len(specs) != len(wantPaths) {
-			t.Fatalf("expected %d import specs, got %+v", len(wantPaths), specs)
-		}
-		for i, p := range wantPaths {
-			if specs[i].Path != p {
-				t.Errorf("specs[%d].Path = %q, want %q", i, specs[i].Path, p)
-			}
+	t.Run("case helper needs toulmin, already imported", func(t *testing.T) {
+		specs := buildImports(&genContext{Doc: &ast.Document{}, Flags: genFlags{NeedsCaseHelper: true}})
+		if len(specs) != 1 || specs[0].Alias != "toulmin" {
+			t.Errorf("expected toulmin once, got %+v", specs)
 		}
 	})
 
-	t.Run("itoa alone gates strconv only", func(t *testing.T) {
-		gc := &genContext{Doc: &ast.Document{}, Flags: genFlags{NeedsItoa: true}}
-		specs := buildImports(gc)
-		if len(specs) != 2 || specs[1].Path != "strconv" {
-			t.Errorf("expected toulmin+strconv, got %+v", specs)
+	t.Run("all flags on", func(t *testing.T) {
+		gc := &genContext{Doc: &ast.Document{}, Flags: genFlags{
+			NeedsTangl: true, NeedsTime: true, NeedsCompareVal: true, NeedsWalk: true, NeedsItoa: true,
+		}}
+		want := []string{
+			"github.com/park-jun-woo/toulmin/go/pkg/toulmin",
+			"github.com/park-jun-woo/tangl/pkg/tangl",
+			"time",
+			"strconv",
+			"fmt",
+			"reflect",
+			"strings",
+		}
+		got := paths(buildImports(gc))
+		if len(got) != len(want) {
+			t.Fatalf("got %v, want %v", got, want)
+		}
+		for i := range want {
+			if got[i] != want[i] {
+				t.Errorf("import %d = %q, want %q", i, got[i], want[i])
+			}
 		}
 	})
 }

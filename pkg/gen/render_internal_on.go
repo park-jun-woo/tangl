@@ -16,7 +16,7 @@ import (
 // actual event source is left as a TODO — tangl only declares the event name,
 // not a transport.
 func renderInternalOn(w *strings.Builder, subject string, in ast.Internal, idx int) {
-	fnName := internalFuncName("on", in.Event, idx)
+	fnName := internalFuncName("on", subject, in.Event, idx)
 	fmt.Fprintf(w, "// %s handles the %q event. TODO: wire this to the event source.\n", fnName, in.Event)
 	fmt.Fprintf(w, "func %s(ctx toulmin.Context, specs toulmin.Specs) error {\n", fnName)
 	writeDoBody(w, subject, fnName, orderBodySteps(nil, in.Execs))

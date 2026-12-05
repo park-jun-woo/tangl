@@ -23,7 +23,7 @@ func renderInternalEvery(w *strings.Builder, subject string, in ast.Internal, id
 	if err != nil {
 		return fmt.Errorf("gen: internal line %d: %w", in.Line, err)
 	}
-	fnName := tickFuncName(in, idx)
+	fnName := tickFuncName(subject, in, idx)
 	fmt.Fprintf(w, "func %s(ctx toulmin.Context) {\n", fnName)
 	fmt.Fprintln(w, "\ttick := func(ctx toulmin.Context, specs toulmin.Specs) error {")
 	writeDoBody(w, subject, fnName, orderBodySteps(nil, in.Execs))

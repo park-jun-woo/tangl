@@ -1,30 +1,19 @@
-//ff:func feature=tangl type=codegen control=sequence
-//ff:what buildImports — assembles the generated file's full import list
+//ff:func feature=tangl type=codegen control=iteration dimension=1
+//ff:what buildImports — assembles a one-document package file's full import list (its own and its inline helpers')
 package gen
 
-// buildImports assembles the generated file's import list: the always-
-// present toulmin runtime, the tangl runtime and standard library
-// packages gated by flags, and every See alias actually used by the
-// document (TANGL-package aliases by gc.Imports).
+import "slices"
+
+// buildImports assembles the import list of a file that carries the shared
+// helpers itself (a one-document package): the document's own imports
+// (docImports) followed by each import of its helpers (helperImports) not
+// already among them — toulmin and strconv can be both.
 func buildImports(gc *genContext) []importSpec {
-	specs := []importSpec{{Alias: "toulmin", Path: "github.com/park-jun-woo/toulmin/go/pkg/toulmin"}}
-	if gc.Flags.NeedsTangl {
-		specs = append(specs, importSpec{Alias: "tangl", Path: "github.com/park-jun-woo/tangl/pkg/tangl"})
+	specs := docImports(gc)
+	for _, h := range helperImports(gc.Flags) {
+		if !slices.Contains(specs, h) {
+			specs = append(specs, h)
+		}
 	}
-	if gc.Flags.NeedsTime {
-		specs = append(specs, importSpec{Path: "time"})
-	}
-	if gc.Flags.NeedsCompareVal {
-		specs = append(specs, importSpec{Path: "fmt"})
-	}
-	if gc.Flags.NeedsWalk || gc.Flags.NeedsAny {
-		specs = append(specs, importSpec{Path: "reflect"})
-	}
-	if gc.Flags.NeedsCompareVal || gc.Flags.NeedsItoa {
-		specs = append(specs, importSpec{Path: "strconv"})
-	}
-	if gc.Flags.NeedsCompareVal || gc.Flags.NeedsWalk {
-		specs = append(specs, importSpec{Path: "strings"})
-	}
-	return append(specs, buildAliasImports(gc.Doc, gc.Imports)...)
+	return specs
 }

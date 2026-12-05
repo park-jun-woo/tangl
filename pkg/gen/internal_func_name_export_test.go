@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestInternalFuncNameExport — tick runner name for every, handler name for on
+//ff:what TestInternalFuncNameExport — tick runner name for every, handler name for on, both carrying the document name
 package gen
 
 import (
@@ -9,10 +9,10 @@ import (
 )
 
 func TestInternalFuncNameExport(t *testing.T) {
-	if got := InternalFuncName(ast.Internal{Kind: ast.EveryTick, Execs: []ast.Exec{{Kind: ast.DoExec, Node: "c"}}}, 1); got != "tickC1" {
+	if got := InternalFuncName("shop", ast.Internal{Kind: ast.EveryTick, Execs: []ast.Exec{{Kind: ast.DoExec, Node: "c"}}}, 1); got != "tickShopC1" {
 		t.Fatalf("every: %q", got)
 	}
-	if got := InternalFuncName(ast.Internal{Kind: ast.OnEvent, Event: "start"}, 0); got != "onStart0" {
+	if got := InternalFuncName("shop", ast.Internal{Kind: ast.OnEvent, Event: "start"}, 0); got != "onShopStart0" {
 		t.Fatalf("on: %q", got)
 	}
 }

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=sequence
-//ff:what TestInternalIdentEntries — one runner/handler identifier per Internal entry
+//ff:what TestInternalIdentEntries — one runner/handler identifier per Internal entry, carrying the document name
 package validate
 
 import (
@@ -10,8 +10,8 @@ import (
 )
 
 func TestInternalIdentEntries(t *testing.T) {
-	doc := &ast.Document{Internals: []ast.Internal{{Kind: ast.OnEvent, Event: "start", Line: 4}, {Kind: ast.EveryTick, Execs: []ast.Exec{{Node: "c"}}, Line: 5}}}
-	want := []goIdentEntry{{"onStart0", "internal entry #1", 4}, {"tickC1", "internal entry #2", 5}}
+	doc := &ast.Document{Subject: "shop", Internals: []ast.Internal{{Kind: ast.OnEvent, Event: "start", Line: 4}, {Kind: ast.EveryTick, Execs: []ast.Exec{{Node: "c"}}, Line: 5}}}
+	want := []goIdentEntry{{"onShopStart0", "internal entry #1", 4}, {"tickShopC1", "internal entry #2", 5}}
 	if got := internalIdentEntries(doc); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v", got)
 	}
