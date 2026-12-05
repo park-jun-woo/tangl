@@ -53,7 +53,7 @@ func assembleAmericanoDoc(a *ast.Document) *doc.Doc {
 	add(doc.StmtBlock, sr(toulmin.SectionProvides, 0, 3, 4))
 	add(doc.SectionBlock, sr(toulmin.SectionInternal))
 	add(doc.StmtBlock, sr(toulmin.SectionInternal, 0))
-	add(doc.StmtBlock, sr(toulmin.SectionInternal, 0, 1, 0))
+	add(doc.StmtBlock, sr(toulmin.SectionInternal, 0, 3, 0))
 
 	return &doc.Doc{AST: a, Source: src, Blocks: blocks, Locale: "en"}
 }

@@ -1,23 +1,20 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what applyInternalChild — parse one run/check child of an Internal trigger onto it
+//ff:what applyInternalChild — parse one do child of an Internal trigger onto it
 package parser
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"fmt"
 
-// applyInternalChild parses child as ("run" | "check") `case` and appends the
-// case name to in.Runs or in.Checks; anything else is an error.
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
+
+// applyInternalChild parses child as a do statement (parseBodyDo — run/check
+// and undo are rejected) and appends it to in.Execs.
 func applyInternalChild(in *ast.Internal, child item, path string) error {
-	caseName, kind, ok, err := parseRunCheckItem(child, path)
+	exec, err := parseBodyDo(child, fmt.Sprintf("internal line %d", in.Line), path)
 	if err != nil {
 		return err
 	}
-	if !ok {
-		return errAt(path, child.Line, "unrecognized internal statement: %q", child.Text)
-	}
-	if kind == "run" {
-		in.Runs = append(in.Runs, caseName)
-		return nil
-	}
-	in.Checks = append(in.Checks, caseName)
+	in.Execs = append(in.Execs, exec)
 	return nil
 }

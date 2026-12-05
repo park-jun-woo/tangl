@@ -1,40 +1,32 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what internalBodyAnchorsKo — dispatch internal-body run/check children to {Internal,[ii,sk,si]}
+//ff:what internalBodyAnchorsKo — dispatch internal-body do children to {Internal,[ii,3,si]}
 package ko
 
 import (
+	"fmt"
+
 	"github.com/geul-org/gogeul/pkg/toulmin"
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
-// internalBodyAnchorsKo walks an internal trigger's non-struck body children — a run
-// (진행한다, slotKind 1) or check (판정한다, 2) — appending each onto in and anchoring it
-// as {Internal, [ii, slotKind, slotIdx]} with per-kind counters (slotKind 0 unused).
+// internalBodyAnchorsKo walks an internal trigger's non-struck body children —
+// each a do statement (bodyDoKo, which rejects 진행한다·판정한다·되돌린다) —
+// appending each onto in.Execs and anchoring it as {Internal, [ii, 3, si]}.
 func internalBodyAnchorsKo(in *ast.Internal, ii int, children []scan.Item, path string) ([]doc.Block, error) {
 	var anchors []doc.Block
-	var runN, checkN int
+	owner := fmt.Sprintf("내부 %d행", in.Line)
 	for _, ch := range children {
 		if ch.Struck {
 			continue
 		}
-		name, kind, ok, err := parseRunCheckKo(ch, path)
+		exec, err := bodyDoKo(ch, owner, path)
 		if err != nil {
 			return nil, err
 		}
-		var si int
-		switch {
-		case ok && kind == 1:
-			si, runN = runN, runN+1
-			in.Runs = append(in.Runs, name)
-		case ok:
-			si, checkN = checkN, checkN+1
-			in.Checks = append(in.Checks, name)
-		default:
-			return nil, errAtKo(path, ch.No, "unrecognized 내부 statement: %q", ch.Text)
-		}
-		anchors = append(anchors, doc.Block{Kind: doc.StmtBlock, Span: ch.Span.Doc(), Ref: doc.StmtRef{Sec: toulmin.SectionInternal, Path: []int{ii, kind, si}}})
+		in.Execs = append(in.Execs, exec)
+		anchors = append(anchors, doc.Block{Kind: doc.StmtBlock, Span: ch.Span.Doc(), Ref: doc.StmtRef{Sec: toulmin.SectionInternal, Path: []int{ii, 3, len(in.Execs) - 1}}})
 	}
 	return anchors, nil
 }

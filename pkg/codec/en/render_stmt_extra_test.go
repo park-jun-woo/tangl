@@ -12,8 +12,10 @@ import (
 
 // TestRenderStmtExtra covers statement forms the fixtures do not exercise — struct
 // definitions with `has` fields, a node with `with`+`qualified`, `checking`,
-// require-as-type, provides do statements (once with a certainty gate, and
-// unless), numbered body markers, and an `on <event>` internal — by
+// require-as-type, provides do statements (once with a certainty gate, unless,
+// and an unconditional do with with/into clauses), numbered body markers, and
+// internal do statements (when, unless, unconditional) under `on <event>` and
+// `every` heads — by
 // encoding a synthetic document, rendering it (mode 2), re-parsing, and asserting
 // the AST is unchanged up to Line.
 func TestRenderStmtExtra(t *testing.T) {
@@ -39,12 +41,14 @@ func TestRenderStmtExtra(t *testing.T) {
 		"- provides `entry`\n" +
 		"  1. `user` is required\n" +
 		"  2. do `p`.`act` once when `can go` if at least 80% certain\n" +
-		"  3. do `p`.`sub` unless `can sub`\n\n" +
+		"  3. do `p`.`sub` unless `can sub`\n" +
+		"  4. do `p`.`audit` with {by: ctx[\"user\"]} into ctx[\"log\"] as entry\n\n" +
 		"## tangl:Internal\n" +
 		"- on `p`.`event`\n" +
-		"  1. run `can go`\n" +
+		"  1. do `p`.`tick` when `can go`\n" +
+		"  2. do `p`.`warn` unless `can sub`\n" +
 		"- every 30s until `can go`\n" +
-		"  1. run `can go`\n"
+		"  1. do `p`.`poll` once\n"
 
 	d, err := ENCodec{}.Encode([]byte(src), "extra.md")
 	if err != nil {

@@ -81,7 +81,7 @@ func TestSectionAnchorsKo(t *testing.T) {
 		{
 			name:  "DefaultInternal",
 			code:  toulmin.SectionInternal,
-			items: []scan.Item{{Text: "`버튼 눌림` 발생 시", No: 1, Children: []scan.Item{{Ordered: true, Text: "`c` 진행한다", No: 2}}}},
+			items: []scan.Item{{Text: "`버튼 눌림` 발생 시", No: 1, Children: []scan.Item{{Ordered: true, Text: "`f` 한다", No: 2}}}},
 			check: func(t *testing.T, a *ast.Document) {
 				if len(a.Internals) != 1 {
 					t.Fatalf("internals = %+v", a.Internals)

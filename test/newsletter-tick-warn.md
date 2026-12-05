@@ -4,7 +4,7 @@
 `tangl check`의 틱 멱등성 Lint 경고를 재현하기 위한 것이다. 정상적으로
 고친 버전은 `newsletter-tick-fixed.md`를 보라.
 
-`tangl:Internal`이 매 15분마다 `can send digest`를 통째로 재-Run한다.
+`tangl:Internal`이 매 15분마다 `can send digest`가 성립하면 `sendDigest`를 do한다.
 `subscription active`가 활성인 동안(=구독이 살아있는 동안) 그 상태는 매 틱
 계속 참이므로, `once`도 완료 가드도 없는 `do`는 매 틱 다시 발화한다 —
 뉴스레터가 15분마다 중복 발송된다. `tangl check`는 이 무가드 `do`를
@@ -29,4 +29,4 @@
 
 ## tangl:Internal
 - every 15m
-  1. run `can send digest`
+  1. do `mailer`.`sendDigest` when `can send digest`

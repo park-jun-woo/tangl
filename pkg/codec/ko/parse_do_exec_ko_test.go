@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestParseDoExecKo — do statement success paths (한다/쓴다, 한 번만/한번만, 확신, 아니면, arguments, output, particle spacing) and malformed bodies
+//ff:what TestParseDoExecKo — do statement success paths (unconditional, 한다/쓴다, 한 번만/한번만, 확신, 아니면, arguments, output, particle spacing) and malformed bodies
 package ko
 
 import (
@@ -35,6 +35,27 @@ func TestParseDoExecKo(t *testing.T) {
 		{"`X` 가 아니면 {code: 403, message: \"exam_close\"} 로 `error`.`response`", false, ast.Exec{Func: &ast.Ref{Alias: "error", Name: "response"}, Unless: true, Args: []ast.DoArg{{Name: "code", Kind: ast.NumberArg, Value: "403"}, {Name: "message", Kind: ast.StringArg, Value: "exam_close"}}}},
 		{"`X` 면 `math`.`Sum` 해서 맥락[\"total\"] 에 total 를 ", true, ast.Exec{Func: sum, Output: total}},
 	}
+	uncond := []struct {
+		body  string
+		write bool
+		want  ast.Exec
+	}{
+		{"`F` ", false, ast.Exec{Func: &ast.Ref{Name: "F"}}},
+		{"`math`.`Sum` ", false, ast.Exec{Func: sum}},
+		{"한 번만 `F` ", false, ast.Exec{Func: &ast.Ref{Name: "F"}, Once: true}},
+		{"{id: 맥락[\"me\"][\"sid\"]} 로 `Session`.`FindByID` 해서 맥락[\"sess\"] 에 sess 를 ", true, ast.Exec{Func: &ast.Ref{Alias: "Session", Name: "FindByID"}, Args: []ast.DoArg{{Name: "id", Kind: ast.CtxArg, Value: "me", Sub: "sid"}}, Output: &ast.DoOutput{Key: "sess", Name: "sess"}}},
+	}
+	for _, c := range uncond {
+		got, err := parseDoExecKo(c.body, c.write, 4, "t.md")
+		if err != nil {
+			t.Errorf("%q: %v", c.body, err)
+			continue
+		}
+		c.want.Kind, c.want.Line = ast.DoExec, 4
+		if !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%q = %+v, want %+v", c.body, got, c.want)
+		}
+	}
 	for _, c := range ok {
 		got, err := parseDoExecKo(c.body, c.write, 4, "t.md")
 		if err != nil {
@@ -65,6 +86,8 @@ func TestParseDoExecKo(t *testing.T) {
 		{"`X` 면 `F` 해서 \"k\" 에", true},             // retired quoted output
 		{"`X` 면 `F` 해서 ctx[\"k\"] 에 k 을", true},    // EN ctx spelling
 		{"`X` 면 `F` 한 번만", false},                  // once after the ref
+		{"`X` 이 아니면", false},                       // negated condition without a function ref
+		{"`X` 확신 75% 이상이면", false},                 // gated condition without a function ref
 	}
 	for _, c := range bad {
 		if _, err := parseDoExecKo(c.body, c.write, 1, "t.md"); err == nil {

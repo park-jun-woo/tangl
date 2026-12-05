@@ -20,7 +20,7 @@ func TestInternalAnchorsKo(t *testing.T) {
 				No:   2,
 				Span: scan.Span{Off: 0, Len: 20},
 				Children: []scan.Item{
-					{Ordered: true, Text: "`물 붓기 가능` 진행한다", No: 3, Span: scan.Span{Off: 20, Len: 10}},
+					{Ordered: true, Text: "`물 붓기 가능` 면 `f` 한다", No: 3, Span: scan.Span{Off: 20, Len: 10}},
 				},
 			},
 		}

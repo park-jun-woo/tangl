@@ -20,7 +20,7 @@ func TestEncodeLiteralKo(t *testing.T) {
 		return head + "## tangl:정의\n- " + stmt + "\n\n## tangl:규칙\n- `x` 이면 `r` 이다\n" + tail
 	}
 	every := func(trig string) string {
-		return head + "## tangl:규칙\n- `x` 이면 `r` 이다\n" + tail + "\n## tangl:내부\n- " + trig + "\n  1. `c` 진행한다\n"
+		return head + "## tangl:규칙\n- `x` 이면 `r` 이다\n" + tail + "\n## tangl:내부\n- " + trig + "\n  1. `c` 면 `f` 한다\n"
 	}
 	cases := []struct {
 		name    string

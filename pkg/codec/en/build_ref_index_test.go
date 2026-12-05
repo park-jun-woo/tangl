@@ -14,9 +14,9 @@ import (
 
 // TestBuildRefIndex builds an AST with one element of each line-bearing kind at a
 // distinct line and asserts the resulting line→StmtRef map matches the README §2
-// path table (Cases slotKinds, Definition fields, endpoint requires, endpoint do
-// statements as slotKind 3). Subject and
-// the run/check bodies carry no Line and must be absent.
+// path table (Cases slotKinds, Definition fields, endpoint requires, endpoint and
+// internal do statements as slotKind 3). Subject and the legacy run/check
+// bodies carry no Line and must be absent.
 func TestBuildRefIndex(t *testing.T) {
 	a := &ast.Document{
 		Subject: "s",
@@ -47,7 +47,10 @@ func TestBuildRefIndex(t *testing.T) {
 				{Kind: ast.DoExec, Node: "c", Unless: true, Line: 53},
 			},
 		}},
-		Internals: []ast.Internal{{Line: 60, Runs: []string{"c"}}},
+		Internals: []ast.Internal{{Line: 60, Runs: []string{"c"}, Execs: []ast.Exec{
+			{Kind: ast.DoExec, Node: "c", Line: 61},
+			{Kind: ast.DoExec, Line: 62},
+		}}},
 	}
 
 	got := buildRefIndex(a)
@@ -67,6 +70,8 @@ func TestBuildRefIndex(t *testing.T) {
 		52: {Sec: toulmin.SectionProvides, Path: []int{0, 3, 0}},
 		53: {Sec: toulmin.SectionProvides, Path: []int{0, 3, 1}},
 		60: {Sec: toulmin.SectionInternal, Path: []int{0}},
+		61: {Sec: toulmin.SectionInternal, Path: []int{0, 3, 0}},
+		62: {Sec: toulmin.SectionInternal, Path: []int{0, 3, 1}},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("buildRefIndex mismatch\n got %v\nwant %v", got, want)

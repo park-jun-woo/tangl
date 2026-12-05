@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestRenderDoStmtKo — canonical do statements (한다/쓴다, 한 번만, argument block, 을/를 by 받침), parse inversion, and errors
+//ff:what TestRenderDoStmtKo — canonical do statements (conditional and unconditional, 한다/쓴다, 한 번만, argument block, 을/를 by 받침), parse inversion, and errors
 package ko
 
 import (
@@ -57,5 +57,23 @@ func TestRenderDoStmtKo(t *testing.T) {
 		if _, err := renderDoStmtKo(e); err == nil {
 			t.Errorf("%+v: expected error", e)
 		}
+	}
+	for _, c := range []struct {
+		e    ast.Exec
+		want string
+	}{
+		{ast.Exec{Func: f}, "`math`.`Sum` 한다"},
+		{ast.Exec{Func: &ast.Ref{Name: "F"}, Once: true}, "한 번만 `F` 한다"},
+		{ast.Exec{Func: f, Args: []ast.DoArg{{Name: "id", Kind: ast.CtxArg, Value: "me", Sub: "sid"}}, Output: &ast.DoOutput{Key: "sess", Name: "sess"}},
+			"{id: 맥락[\"me\"][\"sid\"]} 로 `math`.`Sum` 해서 맥락[\"sess\"] 에 sess 를 쓴다"},
+	} {
+		c.e.Kind, c.e.Line = ast.DoExec, 1
+		got, err := renderDoStmtKo(c.e)
+		if err != nil || got != c.want {
+			t.Errorf("unconditional renderDoStmtKo(%+v) = %q, %v; want %q", c.e, got, err, c.want)
+		}
+	}
+	if _, err := renderDoStmtKo(ast.Exec{Kind: ast.DoExec, Func: f, Unless: true}); err == nil {
+		t.Error("unless without a condition: expected error")
 	}
 }

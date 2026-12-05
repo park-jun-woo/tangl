@@ -12,7 +12,7 @@ func parseInternalItem(it item, path string) (ast.Internal, error) {
 		return ast.Internal{}, err
 	}
 	if len(it.Children) == 0 {
-		return ast.Internal{}, errAt(path, it.Line, "%q needs at least one nested run `case` or check `case` item", it.Text)
+		return ast.Internal{}, errAt(path, it.Line, "%q needs at least one nested do statement", it.Text)
 	}
 	var errs []error
 	for _, child := range it.Children {

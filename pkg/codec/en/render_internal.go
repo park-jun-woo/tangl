@@ -9,7 +9,7 @@ import (
 )
 
 // renderInternal renders a tangl:Internal trigger head back to "on <event>" or
-// "every <interval>" with an optional "until `<case>`" clause (its run/check body
+// "every <interval>" with an optional "until `<case>`" clause (its do body
 // items render as separate StmtBlocks). Event and Interval are stored verbatim, so
 // they are emitted as-is. It inverts the parser's parseInternalHead.
 func renderInternal(in ast.Internal) (string, error) {

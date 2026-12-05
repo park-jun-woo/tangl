@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestRenderExec — renderExec covers do once/with/into/certainty/unless, undo, and run edges, and the argument/output errors
+//ff:what TestRenderExec — renderExec covers do once/with/into/certainty/unless/unconditional, undo, and run edges, and the argument/output errors
 package en
 
 import (
@@ -8,10 +8,10 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// TestRenderExec checks the do (plain, once, once+certainty, with/into, unless),
-// undo, and run forms, and that an unnamed output, an unrenderable output key or
-// argument, arguments on an undo edge, and a certainty gate on an unless do are
-// errors.
+// TestRenderExec checks the do (plain, once, once+certainty, with/into, unless,
+// unconditional), undo, and run forms, and that an unnamed output, an
+// unrenderable output key or argument, arguments on an undo edge, a certainty gate
+// on an unless do, and an unless without a condition case are errors.
 func TestRenderExec(t *testing.T) {
 	fn := &ast.Ref{Alias: "arm", Name: "placeCup"}
 	cases := []struct {
@@ -37,6 +37,9 @@ func TestRenderExec(t *testing.T) {
 		{ast.Exec{Kind: ast.DoExec, Func: fn, Node: "can go", Unless: true, Once: true,
 			Args: []ast.DoArg{{Name: "a", Kind: ast.CtxArg, Value: "a"}}},
 			"do `arm`.`placeCup` once with {a: ctx[\"a\"]} unless `can go`"},
+		{ast.Exec{Kind: ast.DoExec, Func: fn}, "do `arm`.`placeCup`"},
+		{ast.Exec{Kind: ast.DoExec, Func: fn, Once: true, Output: &ast.DoOutput{Key: "cup", Name: "cup"}},
+			"do `arm`.`placeCup` once into ctx[\"cup\"] as cup"},
 		{ast.Exec{Kind: ast.UndoExec, Func: &ast.Ref{Alias: "bank", Name: "refund"}, Node: "ok"},
 			"undo `bank`.`refund` when `ok`"},
 		{ast.Exec{Kind: ast.RunExec, Case: "can deposit", Node: "ok"},
@@ -63,6 +66,7 @@ func TestRenderExec(t *testing.T) {
 		{Kind: ast.DoExec, Func: fn, Node: "n", Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "x"}}},
 		{Kind: ast.UndoExec, Func: fn, Node: "n", Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "1"}}},
 		{Kind: ast.DoExec, Func: fn, Node: "n", Unless: true, Certainty: &ast.Certainty{Op: "at least", Percent: 75}},
+		{Kind: ast.DoExec, Func: fn, Unless: true},
 	} {
 		if _, err := renderExec(e); err == nil {
 			t.Errorf("renderExec(%+v): expected error", e)

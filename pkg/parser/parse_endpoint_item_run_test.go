@@ -18,7 +18,7 @@ func TestParseEndpointItem_Run(t *testing.T) {
 				},
 			}
 			_, err := parseEndpointItem(it, "test.md")
-			if err == nil || !strings.Contains(err.Error(), `test.md:10: provides "x": run/check statements are not accepted in a provides body`) {
+			if err == nil || !strings.Contains(err.Error(), `test.md:10: provides "x": run/check statements are not accepted in a body`) {
 				t.Errorf("%q: expected the run/check rejection, got %v", text, err)
 			}
 		}
@@ -36,7 +36,7 @@ func TestParseEndpointItem_Run(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected an error for an unrecognized statement")
 		}
-		if !strings.Contains(err.Error(), "unrecognized provides statement") {
+		if !strings.Contains(err.Error(), `provides "x": unrecognized statement`) {
 			t.Errorf("unexpected error: %v", err)
 		}
 	})

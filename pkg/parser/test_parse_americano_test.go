@@ -69,7 +69,7 @@ func TestParseAmericano(t *testing.T) {
 	if in.Kind != ast.EveryTick || in.Interval != "1s" || in.Until != "can serve coffee" {
 		t.Errorf("Internals[0] = %+v, want every 1s until 'can serve coffee'", in)
 	}
-	if len(in.Runs) != 1 || in.Runs[0] != "can place cup" {
-		t.Errorf("Internals[0].Runs = %+v, want ['can place cup']", in.Runs)
+	if len(in.Execs) != 1 || in.Execs[0].Func == nil || in.Execs[0].Func.Name != "placeCup" || !in.Execs[0].Once || in.Execs[0].Node != "can place cup" {
+		t.Errorf("Internals[0].Execs = %+v, want [do arm.placeCup once when 'can place cup']", in.Execs)
 	}
 }

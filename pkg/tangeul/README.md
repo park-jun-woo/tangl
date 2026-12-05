@@ -51,6 +51,12 @@ accept run/check), 3 Exec (a do statement). GEUL TOULMIN has no slot for a
 provides do statement, so the stream rejects slotKind 3: `Save`/`WriteDoc` of a
 document whose provides body holds do statements fails with an explicit error.
 
+An Internal `StmtRef` path `[inIdx, sk, si]` selects a trigger body element the
+same way: `sk` 1 Run, 2 Check (read from older streams; internal bodies no
+longer accept run/check), 3 Exec (a do statement); 0 is unused. The stream
+likewise rejects slotKind 3, so a document whose internal body holds do
+statements cannot be saved either.
+
 ## Binary format
 
 A `.geul` file is one GEUL t002 document (TOULMIN codec):

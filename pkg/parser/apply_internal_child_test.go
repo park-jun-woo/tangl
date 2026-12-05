@@ -1,28 +1,38 @@
-//ff:func feature=tangl type=parser control=sequence
-//ff:what TestApplyInternalChild — run and check are appended; malformed and unrecognized children are errors
+//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:what TestApplyInternalChild — do statements are appended to Execs; run/check, undo, malformed and unrecognized children are errors
 package parser
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 func TestApplyInternalChild(t *testing.T) {
-	var in ast.Internal
-	if err := applyInternalChild(&in, item{Text: "run `a`", Line: 2}, "f.md"); err != nil {
+	in := ast.Internal{Line: 7}
+	if err := applyInternalChild(&in, item{Text: "do `f` when `a`", Line: 8}, "f.md"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if err := applyInternalChild(&in, item{Text: "check `b`", Line: 3}, "f.md"); err != nil {
+	if err := applyInternalChild(&in, item{Text: "do `g`", Line: 9}, "f.md"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(in.Runs) != 1 || in.Runs[0] != "a" || len(in.Checks) != 1 || in.Checks[0] != "b" {
+	if len(in.Execs) != 2 || in.Execs[0].Node != "a" || in.Execs[1].Node != "" || in.Execs[1].Line != 9 {
 		t.Fatalf("unexpected %+v", in)
 	}
-	if err := applyInternalChild(&in, item{Text: "run a", Line: 4}, "f.md"); err == nil {
-		t.Fatal("expected a malformed run error")
+	for _, tc := range []struct{ text, want string }{
+		{"run `a`", "f.md:10: internal line 7: run/check statements are not accepted in a body"},
+		{"check `b`", "f.md:10: internal line 7: run/check statements are not accepted in a body"},
+		{"undo `f` when `a`", "f.md:10: internal line 7: undo is not accepted in a body"},
+		{"do `f` when a", "f.md:10: expected backtick-quoted node name"},
+		{"bogus", "f.md:10: internal line 7: unrecognized statement: \"bogus\""},
+	} {
+		err := applyInternalChild(&in, item{Text: tc.text, Line: 10}, "f.md")
+		if err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%q: expected %q, got %v", tc.text, tc.want, err)
+		}
 	}
-	if err := applyInternalChild(&in, item{Text: "do `f` when `a`", Line: 5}, "f.md"); err == nil {
-		t.Fatal("expected an unrecognized statement error")
+	if len(in.Execs) != 2 || len(in.Runs) != 0 || len(in.Checks) != 0 {
+		t.Fatalf("rejected children must not be appended: %+v", in)
 	}
 }

@@ -5,7 +5,7 @@ package en
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // renderEndpoint renders a tangl:Provides entry's declaration head back to
-// "provides `<name>`" (its Require/Run/Check body items render as separate
+// "provides `<name>`" (its Require/do body items render as separate
 // StmtBlocks). It is the inverse of the parser's parseEndpointItem head.
 func renderEndpoint(e ast.Endpoint) string {
 	return "provides `" + e.Name + "`"

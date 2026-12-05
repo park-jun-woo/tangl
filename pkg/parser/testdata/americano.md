@@ -40,4 +40,4 @@
 
 ## tangl:Internal
 - every 1s until `can serve coffee`
-  1. run `can place cup`
+  1. do `arm`.`placeCup` once when `can place cup`

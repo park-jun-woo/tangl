@@ -51,7 +51,7 @@ func TestApplySection_Remaining(t *testing.T) {
 
 	t.Run("InternalSuccess", func(t *testing.T) {
 		doc := &ast.Document{}
-		sec := section{Name: "Internal", HeaderLine: 1, LineOffset: 2, Lines: []string{"- on someEvent", "  1. run `c1`"}}
+		sec := section{Name: "Internal", HeaderLine: 1, LineOffset: 2, Lines: []string{"- on someEvent", "  1. do `f` when `c1`"}}
 		if err := applySection(doc, sec, "test.md"); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}

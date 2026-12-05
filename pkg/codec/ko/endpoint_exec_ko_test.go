@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestEndpointExecKo — do appended, parse error, unrecognized statement, and 되돌린다 rejected
+//ff:what TestEndpointExecKo — do appended, parse error, unrecognized statement, and 진행한다·되돌린다 rejected
 package ko
 
 import (
@@ -25,8 +25,9 @@ func TestEndpointExecKo(t *testing.T) {
 		text, want string
 	}{
 		{"`c` 그리고 `f` 한다", "unexpected condition text"},
-		{"알 수 없는 문장", "t.md:2: unrecognized 업무 statement"},
-		{"`c` 면 `f` 로 되돌린다", `t.md:2: 업무 "e": 되돌린다는 업무 본문에서 받지 않는다`},
+		{"알 수 없는 문장", `t.md:2: 업무 "e": 알 수 없는 문장: "알 수 없는 문장"`},
+		{"`c` 면 `f` 로 되돌린다", `t.md:2: 업무 "e": 되돌린다는 본문에서 받지 않는다`},
+		{"`c` 진행한다", `t.md:2: 업무 "e": 진행한다·판정한다는 본문에서 받지 않는다`},
 	}
 	for _, c := range cases {
 		err := endpointExecKo(ep, scan.Item{Text: c.text, No: 2}, "t.md")

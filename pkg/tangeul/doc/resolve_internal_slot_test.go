@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=iteration dimension=1
-//ff:what TestResolveInternalSlot — both slotKinds resolve valid indices and reject negative/out-of-range/unknown (0 included)
+//ff:what TestResolveInternalSlot — all three slotKinds resolve valid indices and reject negative/out-of-range/unknown (0 included)
 package doc
 
 import (
@@ -9,14 +9,15 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// TestResolveInternalSlot verifies resolveInternalSlot's two Internal slot
-// kinds (Run=1, Check=2): each resolves a valid in-range index and rejects
+// TestResolveInternalSlot verifies resolveInternalSlot's three Internal slot
+// kinds (Run=1, Check=2, Exec=3): each resolves a valid in-range index and rejects
 // both a negative index and an index at/past len; slotKind 0 (unused for
 // Internal) and any other unrecognized value hit the default branch.
 func TestResolveInternalSlot(t *testing.T) {
 	in := &ast.Internal{
 		Runs:   []string{"ir"},
 		Checks: []string{"ic"},
+		Execs:  []ast.Exec{{Kind: ast.DoExec, Node: "c", Line: 5}},
 	}
 
 	cases := []struct {
@@ -33,7 +34,10 @@ func TestResolveInternalSlot(t *testing.T) {
 		{"check negative", 2, -1, nil, true},
 		{"check oob", 2, 1, nil, true},
 		{"slotKind 0 unused", 0, 0, nil, true},
-		{"unknown slotKind", 3, 0, nil, true},
+		{"exec valid", 3, 0, in.Execs[0], false},
+		{"exec negative", 3, -1, nil, true},
+		{"exec oob", 3, 1, nil, true},
+		{"unknown slotKind", 4, 0, nil, true},
 	}
 
 	for _, tc := range cases {

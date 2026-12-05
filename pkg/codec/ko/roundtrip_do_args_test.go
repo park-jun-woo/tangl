@@ -14,7 +14,7 @@ import (
 )
 
 // TestRoundtripDoArgs encodes testdata/do_args-ko.md (named arguments with ctx,
-// string and number values, a named output, once and certainty gates, and negated 이 아니면/가 아니면 conditions rendered as EN unless), renders
+// string and number values, a named output, once and certainty gates, negated 이 아니면/가 아니면 conditions rendered as EN unless, and unconditional do statements in 업무 and 내부 bodies), renders
 // it to EN (with {…} / into ctx["k"] as name), re-encodes the EN text to the
 // same AST, and renders that back to KO byte-identical to the canonical source.
 // The documents stay in memory: .geul has no slot for do arguments/output.
@@ -34,7 +34,7 @@ func TestRoundtripDoArgs(t *testing.T) {
 	if !bytes.Contains(enOut, []byte("do `calc`.`Sum` once with {list: ctx[\"list\"], key: \"money\"} into ctx[\"total\"] as total when `합계 가능`")) {
 		t.Errorf("EN rendering lacks the canonical do statement\n%s", enOut)
 	}
-	for _, want := range []string{"do `log`.`Deny` with {code: 403, message: \"exam_close\"} unless `합계 가능`", "do `log`.`Pass` once unless `한도 초과`"} {
+	for _, want := range []string{"do `log`.`Deny` with {code: 403, message: \"exam_close\"} unless `합계 가능`", "do `log`.`Pass` once unless `한도 초과`", "8. do `calc`.`Begin`\n", "do `calc`.`FindByID` once with {id: ctx[\"me\"][\"sid\"]} into ctx[\"sess\"] as sess\n", "1. do `log`.`Tick` once\n", "2. do `log`.`Pass` unless `한도 초과`\n"} {
 		if !bytes.Contains(enOut, []byte(want)) {
 			t.Errorf("EN rendering lacks %q\n%s", want, enOut)
 		}

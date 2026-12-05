@@ -18,25 +18,29 @@ func TestEndpointBodyAnchorsKo(t *testing.T) {
 			{Text: "`사용자` 는 필수다", No: 2, Span: scan.Span{Off: 0, Len: 10}},
 			{Text: "`온도 확인` 면 `f` 한다", No: 5, Span: scan.Span{Off: 30, Len: 10}},
 			{Text: "`온도 확인` 이 아니면 `g` 한다", No: 6, Span: scan.Span{Off: 40, Len: 10}},
+			{Text: "`a`.`h` 한다", No: 7, Span: scan.Span{Off: 50, Len: 10}},
 		}
 		anchors, err := endpointBodyAnchorsKo(ep, 0, children, "t.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if len(anchors) != 3 {
-			t.Fatalf("anchors = %d, want 3", len(anchors))
+		if len(anchors) != 4 {
+			t.Fatalf("anchors = %d, want 4", len(anchors))
 		}
-		if len(ep.Requires) != 1 || len(ep.Runs) != 0 || len(ep.Checks) != 0 || len(ep.Execs) != 2 {
+		if len(ep.Requires) != 1 || len(ep.Runs) != 0 || len(ep.Checks) != 0 || len(ep.Execs) != 3 {
 			t.Fatalf("req=%d run=%d check=%d exec=%d", len(ep.Requires), len(ep.Runs), len(ep.Checks), len(ep.Execs))
 		}
 		// do statements anchor as slotKind 3 in source order.
-		for i, want := range [][]int{{0, 0, 0}, {0, 3, 0}, {0, 3, 1}} {
+		for i, want := range [][]int{{0, 0, 0}, {0, 3, 0}, {0, 3, 1}, {0, 3, 2}} {
 			if got := anchors[i].Ref.Path; len(got) != 3 || got[0] != want[0] || got[1] != want[1] || got[2] != want[2] {
 				t.Errorf("anchor %d path = %v, want %v", i, got, want)
 			}
 		}
 		if ep.Execs[0].Unless || !ep.Execs[1].Unless {
 			t.Errorf("Unless = %v, %v, want false, true", ep.Execs[0].Unless, ep.Execs[1].Unless)
+		}
+		if ep.Execs[2].Node != "" || ep.Execs[2].Func.Alias != "a" {
+			t.Errorf("unconditional do = %+v, want no condition and alias a", ep.Execs[2])
 		}
 	})
 
@@ -53,7 +57,7 @@ func TestEndpointBodyAnchorsKo(t *testing.T) {
 			ep := &ast.Endpoint{Name: "e"}
 			children := []scan.Item{{Text: text, No: 1}}
 			_, err := endpointBodyAnchorsKo(ep, 0, children, "t.md")
-			if err == nil || !strings.Contains(err.Error(), `t.md:1: 업무 "e": 진행한다·판정한다는 업무 본문에서 받지 않는다`) {
+			if err == nil || !strings.Contains(err.Error(), `t.md:1: 업무 "e": 진행한다·판정한다는 본문에서 받지 않는다 — do 문장의 조건에 사안 이름을 쓴다`) {
 				t.Errorf("%q: err = %v, want the run/check rejection", text, err)
 			}
 		}

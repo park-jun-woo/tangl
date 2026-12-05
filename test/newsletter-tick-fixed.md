@@ -35,4 +35,5 @@
 
 ## tangl:Internal
 - every 15m
-  1. run `can send digest`
+  1. do `mailer`.`sendDigest` once when `can send digest`
+  2. do `mailer`.`logDigestSent` once when `can send digest`

@@ -35,4 +35,4 @@
 
 ## tangl:Internal
 - every 1s until `서빙 가능`
-  1. run `컵 놓기 가능`
+  1. do `팔`.`placeCup` once when `컵 놓기 가능`

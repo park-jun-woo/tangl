@@ -10,11 +10,12 @@ import (
 
 // buildRefIndex maps each line-bearing terminal AST element to its StmtRef by the
 // element's 1-based source line (README contract §2 path table). Subject has no
-// Line (Encode assigns it by section position) and Provides/Internal run/check
-// bodies are `[]string` without a Line (matchBodyRefs fills them); everything else
-// — See, Definitions and their fields, Rules heads, Cases with their require/node/
-// attack/exec slots, endpoint and internal declarations, endpoint requires, and
-// endpoint do statements (slotKind 3) — is indexed here.
+// Line (Encode assigns it by section position); everything else — See, Definitions
+// and their fields, Rules heads, Cases with their require/node/attack/exec slots,
+// endpoint and internal declarations, endpoint requires, and endpoint and
+// internal do statements (slotKind 3) — is indexed here. The legacy Line-less
+// Provides/Internal Runs/Checks are never produced by the parser, so Encode has
+// nothing to index for them.
 func buildRefIndex(a *ast.Document) map[int]doc.StmtRef {
 	idx := make(map[int]doc.StmtRef)
 	for i, s := range a.Sees {
@@ -43,6 +44,9 @@ func buildRefIndex(a *ast.Document) map[int]doc.StmtRef {
 	}
 	for ii, in := range a.Internals {
 		idx[in.Line] = doc.StmtRef{Sec: toulmin.SectionInternal, Path: []int{ii}}
+		for si, x := range in.Execs {
+			idx[x.Line] = doc.StmtRef{Sec: toulmin.SectionInternal, Path: []int{ii, 3, si}}
+		}
 	}
 	return idx
 }

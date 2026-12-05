@@ -31,7 +31,7 @@ func TestEncodeCorpus(t *testing.T) {
 			n += 1 + len(ep.Requires) + len(ep.Runs) + len(ep.Checks) + len(ep.Execs)
 		}
 		for _, in := range a.Internals {
-			n += 1 + len(in.Runs) + len(in.Checks)
+			n += 1 + len(in.Runs) + len(in.Checks) + len(in.Execs)
 		}
 		return n
 	}

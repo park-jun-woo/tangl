@@ -45,9 +45,9 @@ func TestApplyCaseChild_Errors(t *testing.T) {
 
 	t.Run("ExecError", func(t *testing.T) {
 		c := &ast.Case{}
-		err := applyCaseChild(c, item{Text: "do `act1`", Line: 8}, "test.md")
+		err := applyCaseChild(c, item{Text: "do `act1` sometime `c`", Line: 8}, "test.md")
 		if err == nil {
-			t.Fatal("expected an error for a missing 'when' in do edge")
+			t.Fatal("expected a do syntax error")
 		}
 		if !strings.Contains(err.Error(), "expected 'when' or 'unless' in do edge") {
 			t.Errorf("expected when error, got %v", err)

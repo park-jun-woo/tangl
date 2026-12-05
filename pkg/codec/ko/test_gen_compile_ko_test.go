@@ -23,7 +23,9 @@ import (
 // build in a throwaway module that replaces this repo locally. The document is
 // judgment-only: gen rejects do statements in a provides body (the generated
 // endpoint structure is not decided), and a require-only endpoint renders no
-// function, so no exported endpoint is expected. Before the RR fix every
+// function, so no exported endpoint is expected. It has no 내부 section: an
+// internal body now holds only do statements, whose generated structure is
+// being restructured in gen. Before the RR fix every
 // Hangul name collapsed to "_" and the output could not compile.
 func TestGenCompileKo(t *testing.T) {
 	src := strings.Join([]string{
@@ -41,10 +43,6 @@ func TestGenCompileKo(t *testing.T) {
 		"  1. `금액` 는 필수다",
 		"- `조회` 를 한다면",
 		"  1. `계좌` 는 필수다", "",
-		"## tangl:내부",
-		"- `입금 도착` 발생 시",
-		"  1. `출금 가능` 진행한다",
-		"  2. `입금 확인` 판정한다", "",
 	}, "\n")
 
 	d, err := KoCodec{}.Encode([]byte(src), "hangul-ko.md")

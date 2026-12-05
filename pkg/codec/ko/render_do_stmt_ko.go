@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what renderDoStmtKo — render a do edge as '`X` 면 [한 번만] [{이름: 값, …} 로] `F` (한다 | 해서 맥락["k"] 에 이름 을 쓴다)'
+//ff:what renderDoStmtKo — render a do edge as '[`X` 면] [한 번만] [{이름: 값, …} 로] `F` (한다 | 해서 맥락["k"] 에 이름 을 쓴다)'
 package ko
 
 import (
@@ -9,8 +9,8 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// renderDoStmtKo renders a do edge as a do statement: the node, its condition
-// (doCondKo), 한 번만 right after the condition, the argument block
+// renderDoStmtKo renders a do edge as a do statement: its condition clause
+// (doCondKo — none for an unconditional do), 한 번만 right after it, the argument block
 // (renderDoArgsKo) followed by 로, the function ref, then 한다 — or, with an
 // output, 해서 <맥락 참조> 에 <name> 을/를 쓴다 (renderCtxRefKo) (을/를 by the name's 받침, josaFor).
 // Particles are spaced (the canonical spacing of §조사 정책). An output without
@@ -20,7 +20,10 @@ func renderDoStmtKo(e ast.Exec) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	parts := []string{"`" + e.Node + "`", cond}
+	var parts []string
+	if cond != "" {
+		parts = append(parts, cond)
+	}
 	if e.Once {
 		parts = append(parts, "한 번만")
 	}

@@ -2,7 +2,7 @@
 
 `test/newsletter-tick-warn.md`의 한국어 감사 표면판이다. 의도적으로 결함이 있는
 반례로, `tangl check`의 틱 멱등성 Lint 경고를 재현하기 위한 것이다. `tangl:내부`가
-매 15분마다 `can send digest`를 통째로 재-Run하는데, 그 안의 `do`
+매 15분마다 `can send digest`가 성립하면 `do`하는데, 그 `do`
 (`mailer`.`sendDigest`)에 `한 번만`도 완료 가드도 없다 → 매 틱 중복 발송된다.
 `check`는 이 무가드 `do`를 경고해야 한다(파싱·Validate는 통과, 경고는 에러가
 아니므로 종료 코드는 0).
@@ -25,4 +25,4 @@
 
 ## tangl:내부
 - 매 15분마다
-  1. `can send digest` 진행한다
+  1. `can send digest` 면 `mailer`.`sendDigest` 한다
