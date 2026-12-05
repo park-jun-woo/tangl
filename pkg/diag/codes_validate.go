@@ -34,7 +34,7 @@ const (
 	CodeCycle              = "TGV-027" // checking, attack or supersede cycle
 	CodeRefKind            = "TGV-028" // a TANGL-package alias calls a function, or a Go-package alias judges a case
 	CodePackageMismatch    = "TGV-029" // documents of one directory declare different package names
-	CodePackageDuplicate   = "TGV-030" // a case, definition or rule name declared by two documents of one package
+	CodePackageDuplicate   = "TGV-030" // a case, definition, rule or endpoint name declared by two documents of one package
 	CodeDocumentDuplicate  = "TGV-031" // a document name declared twice in one package
 	CodePackageLoad        = "TGV-032" // a referenced TANGL package directory or its documents cannot be read
 )

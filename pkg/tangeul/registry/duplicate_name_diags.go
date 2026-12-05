@@ -1,10 +1,10 @@
 //ff:func feature=tangl type=validator control=iteration dimension=2
-//ff:what duplicateNameDiags — a case, definition or rule name declared by two documents of one package (TGV-030)
+//ff:what duplicateNameDiags — a case, definition, rule or endpoint name declared by two documents of one package (TGV-030)
 package registry
 
 import "github.com/park-jun-woo/tangl/pkg/diag"
 
-// duplicateNameDiags reports every case, definition or rule name a document
+// duplicateNameDiags reports every case, definition, rule or endpoint name a document
 // of p declares when an earlier document of p already declared the same
 // kind of name (TGV-030), at the later declaration (if-else, one level). A
 // repeat within one document is TGV-002's (validate), so it is not reported

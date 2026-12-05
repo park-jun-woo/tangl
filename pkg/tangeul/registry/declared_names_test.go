@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=sequence
-//ff:what TestDeclaredNames — definitions, rules and cases in section order with their kinds and lines
+//ff:what TestDeclaredNames — definitions, rules, cases and endpoints in section order with their kinds and lines
 package registry
 
 import (
@@ -16,9 +16,10 @@ func TestDeclaredNames(t *testing.T) {
 	d := &ast.Document{
 		Cases: []ast.Case{{Name: "c", Line: 9}},
 		Rules: []ast.InlineRule{{Name: "r", Line: 5}},
-		Defs:  []ast.Definition{{Name: "d", Line: 2}},
+		Defs:     []ast.Definition{{Name: "d", Line: 2}},
+		Provides: []ast.Endpoint{{Name: "e", Line: 12}},
 	}
-	want := []declaredName{{"definition", "d", 2}, {"rule", "r", 5}, {"case", "c", 9}}
+	want := []declaredName{{"definition", "d", 2}, {"rule", "r", 5}, {"case", "c", 9}, {"endpoint", "e", 12}}
 	if got := declaredNames(d); !reflect.DeepEqual(got, want) {
 		t.Fatalf("declaredNames = %v, want %v", got, want)
 	}

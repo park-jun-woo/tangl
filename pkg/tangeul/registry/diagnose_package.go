@@ -20,9 +20,11 @@ import (
 //     TGV-032 for one that cannot be read — such a document is left out of
 //     the checks below;
 //   - TGV-029 / TGL-005 for the package names (packageNameDiags), TGV-030 for
-//     a case, definition or rule name two documents declare
+//     a case, definition, rule or endpoint name two documents declare
 //     (duplicateNameDiags), TGV-031 for a repeated document name
-//     (duplicateDocDiags);
+//     (duplicateDocDiags), TGV-025 for names of different documents that
+//     become the same package-level Go identifier (identCollisionDiags — gen
+//     generates the package as one Go package);
 //   - per document, TGV-032 for a referenced TANGL package that cannot be read
 //     and the document's own TGV errors and TGL warnings, run knowing every
 //     case of the package and the kind of every reference (memberDiags,
@@ -46,6 +48,7 @@ func DiagnosePackage(dir string) diag.List {
 	out = append(out, packageNameDiags(root)...)
 	out = append(out, duplicateNameDiags(root)...)
 	out = append(out, duplicateDocDiags(root)...)
+	out = append(out, identCollisionDiags(root)...)
 	out = append(out, memberDiags(root)...)
 	out = append(out, crossDocCycleDiags(l, root)...)
 	return append(out, l.cycles...)

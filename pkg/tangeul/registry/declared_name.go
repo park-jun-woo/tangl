@@ -3,7 +3,7 @@
 package registry
 
 // declaredName is one name a document declares in a package-wide namespace:
-// Kind is "case", "definition" or "rule", Line the declaration's line.
+// Kind is "case", "definition", "rule" or "endpoint", Line the declaration's line.
 type declaredName struct {
 	Kind string
 	Name string
