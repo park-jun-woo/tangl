@@ -6,7 +6,7 @@ An executable language written by AI and read by humans. A markdown file is the 
 
 Core principle: **repetition is only safe on top of idempotency, and failure is never silent — a failing step stops the endpoint and returns its error.** In this language's domain of use (autonomous RPA handling money, e.g. tax/banking), re-firing every tick becomes a double transfer, and a half-executed process is the most dangerous state. TANGEUL blocks the first at the language level (`once`); how a half-executed endpoint is compensated is **decision pending** (§undo).
 
-**Cases only judge; endpoints execute in order.** A case (`tangl:Cases`) holds judgment only. Execution — `do` statements — lives in the body of a `tangl:Provides` endpoint or a `tangl:Internal` trigger, which runs top to bottom; a `do` is conditioned on a case of the same document being established (`when`) or not (`unless`), or has no condition and always fires.
+**Cases only judge; endpoints execute in order.** A case (`tangl:Cases`) holds judgment only. Execution — `do` statements — lives in the body of a `tangl:Provides` endpoint or a `tangl:Internal` trigger, which runs top to bottom; a `do` is conditioned on a case of the same package being established (`when`) or not (`unless`), or has no condition and always fires.
 
 ## File format
 
@@ -48,11 +48,13 @@ An unquoted literal on a comparison's right side may not contain a backtick or `
 | `tangl:See` | Reference declaration | optional | `see ... from` |
 | `tangl:Definitions` | Term and Spec definitions | optional | `means ... as`, JSON string arrays, `reads ... from`, `has ... as` |
 | `tangl:Rules` | Predicate declarations | optional | `` `name` when ``, `` `name` uses ``, `and`, `or`, `not`, `either` |
-| `tangl:Cases` | Judgment | required | `in case of`, `is required`, `is a .../counter/except rule`, `checking`, `qualified`, `don't ... when`, `attacks ... with force`, `supersedes` |
+| `tangl:Cases` | Judgment | optional | `in case of`, `is required`, `is a .../counter/except rule`, `checking`, `qualified`, `don't ... when`, `attacks ... with force`, `supersedes` |
 | `tangl:Provides` | Endpoints — executed in order | optional | `provides`, `is required`, `do`, `do ... when`, **`do ... once when`**, **`do ... unless`**, `with {…}`, `into {name: ctx["k"], …}` |
 | `tangl:Internal` | Internal work (ticks/events) — executed in order | optional | `on`, `every`, `until`, `do` (same forms as Provides) |
 
 Order: Subject → See → Definitions → Rules → Cases → Provides → Internal. Each statement type belongs only to its designated section — in particular, an execution statement (`do`, `do … once`, a certainty-gated `do`, `run C when X`, `undo`) inside a case is an error, and `run`/`check` (removed) inside an endpoint or Internal body is an error.
+
+Only `tangl:Subject` is required. `tangl:Cases`, `tangl:Provides` and `tangl:Internal` are each optional, but **a document needs at least one of the three** — a document with none of them is an error (TGP-005). A `tangl:Cases` section, when present, needs at least one case (`` in case of `X` ``, TGP-005). A document without cases — an operation document with only Provides and/or Internal — names in its `do` conditions the cases of other documents of the same package (§Subject). A case of another TANGL package cannot be a `do` condition as `` `alias`.`case` `` (parser error TGP-014): a case of the same package composes it with `` checking `alias`.`case` `` and the `do` is conditioned on that case. `gen` emits no `Checking<Case>` wrapper and no graph for a document without cases.
 
 Each section appears at most once; a repeated section is an error that names the line of the first declaration. `tangl:Subject` holds exactly one item. A `provides` endpoint and an `on`/`every` trigger need at least one nested item, and a struct `means` at least one `has` field (the `+` in §Parsing grammar).
 
@@ -433,7 +435,7 @@ The **entry points** this Subject exposes externally. Judgment lives in Cases; e
 | `` do `<func>` unless `<case>` `` | If the case is **not** established (verdict ≤ 0), executes the func — the rejection form |
 | `` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into {total: ctx["total"]} when `<case>` `` | `do` with named arguments and an output block (function output `total` written to ctx key `total`) — §do arguments and output |
 
-- **The condition is a case.** The condition `` `C` `` of a `do` statement is the name of a case in the same document — not the name of a node inside a case (an unknown case is a `tangl check` error). `` when `C` `` fires the `do` if case `C`'s verdict is `> 0` (the case is established, §Judgment terms).
+- **The condition is a case.** The condition `` `C` `` of a `do` statement is the name of a case in the same document or, failing that, in another document of the same package — not the name of a node inside a case (an unknown case is a `tangl check` error). An alias-qualified `` `alias`.`case` `` cannot be a `do` condition (TGP-014, §The seven sections). `` when `C` `` fires the `do` if case `C`'s verdict is `> 0` (the case is established, §Judgment terms).
 - **Unconditional `do`.** Without `when`/`unless` a `do` always fires: `` do `F` ``, `` do `F` once ``, `` do `Session`.`FindByID` with {id: ctx["me"]["sid"]} into {sess: ctx["sess"]} ``. A lookup that obtains information a later judgment needs is written this way. A certainty clause or `unless` needs a condition case, so either one on an unconditional `do` is an error.
 - **A case is judged once per endpoint execution.** A case is judged when it first appears in a condition — after the earlier steps (e.g. information-gathering `do`s) have finished — and its result (verdict and evidence) is reused until that endpoint execution ends. A later `do` that changes ctx does not cause re-judgment. Several steps conditioned on the same case (positive or negated) share the first judgment.
 - **Reusing rule results is the engine's job.** Generated code registers named host rule functions directly (`g.Rule(alias.F)`, so traces keep the original function name), and the toulmin engine remembers the result of the same function evaluated with Specs of equal value (ctx references compared by their resolved values) — several cases using the same rule with the same inputs (for example an expensive bcrypt password check) compute it once. The memory is cleared on every ctx write (`MapContext.Set`, a `do`'s outputs, …), so a case first judged after a `do` changed ctx re-evaluates its rules against the new ctx. What happens once per execution is the **case verdict** (above).
@@ -830,7 +832,7 @@ provides_decl = "provides" NAME NEWLINE INDENT provides_body+   # body items are
 provides_body = required_decl | do_stmt                    # run/check here is an error; required_decl checked at its position
 required_decl = NAME "is" "required" ["as" TYPE_REF]
 do_stmt    = "do" FUNC_REF ["once"] ["with" do_args] ["into" do_outs]
-             ["when" NAME [certainty_clause] | "unless" NAME]   # NAME = a case of the same document; no condition = always fires
+             ["when" NAME [certainty_clause] | "unless" NAME]   # NAME = a case of the same package (bare, never alias-qualified); no condition = always fires
 do_args    = "{" do_arg ("," do_arg)* "}"                  # level 1; top-level "{}" is an error
 do_arg     = ARG_NAME ":" (scalar | obj2 | arr2)
 scalar     = CTX_REF | JSON_STRING | JSON_NUMBER | "true" | "false" | "null"   # JSON literals per RFC 8259

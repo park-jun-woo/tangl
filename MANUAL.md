@@ -43,6 +43,8 @@ summaries — see [TANGEUL.en.md](./TANGEUL.en.md).
 | `tangl:Provides` | external entry points (endpoints); the numbered body runs in order and holds only required inputs and `do` statements, each conditioned on a case (`when`/`unless`) or unconditional; `run`/`check` there is an error |
 | `tangl:Internal` | event/tick-driven triggers with no external caller; the numbered body holds only `do` statements, run in order; `run`/`check` there is an error |
 
+Only `tangl:Subject` is required. `tangl:Cases`, `tangl:Provides` and `tangl:Internal` are each optional, but a document needs at least one of them (TGP-005), and a `tangl:Cases` section, when present, needs at least one case. A document without cases (an operation document with only Provides and/or Internal) conditions its `do` statements on cases of other documents of the same package; a `do` condition is a bare case name, never `` `alias`.`case` `` — a case of another TANGL package is composed with `checking` in a case of the same package.
+
 ### Judgment and Execution
 
 Cases only judge. A `Provides` endpoint body is a numbered list (`1. `, `2. `, …)
