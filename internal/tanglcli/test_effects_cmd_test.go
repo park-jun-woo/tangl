@@ -1,5 +1,5 @@
 //ff:func feature=cli type=command control=sequence
-//ff:what TestEffectsCmdTransfer — effects on both the "<file.geul> <endpoint>" and backticked-endpoint forms reproduces the spec's transfer effect summary
+//ff:what TestEffectsCmdTransfer — effects on both the "<file.geul> <endpoint>" and backticked-endpoint forms prints the transfer endpoint's (empty: no do in a .geul) effect summary
 package tanglcli
 
 import (
@@ -8,18 +8,16 @@ import (
 	"testing"
 )
 
-// wantTransferEffects is the transfer fixture's effect summary rendered
-// by formatEffects, matching the spec's worked example content and order
-// (kind, func, once, case/node) for the "transfer" endpoint.
-const wantTransferEffects = "" +
-	"do   bank.withdraw once (can withdraw / balance sufficient)\n" +
-	"undo bank.refund        (can withdraw / balance sufficient)\n" +
-	"do   bank.deposit  once (can deposit / recipient valid)\n"
+// wantTransferEffects is the transfer fixture's effect summary. A provides
+// do statement cannot be stored in a .geul, so an endpoint loaded from one has
+// no do statements and its summary is empty (formatEffects' table is covered by
+// its own test).
+const wantTransferEffects = ""
 
 // TestEffectsCmdTransfer saves the transfer fixture to a .geul file and runs
 // "tangl effects <file.geul> <endpoint>" with both a bare endpoint and a
-// backticked endpoint argument, checking the rendered table matches the spec's
-// four-entry, in-order effect summary exactly in both cases.
+// backticked endpoint argument, checking the output equals wantTransferEffects
+// in both cases.
 func TestEffectsCmdTransfer(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "transfer.geul")
 	saveTangeul(t, path, buildTransferDoc())

@@ -1,5 +1,5 @@
 //ff:func feature=cli type=command control=iteration dimension=1
-//ff:what TestFormatEffects — formatEffects renders a tab-aligned do/undo effect table
+//ff:what TestFormatEffects — formatEffects renders a tab-aligned do-statement effect table
 package tanglcli
 
 import (
@@ -10,7 +10,7 @@ import (
 )
 
 // TestFormatEffects covers every branch of formatEffects: the zero-iteration
-// loop over an empty slice, and both outcomes of the e.Once conditional
+// loop over an empty slice, and both outcomes of the e.Once conditional and the owner/condition column
 // within a non-empty slice.
 func TestFormatEffects(t *testing.T) {
 	cases := []struct {
@@ -26,25 +26,18 @@ func TestFormatEffects(t *testing.T) {
 		{
 			name: "once entry renders the once marker",
 			entries: []effects.Entry{
-				{Kind: "do", Func: ast.Ref{Alias: "bank", Name: "withdraw"}, Once: true, Case: "can withdraw", Node: "balance sufficient"},
+				{Owner: `provides "transfer"`, Func: ast.Ref{Alias: "bank", Name: "withdraw"}, Once: true, Case: "can withdraw"},
 			},
-			want: "do bank.withdraw once (can withdraw / balance sufficient)\n",
-		},
-		{
-			name: "non-once entry renders an empty once field",
-			entries: []effects.Entry{
-				{Kind: "undo", Func: ast.Ref{Alias: "bank", Name: "refund"}, Once: false, Case: "can withdraw", Node: "balance sufficient"},
-			},
-			want: "undo bank.refund  (can withdraw / balance sufficient)\n",
+			want: "do bank.withdraw once (provides \"transfer\" / when can withdraw)\n",
 		},
 		{
 			name: "multiple entries with mixed once flags and bare refs",
 			entries: []effects.Entry{
-				{Kind: "do", Func: ast.Ref{Name: "log"}, Once: true, Case: "c1", Node: "n1"},
-				{Kind: "undo", Func: ast.Ref{Alias: "bank", Name: "refund"}, Once: false, Case: "c2", Node: "n2"},
+				{Owner: "internal line 9", Func: ast.Ref{Name: "log"}, Once: true},
+				{Owner: `provides "p"`, Func: ast.Ref{Alias: "bank", Name: "refund"}, Case: "c2", Unless: true},
 			},
-			want: "do   log         once (c1 / n1)\n" +
-				"undo bank.refund      (c2 / n2)\n",
+			want: "do log         once (internal line 9 / always)\n" +
+				"do bank.refund      (provides \"p\" / unless c2)\n",
 		},
 	}
 	for _, c := range cases {

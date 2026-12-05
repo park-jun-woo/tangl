@@ -10,8 +10,9 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/effects"
 )
 
-// formatEffects renders entries as a column-aligned table (kind, func,
-// once, "(case / node)") matching the spec's effect summary example. An
+// formatEffects renders entries as a column-aligned table ("do", func,
+// once, "(owner / condition)" — effectCond) matching the spec's effect
+// summary example. An
 // empty entries slice renders as an empty string.
 func formatEffects(entries []effects.Entry) string {
 	var buf bytes.Buffer
@@ -21,7 +22,7 @@ func formatEffects(entries []effects.Entry) string {
 		if e.Once {
 			once = "once"
 		}
-		fmt.Fprintf(w, "%s\t%s\t%s\t(%s / %s)\n", e.Kind, refString(e.Func), once, e.Case, e.Node)
+		fmt.Fprintf(w, "do\t%s\t%s\t(%s / %s)\n", refString(e.Func), once, e.Owner, effectCond(e))
 	}
 	w.Flush()
 	return buf.String()

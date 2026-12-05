@@ -1,5 +1,5 @@
 //ff:func feature=cli type=command control=sequence
-//ff:what buildLintErrorDoc — a Doc that both fails validation (undo without do) and lints (unguarded do reachable from Internal)
+//ff:what buildLintErrorDoc — a Doc that both fails validation (undo without do) and lints (time-of-day every schedule)
 package tanglcli
 
 import (
@@ -10,8 +10,9 @@ import (
 
 // buildLintErrorDoc builds a Doc that exercises runCheck's failure branch: node
 // n2 carries an `undo` with no preceding `do` on that node (a validation error),
-// while node n1's `do` has no `once` guard and the case is reachable from
-// tangl:Internal (a lint warning). Both survive Save/Load — the stream writer
+// while the bodiless `every 7:00` Internal trigger is a time-of-day schedule gen
+// cannot run (a lint warning). Internal do statements cannot be saved to a
+// .geul, so the trigger has no body. Both survive Save/Load — the stream writer
 // resolves node/func refs but leaves do/undo pairing and lint to validate, which
 // runs over the recovered AST.
 func buildLintErrorDoc() *doc.Doc {
@@ -24,7 +25,7 @@ func buildLintErrorDoc() *doc.Doc {
 			{Kind: ast.UndoExec, Func: &ast.Ref{Name: "rollback"}, Node: "n2"},
 		},
 	}}
-	a.Internals = []ast.Internal{{Kind: ast.OnEvent, Event: "x.y", Runs: []string{"c1"}}}
+	a.Internals = []ast.Internal{{Kind: ast.EveryTick, Interval: "7:00"}}
 
 	var src []byte
 	var blocks []doc.Block
@@ -43,7 +44,6 @@ func buildLintErrorDoc() *doc.Doc {
 	add(doc.StmtBlock, doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{0, 3, 1}})
 	add(doc.SectionBlock, doc.StmtRef{Sec: toulmin.SectionInternal})
 	add(doc.StmtBlock, doc.StmtRef{Sec: toulmin.SectionInternal, Path: []int{0}})
-	add(doc.StmtBlock, doc.StmtRef{Sec: toulmin.SectionInternal, Path: []int{0, 1, 0}})
 
 	return &doc.Doc{AST: a, Source: src, Blocks: blocks, Locale: "en"}
 }

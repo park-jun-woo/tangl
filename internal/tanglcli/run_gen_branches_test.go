@@ -11,15 +11,13 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// TestRunGenBranches covers runGen's reachable error branches — a missing file,
-// a document that fails validation, a valid document gen refuses (a
-// non-positive Internal interval) and a command without an "out" flag. (The
-// alias-checking branch is not reachable from a .geul: the stream refuses an
-// alias-qualified checking reference.)
+// TestRunGenBranches covers runGen's error branches — a missing file, a
+// document that fails validation, a valid document gen refuses (a time-of-day
+// `every` schedule, which validate only warns about) and a command without an
+// "out" flag.
 func TestRunGenBranches(t *testing.T) {
-	zero := encodeMD(t, t.TempDir(), "tick", "## tangl:Subject\n- this document is `tick`\n\n"+
-		"## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n\n"+
-		"## tangl:Internal\n- every 0s\n  1. run `c`\n")
+	zero := filepath.Join(t.TempDir(), "tick.geul")
+	saveTangeul(t, zero, buildZeroTickDoc())
 	bad := filepath.Join(t.TempDir(), "bad.geul")
 	saveTangeul(t, bad, buildLintErrorDoc())
 	judge := filepath.Join(t.TempDir(), "transfer.geul")
@@ -31,7 +29,7 @@ func TestRunGenBranches(t *testing.T) {
 	for _, tt := range []struct{ name, path, want string }{
 		{"load", filepath.Join(t.TempDir(), "none.geul"), "no such file"},
 		{"validate", bad, `undo when "n2" has no preceding do`},
-		{"generate", zero, `interval "0s" must be positive`},
+		{"generate", zero, `7:00`},
 	} {
 		if err := run(NewGenCmd(), tt.path); err == nil || !strings.Contains(err.Error(), tt.want) {
 			t.Errorf("%s: err = %v, want %q", tt.name, err, tt.want)

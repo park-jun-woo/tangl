@@ -7,17 +7,14 @@ import (
 	"os"
 
 	"github.com/park-jun-woo/tangl/pkg/gen"
-	"github.com/park-jun-woo/tangl/pkg/tangeul/registry"
 	"github.com/park-jun-woo/tangl/pkg/validate"
 	"github.com/spf13/cobra"
 )
 
 // runGen loads the .geul at args[0], validates the Document (aborting on
-// error), and generates its Go source. When the document uses alias-qualified
-// (cross-document) checking it first loads the whole reachable document graph
-// and rejects cross-document checking cycles, so gen only ever emits a
-// cross-package call for a verified acyclic reference; gen itself derives each
-// alias target's Go import path from d.AST.Path. `reads … from` definitions are
+// error), and generates its Go source. A .geul cannot carry an alias-qualified
+// (cross-document) checking clause — the stream encoder rejects it — so no
+// cross-document cycle check is needed here. `reads … from` definitions are
 // materialized through defaultLoaders (the built-in `JSON list` loader). With no -o/--out flag the
 // source is printed to stdout; otherwise it is written to that path (mode 0644).
 func runGen(cmd *cobra.Command, args []string) error {
@@ -27,15 +24,6 @@ func runGen(cmd *cobra.Command, args []string) error {
 	}
 	if err := validate.Validate(d.AST); err != nil {
 		return err
-	}
-	if hasAliasChecking(d.AST) {
-		reg, err := registry.Load(args[0])
-		if err != nil {
-			return err
-		}
-		if err := registry.CheckCrossDocCycle(reg); err != nil {
-			return err
-		}
 	}
 	src, err := gen.GenerateWithOptions(d.AST, gen.GenerateOptions{Loaders: defaultLoaders()})
 	if err != nil {
