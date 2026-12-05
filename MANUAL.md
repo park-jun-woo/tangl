@@ -90,8 +90,8 @@ KO `` `C` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` �
 carried as `ast.Exec.Args []ast.DoArg` / `ast.Exec.Output *ast.DoOutput`; a ctx
 reference may go two levels deep (`ctx["user"]["id"]`, `Sub`), never three. Both
 forms name the output (`DoOutput.Name`, required), so such a `do` round-trips
-between EN and KO. `gen` rejects a `do` with arguments or an output until
-toulmin has input/output Specs, and `encode` has no `.geul` slot for endpoint
+between EN and KO. `gen` passes them as `toulmin.Specs` of `toulmin.InSpec`
+(ctx `Path`, string or `int64` `Value`) and `toulmin.OutSpec`, and `encode` has no `.geul` slot for endpoint
 or Internal `do` statements, so it rejects them with an explicit error.
 
 ### Effect Summary

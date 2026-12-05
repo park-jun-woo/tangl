@@ -64,8 +64,6 @@ $ tangl <sub> /tmp/<file>.geul ...
 
 - 업무·내부 본문의 `undo`/보상 — 지금은 `provides "X": undo is not accepted in a
   body`로 거부한다.
-- 인자·출력이 있는 `do`의 gen — toulmin에 입력·출력 Specs가 생기기 전까지
-  `gen`이 명시적 오류로 거부한다.
 - 업무·내부 `do`의 encode(`.geul`) — stream 에러로 거부한다.
 
 ## 정상 문서 (기록: 문법 변경 이전에 check 통과)
