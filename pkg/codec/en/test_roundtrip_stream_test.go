@@ -20,7 +20,9 @@ import (
 // tangeul.TestAmericanoExcluded); it stays an L1-only fixture. A fixture whose
 // provides body holds do statements cannot be streamed at all (GEUL TOULMIN has
 // no slot for a provides do statement), so for those the test pins the explicit
-// Save error instead of the byte identity.
+// Save error instead of the byte identity. nocases.md and nocases_required.md
+// have no tangl:Cases section: the first (provides do statements) pins the
+// Save error, the second (only required inputs) round-trips byte-identically.
 func TestRoundtripStream(t *testing.T) {
 	td := func(name string) string {
 		return filepath.Join("..", "..", "parser", "testdata", name)
@@ -30,6 +32,7 @@ func TestRoundtripStream(t *testing.T) {
 	}
 	paths := []string{
 		td("access.md"), td("transfer.md"), td("rules_expr.md"),
+		td("nocases.md"), td("nocases_required.md"),
 		ex("library-renewal.md"), ex("newsletter-tick-warn.md"),
 		ex("newsletter-tick-fixed.md"), ex("order-saga.md"),
 		ex("factory-line-cascade.md"),

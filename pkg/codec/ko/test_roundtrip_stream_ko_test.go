@@ -21,9 +21,11 @@ import (
 // stream Writer rejects at Save (the same reason the EN suite excludes americano);
 // it stays an in-memory-only fixture covered by TestFixtureParity. access-ko and
 // transfer-ko carry 업무-body do statements, which GEUL TOULMIN has no slot for:
-// their Save must fail with the explicit stream error instead.
+// their Save must fail with the explicit stream error instead, and so must
+// nocases-ko (no 사안 section, an 업무 do). nocases_required-ko, also without a
+// 사안 section, holds only required inputs and round-trips byte-identically.
 func TestRoundtripStreamKo(t *testing.T) {
-	for name, ep := range map[string]string{"access": "접근", "transfer": "이체"} {
+	for name, ep := range map[string]string{"access": "접근", "transfer": "이체", "nocases": "ping"} {
 		p := filepath.Join("testdata", name+"-ko.md")
 		src, err := os.ReadFile(p)
 		if err != nil {
@@ -38,7 +40,7 @@ func TestRoundtripStreamKo(t *testing.T) {
 			t.Errorf("%s: Save err = %v, want %q", name, err, want)
 		}
 	}
-	for _, name := range []string{"rules", "rules_expr"} {
+	for _, name := range []string{"rules", "rules_expr", "nocases_required"} {
 		p := filepath.Join("testdata", name+"-ko.md")
 		src, err := os.ReadFile(p)
 		if err != nil {

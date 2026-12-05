@@ -9,8 +9,8 @@ import (
 )
 
 // exampleDocPaths lists test/*.md (skipping the intentionally invalid bad-*
-// files and README.md) plus the four parser/testdata fixtures that are valid
-// standalone documents.
+// files and README.md) plus the parser/testdata fixtures that are valid
+// standalone documents (two of them without a tangl:Cases section).
 func exampleDocPaths(t *testing.T, repoRoot string) []string {
 	t.Helper()
 	matches, err := filepath.Glob(filepath.Join(repoRoot, "test", "*.md"))
@@ -25,7 +25,7 @@ func exampleDocPaths(t *testing.T, repoRoot string) []string {
 		}
 		paths = append(paths, m)
 	}
-	for _, f := range []string{"transfer", "grounded", "rules_expr", "supersede_level"} {
+	for _, f := range []string{"transfer", "grounded", "rules_expr", "supersede_level", "nocases", "nocases_required"} {
 		paths = append(paths, filepath.Join(repoRoot, "pkg", "parser", "testdata", f+".md"))
 	}
 	return paths

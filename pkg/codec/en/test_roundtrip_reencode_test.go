@@ -17,7 +17,7 @@ import (
 // to Line. A normalized rendering fed back through the codec must reproduce the
 // same graph — the fixed point that makes mode-2 output re-executable. This runs
 // wholly in memory (no stream Save), so americano is included alongside the other
-// seven fixtures.
+// fixtures, two of them documents without a tangl:Cases section.
 func TestRoundtripReencode(t *testing.T) {
 	td := func(name string) string {
 		return filepath.Join("..", "..", "parser", "testdata", name)
@@ -27,7 +27,7 @@ func TestRoundtripReencode(t *testing.T) {
 	}
 	paths := []string{
 		td("americano.md"), td("access.md"), td("transfer.md"),
-		td("rules_expr.md"),
+		td("rules_expr.md"), td("nocases.md"), td("nocases_required.md"),
 		ex("library-renewal.md"), ex("newsletter-tick-warn.md"),
 		ex("newsletter-tick-fixed.md"), ex("order-saga.md"),
 		ex("factory-line-cascade.md"),

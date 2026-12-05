@@ -32,7 +32,7 @@ func TestRoundtripCorpusKo(t *testing.T) {
 		m, _ := filepath.Glob(g)
 		paths = append(paths, m...)
 	}
-	paths = append(paths, "../../parser/testdata/transfer.md", "../../parser/testdata/grounded.md", "../../parser/testdata/rules_expr.md", "../../parser/testdata/supersede_level.md")
+	paths = append(paths, "../../parser/testdata/transfer.md", "../../parser/testdata/grounded.md", "../../parser/testdata/rules_expr.md", "../../parser/testdata/supersede_level.md", "../../parser/testdata/nocases.md", "../../parser/testdata/nocases_required.md")
 	for _, p := range paths {
 		b, err := os.ReadFile(p)
 		if err != nil {

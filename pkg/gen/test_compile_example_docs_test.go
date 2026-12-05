@@ -13,7 +13,8 @@ import (
 
 // TestCompileExampleDocs generates Go for every valid example document
 // (test/*.md except bad-* and README.md, plus the parser/testdata fixtures
-// transfer, grounded, rules_expr and supersede_level), each into its own
+// transfer, grounded, rules_expr, supersede_level and the case-less nocases
+// and nocases_required), each into its own
 // package of one throwaway module, and go build's the whole module once. The
 // See-imported host packages are placeholders in the examples, so their
 // imports are redirected to stub packages generated from the symbols the
