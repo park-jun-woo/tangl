@@ -17,7 +17,9 @@ import (
 func fixedImportNames(doc *ast.Document) []string {
 	set := map[string]bool{"toulmin": true, "tangl": true}
 	for _, in := range doc.Internals {
-		set["time"] = set["time"] || in.Kind == ast.EveryTick
+		if in.Kind == ast.EveryTick {
+			set["time"] = true
+		}
 	}
 	for _, r := range doc.Rules {
 		if r.Cond != nil {
