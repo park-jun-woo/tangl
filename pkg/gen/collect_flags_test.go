@@ -16,11 +16,11 @@ func TestCollectFlags(t *testing.T) {
 		}
 	})
 
-	t.Run("nested do argument ctx ref", func(t *testing.T) {
+	t.Run("nested do argument ctx ref needs no helper", func(t *testing.T) {
 		doc := &ast.Document{Provides: []ast.Endpoint{{Execs: []ast.Exec{{Kind: ast.DoExec,
 			Args: []ast.DoArg{{Name: "o", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "k", Kind: ast.CtxArg, Value: "k"}}}}}}}}}
-		if flags := collectFlags(doc); flags != (genFlags{NeedsCtxArg: true}) {
-			t.Errorf("expected only NeedsCtxArg, got %+v", flags)
+		if flags := collectFlags(doc); flags != (genFlags{}) {
+			t.Errorf("expected no flags (toulmin.CtxRef needs no helper), got %+v", flags)
 		}
 	})
 

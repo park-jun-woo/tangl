@@ -11,17 +11,18 @@ import (
 
 // doSpecsExpr renders the specs a do statement passes to its host function:
 // nil when it has neither arguments nor outputs, else a toulmin.Specs literal
-// with one toulmin.InSpec per argument in source order (doInSpecExpr, nested
-// ctx references read through ctxExpr) followed by one toulmin.OutSpec per
-// output in source order, naming the output and its ctx path. The literal is
-// built at the call, so nested ctx references are read at call time.
-func doSpecsExpr(e ast.Exec, ctxExpr string) string {
+// with one toulmin.InSpec per argument in source order (doInSpecExpr — ctx
+// references at any depth are toulmin.CtxRef values the host function's
+// Specs.Get/Arg/OptArg resolve when it reads the input) followed by one
+// toulmin.OutSpec per output in source order, naming the output and its ctx
+// path.
+func doSpecsExpr(e ast.Exec) string {
 	if len(e.Args) == 0 && len(e.Outputs) == 0 {
 		return "nil"
 	}
 	parts := make([]string, 0, len(e.Args)+len(e.Outputs))
 	for _, a := range e.Args {
-		parts = append(parts, doInSpecExpr(a, ctxExpr))
+		parts = append(parts, doInSpecExpr(a))
 	}
 	for _, o := range e.Outputs {
 		parts = append(parts, "toulmin.OutSpec{Name: "+strconv.Quote(o.Name)+", Path: "+doSpecPath(o.Key, o.Sub)+"}")

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestCompileRuleMemo — the engine memo shares a rule result between cases until a ctx write; a case is judged once per execution
+//ff:what TestCompileRuleMemo — the engine memo shares a rule result between cases until a ctx write; a case is judged once per execution; nested CtxRefs resolve at read time
 package gen
 
 import (
@@ -26,13 +26,23 @@ import (
 // although req.pw changed in between (the generated case verdict cache), so
 // mark fires three times. A second execution evaluates again; graphs
 // evaluated outside an execution share results until the next ctx write.
+// ctx references nested in rule `{…}` arguments (an array of objects) and in a
+// do argument object are toulmin.CtxRef values the host functions read
+// resolved to the current ctx (toulmin.Arg).
 func TestCompileRuleMemo(t *testing.T) {
 	args := func(pw ast.DoArg) []ast.DoArg {
 		pw.Name = "pw"
-		return []ast.DoArg{pw, {Name: "opts", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "min", Kind: ast.NumberArg, Value: "2"}}}}
+		return []ast.DoArg{pw, {Name: "opts", Kind: ast.ObjectArg, Items: []ast.DoArg{
+			{Name: "min", Kind: ast.NumberArg, Value: "2"},
+			{Name: "deep", Kind: ast.ArrayArg, Items: []ast.DoArg{{Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "pw", Kind: ast.CtxArg, Value: "req", Sub: "pw"}}}}},
+		}}}
 	}
 	shared := ast.DoArg{Kind: ast.CtxArg, Value: "req", Sub: "pw"}
 	using := &ast.Ref{Name: "expensive"}
+	markArgs := []ast.DoArg{{Name: "info", Kind: ast.ObjectArg, Items: []ast.DoArg{
+		{Name: "who", Kind: ast.CtxArg, Value: "req", Sub: "pw"},
+		{Name: "seen", Kind: ast.ArrayArg, Items: []ast.DoArg{{Kind: ast.CtxArg, Value: "marks"}}},
+	}}}
 	doc := &ast.Document{
 		Package: "memo", Subject: "memo",
 		Cases: []ast.Case{
@@ -44,10 +54,10 @@ func TestCompileRuleMemo(t *testing.T) {
 			{Name: "c", Nodes: []ast.Node{{Name: "other", Role: ast.GeneralRule, Using: using, Args: args(ast.DoArg{Kind: ast.StringArg, Value: "x"})}}},
 		},
 		Provides: []ast.Endpoint{{Name: "login", Execs: []ast.Exec{
-			{Kind: ast.DoExec, Func: &ast.Ref{Name: "mark"}, Node: "a", Unless: true, Line: 1},
-			{Kind: ast.DoExec, Func: &ast.Ref{Name: "mark"}, Node: "b", Line: 2},
-			{Kind: ast.DoExec, Func: &ast.Ref{Name: "mark"}, Node: "c", Unless: true, Line: 3},
-			{Kind: ast.DoExec, Func: &ast.Ref{Name: "mark"}, Node: "a", Line: 4},
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "mark"}, Args: markArgs, Node: "a", Unless: true, Line: 1},
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "mark"}, Args: markArgs, Node: "b", Line: 2},
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "mark"}, Args: markArgs, Node: "c", Unless: true, Line: 3},
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "mark"}, Args: markArgs, Node: "a", Line: 4},
 		}}},
 	}
 	out, err := Generate(doc)
@@ -69,9 +79,13 @@ func TestCompileRuleMemo(t *testing.T) {
 			"func expensive(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {\n\tcalls++\n" +
 			"\tpw, err := toulmin.Arg[string](ctx, specs, \"pw\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n" +
 			"\topts, err := toulmin.Arg[map[string]any](ctx, specs, \"opts\")\n\tif err != nil || opts[\"min\"] != int64(2) {\n\t\tpanic(opts)\n\t}\n" +
+			"\treq, _ := ctx.Get(\"req\")\n\tif deep := opts[\"deep\"].([]any)[0].(map[string]any); deep[\"pw\"] != req.(map[string]any)[\"pw\"] {\n\t\tpanic(deep)\n\t}\n" +
 			"\tif pw == \"ok\" {\n\t\treturn 1, nil\n\t}\n\treturn -1, nil\n}\n\n" +
 			"func boolRule(ctx toulmin.Context, specs toulmin.Specs) (bool, any) {\n\tboolCalls++\n\treturn true, nil\n}\n\n" +
-			"func mark(ctx toulmin.Context, specs toulmin.Specs) error {\n\tn, _ := ctx.Get(\"marks\")\n\tctx.Set(\"marks\", n.(int)+1)\n" +
+			"func mark(ctx toulmin.Context, specs toulmin.Specs) error {\n\tn, _ := ctx.Get(\"marks\")\n" +
+			"\tinfo, err := toulmin.Arg[map[string]any](ctx, specs, \"info\")\n\treq, _ := ctx.Get(\"req\")\n" +
+			"\tif err != nil || info[\"who\"] != req.(map[string]any)[\"pw\"] || info[\"seen\"].([]any)[0] != n {\n\t\tpanic(info)\n\t}\n" +
+			"\tctx.Set(\"marks\", n.(int)+1)\n" +
 			"\tctx.Set(\"req\", map[string]any{\"pw\": \"bad\"})\n\treturn nil\n}\n",
 		"memo_test.go": "package memo\n\nimport (\n\t\"testing\"\n\n\t\"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"\n)\n\n" +
 			"func TestMemo(t *testing.T) {\n\tctx := toulmin.NewContext()\n\tctx.Set(\"marks\", 0)\n" +

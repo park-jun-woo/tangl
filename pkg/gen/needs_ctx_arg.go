@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
 //ff:what needsCtxArg — reports whether any do argument holds a ctx reference inside an object/array value
+
+//go:build ignore
+
 package gen
 
 import (

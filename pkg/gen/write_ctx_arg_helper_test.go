@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
 //ff:what TestWriteCtxArgHelper — tests writeCtxArgHelper emits tanglCtxArg reading through toulmin Specs.Get
+
+//go:build ignore
+
 package gen
 
 import (

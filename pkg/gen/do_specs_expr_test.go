@@ -9,14 +9,14 @@ import (
 )
 
 // TestDoSpecsExpr checks the nil form, an arguments-only form and the full
-// form with a nested ctx read through the given ctx expression and two
-// outputs in source order.
+// form with a top-level and a nested ctx reference (both toulmin.CtxRef) and
+// two outputs in source order.
 func TestDoSpecsExpr(t *testing.T) {
-	if got := doSpecsExpr(ast.Exec{}, "ctx"); got != "nil" {
+	if got := doSpecsExpr(ast.Exec{}); got != "nil" {
 		t.Errorf("empty = %s", got)
 	}
 	args := ast.Exec{Args: []ast.DoArg{{Name: "code", Kind: ast.NumberArg, Value: "403"}}}
-	if got, want := doSpecsExpr(args, "ctx"), `toulmin.Specs{toulmin.InSpec{Name: "code", Value: int64(403)}}`; got != want {
+	if got, want := doSpecsExpr(args), `toulmin.Specs{toulmin.InSpec{Name: "code", Value: int64(403)}}`; got != want {
 		t.Errorf("args = %s, want %s", got, want)
 	}
 	full := ast.Exec{
@@ -24,12 +24,12 @@ func TestDoSpecsExpr(t *testing.T) {
 			{Name: "ids", Kind: ast.ArrayArg, Items: []ast.DoArg{{Kind: ast.CtxArg, Value: "me"}}}},
 		Outputs: []ast.DoOutput{{Key: "user", Sub: "token", Name: "token-hash"}, {Key: "mt", Name: "token"}},
 	}
-	want := `toulmin.Specs{toulmin.InSpec{Name: "session-id", Path: []string{"me", "sid"}}, toulmin.InSpec{Name: "ids", Value: []any{tanglCtxArg(t.Ctx(), "me")}}, ` +
+	want := `toulmin.Specs{toulmin.InSpec{Name: "session-id", Value: toulmin.CtxRef{Path: []string{"me", "sid"}}}, toulmin.InSpec{Name: "ids", Value: []any{toulmin.CtxRef{Path: []string{"me"}}}}, ` +
 		`toulmin.OutSpec{Name: "token-hash", Path: []string{"user", "token"}}, toulmin.OutSpec{Name: "token", Path: []string{"mt"}}}`
-	if got := doSpecsExpr(full, "t.Ctx()"); got != want {
+	if got := doSpecsExpr(full); got != want {
 		t.Errorf("full = %s, want %s", got, want)
 	}
-	if got, want := doSpecsExpr(ast.Exec{Outputs: []ast.DoOutput{{Key: "total", Name: "total"}}}, "ctx"), `toulmin.Specs{toulmin.OutSpec{Name: "total", Path: []string{"total"}}}`; got != want {
+	if got, want := doSpecsExpr(ast.Exec{Outputs: []ast.DoOutput{{Key: "total", Name: "total"}}}), `toulmin.Specs{toulmin.OutSpec{Name: "total", Path: []string{"total"}}}`; got != want {
 		t.Errorf("output only = %s, want %s", got, want)
 	}
 }

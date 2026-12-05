@@ -6,8 +6,7 @@ package gen
 // generated file needs, based on a single scan of the source Document. The
 // Needs* rule-helper flags each gate one emitted tangl* runtime helper (and
 // the standard imports it requires), so the generated file never contains an
-// unused function or import. NeedsCtxArg gates tanglCtxArg (a ctx reference
-// inside a do argument's object/array value).
+// unused function or import.
 type genFlags struct {
 	NeedsTangl      bool
 	NeedsTime       bool
@@ -22,5 +21,4 @@ type genFlags struct {
 	NeedsAny        bool
 	NeedsHolds      bool
 	NeedsItoa       bool
-	NeedsCtxArg     bool
 }

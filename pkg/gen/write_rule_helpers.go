@@ -9,7 +9,7 @@ import "strings"
 // generated file never contains an unused function: value resolution
 // (tanglCompareVal/tanglCtxVal/tanglSpecVal/tanglWalk), the short-circuit
 // combinators (tanglAnd/tanglOr/tanglNot/tanglAny), and the predicate-call
-// passthrough (tanglHolds) and the nested do-argument ctx read (tanglCtxArg).
+// passthrough (tanglHolds).
 func writeRuleHelpers(w *strings.Builder, f genFlags) {
 	if f.NeedsCompareVal {
 		writeCompareValHelper(w)
@@ -37,8 +37,5 @@ func writeRuleHelpers(w *strings.Builder, f genFlags) {
 	}
 	if f.NeedsHolds {
 		writeHoldsHelper(w)
-	}
-	if f.NeedsCtxArg {
-		writeCtxArgHelper(w)
 	}
 }

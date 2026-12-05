@@ -13,8 +13,8 @@ import (
 // statement per case node, in document order, chaining
 // With/Qualifier/Grounds/Level clauses — one With per definition term, then one
 // With(toulmin.InSpec{…}) per `{…}` rule argument (ruleArgs; doInSpecExpr — a
-// top-level ctx reference is a Path toulmin reads at evaluation time, nested
-// ctx references were rejected by checkRuleArgs) — and returns the node name
+// ctx reference at any depth is a toulmin.CtxRef the rule resolves against the
+// Context it is evaluated with) — and returns the node name
 // -> Go variable map later steps use to attach defeat and supersede edges.
 func registerCaseNodes(w *strings.Builder, gc *genContext, c ast.Case) map[string]nodeInfo {
 	nodes := make(map[string]nodeInfo, len(c.Nodes))
@@ -32,7 +32,7 @@ func registerCaseNodes(w *strings.Builder, gc *genContext, c ast.Case) map[strin
 			fmt.Fprintf(w, ".With(%s)", withArg(gc, term))
 		}
 		for _, a := range ruleArgs(gc, n) {
-			fmt.Fprintf(w, ".With(%s)", doInSpecExpr(a, ""))
+			fmt.Fprintf(w, ".With(%s)", doInSpecExpr(a))
 		}
 		if n.Qualified != nil {
 			fmt.Fprintf(w, ".Qualifier(%s)", formatFloat(*n.Qualified))

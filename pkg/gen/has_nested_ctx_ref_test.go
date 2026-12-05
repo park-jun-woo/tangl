@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
 //ff:what TestHasNestedCtxRef — a top-level ctx ref and literal-only values do not count; a ctx ref at any nested depth does
+
+//go:build ignore
+
 package gen
 
 import (

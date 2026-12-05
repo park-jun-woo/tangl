@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1 pattern=recursive
 //ff:what hasNestedCtxRef — reports whether a ctx reference sits inside an argument's object/array value
+
+//go:build ignore
+
 package gen
 
 import "github.com/park-jun-woo/tangl/pkg/ast"

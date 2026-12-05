@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
 //ff:what TestNeedsCtxArg — false without nested ctx refs; true for a nested ctx ref in a provides or an internal do
+
+//go:build ignore
+
 package gen
 
 import (

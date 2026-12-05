@@ -1,5 +1,8 @@
 //ff:func feature=tangl type=codegen control=sequence
 //ff:what writeCtxArgHelper — writes the shared tanglCtxArg function (a nested do-argument ctx read; missing → nil)
+
+//go:build ignore
+
 package gen
 
 import "strings"

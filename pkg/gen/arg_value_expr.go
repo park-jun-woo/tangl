@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=selection pattern=recursive
-//ff:what argValueExpr — the Go value expression of an argument value (literal, bool, nil, nested ctx read, map[string]any, []any)
+//ff:what argValueExpr — the Go value expression of an argument value (literal, bool, nil, toulmin.CtxRef, map[string]any, []any)
 package gen
 
 import (
@@ -13,18 +13,15 @@ import (
 // as a quoted string, a number as int64(n) or float64(f) (numberGoExpr;
 // checkDoSpecs/checkRuleArgs have already rejected a number with no Go value),
 // true/false as is, null as nil, an object as map[string]any{"name": value,
-// …} and an array as []any{value, …} in source order, and a ctx reference — only
-// reachable inside an object or array, a top-level one is an InSpec Path — as
-// a call tanglCtxArg(ctxExpr, "key"[, "sub"]) that reads the ctx path when the
-// enclosing expression is evaluated (missing → nil).
-func argValueExpr(a ast.DoArg, ctxExpr string) string {
+// …} and an array as []any{value, …} in source order, and a ctx reference —
+// at the top or at any depth inside an object or array — as
+// toulmin.CtxRef{Path: []string{"key"[, "sub"]}}, which toulmin resolves
+// against the current Context when the input is read (Specs.Get, Arg, OptArg;
+// missing → nil). The expression holds no ctx value, so it can be built once.
+func argValueExpr(a ast.DoArg) string {
 	switch a.Kind {
 	case ast.CtxArg:
-		steps := strconv.Quote(a.Value)
-		if a.Sub != "" {
-			steps += ", " + strconv.Quote(a.Sub)
-		}
-		return "tanglCtxArg(" + ctxExpr + ", " + steps + ")"
+		return "toulmin.CtxRef{Path: " + doSpecPath(a.Value, a.Sub) + "}"
 	case ast.NumberArg:
 		expr, _ := numberGoExpr(a.Value) // checkDoSpecs/checkRuleArgs reject an invalid number first
 		return expr
@@ -35,13 +32,13 @@ func argValueExpr(a ast.DoArg, ctxExpr string) string {
 	case ast.ObjectArg:
 		parts := make([]string, 0, len(a.Items))
 		for _, it := range a.Items {
-			parts = append(parts, strconv.Quote(it.Name)+": "+argValueExpr(it, ctxExpr))
+			parts = append(parts, strconv.Quote(it.Name)+": "+argValueExpr(it))
 		}
 		return "map[string]any{" + strings.Join(parts, ", ") + "}"
 	case ast.ArrayArg:
 		parts := make([]string, 0, len(a.Items))
 		for _, it := range a.Items {
-			parts = append(parts, argValueExpr(it, ctxExpr))
+			parts = append(parts, argValueExpr(it))
 		}
 		return "[]any{" + strings.Join(parts, ", ") + "}"
 	default:

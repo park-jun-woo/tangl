@@ -37,9 +37,9 @@ func TestRenderCase(t *testing.T) {
 		var w strings.Builder
 		gc := &genContext{Doc: &ast.Document{Package: "p", Subject: "orders"}, Defs: map[string]defInfo{}}
 		c := ast.Case{Name: "checkOrder", Nodes: []ast.Node{{Name: "nodeA", Role: ast.GeneralRule, Line: 3,
-			Args: []ast.DoArg{{Name: "o", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "k", Kind: ast.CtxArg, Value: "k"}}}}}}}
+			Args: []ast.DoArg{{Name: "o", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "k", Kind: ast.NumberArg, Value: "1e400"}}}}}}}
 		err := renderCase(&w, gc, c)
-		if err == nil || !strings.HasPrefix(err.Error(), `gen: case "checkOrder" node "nodeA" line 3: rule argument "o" reads ctx`) || w.Len() != 0 {
+		if err == nil || !strings.HasPrefix(err.Error(), `gen: case "checkOrder" node "nodeA" line 3: rule argument "o": number 1e400`) || w.Len() != 0 {
 			t.Errorf("err = %v, output %q", err, w.String())
 		}
 	})
