@@ -11,7 +11,7 @@
 `do`/`undo`를 문서 선언 순서로 열거하는지.
 
 ## tangl:Subject
-- this document is `order`
+- this document is `order` of `test`
 
 ## tangl:See
 - see `inventory` from `shop/inventory`

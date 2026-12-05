@@ -9,7 +9,7 @@ import (
 )
 
 func TestKebabNestedCtxArgs(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `k`\n\n## tangl:See\n- see `auth` from `app/auth`\n\n## tangl:Rules\n" +
+	src := "## tangl:Subject\n- this document is `k` of `p`\n\n## tangl:See\n- see `auth` from `app/auth`\n\n## tangl:Rules\n" +
 		"- `ok` uses `auth`.`Verify` with {password-hash: ctx[\"user\"][\"password-hash\"], claims: {id: ctx[\"u\"][\"id\"]}, items: [{a: ctx[\"x\"]}, ctx[\"y\"][\"z\"]]}\n\n" +
 		"## tangl:Cases\n- in case of `c`\n  1. `ok` is a general rule\n\n## tangl:Provides\n- provides `p`\n" +
 		"  1. do `auth`.`Issue` with {user-agent: {user-agent: ctx[\"r\"][\"ua\"]}} into {token-hash: ctx[\"u\"][\"token-hash\"]} when `c`\n"

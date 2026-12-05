@@ -10,7 +10,7 @@ import (
 )
 
 func TestLintCertaintyGate(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `g`\n\n" +
+	src := "## tangl:Subject\n- this document is `g` of `p`\n\n" +
 		"## tangl:Cases\n- in case of `c`\n  1. `n` is a general rule\n\n" +
 		"## tangl:Provides\n- provides `p`\n  1. do `f` when `c` if at most 50% certain\n"
 	doc, err := parser.ParseSource(src, "g.md")

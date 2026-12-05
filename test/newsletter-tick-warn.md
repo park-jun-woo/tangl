@@ -12,7 +12,7 @@
 경고이므로 `check`의 종료 코드는 0이어야 한다).
 
 ## tangl:Subject
-- this document is `newsletterwarn`
+- this document is `newsletterwarn` of `test`
 
 ## tangl:See
 - see `mailer` from `newsletter/mailer`

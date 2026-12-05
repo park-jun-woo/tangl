@@ -1,5 +1,5 @@
 ## tangl:Subject
-- this document is `api`
+- this document is `api` of `testdata`
 
 ## tangl:See
 - see `policy` from `bank/policy`

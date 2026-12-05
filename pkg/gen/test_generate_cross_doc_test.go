@@ -43,7 +43,7 @@ func TestGenerateCrossDoc(t *testing.T) {
 	// only from turn, exercising the "every case is externally addressable"
 	// wrapper expansion.
 	gateSrc := "" +
-		"## tangl:Subject\n- this document is `gate`\n\n" +
+		"## tangl:Subject\n- this document is `gate` of `gate`\n\n" +
 		"## tangl:Rules\n- `qualifies` when `score` is at least 5\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `can pass`\n" +
@@ -57,7 +57,7 @@ func TestGenerateCrossDoc(t *testing.T) {
 	// from its own endpoint. The alias is `error`, a Go predeclared identifier,
 	// so gen imports it as errorpkg and every selector through it uses that.
 	turnSrc := "" +
-		"## tangl:Subject\n- this document is `turn`\n\n" +
+		"## tangl:Subject\n- this document is `turn` of `turn`\n\n" +
 		"## tangl:See\n- see `error` from `../gate/gate`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `submit`\n" +

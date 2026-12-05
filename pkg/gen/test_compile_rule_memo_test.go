@@ -31,7 +31,7 @@ func TestCompileRuleMemo(t *testing.T) {
 	shared := ast.DoArg{Kind: ast.CtxArg, Value: "req", Sub: "pw"}
 	using := &ast.Ref{Name: "expensive"}
 	doc := &ast.Document{
-		Subject: "memo",
+		Package: "memo", Subject: "memo",
 		Cases: []ast.Case{
 			{Name: "a", Nodes: []ast.Node{{Name: "verified", Role: ast.GeneralRule, Using: using, Args: args(shared)}}},
 			{Name: "b", Nodes: []ast.Node{

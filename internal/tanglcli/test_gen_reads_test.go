@@ -16,7 +16,7 @@ import (
 // file's values, where gen used to fail with "loader registry is required".
 func TestGenReadsJSONList(t *testing.T) {
 	dir := t.TempDir()
-	src := "## tangl:Subject\n- this document is `reads`\n\n" +
+	src := "## tangl:Subject\n- this document is `reads` of `p`\n\n" +
 		"## tangl:Definitions\n- `blacklist domains` reads `JSON list` from \"./blacklist.json\"\n\n" +
 		"## tangl:Rules\n- `black` when `domain` is in `blacklist domains`\n\n" +
 		"## tangl:Cases\n- in case of `screen`\n  1. `black` is a general rule\n"

@@ -30,7 +30,7 @@ func TestRunEncodeCodec(t *testing.T) {
 	doc.RegisterCodec(codec)
 
 	p := filepath.Join(t.TempDir(), "policy.md")
-	if err := os.WriteFile(p, []byte("## tangl:주제\n- this document is `x`\n"), 0o644); err != nil {
+	if err := os.WriteFile(p, []byte("## tangl:주제\n- this document is `x` of `p`\n"), 0o644); err != nil {
 		t.Fatalf("WriteFile: %v", err)
 	}
 

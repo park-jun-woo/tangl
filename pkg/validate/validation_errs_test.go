@@ -10,11 +10,11 @@ import (
 )
 
 func TestValidationErrs(t *testing.T) {
-	clean := &ast.Document{Path: "v.md", Subject: "v", Cases: []ast.Case{{Name: "c", Line: 2}}}
+	clean := &ast.Document{Path: "v.md", Package: "p", Subject: "v", Cases: []ast.Case{{Name: "c", Line: 2}}}
 	if errs := validationErrs(clean); len(errs) != 0 {
 		t.Fatalf("clean document: %v", errs)
 	}
-	bad := &ast.Document{Path: "v.md", Subject: "v",
+	bad := &ast.Document{Path: "v.md", Package: "p", Subject: "v",
 		Sees:  []ast.See{{Alias: "a b", Package: "x/ab", Line: 1}},
 		Cases: []ast.Case{{Name: "c", Line: 2}, {Name: "c", Line: 3}},
 	}

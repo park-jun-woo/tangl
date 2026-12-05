@@ -8,5 +8,5 @@ import "testing"
 // the `## tangl:Subject` header: both sections must be found (the BOM is not
 // part of the header text) and the BOM must survive the verbatim render.
 func TestEncodeBOM(t *testing.T) {
-	checkEncodeFenced(t, "\uFEFF## tangl:Subject\n- this document is `t`\n\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n", 2)
+	checkEncodeFenced(t, "\uFEFF## tangl:Subject\n- this document is `t` of `p`\n\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n", 2)
 }

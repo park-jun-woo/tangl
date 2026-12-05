@@ -15,7 +15,7 @@
 `tangl check`는 경고 없이 통과해야 한다.
 
 ## tangl:Subject
-- this document is `newsletterfixed`
+- this document is `newsletterfixed` of `test`
 
 ## tangl:See
 - see `mailer` from `newsletter/mailer`

@@ -11,7 +11,7 @@
 멈춘다).
 
 ## tangl:Subject
-- this document is `badorder`
+- this document is `badorder` of `test`
 
 ## tangl:Provides
 - provides `dummy`

@@ -13,13 +13,13 @@ import (
 // Documents that differ only in Line, Documents that differ in Subject, and the
 // pointer-nil case both astPair-style callers never pass.
 func TestEqualIgnoringLine(t *testing.T) {
-	a := &ast.Document{Subject: "transfer", Cases: []ast.Case{{Name: "can withdraw", Line: 3}}}
-	b := &ast.Document{Subject: "transfer", Cases: []ast.Case{{Name: "can withdraw", Line: 9}}}
+	a := &ast.Document{Package: "p", Subject: "transfer", Cases: []ast.Case{{Name: "can withdraw", Line: 3}}}
+	b := &ast.Document{Package: "p", Subject: "transfer", Cases: []ast.Case{{Name: "can withdraw", Line: 9}}}
 	if !EqualIgnoringLine(a, b) {
 		t.Fatal("expected true: Documents differ only in Line")
 	}
 
-	c := &ast.Document{Subject: "deposit", Cases: []ast.Case{{Name: "can withdraw", Line: 3}}}
+	c := &ast.Document{Package: "p", Subject: "deposit", Cases: []ast.Case{{Name: "can withdraw", Line: 3}}}
 	if EqualIgnoringLine(a, c) {
 		t.Fatal("expected false: Subject differs")
 	}

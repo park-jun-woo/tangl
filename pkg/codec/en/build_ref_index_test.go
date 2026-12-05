@@ -19,8 +19,8 @@ import (
 // bodies carry no Line and must be absent.
 func TestBuildRefIndex(t *testing.T) {
 	a := &ast.Document{
-		Subject: "s",
-		Sees:    []ast.See{{Alias: "p", Line: 10}},
+		Package: "p", Subject: "s",
+		Sees: []ast.See{{Alias: "p", Line: 10}},
 		Defs: []ast.Definition{{
 			Name:   "d",
 			Line:   20,

@@ -13,8 +13,8 @@ import (
 // case (B2), and edges written before their nodes lost the node names. Each row encodes with the named codec, saves, loads and requires
 // the loaded AST to equal the parser AST up to Line.
 func TestStreamRegressions(t *testing.T) {
-	const enHead = "## tangl:Subject\n- this document is `x`\n\n## tangl:See\n- see `s` from `a/s`\n\n## tangl:Cases\n- in case of `c`\n"
-	const koHead = "## tangl:주제\n- 이 문서는 `x` 이다\n\n## tangl:참조\n- `s` 는 `a/s` 에서 참조한다\n\n## tangl:사안\n- `c` 의 경우에\n"
+	const enHead = "## tangl:Subject\n- this document is `x` of `p`\n\n## tangl:See\n- see `s` from `a/s`\n\n## tangl:Cases\n- in case of `c`\n"
+	const koHead = "## tangl:주제\n- 이 문서는 `p` 의 `x` 이다\n\n## tangl:참조\n- `s` 는 `a/s` 에서 참조한다\n\n## tangl:사안\n- `c` 의 경우에\n"
 	const enNodes = "  1. `a` is a general rule using `s`.`a`\n  2. `b` is a general rule using `s`.`b`\n  3. `d` is a general rule using `s`.`d`\n  4. `e` is a general rule using `s`.`e`\n"
 	const koNodes = "  1. `a` 는 `s`.`a` 쓰는 일반 규칙이다\n  2. `b` 는 `s`.`b` 쓰는 일반 규칙이다\n  3. `d` 는 `s`.`d` 쓰는 일반 규칙이다\n  4. `e` 는 `s`.`e` 쓰는 일반 규칙이다\n"
 	rows := []struct {

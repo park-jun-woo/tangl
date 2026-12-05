@@ -18,8 +18,8 @@ import (
 func TestRenderStmt(t *testing.T) {
 	fn := &ast.Ref{Alias: "p", Name: "check"}
 	d := &doc.Doc{AST: &ast.Document{
-		Subject: "demo",
-		Sees:    []ast.See{{Alias: "p", Package: "pkg/p"}},
+		Package: "p", Subject: "demo",
+		Sees: []ast.See{{Alias: "p", Package: "pkg/p"}},
 		Defs: []ast.Definition{
 			{Name: "threshold", Kind: ast.ConstDef, Value: "10"},
 			{Name: "applicant", Kind: ast.StructDef, Fields: []ast.Field{{Name: "income", Type: "Currency"}}},
@@ -56,7 +56,7 @@ func TestRenderStmt(t *testing.T) {
 		ref  doc.StmtRef
 		want string
 	}{
-		{"subject string", doc.StmtRef{Sec: toulmin.SectionSubject, Path: nil}, "this document is `demo`"},
+		{"subject string", doc.StmtRef{Sec: toulmin.SectionSubject, Path: nil}, "this document is `demo` of `p`"},
 		{"see", doc.StmtRef{Sec: toulmin.SectionSee, Path: []int{0}}, "see `p` from `pkg/p`"},
 		{"const definition", doc.StmtRef{Sec: toulmin.SectionDefinitions, Path: []int{0}}, "`threshold` means 10"},
 		{"struct field", doc.StmtRef{Sec: toulmin.SectionDefinitions, Path: []int{1, 0}}, "has `income` as Currency"},

@@ -11,7 +11,7 @@ import (
 )
 
 func TestGenerateHostRuleBinding(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `gate`\n\n" +
+	src := "## tangl:Subject\n- this document is `gate` of `gate`\n\n" +
 		"## tangl:See\n- see `ratchet` from `example/ratchet`\n\n" +
 		"## tangl:Definitions\n- `max attempts` means 3 as `ratchet`.`NewMaxAttempts`\n\n" +
 		"## tangl:Rules\n- `tries exhausted` uses `ratchet`.`triesExhausted` with `max attempts`\n\n" +

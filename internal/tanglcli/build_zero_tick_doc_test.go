@@ -12,7 +12,7 @@ import (
 // `every 7:00` Internal trigger is a time-of-day schedule (validate only warns). Internal do
 // statements cannot be saved to a .geul, so the trigger has no body.
 func buildZeroTickDoc() *doc.Doc {
-	a := &ast.Document{Subject: "tick"}
+	a := &ast.Document{Package: "p", Subject: "tick"}
 	a.Cases = []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "a", Role: ast.GeneralRule}}}}
 	a.Internals = []ast.Internal{{Kind: ast.EveryTick, Interval: "7:00"}}
 

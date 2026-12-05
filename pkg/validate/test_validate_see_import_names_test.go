@@ -9,7 +9,7 @@ import "testing"
 // See import name, a fixed import, a generated helper or a package-level
 // identifier is still a Validate error.
 func TestValidateSeeImportNames(t *testing.T) {
-	sub := "## tangl:Subject\n- this document is `t`\n\n"
+	sub := "## tangl:Subject\n- this document is `t` of `p`\n\n"
 	cases := []struct{ name, src, want string }{
 		{"error alias allowed", sub + "## tangl:See\n- see `error` from `x/errors`\n\n## tangl:Cases\n- in case of `open`\n  1. `a` is a general rule\n\n## tangl:Provides\n- provides `p`\n  1. do `error`.`Response` unless `open`\n", ""},
 		{"error alias vs errorpkg alias", sub + "## tangl:See\n- see `error` from `x/errors`\n- see `errorpkg` from `x/e2`\n\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule using `errorpkg`.`isA`\n  2. `b` is a counter rule using `error`.`isB`\n", "id.md:6: See alias \"errorpkg\" becomes Go identifier \"errorpkg\", colliding with See alias \"error\""},

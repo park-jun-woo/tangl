@@ -17,7 +17,7 @@ import (
 // It also covers an unknown `## tangl:` section name, which is rejected before
 // sectionAnchors is ever consulted.
 func TestCollectAnchors(t *testing.T) {
-	subj := []byte("## tangl:Subject\n- this document is `x`\n")
+	subj := []byte("## tangl:Subject\n- this document is `x` of `p`\n")
 	_, secs := scan.ScanSections(scan.ScanLines(subj))
 	anchors, err := collectAnchors(secs, map[int]doc.StmtRef{})
 	if err != nil {
@@ -42,7 +42,7 @@ func TestCollectAnchors(t *testing.T) {
 		t.Fatal("collectAnchors accepted a non-struck Cases item with no AST ref")
 	}
 
-	unknown := []byte("## tangl:Bogus\n- this document is `x`\n")
+	unknown := []byte("## tangl:Bogus\n- this document is `x` of `p`\n")
 	_, secs = scan.ScanSections(scan.ScanLines(unknown))
 	if _, err := collectAnchors(secs, map[int]doc.StmtRef{}); err == nil {
 		t.Fatal("collectAnchors accepted an unknown tangl section name")

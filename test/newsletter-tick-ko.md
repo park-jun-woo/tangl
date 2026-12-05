@@ -8,7 +8,7 @@
 아니므로 종료 코드는 0).
 
 ## tangl:주제
-- 이 문서는 `newsletterwarn` 이다
+- 이 문서는 `test` 의 `newsletterwarn` 이다
 
 ## tangl:참조
 - `mailer` 는 `newsletter/mailer` 에서 참조한다

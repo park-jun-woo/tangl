@@ -11,7 +11,7 @@ import (
 // TestParseStructDef exercises the "means" + nested "has `f` as Type" form.
 func TestParseStructDef(t *testing.T) {
 	src := "" +
-		"## tangl:Subject\n- this document is `t`\n\n" +
+		"## tangl:Subject\n- this document is `t` of `p`\n\n" +
 		"## tangl:Definitions\n" +
 		"- `applicant` means\n" +
 		"  - has `annual income` as Currency\n" +

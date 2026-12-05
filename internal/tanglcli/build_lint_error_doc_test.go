@@ -16,7 +16,7 @@ import (
 // resolves node/func refs but leaves do/undo pairing and lint to validate, which
 // runs over the recovered AST.
 func buildLintErrorDoc() *doc.Doc {
-	a := &ast.Document{Subject: "bad"}
+	a := &ast.Document{Package: "p", Subject: "bad"}
 	a.Cases = []ast.Case{{
 		Name:  "c1",
 		Nodes: []ast.Node{{Name: "n1", Role: ast.GeneralRule}, {Name: "n2", Role: ast.GeneralRule}},

@@ -40,7 +40,7 @@ func TestAssignTIDsExtra(t *testing.T) {
 
 	t.Run("ResolveStmt rejects a malformed StmtRef", func(t *testing.T) {
 		d := &doc.Doc{
-			AST: &ast.Document{Subject: "sys"},
+			AST: &ast.Document{Package: "p", Subject: "sys"},
 			Blocks: []doc.Block{
 				{Kind: doc.StmtBlock, Ref: doc.StmtRef{Sec: toulmin.SectionSubject, Path: []int{0}}},
 			},

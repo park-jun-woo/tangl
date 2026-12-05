@@ -1,5 +1,5 @@
 ## tangl:Subject
-- this document is `comail`
+- this document is `comail` of `testdata`
 
 ## tangl:See
 - see `check` from `mail/check`

@@ -10,7 +10,7 @@ import (
 )
 
 func TestEncode(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `t`\n\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n"
+	src := "## tangl:Subject\n- this document is `t` of `p`\n\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n"
 	d, err := ENCodec{}.Encode([]byte(src), "f.md")
 	if err != nil || d.Locale != "en" || string(d.Source) != src {
 		t.Fatalf("unexpected %+v %v", d, err)

@@ -13,7 +13,7 @@ func TestSplitSections(t *testing.T) {
 	})
 
 	t.Run("SkipsLeadingNonHeadingLines", func(t *testing.T) {
-		lines := []string{"preamble", "## tangl:Subject", "- this document is `t`"}
+		lines := []string{"preamble", "## tangl:Subject", "- this document is `t` of `p`"}
 		secs, _ := splitSections(lines, "f.md")
 		if len(secs) != 1 {
 			t.Fatalf("expected 1 section, got %+v", secs)
@@ -24,8 +24,8 @@ func TestSplitSections(t *testing.T) {
 		if secs[0].HeaderLine != 2 {
 			t.Errorf("expected HeaderLine=2, got %d", secs[0].HeaderLine)
 		}
-		if len(secs[0].Lines) != 1 || secs[0].Lines[0] != "- this document is `t`" {
-			t.Errorf("expected Lines=[- this document is `t`], got %v", secs[0].Lines)
+		if len(secs[0].Lines) != 1 || secs[0].Lines[0] != "- this document is `t` of `p`" {
+			t.Errorf("expected Lines=[- this document is `t` of `p`], got %v", secs[0].Lines)
 		}
 		if secs[0].LineOffset != 3 {
 			t.Errorf("expected LineOffset=3, got %d", secs[0].LineOffset)
@@ -35,7 +35,7 @@ func TestSplitSections(t *testing.T) {
 	t.Run("MultipleSections", func(t *testing.T) {
 		lines := []string{
 			"## tangl:Subject",
-			"- this document is `t`",
+			"- this document is `t` of `p`",
 			"## tangl:Cases",
 			"- in case of `x`",
 		}

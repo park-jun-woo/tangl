@@ -15,7 +15,7 @@ import (
 // non-overlapping spans that tile the Source exactly, so VerifyTiling holds. It is
 // the shared fixture for Load/Save and the toolchain-roundtrip tests.
 func buildTransferDoc() *doc.Doc {
-	a := &ast.Document{Subject: "transfer"}
+	a := &ast.Document{Package: "p", Subject: "transfer"}
 	a.Sees = []ast.See{{Alias: "bank", Package: "bank/core"}, {Alias: "log", Package: "tangl/log"}}
 	a.Cases = []ast.Case{
 		{

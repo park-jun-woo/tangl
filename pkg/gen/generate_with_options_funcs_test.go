@@ -12,9 +12,9 @@ import (
 func TestGenerateWithOptionsFuncs(t *testing.T) {
 	doc := &ast.Document{
 		Path:    "testdata/funcsmod/policy.md",
-		Subject: "p",
-		Sees:    []ast.See{{Alias: "c", Package: "example.com/funcsmod/calls"}},
-		Cases:   []ast.Case{{Name: "n", Nodes: []ast.Node{{Name: "x", Using: &ast.Ref{Alias: "c", Name: "Nope"}, Line: 4}}}},
+		Package: "p", Subject: "p",
+		Sees:  []ast.See{{Alias: "c", Package: "example.com/funcsmod/calls"}},
+		Cases: []ast.Case{{Name: "n", Nodes: []ast.Node{{Name: "x", Using: &ast.Ref{Alias: "c", Name: "Nope"}, Line: 4}}}},
 	}
 	out, err := GenerateWithOptions(doc, GenerateOptions{})
 	if err == nil || !strings.Contains(err.Error(), "policy.md:4: rule `c`.`Nope`: \"Nope\" is not listed in Funcs") {

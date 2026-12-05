@@ -12,7 +12,7 @@ import (
 func TestBuildCases(t *testing.T) {
 	t.Run("success", func(t *testing.T) {
 		doc := &ast.Document{
-			Subject: "t",
+			Package: "p", Subject: "t",
 			Cases: []ast.Case{
 				{
 					Name:  "one",
@@ -39,7 +39,7 @@ func TestBuildCases(t *testing.T) {
 		// A node with two "run" edges is rejected by runTarget, and buildCases
 		// must return that error from the loop's err != nil branch.
 		doc := &ast.Document{
-			Subject: "t",
+			Package: "p", Subject: "t",
 			Cases: []ast.Case{
 				{
 					Name:  "bad",

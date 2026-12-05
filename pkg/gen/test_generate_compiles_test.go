@@ -24,7 +24,7 @@ import (
 // Checking rule func returns the case verdict and its results.
 func TestCompileSyntheticDoc(t *testing.T) {
 	src := "" +
-		"## tangl:Subject\n- this document is `demo`\n\n" +
+		"## tangl:Subject\n- this document is `demo` of `demo`\n\n" +
 		"## tangl:Definitions\n- `threshold` means 5\n\n" +
 		"## tangl:Rules\n- `qualifies` when `score` is at least 5\n\n" +
 		"## tangl:Cases\n" +

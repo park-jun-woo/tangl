@@ -8,7 +8,7 @@ import "testing"
 // section but no tangl:Cases section is rejected (Cases is required by the
 // parser, not deferred to the validator).
 func TestParseMissingCases(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `t`\n"
+	src := "## tangl:Subject\n- this document is `t` of `p`\n"
 	_, err := ParseSource(src, "missing_cases.md")
 	if err == nil {
 		t.Fatal("expected error for missing tangl:Cases, got nil")

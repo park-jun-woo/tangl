@@ -12,7 +12,7 @@ import (
 // TestValidateCheckingCycle verifies that case `x` checking `y` while `y`
 // checks `x` back is rejected as a checking cycle.
 func TestValidateCheckingCycle(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `t`\n\n" +
+	src := "## tangl:Subject\n- this document is `t` of `p`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `x`\n" +
 		"  1. `a` is a general rule checking `y`\n\n" +

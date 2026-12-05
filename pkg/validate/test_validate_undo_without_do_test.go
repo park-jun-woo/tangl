@@ -15,7 +15,7 @@ import (
 // document is built by hand; Validate also reports the undo as a case
 // execution statement.
 func TestValidateUndoWithoutDo(t *testing.T) {
-	doc := &ast.Document{Path: "undo_without_do.md", Subject: "t",
+	doc := &ast.Document{Path: "undo_without_do.md", Package: "p", Subject: "t",
 		Sees: []ast.See{{Alias: "bank", Package: "bank/core", Line: 5}},
 		Cases: []ast.Case{{Name: "x", Line: 8, Nodes: []ast.Node{{Name: "a", Line: 9}},
 			Execs: []ast.Exec{{Kind: ast.UndoExec, Func: &ast.Ref{Alias: "bank", Name: "f"}, Node: "a", Line: 10}}}},

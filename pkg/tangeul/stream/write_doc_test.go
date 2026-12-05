@@ -33,7 +33,7 @@ func TestWriteDoc(t *testing.T) {
 
 	t.Run("assignTIDs error", func(t *testing.T) {
 		d := &doc.Doc{
-			AST:    &ast.Document{Subject: "x"},
+			AST:    &ast.Document{Package: "p", Subject: "x"},
 			Source: []byte("----"),
 			Blocks: []doc.Block{
 				{Kind: doc.StmtBlock, Span: doc.Span{Off: 0, Len: 4}, Ref: doc.StmtRef{Sec: toulmin.SectionSee, Path: []int{0}}},
@@ -45,7 +45,7 @@ func TestWriteDoc(t *testing.T) {
 	})
 
 	t.Run("zero blocks", func(t *testing.T) {
-		d := &doc.Doc{AST: &ast.Document{Subject: "x"}, Source: []byte("hi")}
+		d := &doc.Doc{AST: &ast.Document{Package: "p", Subject: "x"}, Source: []byte("hi")}
 		b, err := WriteDoc(d)
 		if err != nil {
 			t.Fatalf("WriteDoc: unexpected error: %v", err)
@@ -57,7 +57,7 @@ func TestWriteDoc(t *testing.T) {
 
 	t.Run("emitBlock error", func(t *testing.T) {
 		d := &doc.Doc{
-			AST:    &ast.Document{Subject: "x"},
+			AST:    &ast.Document{Package: "p", Subject: "x"},
 			Source: []byte("hi"),
 			Blocks: []doc.Block{
 				{Kind: doc.ProseBlock, Span: doc.Span{Off: 0x10000, Len: 1}},
@@ -77,7 +77,7 @@ func TestWriteDoc(t *testing.T) {
 
 	t.Run("two blocks for one element", func(t *testing.T) {
 		b := doc.Block{Kind: doc.StmtBlock, Ref: doc.StmtRef{Sec: toulmin.SectionSubject}}
-		if _, err := WriteDoc(&doc.Doc{AST: &ast.Document{Subject: "x"}, Blocks: []doc.Block{b, b}}); err == nil {
+		if _, err := WriteDoc(&doc.Doc{AST: &ast.Document{Package: "p", Subject: "x"}, Blocks: []doc.Block{b, b}}); err == nil {
 			t.Fatal("WriteDoc: expected checkUniqueRefs error, got nil")
 		}
 	})

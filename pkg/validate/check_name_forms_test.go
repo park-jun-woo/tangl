@@ -13,8 +13,8 @@ import (
 func TestCheckNameForms(t *testing.T) {
 	doc := &ast.Document{
 		Path:    "x.geul",
-		Subject: "t",
-		Sees:    []ast.See{{Alias: "m", Package: "x/m", Line: 1}},
+		Package: "p", Subject: "t",
+		Sees: []ast.See{{Alias: "m", Package: "x/m", Line: 1}},
 		Cases: []ast.Case{{
 			Name: "c\x00", Line: 2,
 			Nodes: []ast.Node{
@@ -31,7 +31,7 @@ func TestCheckNameForms(t *testing.T) {
 	if got != want {
 		t.Fatalf("got\n%s\nwant\n%s", got, want)
 	}
-	if errs := checkNameForms(&ast.Document{Subject: "fine name"}); len(errs) != 0 {
+	if errs := checkNameForms(&ast.Document{Package: "p", Subject: "fine name"}); len(errs) != 0 {
 		t.Fatalf("clean doc: %v", errs)
 	}
 }

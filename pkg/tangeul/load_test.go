@@ -49,7 +49,7 @@ func TestLoad(t *testing.T) {
 
 	// Tiling violation: a Doc whose Blocks cover only part of Source.
 	bad := &doc.Doc{
-		AST:    &ast.Document{Subject: "x"},
+		AST:    &ast.Document{Package: "p", Subject: "x"},
 		Source: []byte("----X"),
 		Blocks: []doc.Block{{Kind: doc.SectionBlock, Span: doc.Span{Off: 0, Len: 4}, Ref: doc.StmtRef{Sec: toulmin.SectionSubject}}},
 	}

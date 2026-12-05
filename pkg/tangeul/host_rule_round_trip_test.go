@@ -15,7 +15,7 @@ import (
 // with `with` specs and `grounded on` facts, saves it as .geul, loads it back and
 // requires the same AST — the F_FUNC/F_WITH/F_GROUNDS path of the TOULMIN codec.
 func TestHostRuleRoundTrip(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `mail`\n\n## tangl:See\n- see `check` from `x/check`\n\n" +
+	src := "## tangl:Subject\n- this document is `mail` of `p`\n\n## tangl:See\n- see `check` from `x/check`\n\n" +
 		"## tangl:Definitions\n- `limit` means 5\n\n" +
 		"## tangl:Rules\n- `ip blocked` uses `check`.`IsBlocked` with `limit`\n" +
 		"- `source lacks email` uses `check`.`SourceLacks` grounded on `source-body` and `mx`\n\n" +

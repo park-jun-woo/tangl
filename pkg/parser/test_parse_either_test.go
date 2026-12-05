@@ -11,7 +11,7 @@ import (
 // TestParseEither exercises the Rules section's nested either/and/or tree.
 func TestParseEither(t *testing.T) {
 	src := "" +
-		"## tangl:Subject\n- this document is `t`\n\n" +
+		"## tangl:Subject\n- this document is `t` of `p`\n\n" +
 		"## tangl:Rules\n" +
 		"1. `qualifies` when\n" +
 		"    - either\n" +

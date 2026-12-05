@@ -20,7 +20,7 @@ func TestSaveDuplicateRef(t *testing.T) {
 	src := []byte("- a\n- b\n")
 	subj := doc.StmtRef{Sec: toulmin.SectionSubject}
 	d := &doc.Doc{
-		AST:    &ast.Document{Subject: "x"},
+		AST:    &ast.Document{Package: "p", Subject: "x"},
 		Source: src,
 		Blocks: []doc.Block{{Kind: doc.StmtBlock, Span: doc.Span{Off: 0, Len: 4}, Ref: subj}, {Kind: doc.StmtBlock, Span: doc.Span{Off: 4, Len: 4}, Ref: subj}},
 	}

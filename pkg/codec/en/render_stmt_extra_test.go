@@ -22,7 +22,7 @@ import (
 // encoding a synthetic document, rendering it (mode 2), re-parsing, and asserting
 // the AST is unchanged up to Line.
 func TestRenderStmtExtra(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `demo`\n\n" +
+	src := "## tangl:Subject\n- this document is `demo` of `p`\n\n" +
 		"## tangl:See\n- see `p` from `pkg/p`\n\n" +
 		"## tangl:Definitions\n" +
 		"- `threshold` means 10 as `p`.`T`\n" +

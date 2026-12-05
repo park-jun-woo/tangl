@@ -12,7 +12,7 @@ import (
 // TestValidateMissingNodeRef verifies that `don't 'a' when 'ghost'`, where
 // `ghost` is never registered as a node, is reported by Validate.
 func TestValidateMissingNodeRef(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `t`\n\n" +
+	src := "## tangl:Subject\n- this document is `t` of `p`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `x`\n" +
 		"  1. `a` is a general rule\n" +

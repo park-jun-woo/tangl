@@ -11,7 +11,7 @@
 `case "can refund": a case only judges; do/run/undo statements are not allowed in a case (write do in a provides body)` 형태여야 한다.
 
 ## tangl:Subject
-- this document is `badundo`
+- this document is `badundo` of `test`
 
 ## tangl:See
 - see `bank` from `bank/core`

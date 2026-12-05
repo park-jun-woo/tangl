@@ -28,7 +28,7 @@ func TestRunCheckFuncs(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	md := "# clifx\n\n## tangl:Subject\n- this document is `clifx`\n\n## tangl:See\n- see `ext` from `example.com/clifx/nofuncs`\n\n" +
+	md := "# clifx\n\n## tangl:Subject\n- this document is `clifx` of `p`\n\n## tangl:See\n- see `ext` from `example.com/clifx/nofuncs`\n\n" +
 		"## tangl:Cases\n- in case of `can pass`\n  1. `passes` is a general rule using `ext`.`Check`\n"
 	geul := encodeMD(t, dir, "policy", md)
 

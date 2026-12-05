@@ -14,7 +14,7 @@ import (
 // slices with binder paths and a binder-named flat Field, and/or/either/not,
 // document-local sibling call, is-in/is-empty literals) with no See imports,
 // so the generated code plus the runner stubs compile in a throwaway module.
-const equivDocSrc = "## tangl:Subject\n- this document is `equiv`\n\n" +
+const equivDocSrc = "## tangl:Subject\n- this document is `equiv` of `equiv`\n\n" +
 	"## tangl:Rules\n" +
 	"- `credit ok` when `credit score` is at least 650\n" +
 	"- `trusted author` when `author`.`trustScore` is at least 0.7\n" +

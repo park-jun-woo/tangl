@@ -19,7 +19,7 @@ func TestRuleArgNestedCtx(t *testing.T) {
 			ctx("y", "z"),
 		}},
 	}
-	doc := &ast.Document{Path: "r.md", Subject: "r",
+	doc := &ast.Document{Path: "r.md", Package: "p", Subject: "r",
 		Sees:  []ast.See{{Alias: "auth", Package: "app/auth", Line: 1}},
 		Rules: []ast.InlineRule{{Name: "ok", Using: &ast.Ref{Alias: "auth", Name: "Verify"}, Args: args, Line: 2}},
 		Cases: []ast.Case{{Name: "c", Line: 3, Nodes: []ast.Node{{Name: "ok", Role: ast.GeneralRule, Line: 4}}}},

@@ -10,7 +10,7 @@ import (
 )
 
 func TestQuotedLiteralIntegration(t *testing.T) {
-	const src = "## tangl:Subject\n- this document is `quoted`\n\n" +
+	const src = "## tangl:Subject\n- this document is `quoted` of `p`\n\n" +
 		"## tangl:Rules\n" +
 		"- `version matches` when `submission`.`version` equals \"v0.3.1\"\n" +
 		"- `main exists` when any of `files` as `f` satisfies `f`.`name` equals \"main.go\"\n\n" +

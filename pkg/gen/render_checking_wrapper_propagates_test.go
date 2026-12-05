@@ -20,7 +20,7 @@ import (
 // `Attacks(x, 0.5)` compiles against the engine.
 func TestRenderCheckingWrapperPropagates(t *testing.T) {
 	src := "" +
-		"## tangl:Subject\n- this document is `demo`\n\n" +
+		"## tangl:Subject\n- this document is `demo` of `demo`\n\n" +
 		"## tangl:Rules\n- `explode` uses `explode`\n- `ok` when `score` is at least 5\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `can inner`\n" +

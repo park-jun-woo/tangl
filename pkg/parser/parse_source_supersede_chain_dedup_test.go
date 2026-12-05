@@ -5,7 +5,7 @@ package parser
 import "testing"
 
 func TestSupersedeChainDeduplicatesIndividualEdge(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `x`\n\n## tangl:Cases\n- in case of `c`\n" +
+	src := "## tangl:Subject\n- this document is `x` of `p`\n\n## tangl:Cases\n- in case of `c`\n" +
 		"  1. `A` is a general rule\n  2. `B` is a counter rule\n  3. `C` is an except rule\n" +
 		"  4. supersede in order: `A` > `B` > `C`\n  5. `A` supersedes `B`\n"
 	doc, err := ParseSource(src, "t.md")

@@ -23,7 +23,7 @@ func TestImportNames(t *testing.T) {
 		}
 		docs = append(docs, doc)
 	}
-	renamed, err := parser.ParseSource("## tangl:Subject\n- this document is `t`\n\n## tangl:See\n- see `error` from `x/errors`\n- see `type` from `x/type`\n\n"+
+	renamed, err := parser.ParseSource("## tangl:Subject\n- this document is `t` of `p`\n\n## tangl:See\n- see `error` from `x/errors`\n- see `type` from `x/type`\n\n"+
 		"## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule using `error`.`isA`\n  2. `b` is a counter rule checking `type`.`isB`\n", "r.md")
 	if err != nil {
 		t.Fatalf("r.md: %v", err)

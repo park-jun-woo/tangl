@@ -15,7 +15,7 @@ import (
 // `run can deposit` edge points at a case declared later, exercising the forward
 // reference path.
 func buildTransferDoc() *doc.Doc {
-	a := &ast.Document{Subject: "transfer"}
+	a := &ast.Document{Package: "p", Subject: "transfer"}
 	a.Sees = []ast.See{{Alias: "bank", Package: "bank/core"}, {Alias: "log", Package: "tangl/log"}}
 	a.Cases = []ast.Case{
 		{

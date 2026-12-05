@@ -15,7 +15,7 @@ import (
 // terminals and the tiling holds.
 func TestEncodeStruckProse(t *testing.T) {
 	src := []byte("## tangl:Subject\n" +
-		"- this document is `x`\n" +
+		"- this document is `x` of `p`\n" +
 		"\n" +
 		"## tangl:Cases\n" +
 		"- in case of `c`\n" +

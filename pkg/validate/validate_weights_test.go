@@ -11,7 +11,7 @@ import (
 
 func TestValidateWeights(t *testing.T) {
 	neg := -0.5
-	doc := &ast.Document{Path: "v.md", Subject: "v", Cases: []ast.Case{{
+	doc := &ast.Document{Path: "v.md", Package: "p", Subject: "v", Cases: []ast.Case{{
 		Name:  "c",
 		Nodes: []ast.Node{{Name: "n", Qualified: &neg, Line: 2}},
 	}}}

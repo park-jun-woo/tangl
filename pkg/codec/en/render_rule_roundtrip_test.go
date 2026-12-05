@@ -15,7 +15,7 @@ import (
 // nesting shapes the fixtures do not all cover — and asserts encode -> render ->
 // re-parse yields the same AST.
 func TestRenderRuleRoundtrip(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `demo`\n\n" +
+	src := "## tangl:Subject\n- this document is `demo` of `p`\n\n" +
 		"## tangl:Rules\n" +
 		"1. `a` when\n" +
 		"    - either\n" +

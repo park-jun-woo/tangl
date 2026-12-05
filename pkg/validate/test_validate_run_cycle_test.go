@@ -15,7 +15,7 @@ import (
 // that way, e.g. from a .geul stream); Validate also reports each run as a
 // case execution statement.
 func TestValidateRunCycle(t *testing.T) {
-	doc := &ast.Document{Path: "run_cycle.md", Subject: "t", Cases: []ast.Case{
+	doc := &ast.Document{Path: "run_cycle.md", Package: "p", Subject: "t", Cases: []ast.Case{
 		{Name: "x", Line: 5, Nodes: []ast.Node{{Name: "a", Line: 6}},
 			Execs: []ast.Exec{{Kind: ast.RunExec, Case: "y", Node: "a", Line: 7}}},
 		{Name: "y", Line: 9, Nodes: []ast.Node{{Name: "b", Line: 10}},

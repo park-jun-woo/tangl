@@ -16,7 +16,7 @@ import (
 // (success, a ResolveStmt failure, and an oversized-span toWireSpan failure),
 // and the default unknown-BlockKind hard error.
 func TestEmitBlock(t *testing.T) {
-	d := &doc.Doc{AST: &ast.Document{Subject: "sys"}}
+	d := &doc.Doc{AST: &ast.Document{Package: "p", Subject: "sys"}}
 	small := doc.Span{Off: 0, Len: 3}
 	huge := doc.Span{Off: 0, Len: 0x10000}
 

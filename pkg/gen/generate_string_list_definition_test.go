@@ -10,7 +10,7 @@ import (
 )
 
 func TestGenerateStringListDefinition(t *testing.T) {
-	doc := &ast.Document{Subject: "list", Defs: []ast.Definition{{Name: "domains", Kind: ast.StringListDef, Strings: []string{"a,b", "c"}}}}
+	doc := &ast.Document{Package: "p", Subject: "list", Defs: []ast.Definition{{Name: "domains", Kind: ast.StringListDef, Strings: []string{"a,b", "c"}}}}
 	got, err := Generate(doc)
 	if err != nil {
 		t.Fatal(err)

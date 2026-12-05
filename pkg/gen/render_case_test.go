@@ -13,7 +13,7 @@ func TestRenderCase(t *testing.T) {
 	t.Run("successful render", func(t *testing.T) {
 		var w strings.Builder
 		gc := &genContext{
-			Doc:  &ast.Document{Subject: "orders"},
+			Doc:  &ast.Document{Package: "p", Subject: "orders"},
 			Defs: map[string]defInfo{},
 		}
 		c := ast.Case{
@@ -35,7 +35,7 @@ func TestRenderCase(t *testing.T) {
 
 	t.Run("node rule argument gen cannot register", func(t *testing.T) {
 		var w strings.Builder
-		gc := &genContext{Doc: &ast.Document{Subject: "orders"}, Defs: map[string]defInfo{}}
+		gc := &genContext{Doc: &ast.Document{Package: "p", Subject: "orders"}, Defs: map[string]defInfo{}}
 		c := ast.Case{Name: "checkOrder", Nodes: []ast.Node{{Name: "nodeA", Role: ast.GeneralRule, Line: 3,
 			Args: []ast.DoArg{{Name: "o", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "k", Kind: ast.CtxArg, Value: "k"}}}}}}}
 		err := renderCase(&w, gc, c)
@@ -47,7 +47,7 @@ func TestRenderCase(t *testing.T) {
 	t.Run("error from registerCaseExecs propagates", func(t *testing.T) {
 		var w strings.Builder
 		gc := &genContext{
-			Doc:  &ast.Document{Subject: "orders"},
+			Doc:  &ast.Document{Package: "p", Subject: "orders"},
 			Defs: map[string]defInfo{},
 		}
 		c := ast.Case{

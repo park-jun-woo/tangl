@@ -26,7 +26,7 @@ import (
 // exist only in toulmin after v0.9.1, so the test is skipped when the toulmin
 // the checkout resolves (go.mod, or its local replace) has no in_spec.go.
 func TestCompileDoSpecs(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `specs`\n\n" +
+	src := "## tangl:Subject\n- this document is `specs` of `specs`\n\n" +
 		"## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n\n" +
 		"## tangl:Provides\n- provides `pay`\n" +
 		"  1. do `charge` with {code: 403, message: \"m\", session-id: ctx[\"me\"][\"sid\"], " +

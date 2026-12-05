@@ -16,7 +16,7 @@ import (
 func TestValidateBadlySpacedNames(t *testing.T) {
 	doc := &ast.Document{
 		Path:    "id.md",
-		Subject: "t",
+		Package: "p", Subject: "t",
 		Rules: []ast.InlineRule{
 			{Name: " a ", Cond: &ast.Compare{Field: "s", Op: "equals", Value: "1"}, Line: 5},
 			{Name: "a  b", Cond: &ast.Compare{Field: "s", Op: "equals", Value: "2"}, Line: 6},

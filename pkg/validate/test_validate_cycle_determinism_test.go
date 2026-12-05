@@ -13,7 +13,7 @@ import (
 // iteration order must not leak), every independent cycle is reported exactly
 // once with its path, and per-case cycles name their case.
 func TestValidateCycleDeterminism(t *testing.T) {
-	head := "## tangl:Subject\n- this document is `t`\n\n## tangl:See\n- see `m` from `x/m`\n\n## tangl:Cases\n"
+	head := "## tangl:Subject\n- this document is `t` of `p`\n\n## tangl:See\n- see `m` from `x/m`\n\n## tangl:Cases\n"
 	cases := []struct {
 		name string
 		src  string
@@ -47,7 +47,7 @@ func TestValidateCycleDeterminism(t *testing.T) {
 		return ast.Case{Name: name, Line: line, Nodes: []ast.Node{{Name: "a", Using: ref, Line: line + 1}},
 			Execs: []ast.Exec{{Kind: ast.RunExec, Case: target, Node: "a", Line: line + 2}}}
 	}
-	doc := &ast.Document{Path: "cyc.md", Subject: "t", Sees: []ast.See{{Alias: "m", Package: "x/m", Line: 5}},
+	doc := &ast.Document{Path: "cyc.md", Package: "p", Subject: "t", Sees: []ast.See{{Alias: "m", Package: "x/m", Line: 5}},
 		Cases: []ast.Case{runCase("c1", "c2", 8), runCase("c2", "c1", 11), runCase("d1", "d2", 14), runCase("d2", "d1", 17)}}
 	want := "cyc.md:10: case \"c1\": a case only judges; run statements are not allowed in a case (write do in a provides body)\n" +
 		"cyc.md:13: case \"c2\": a case only judges; run statements are not allowed in a case (write do in a provides body)\n" +

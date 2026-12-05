@@ -14,7 +14,7 @@ func TestDiagnostics(t *testing.T) {
 	if !ok || len(l) != 1 || l[0].Code != diag.CodeUnknownSection || l[0].Pos.Line != 1 || l[0].Pos.Col != 1 {
 		t.Fatalf("section error: %#v", l)
 	}
-	src := "## tangl:Subject\n- this document is `x`\n\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n  1. `b` is a general rule\n  3. bogus\n"
+	src := "## tangl:Subject\n- this document is `x` of `p`\n\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n  1. `b` is a general rule\n  3. bogus\n"
 	_, err = ParseSource(src, "a.md")
 	l, ok = diag.FromError(err)
 	if !ok || len(l) != 2 {
@@ -29,7 +29,7 @@ func TestDiagnostics(t *testing.T) {
 	if l.Error() != err.Error() {
 		t.Fatal("list text must equal the error text")
 	}
-	_, err = ParseSource("## tangl:Subject\n- this document is `x`\n## tangl:See\n", "a.md")
+	_, err = ParseSource("## tangl:Subject\n- this document is `x` of `p`\n## tangl:See\n", "a.md")
 	if l, _ := diag.FromError(err); len(l) == 0 || l[0].Code != diag.CodeRequiredSection {
 		t.Fatalf("required: %v", err)
 	}

@@ -17,7 +17,7 @@ import (
 // tests use it for ast/effects/decode. The clean check/gen fixture is
 // buildJudgeTransferDoc. It mirrors the tangeul-package fixture of the same name.
 func buildTransferDoc() *doc.Doc {
-	a := &ast.Document{Subject: "transfer"}
+	a := &ast.Document{Package: "transfer", Subject: "transfer"}
 	a.Sees = []ast.See{{Alias: "bank", Package: "bank/core"}, {Alias: "log", Package: "tangl/log"}}
 	a.Cases = []ast.Case{
 		{

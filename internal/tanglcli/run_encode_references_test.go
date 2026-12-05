@@ -18,7 +18,7 @@ func TestRunEncodeReferences(t *testing.T) {
 	registerCodecs()
 	dir := t.TempDir()
 	p := filepath.Join(dir, "refs.md")
-	src := "## tangl:Subject\n- this document is `x`\n\n" +
+	src := "## tangl:Subject\n- this document is `x` of `p`\n\n" +
 		"## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n" +
 		"  2. don't `a` when `ghost`\n  3. `b` is a general rule checking `nowhere`\n\n" +
 		"## tangl:Provides\n- provides `p`\n  1. do `q`.`act` when `c`\n"
@@ -34,7 +34,7 @@ func TestRunEncodeReferences(t *testing.T) {
 		t.Fatalf("no .geul may be written: %v", serr)
 	}
 	cyc := filepath.Join(dir, "cyc.md")
-	cycSrc := "## tangl:Subject\n- this document is `x`\n\n## tangl:Cases\n" +
+	cycSrc := "## tangl:Subject\n- this document is `x` of `p`\n\n## tangl:Cases\n" +
 		"- in case of `c1`\n  1. `a` is a general rule checking `c2`\n" +
 		"- in case of `c2`\n  1. `a` is a general rule checking `c1`\n"
 	if err := os.WriteFile(cyc, []byte(cycSrc), 0o644); err != nil {

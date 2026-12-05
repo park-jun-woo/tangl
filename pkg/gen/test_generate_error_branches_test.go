@@ -14,7 +14,7 @@ func TestGenerate_ErrorBranches(t *testing.T) {
 	// error from Generate (the buildRules err != nil branch).
 	t.Run("buildRules error propagates", func(t *testing.T) {
 		doc := &ast.Document{
-			Subject: "t",
+			Package: "p", Subject: "t",
 			Rules: []ast.InlineRule{
 				{Name: "bad rule", Cond: nil},
 			},
@@ -28,7 +28,7 @@ func TestGenerate_ErrorBranches(t *testing.T) {
 	// an error from Generate (the buildCases err != nil branch).
 	t.Run("buildCases error propagates", func(t *testing.T) {
 		doc := &ast.Document{
-			Subject: "t",
+			Package: "p", Subject: "t",
 			Cases: []ast.Case{
 				{
 					Name:  "bad case",
@@ -52,8 +52,8 @@ func TestGenerate_ErrorBranches(t *testing.T) {
 	// compile test.
 	t.Run("alias-qualified checking without a module errors", func(t *testing.T) {
 		doc := &ast.Document{
-			Subject: "t",
-			Path:    "/nonexistent-registry-root-xyz/doc.geul",
+			Package: "p", Subject: "t",
+			Path: "/nonexistent-registry-root-xyz/doc.geul",
 			Sees: []ast.See{
 				{Alias: "gate", Package: "some/pkg"},
 			},

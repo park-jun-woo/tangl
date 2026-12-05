@@ -1,5 +1,5 @@
 ## tangl:Subject
-- this document is `access`
+- this document is `access` of `testdata`
 
 ## tangl:Cases
 - in case of `can enter`

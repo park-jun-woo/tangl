@@ -12,7 +12,7 @@ import (
 // empty nested condition lists point at their owner's line instead of line 0,
 // and a UTF-8 BOM before the first header is ignored.
 func TestParseCollectErrors(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `t`\n\n" +
+	src := "## tangl:Subject\n- this document is `t` of `p`\n\n" +
 		"## tangl:Rules\n- `r1` when\n- `r2` when\n  - either\n- `r3` when any of `xs` as `x` satisfies\n* stray\n\n" +
 		"## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n  2. bogus statement\n  3. `` is required\n\n" +
 		"## tangl:Provides\n- provides `p`\n"
@@ -33,8 +33,8 @@ func TestParseCollectErrors(t *testing.T) {
 		}
 	}
 	for _, tc := range []parseErrorCase{
-		{"bom before subject", "\uFEFF## tangl:Subject\n- this document is `t`\n\n## tangl:Cases\n- in case of `c`\n", 0, ""},
-		{"bom keeps line numbers", "\uFEFF## tangl:Subject\n- this document is `t`\n\n## tangl:Cases\n- in case of `c`\n  1. bogus\n", 6, "unrecognized case statement"},
+		{"bom before subject", "\uFEFF## tangl:Subject\n- this document is `t` of `p`\n\n## tangl:Cases\n- in case of `c`\n", 0, ""},
+		{"bom keeps line numbers", "\uFEFF## tangl:Subject\n- this document is `t` of `p`\n\n## tangl:Cases\n- in case of `c`\n  1. bogus\n", 6, "unrecognized case statement"},
 	} {
 		t.Run(tc.name, func(t *testing.T) { checkParseErrorCase(t, tc) })
 	}

@@ -12,21 +12,21 @@ import (
 
 func TestGenerateWithOptionsBranches(t *testing.T) {
 	importErr := &ast.Document{
-		Subject: "t",
-		Path:    filepath.Join(t.TempDir(), "doc.geul"),
-		Sees:    []ast.See{{Alias: "gate", Package: "gate"}},
-		Cases:   []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "n", Role: ast.GeneralRule, Checking: &ast.Ref{Alias: "gate", Name: "x"}}}}},
+		Package: "p", Subject: "t",
+		Path:  filepath.Join(t.TempDir(), "doc.geul"),
+		Sees:  []ast.See{{Alias: "gate", Package: "gate"}},
+		Cases: []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "n", Role: ast.GeneralRule, Checking: &ast.Ref{Alias: "gate", Name: "x"}}}}},
 	}
 	if out, err := GenerateWithOptions(importErr, GenerateOptions{}); err == nil || out != "" {
 		t.Fatalf("import error: out=%q err=%v", out, err)
 	}
 
-	ruleErr := &ast.Document{Subject: "t", Rules: []ast.InlineRule{{Name: "bad"}}}
+	ruleErr := &ast.Document{Package: "p", Subject: "t", Rules: []ast.InlineRule{{Name: "bad"}}}
 	if out, err := GenerateWithOptions(ruleErr, GenerateOptions{}); err == nil || out != "" {
 		t.Fatalf("rule error: out=%q err=%v", out, err)
 	}
 
-	caseErr := &ast.Document{Subject: "t", Cases: []ast.Case{{
+	caseErr := &ast.Document{Package: "p", Subject: "t", Cases: []ast.Case{{
 		Name:  "bad case",
 		Nodes: []ast.Node{{Name: "n1", Role: ast.GeneralRule}},
 		Execs: []ast.Exec{{Kind: ast.RunExec, Case: "a", Node: "n1"}, {Kind: ast.RunExec, Case: "b", Node: "n1"}},
@@ -35,17 +35,17 @@ func TestGenerateWithOptionsBranches(t *testing.T) {
 		t.Fatalf("case error: out=%q err=%v", out, err)
 	}
 
-	providesErr := &ast.Document{Subject: "t", Provides: []ast.Endpoint{{Name: "pay", Runs: []string{"c"}, Line: 4}}}
+	providesErr := &ast.Document{Package: "p", Subject: "t", Provides: []ast.Endpoint{{Name: "pay", Runs: []string{"c"}, Line: 4}}}
 	if out, err := GenerateWithOptions(providesErr, GenerateOptions{}); err == nil || out != "" || !strings.Contains(err.Error(), `provides "pay" line 4: run/check statements are not generated`) {
 		t.Fatalf("provides legacy error: out=%q err=%v", out, err)
 	}
 
-	intervalErr := &ast.Document{Subject: "t", Internals: []ast.Internal{{Kind: ast.EveryTick, Interval: "7:00", Line: 9}}}
+	intervalErr := &ast.Document{Package: "p", Subject: "t", Internals: []ast.Internal{{Kind: ast.EveryTick, Interval: "7:00", Line: 9}}}
 	if out, err := GenerateWithOptions(intervalErr, GenerateOptions{}); err == nil || out != "" || !strings.Contains(err.Error(), "time-of-day schedules are not supported by gen") {
 		t.Fatalf("interval error: out=%q err=%v", out, err)
 	}
 
-	ok := &ast.Document{Subject: "t", Cases: []ast.Case{{Name: "gate", Nodes: []ast.Node{{Name: "n1", Role: ast.GeneralRule}}}}}
+	ok := &ast.Document{Package: "p", Subject: "t", Cases: []ast.Case{{Name: "gate", Nodes: []ast.Node{{Name: "n1", Role: ast.GeneralRule}}}}}
 	out, err := GenerateWithOptions(ok, GenerateOptions{})
 	if err != nil {
 		t.Fatal(err)

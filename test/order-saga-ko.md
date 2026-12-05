@@ -9,7 +9,7 @@
 보상된다.
 
 ## tangl:주제
-- 이 문서는 `order` 이다
+- 이 문서는 `test` 의 `order` 이다
 
 ## tangl:참조
 - `inventory` 는 `shop/inventory` 에서 참조한다

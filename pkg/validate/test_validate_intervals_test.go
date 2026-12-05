@@ -28,7 +28,7 @@ func TestValidateIntervals(t *testing.T) {
 		{"0s", "every interval \"0s\" must be positive"},
 	}
 	for _, tc := range cases {
-		src := "## tangl:Subject\n- this document is `t`\n\n## tangl:See\n- see `m` from `x/m`\n\n## tangl:Cases\n- in case of `c`\n" +
+		src := "## tangl:Subject\n- this document is `t` of `p`\n\n## tangl:See\n- see `m` from `x/m`\n\n## tangl:Cases\n- in case of `c`\n" +
 			"  1. `a` is a general rule using `m`.`isA`\n\n## tangl:Internal\n- every " + tc.iv + "\n  1. do `m`.`act` once when `c`\n"
 		err := validateSource(t, src)
 		if (tc.want == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), "iv.md:12: tangl:Internal: "+tc.want)) {

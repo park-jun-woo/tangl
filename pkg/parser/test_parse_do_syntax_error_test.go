@@ -7,7 +7,7 @@ import "testing"
 // TestParseDoSyntaxError verifies that "do `f` if" (missing "when `node`")
 // is rejected as a malformed do edge.
 func TestParseDoSyntaxError(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `t`\n\n## tangl:Cases\n- in case of `x`\n  - `a` is a general rule\n  - do `f` if\n"
+	src := "## tangl:Subject\n- this document is `t` of `p`\n\n## tangl:Cases\n- in case of `x`\n  - `a` is a general rule\n  - do `f` if\n"
 	_, err := ParseSource(src, "do_syntax_error.md")
 	if err == nil {
 		t.Fatal("expected error for malformed do edge, got nil")

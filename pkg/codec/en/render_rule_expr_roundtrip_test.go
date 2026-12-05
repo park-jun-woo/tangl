@@ -19,7 +19,7 @@ import (
 // inside a block "not", and an exists term inside an "either" group. Judgment is
 // encode -> doc.Render -> re-parse -> EqualIgnoringLine.
 func TestRenderRuleExprRoundtrip(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `demo`\n\n" +
+	src := "## tangl:Subject\n- this document is `demo` of `p`\n\n" +
 		"## tangl:See\n- see `check` from `mail/check`\n\n" +
 		"## tangl:Rules\n" +
 		"- `spammy` when `check`.`isSpam` holds\n" +

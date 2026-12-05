@@ -22,7 +22,7 @@ func TestBuildProvides(t *testing.T) {
 	})
 
 	t.Run("non-empty", func(t *testing.T) {
-		gc := &genContext{Doc: &ast.Document{Subject: "s", Provides: []ast.Endpoint{
+		gc := &genContext{Doc: &ast.Document{Package: "p", Subject: "s", Provides: []ast.Endpoint{
 			{Name: "endpoint one", Execs: []ast.Exec{{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Node: "case one", Once: true}}},
 		}}}
 		var w strings.Builder

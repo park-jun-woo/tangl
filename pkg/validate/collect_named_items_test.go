@@ -11,7 +11,7 @@ import (
 
 func TestCollectNamedItems(t *testing.T) {
 	doc := &ast.Document{
-		Subject:  "s",
+		Package: "p", Subject: "s",
 		Sees:     []ast.See{{Alias: "m", Package: "x/m", Line: 1}},
 		Defs:     []ast.Definition{{Name: "d", Line: 2}},
 		Rules:    []ast.InlineRule{{Name: "r", Line: 3}},

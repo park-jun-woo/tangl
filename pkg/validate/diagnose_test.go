@@ -10,7 +10,7 @@ import (
 )
 
 func TestDiagnose(t *testing.T) {
-	doc := &ast.Document{Path: "d.md", Subject: "d",
+	doc := &ast.Document{Path: "d.md", Package: "p", Subject: "d",
 		Cases:     []ast.Case{{Name: "c", Line: 2}, {Name: "c", Line: 3}},
 		Internals: []ast.Internal{{Kind: ast.EveryTick, Interval: "7:00", Line: 5}},
 	}

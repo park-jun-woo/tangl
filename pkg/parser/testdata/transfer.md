@@ -4,7 +4,7 @@
 어느 시점에 실패해도 계좌 총합은 보존되거나, 사람의 검토로 올라간다.
 
 ## tangl:Subject
-- this document is `transfer`
+- this document is `transfer` of `testdata`
 
 ## tangl:See
 - see `bank` from `bank/core`

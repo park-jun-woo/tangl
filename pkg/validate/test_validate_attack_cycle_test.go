@@ -12,7 +12,7 @@ import (
 // TestValidateAttackCycle verifies that node `a` attacking `b` while `b`
 // attacks `a` back, within the same case, is rejected as a don't-edge cycle.
 func TestValidateAttackCycle(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `t`\n\n" +
+	src := "## tangl:Subject\n- this document is `t` of `p`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `x`\n" +
 		"  1. `a` is a general rule\n" +

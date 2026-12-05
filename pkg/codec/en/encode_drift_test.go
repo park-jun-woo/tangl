@@ -14,7 +14,7 @@ import (
 // Either way Encode must fail without returning a Doc.
 func TestEncodeDrift(t *testing.T) {
 	src := []byte("## tangl:Subject\n" +
-		"- this document is `x`\n" +
+		"- this document is `x` of `p`\n" +
 		"## tangl:Cases\n" +
 		"- in case of `c`\n" +
 		"  1. `q` is required\n" +

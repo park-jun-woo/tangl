@@ -8,8 +8,8 @@ import "testing"
 // code text in Markdown, so a `## tangl:` example inside it opens no section,
 // while a fence sitting inside a real tangl section is unreadable input.
 func TestParseFencedCode(t *testing.T) {
-	const real = "## tangl:Subject\n- this document is `t`\n\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n"
-	const example = "```markdown\n## tangl:Subject\n- this document is `x`\n## tangl:Rules\n- `r` when\n```\n"
+	const real = "## tangl:Subject\n- this document is `t` of `p`\n\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n"
+	const example = "```markdown\n## tangl:Subject\n- this document is `x` of `p`\n## tangl:Rules\n- `r` when\n```\n"
 	for _, tc := range []parseErrorCase{
 		{"example after sections", real + "\n## Example\n\n" + example, 0, ""},
 		{"tilde fence", real + "\n## Example\n~~~~\n## tangl:Subject\n~~~\n## tangl:Provides\n~~~~\n", 0, ""},

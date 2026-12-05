@@ -11,7 +11,7 @@ start a`를 `run`하는 순환으로 그 거부를 검증했다. 지금은 사�
 `case "can start a": a case only judges` 가 포함되어야 한다.
 
 ## tangl:Subject
-- this document is `badcycle`
+- this document is `badcycle` of `test`
 
 ## tangl:See
 - see `x` from `cycle/x`

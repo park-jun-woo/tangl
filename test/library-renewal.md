@@ -15,7 +15,7 @@
   대비시킨다.
 
 ## tangl:Subject
-- this document is `library`
+- this document is `library` of `test`
 
 ## tangl:See
 - see `catalog` from `library/catalog`

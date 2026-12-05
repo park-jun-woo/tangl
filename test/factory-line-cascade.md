@@ -13,7 +13,7 @@
 그 case 자신이 `do`를 갖고 있어도).
 
 ## tangl:Subject
-- this document is `factoryline`
+- this document is `factoryline` of `test`
 
 ## tangl:See
 - see `plc` from `factory/plc`

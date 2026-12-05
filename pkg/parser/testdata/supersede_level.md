@@ -1,5 +1,5 @@
 ## tangl:Subject
-- this document is `reins`
+- this document is `reins` of `testdata`
 
 ## tangl:See
 - see `policy` from `bank/policy`

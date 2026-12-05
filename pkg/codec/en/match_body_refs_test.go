@@ -21,7 +21,7 @@ import (
 // over without being dispatched to matchSectionBodies).
 func TestMatchBodyRefs(t *testing.T) {
 	src := []byte("## tangl:Subject\n" +
-		"- this document is `x`\n" +
+		"- this document is `x` of `p`\n" +
 		"## tangl:Bogus\n" +
 		"- unrecognized section\n" +
 		"## tangl:Provides\n" +

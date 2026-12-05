@@ -15,7 +15,7 @@ import (
 // confidence gate, endpoint checks, and both Internal trigger kinds.
 func buildRichDoc() *doc.Doc {
 	qual := 0.8
-	a := &ast.Document{Subject: "sys"}
+	a := &ast.Document{Package: "p", Subject: "sys"}
 	a.Sees = []ast.See{{Alias: "sensor", Package: "robot/sensor"}}
 	a.Defs = []ast.Definition{
 		{Name: "serve temperature", Kind: ast.ConstDef, Value: "65°C", SpecRef: &ast.Ref{Alias: "sensor", Name: "Temperature"}},

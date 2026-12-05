@@ -7,7 +7,7 @@ import "testing"
 // TestParseCertainty exercises a provides-body do statement's certainty clause.
 func TestParseCertainty(t *testing.T) {
 	src := "" +
-		"## tangl:Subject\n- this document is `t`\n\n" +
+		"## tangl:Subject\n- this document is `t` of `p`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `x`\n" +
 		"  1. `a` is a general rule\n\n" +

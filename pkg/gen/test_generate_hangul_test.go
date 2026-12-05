@@ -23,7 +23,7 @@ import (
 // so this exercises only the ident-generating chokepoints.
 func TestGenerateHangulDoc(t *testing.T) {
 	src := "" +
-		"## tangl:Subject\n- this document is `demo`\n\n" +
+		"## tangl:Subject\n- this document is `demo` of `demo`\n\n" +
 		"## tangl:Definitions\n- `기준값` means 5\n\n" +
 		"## tangl:Rules\n- `자격` when `점수` is at least 5\n\n" +
 		"## tangl:Cases\n" +

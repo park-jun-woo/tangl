@@ -11,7 +11,7 @@ import (
 )
 
 func TestGenerateFileDefinitionEmbedsSnapshot(t *testing.T) {
-	doc := &ast.Document{Path: filepath.Join(t.TempDir(), "p.md"), Subject: "list", Defs: []ast.Definition{{Name: "domains", Kind: ast.FileSpecDef, LoadType: "JSON list", FilePath: "x.json"}}}
+	doc := &ast.Document{Path: filepath.Join(t.TempDir(), "p.md"), Package: "p", Subject: "list", Defs: []ast.Definition{{Name: "domains", Kind: ast.FileSpecDef, LoadType: "JSON list", FilePath: "x.json"}}}
 	got, err := GenerateWithOptions(doc, GenerateOptions{Loaders: genListRegistry{}})
 	if err != nil {
 		t.Fatal(err)

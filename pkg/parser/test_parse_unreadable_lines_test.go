@@ -9,7 +9,7 @@ import "testing"
 // section; most rows put the offending line at line 7, after a Cases section
 // whose case `c` registers node `a` at line 6.
 func TestParseUnreadableLines(t *testing.T) {
-	const subj = "## tangl:Subject\n- this document is `t`\n\n"
+	const subj = "## tangl:Subject\n- this document is `t` of `p`\n\n"
 	const cases = subj + "## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n"
 	const rules = subj + "## tangl:Rules\n"
 	tail := "\n## tangl:Cases\n- in case of `c`\n  1. `a` is a general rule\n"

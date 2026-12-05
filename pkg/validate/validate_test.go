@@ -10,7 +10,7 @@ import (
 )
 
 func TestValidate(t *testing.T) {
-	clean := &ast.Document{Subject: "t", Cases: []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "a"}}}}}
+	clean := &ast.Document{Package: "p", Subject: "t", Cases: []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "a"}}}}}
 	if err := Validate(clean); err != nil {
 		t.Fatalf("clean: %v", err)
 	}
@@ -19,7 +19,7 @@ func TestValidate(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), `Subject "" is empty`) || !strings.Contains(err.Error(), `duplicate case name "c"`) {
 		t.Fatalf("got %v", err)
 	}
-	execs := &ast.Document{Path: "e.md", Subject: "t",
+	execs := &ast.Document{Path: "e.md", Package: "p", Subject: "t",
 		Cases: []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "a"}},
 			Execs: []ast.Exec{{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Node: "a", Line: 3}}}},
 		Provides: []ast.Endpoint{{Name: "p", Line: 4,

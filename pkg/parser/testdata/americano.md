@@ -4,7 +4,7 @@
 다음 틱이 이어받는다 — 팔 동작은 once로 틱 재실행에서 보호된다.
 
 ## tangl:Subject
-- this document is `americano`
+- this document is `americano` of `testdata`
 
 ## tangl:See
 - see `arm` from `robot/arm`

@@ -13,7 +13,7 @@ import (
 // three worked examples.
 func TestParseCheckingQualified(t *testing.T) {
 	src := "" +
-		"## tangl:Subject\n- this document is `t`\n\n" +
+		"## tangl:Subject\n- this document is `t` of `p`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `inner`\n" +
 		"  1. `a` is a general rule\n\n" +

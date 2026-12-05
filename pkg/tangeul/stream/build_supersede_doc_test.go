@@ -14,7 +14,7 @@ import (
 // document order with sequential non-overlapping spans that tile the Source
 // exactly, so VerifyTiling holds and mode-1 byte identity is meaningful.
 func buildSupersedeDoc() *doc.Doc {
-	a := &ast.Document{Subject: "guard"}
+	a := &ast.Document{Package: "p", Subject: "guard"}
 	a.Sees = []ast.See{{Alias: "sec", Package: "sec/core"}}
 	a.Cases = []ast.Case{{
 		Name: "can enter",
