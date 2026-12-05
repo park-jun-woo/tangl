@@ -16,6 +16,12 @@ out:
 	"Gate":  {Fn: Gate},
 	"Bad":   {Fn: Bad, Usage: "in:\n  a: int64\n"},
 	"Loose": {Fn: loose, Usage: "in: {}"},
+	"Echo": {Fn: Echo, Usage: `
+in:
+  "*": any
+out:
+  id: string
+`},
 }
 
 var loose = Respond

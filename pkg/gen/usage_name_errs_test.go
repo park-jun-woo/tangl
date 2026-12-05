@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=sequence
-//ff:what TestUsageNameErrs — known and unknown argument names, no outputs, known and unknown output names
+//ff:what TestUsageNameErrs — known and unknown argument names, no outputs, known and unknown output names, in: wildcard skips argument names only
 package gen
 
 import (
@@ -26,5 +26,10 @@ func TestUsageNameErrs(t *testing.T) {
 	site.Outputs = nil
 	if errs := usageNameErrs("W", site, funcsEntry{In: []string{"b"}}); errs != nil {
 		t.Errorf("no output: got %v", errs)
+	}
+	site = funcSite{Ref: site.Ref, Args: []ast.DoArg{{Name: "user"}, {Name: "access_token"}}, Outputs: []ast.DoOutput{{Key: "r", Name: "nope"}}}
+	errs = usageNameErrs("W", site, funcsEntry{In: []string{"*"}, Out: []string{"id"}})
+	if len(errs) != 1 || errs[0].Error() != `W: output "nope" is not an out: name in the Usage of "F" (allowed: id)` {
+		t.Errorf("wildcard in: got %v", errs)
 	}
 }

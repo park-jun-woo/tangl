@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestUsageParamName — valid line, no colon, empty name, quoted name, empty type
+//ff:what TestUsageParamName — valid line, no colon, empty name, quoted name, quoted wildcard "*", empty type
 package gen
 
 import "testing"
@@ -11,6 +11,8 @@ func TestUsageParamName(t *testing.T) {
 		"  : int64":          "",
 		`  "a": int64`:       "",
 		`  'a': int64`:       "",
+		`  "*": any`:         "*",
+		`  '*': any`:         "*",
 		"  a:":               "",
 		"  a:   ":            "",
 	}

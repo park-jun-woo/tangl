@@ -29,7 +29,7 @@ func TestLoadFuncsTable(t *testing.T) {
 		t.Errorf("toulmin: got %+v", got)
 	}
 	got = loadFuncsTable(doc, "c")
-	if got == nil || !got.Declared || got.ImportPath != "example.com/funcsmod/calls" || len(got.Entries) != 5 {
+	if got == nil || !got.Declared || got.ImportPath != "example.com/funcsmod/calls" || len(got.Entries) != 6 {
 		t.Fatalf("calls: got %+v", got)
 	}
 	if e := got.Entries["Respond"]; e.Kind != funcKindDo || !e.UsageKnown || len(e.In) != 2 || len(e.Out) != 1 {

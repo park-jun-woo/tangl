@@ -105,6 +105,9 @@ missing) and one `toulmin.OutSpec` per output entry. A host rule takes arguments
 the same way through its `with` clause
 (`` `n` uses `auth`.`VerifyPassword` with {password: ctx["request"]["password"]} ``,
 KO `` … {…} 을 기준으로 하는 … 쓰는 규칙이다 ``), generated as `.With(toulmin.InSpec{…}, …)`.
+`gen`/`check` match aliased calls against the package's `Funcs` (kind, Usage
+`in:`/`out:` names); a Usage whose `in:` is the lone wildcard `"*": T` (e.g.
+toulmin `response`.`JSON`) takes any argument names, so only kind and outputs are checked.
 `encode` has no `.geul` slot for endpoint
 or Internal `do` statements, so it rejects them with an explicit error.
 

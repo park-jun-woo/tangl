@@ -13,7 +13,8 @@ import (
 // and case nodes using an aliased function (the entry must be a rule and each
 // `{…}` argument name an `in:` name of its Usage) and the do statements of
 // provides and internal bodies (the entry must be a do, each argument name
-// must be an `in:` name of its Usage and each output name an `out:` name).
+// must be an `in:` name of its Usage — unless its `in:` is the wildcard "*"
+// — and each output name an `out:` name).
 // Packages are read statically from source; an alias whose package cannot be
 // located, parsed or read is skipped. Unaliased (same-package) references and
 // host calls inside rule expressions are not checked. Errors are joined in
