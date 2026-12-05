@@ -17,7 +17,8 @@ import (
 // string, the other JSON literals (a float with exponent → float64, a negative
 // integer → int64, true → bool, null → a present nil, an array mixing them and a
 // string with JSON escapes), a two-step ctx argument (kebab-case names) and an object argument
-// nesting ctx references (one missing → nil), literals and an array of an
+// nesting ctx references (one missing: toulmin.Arg reports it as an
+// unresolved ref, toulmin.OptArg reads it as nil), literals and an array of an
 // object, plus two outputs (one two-step), and runs `go test` on it in a
 // throwaway module: the host do reads its inputs with toulmin.Arg (numbers
 // arrive as int64, the object as map[string]any read at call time) and writes
@@ -58,13 +59,14 @@ func TestCompileDoSpecs(t *testing.T) {
 	}
 	files := map[string]string{
 		"specs.go": out,
-		"stub.go": "package specs\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"\n)\n\n" +
+		"stub.go": "package specs\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\n\t\"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"\n)\n\n" +
 			"func a(ctx toulmin.Context, specs toulmin.Specs) (float64, any) { return 1, nil }\n\n" +
 			"func charge(ctx toulmin.Context, specs toulmin.Specs) error {\n" +
 			"\tcode, err := toulmin.Arg[int64](ctx, specs, \"code\")\n\tif err != nil {\n\t\treturn err\n\t}\n" +
 			"\tmsg, err := toulmin.Arg[string](ctx, specs, \"message\")\n\tif err != nil {\n\t\treturn err\n\t}\n" +
 			"\tsid, err := toulmin.Arg[string](ctx, specs, \"session-id\")\n\tif err != nil {\n\t\treturn err\n\t}\n" +
-			"\tclaims, err := toulmin.Arg[map[string]any](ctx, specs, \"claims\")\n\tif err != nil {\n\t\treturn err\n\t}\n" +
+			"\tif _, err := toulmin.Arg[map[string]any](ctx, specs, \"claims\"); err == nil || !strings.Contains(err.Error(), \"unresolved ref nope\") {\n\t\treturn fmt.Errorf(\"required claims with a missing ref: %v\", err)\n\t}\n" +
+			"\tclaims, err := toulmin.OptArg[map[string]any](ctx, specs, \"claims\")\n\tif err != nil {\n\t\treturn err\n\t}\n" +
 			"\ttags := claims[\"tags\"].([]any)\n\tme := tags[2].(map[string]any)[\"x\"].(map[string]any)\n" +
 			"\tif claims[\"sid\"] != \"S1\" || claims[\"gone\"] != nil || tags[0] != \"a\" || tags[1] != int64(2) || me[\"sid\"] != \"S1\" {\n" +
 			"\t\treturn fmt.Errorf(\"claims = %#v\", claims)\n\t}\n" +
