@@ -14,6 +14,7 @@ func TestCheckFuncs(t *testing.T) {
 	root := t.TempDir()
 	writeTree(t, root, shopTree())
 	writeTree(t, root, funcsTree())
+	writeFuncsStubs(t, root, expressionStub, ".")
 	shop, _ := registry.CheckPackage(filepath.Join(root, "shop"))
 	pol, diags := registry.CheckPackage(filepath.Join(root, "pol"))
 	if len(diags) != 0 || len(pol) != 1 {

@@ -38,7 +38,7 @@ func TestRunCheck(t *testing.T) {
 		t.Errorf("directory: out %q, err %v, want TGV-030 and no ok", out, err)
 	}
 
-	clean := filepath.Join(t.TempDir(), "transfer.geul")
+	clean := filepath.Join(stubbedDir(t), "transfer.geul")
 	saveTangeul(t, clean, buildJudgeTransferDoc())
 	if out, errOut, err := run(clean); err != nil || strings.TrimSpace(out) != "ok" || errOut != "" {
 		t.Errorf("clean .geul: out %q, stderr %q, err %v", out, errOut, err)

@@ -14,9 +14,14 @@ import (
 // checkLocaleSide writes one edition of r under dir and checks it as the row
 // says: a tree with checkDir(dir); a noPath document read by
 // registry.ReadDocument and checked by validate.Diagnose with its path
-// cleared; any other document with checkFile.
+// cleared; any other document with checkFile. Unless the edition brings its
+// own module (a go.mod in tree), dir is a workspace of localeStubs
+// (writeFuncsStubs), so the Funcs check locates app/f and app/g.
 func checkLocaleSide(t *testing.T, dir string, r localePair, src string, tree map[string]string) diag.List {
 	t.Helper()
+	if tree["go.mod"] == "" {
+		writeFuncsStubs(t, dir, localeStubs)
+	}
 	if tree != nil {
 		for name, s := range tree {
 			writeCheckFile(t, filepath.Join(dir, name), s)

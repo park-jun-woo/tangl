@@ -14,6 +14,7 @@ import (
 func TestGeneratePackage(t *testing.T) {
 	root := t.TempDir()
 	writeTree(t, root, shopTree())
+	writeFuncsStubs(t, root, expressionStub)
 	shop := filepath.Join(root, "shop")
 	docs, diags := registry.CheckPackage(shop)
 	if len(diags) != 0 {
@@ -31,6 +32,7 @@ func TestGeneratePackage(t *testing.T) {
 		t.Fatalf("two packages: files %v, err %v", files, err)
 	}
 	writeTree(t, root, map[string]string{"go.mod": "module demo\n\ngo 1.25\n"})
+	writeFuncsStubs(t, root, expressionStub, ".")
 	files, err := generatePackage(p, Options{})
 	if err != nil || len(files) != 3 {
 		t.Fatalf("files %v, err %v", files, err)

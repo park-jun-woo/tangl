@@ -12,7 +12,8 @@ import (
 // and a package nofuncs without Funcs, then checks one document per fault
 // and locale with checkFile: a package without Funcs (TGV-033), an unlisted
 // function (TGV-034), a rule function in a do (TGV-035), an argument and an
-// output name outside the Usage (TGV-036, TGV-037). Each document draws
+// output name outside the Usage (TGV-036, TGV-037), a call through a See
+// whose package the module does not have (TGV-040). Each document draws
 // exactly its code, in both locales.
 func TestCheckFuncsLocales(t *testing.T) {
 	dir := t.TempDir()
@@ -26,8 +27,8 @@ func TestCheckFuncsLocales(t *testing.T) {
 	for name, src := range files {
 		writeCheckFile(t, filepath.Join(dir, name), src)
 	}
-	const koHead = "## tangl:주제\n- 이 문서는 `p` 의 `d` 이다\n\n## tangl:참조\n- `c` 는 `example.com/fx/calls` 에서 참조한다\n- `nf` 는 `example.com/fx/nofuncs` 에서 참조한다\n\n"
-	const enHead = "## tangl:Subject\n- this document is `d` of `p`\n\n## tangl:See\n- see `c` from `example.com/fx/calls`\n- see `nf` from `example.com/fx/nofuncs`\n\n"
+	const koHead = "## tangl:주제\n- 이 문서는 `p` 의 `d` 이다\n\n## tangl:참조\n- `c` 는 `example.com/fx/calls` 에서 참조한다\n- `nf` 는 `example.com/fx/nofuncs` 에서 참조한다\n- `m` 는 `example.com/fx/missing` 에서 참조한다\n\n"
+	const enHead = "## tangl:Subject\n- this document is `d` of `p`\n\n## tangl:See\n- see `c` from `example.com/fx/calls`\n- see `nf` from `example.com/fx/nofuncs`\n- see `m` from `example.com/fx/missing`\n\n"
 	koRule := func(fn string) string {
 		return koHead + "## tangl:규칙\n- `r` 은 " + fn + " 쓰는 규칙이다\n\n## tangl:사안\n- `C` 의 경우에\n  1. `r` 은 일반 규칙이다\n"
 	}
@@ -41,6 +42,7 @@ func TestCheckFuncsLocales(t *testing.T) {
 		{"TGV-034", koRule("`c`.`Nope`"), enRule("`c`.`Nope`")},
 		{"TGV-035", koDo("`c`.`Allow` 한다"), enDo("do `c`.`Allow`")},
 		{"TGV-036", koDo("{zzz: 1} 로 `c`.`Respond` 한다"), enDo("do `c`.`Respond` with {zzz: 1}")},
+		{"TGV-040", koRule("`m`.`X`"), enRule("`m`.`X`")},
 		{"TGV-037", koDo("`c`.`Respond` 해서 {zzz: 맥락[\"k\"]} 에 쓴다"), enDo("do `c`.`Respond` into {zzz: ctx[\"k\"]}")},
 	}
 	type doc struct{ code, loc, src string }

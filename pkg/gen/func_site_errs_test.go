@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=sequence
-//ff:what TestFuncSiteErrs — skipped alias, no Funcs, unlisted name, kind mismatch, unknown kind, Usage name checks
+//ff:what TestFuncSiteErrs — unreadable package (a Problem), no Funcs, unlisted name, kind mismatch, unknown kind, Usage name checks
 package gen
 
 import (
@@ -13,8 +13,8 @@ func TestFuncSiteErrs(t *testing.T) {
 	site := funcSite{At: ast.Span{Line: 7}, Label: "do", Role: "a do statement", Ref: &ast.Ref{Alias: "a", Name: "F"}, Want: funcKindDo,
 		Args: []ast.DoArg{{Name: "x"}}}
 	const where = "doc.md:7: do `a`.`F`"
-	if errs := funcSiteErrs("doc.md", site, nil); errs != nil {
-		t.Errorf("nil table: got %v", errs)
+	if errs := funcSiteErrs("doc.md", site, &funcsTable{ImportPath: "ex/p", Problem: "cannot locate"}); errs != nil {
+		t.Errorf("table with a Problem: got %v", errs)
 	}
 	errs := funcSiteErrs("doc.md", site, &funcsTable{ImportPath: "ex/p"})
 	if len(errs) != 1 || errs[0].Code != diag.CodeFuncsMissing || errs[0].Error() != where+`: package "ex/p" has no Funcs; TANGL can call only functions listed in Funcs` {

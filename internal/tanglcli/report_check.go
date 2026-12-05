@@ -9,7 +9,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// reportCheck turns the diagnostics of a check (the Funcs check's TGV-033…037
+// reportCheck turns the diagnostics of a check (the Funcs check's TGV-033…037/040
 // among them) into its output (gateDiags): with an error-severity diagnostic
 // the lines are returned as one error — Execute prints it to stderr and exits
 // 1. Otherwise the lines (warnings only, or none) are written to stderr and

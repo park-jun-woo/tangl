@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestTranslate — Translate stops at a parse error, a package rule violation, an unresolvable reference or a Funcs finding, and otherwise returns the files with the warnings
+//ff:what TestTranslate — Translate stops at a parse error, a package rule violation, an unresolvable reference, a Funcs finding or an unreadable Go package (TGV-040), and otherwise returns the files with the warnings
 package tango
 
 import (
@@ -23,7 +23,10 @@ func TestTranslate(t *testing.T) {
 			"## tangl:Cases\n- in case of `x`\n  1. `r` is a general rule checking `bank`.`missing`\n",
 		"warn/w.md":        "## tangl:Subject\n- this document is `w` of `warned`\n\n## tangl:Cases\n- in case of `x`\n  1. `r` is a general rule\n",
 		"nodocs/README.md": "# not a TANGL document\n",
+		"load/l.md": "## tangl:Subject\n- this document is `l` of `load`\n\n## tangl:See\n- see `m` from `fx/missing`\n\n" +
+			"## tangl:Rules\n- `ok` uses `m`.`X`\n\n## tangl:Cases\n- in case of `n`\n  1. `ok` is a general rule\n",
 	})
+	writeFuncsStubs(t, root, expressionStub, ".")
 	dir := func(name string) string { return filepath.Join(root, name) }
 	for _, tt := range []struct {
 		name string
@@ -44,6 +47,11 @@ func TestTranslate(t *testing.T) {
 	files, diags, err := Translate([]string{dir("pol")}, Options{})
 	if files != nil || len(diags) != 0 || err == nil || !strings.Contains(err.Error(), "has no Funcs") {
 		t.Errorf("funcs: files %v, diags %v, err %v", files, diags, err)
+	}
+	files, _, err = Translate([]string{dir("load")}, Options{})
+	var loadErrs diag.List
+	if files != nil || !errors.As(err, &loadErrs) || len(loadErrs) != 1 || loadErrs[0].Code != diag.CodeFuncsLoad || loadErrs[0].Pos.Line != 5 {
+		t.Errorf("funcs load: files %v, err %v", files, err)
 	}
 	files, diags, err = Translate([]string{dir("shop"), dir("bank"), dir("nodocs"), dir("warn")}, Options{})
 	if err != nil || len(files) != 7 {

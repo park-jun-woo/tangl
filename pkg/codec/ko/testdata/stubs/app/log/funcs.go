@@ -1,0 +1,11 @@
+// Package log stands in for the host package app/log that the documents
+// of this directory call: Funcs lists the functions they call (kind and
+// Usage unknown), so tangl's Funcs check can locate the package.
+package log
+
+var Funcs = map[string]any{
+	"Deny": nil,
+	"Done": nil,
+	"Pass": nil,
+	"Tick": nil,
+}

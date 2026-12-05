@@ -67,7 +67,9 @@ func TestCompilePackageDocs(t *testing.T) {
 		"## tangl:내부\n" +
 		"- `start` 발생 시\n" +
 		"  1. `can order` 면 한 번만 `notify` 한다\n"
-	pkgDir := filepath.Join(t.TempDir(), "shop")
+	pkgRoot := t.TempDir()
+	writeFuncsStubs(t, pkgRoot, map[string][]string{"github.com/park-jun-woo/tanglstd/expression": {"IsGreaterThan", "IsLessThan"}})
+	pkgDir := filepath.Join(pkgRoot, "shop")
 	if err := os.MkdirAll(pkgDir, 0o755); err != nil {
 		t.Fatal(err)
 	}

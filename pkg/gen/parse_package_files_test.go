@@ -3,19 +3,20 @@
 package gen
 
 import (
+	"strings"
 	"testing"
 )
 
 func TestParsePackageFiles(t *testing.T) {
 	const dir = "testdata/funcsmod"
-	if got := parsePackageFiles(dir, "example.com/funcsmod/missing"); got != nil {
-		t.Errorf("missing: got %d files, want nil", len(got))
+	if got, err := parsePackageFiles(dir, "example.com/funcsmod/missing"); got != nil || err == nil || !strings.HasPrefix(err.Error(), `cannot locate Go package "example.com/funcsmod/missing": `) {
+		t.Errorf("missing: got %d files, err %v", len(got), err)
 	}
-	if got := parsePackageFiles(dir, "example.com/funcsmod/broken"); got != nil {
-		t.Errorf("broken: got %d files, want nil", len(got))
+	if got, err := parsePackageFiles(dir, "example.com/funcsmod/broken"); got != nil || err == nil || !strings.HasPrefix(err.Error(), `the Go package "example.com/funcsmod/broken" does not parse: `) {
+		t.Errorf("broken: got %d files, err %v", len(got), err)
 	}
-	got := parsePackageFiles(dir, "example.com/funcsmod/calls")
-	if len(got) != 2 || got[0].Name.Name != "calls" || got[1].Name.Name != "calls" {
-		t.Fatalf("calls: got %d files, want 2 (fns.go, funcs.go; fns_test.go skipped)", len(got))
+	got, err := parsePackageFiles(dir, "example.com/funcsmod/calls")
+	if err != nil || len(got) != 2 || got[0].Name.Name != "calls" || got[1].Name.Name != "calls" {
+		t.Fatalf("calls: got %d files, err %v, want 2 (fns.go, funcs.go; fns_test.go skipped)", len(got), err)
 	}
 }

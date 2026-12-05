@@ -44,7 +44,7 @@ func TestEncodeDecodeEN(t *testing.T) {
 		if err := os.WriteFile(md, src, 0o644); err != nil {
 			t.Fatalf("write %s: %v", md, err)
 		}
-		tangeulPath := filepath.Join(t.TempDir(), "doc.geul")
+		tangeulPath := filepath.Join(stubbedDir(t), "doc.geul")
 
 		run(t, "encode", md, "-o", tangeulPath)
 		if _, err := os.Stat(tangeulPath); err != nil {

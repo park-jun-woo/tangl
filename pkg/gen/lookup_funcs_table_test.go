@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=analyzer control=sequence
-//ff:what TestLookupFuncsTable — cached tables (nil included) are reused, a miss loads and caches
+//ff:what TestLookupFuncsTable — cached tables are reused, a miss loads and caches
 package gen
 
 import (
@@ -14,12 +14,9 @@ func TestLookupFuncsTable(t *testing.T) {
 		Sees: []ast.See{{Alias: "t", Package: "example.com/funcsmod/toulmin"}},
 	}
 	sentinel := &funcsTable{ImportPath: "cached"}
-	cache := map[string]*funcsTable{"x": sentinel, "n": nil}
+	cache := map[string]*funcsTable{"x": sentinel}
 	if got := lookupFuncsTable(doc, "x", cache); got != sentinel {
 		t.Errorf("cached: got %+v", got)
-	}
-	if got := lookupFuncsTable(doc, "n", cache); got != nil {
-		t.Errorf("cached nil: got %+v", got)
 	}
 	got := lookupFuncsTable(doc, "t", cache)
 	if got == nil || got.ImportPath != "example.com/funcsmod/toulmin" || cache["t"] != got {

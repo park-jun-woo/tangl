@@ -37,7 +37,7 @@ func assertToolchainEquiv(t *testing.T, name, endpoint string) {
 	if err != nil {
 		t.Fatalf("%s: Encode: %v", name, err)
 	}
-	out := filepath.Join(t.TempDir(), "equiv.geul")
+	out := filepath.Join(stubbedDir(t), "equiv.geul")
 	if err := tangeul.Save(d, out); err != nil {
 		t.Fatalf("%s: Save: %v", name, err)
 	}

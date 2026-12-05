@@ -12,7 +12,7 @@ import (
 // once, no usage), and usage mistakes — wrong arg count, unknown flag, unknown subcommand (exit 2,
 // message once followed by the usage block).
 func TestExecute(t *testing.T) {
-	dir := t.TempDir()
+	dir := stubbedDir(t)
 	okPath := filepath.Join(dir, "transfer.geul")
 	saveTangeul(t, okPath, buildJudgeTransferDoc())
 	badPath := filepath.Join(dir, "bad.geul")

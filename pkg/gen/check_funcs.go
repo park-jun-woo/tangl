@@ -11,12 +11,20 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // provides and internal bodies (the entry must be a do, each argument name
 // must be an `in:` name of its Usage — unless its `in:` is the wildcard "*"
 // — and each output name an `out:` name).
-// Packages are read statically from source; an alias whose package cannot be
-// located, parsed or read is skipped. Unaliased (same-package) references
-// are not checked. The violations come back as a diag.List of TGV-033…037
-// error diagnostics (nil when there are none), in document order: rules,
-// then case nodes, then provides, then internals.
+// Packages are read statically from source. An alias whose package cannot be
+// located or parsed, or whose Funcs is not a readable map literal, is one
+// TGV-040 error at its See (funcsLoadErrs); its calls are not checked further.
+// Unaliased (same-package) references are not checked, and nothing is checked
+// when the document has no path or its directory does not exist on disk
+// (docDirExists: a program-built AST, or one placed at a virtual path, has no
+// module to locate packages from). The violations come
+// back as a diag.List of TGV-033…037 and TGV-040 error diagnostics (nil when
+// there are none), in document order: the See errors, then rules, case
+// nodes, provides and internals.
 func CheckFuncs(doc *ast.Document) error {
+	if !docDirExists(doc) {
+		return nil
+	}
 	cache := map[string]*funcsTable{}
 	errs := inlineRuleFuncErrs(doc, cache)
 	errs = append(errs, caseNodeFuncErrs(doc, cache)...)
@@ -26,5 +34,5 @@ func CheckFuncs(doc *ast.Document) error {
 	for _, in := range doc.Internals {
 		errs = append(errs, execFuncErrs(doc, cache, in.Execs)...)
 	}
-	return errs.Err()
+	return append(funcsLoadErrs(doc, cache), errs...).Err()
 }

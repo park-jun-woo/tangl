@@ -16,7 +16,7 @@ import (
 // checking the generated source is written to <folder>/transfer.go (and not to stdout) with
 // the same banner.
 func TestGenCmdTransfer(t *testing.T) {
-	src := filepath.Join(t.TempDir(), "transfer.geul")
+	src := filepath.Join(stubbedDir(t), "transfer.geul")
 	saveTangeul(t, src, buildJudgeTransferDoc())
 
 	t.Run("stdout", func(t *testing.T) {

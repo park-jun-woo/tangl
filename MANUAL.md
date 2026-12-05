@@ -311,7 +311,9 @@ source is read once) is one TANGL package and gets the package check
 the package rules TGV-025/027…032 and TGL-005). Directories without TANGL
 documents and non-TANGL files are skipped. A document (single file) or package
 (directory) without errors then gets the Funcs check (`gen.CheckFuncs`), whose
-errors are diagnostics TGV-033…037 printed like the others.
+errors are diagnostics TGV-033…037 and TGV-040 (a referenced Go package whose
+Funcs cannot be read: not located, not parsed, or not a literal) printed like
+the others.
 
 The directory walk of `tangl check <dir>` and `tangl gen <dir>` is one
 function (`walkPackages` in `internal/tanglcli`) and reads `<dir>/.tgignore` —

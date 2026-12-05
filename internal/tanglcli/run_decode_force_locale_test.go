@@ -38,7 +38,7 @@ func TestRunDecodeForceLocale(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dir := t.TempDir()
+	dir := stubbedDir(t)
 	koMd, koGeul := filepath.Join(dir, "force-ko.md"), filepath.Join(dir, "force-ko.geul")
 	if err := os.WriteFile(koMd, koSrc, 0o644); err != nil {
 		t.Fatal(err)

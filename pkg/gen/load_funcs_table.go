@@ -4,21 +4,23 @@ package gen
 
 import (
 	"path/filepath"
+	"strings"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 // loadFuncsTable resolves a "using" alias to its Go import path the same way
 // gen imports a Go-package alias (resolveAliasImport), locates the package from the
-// document's directory and reads its Funcs variable. It returns nil (skip the
-// alias) when the package cannot be located or parsed, or when Funcs exists
-// but is not a readable map literal; a package without Funcs yields a table
-// with Declared false.
+// document's directory and reads its Funcs variable. A package without Funcs
+// yields a table with Declared false. When the package cannot be located or
+// parsed, or Funcs exists but is not a readable map literal, the table's
+// Problem says so (on one line) and it has no entries: its call sites are
+// not checked, and CheckFuncs reports the problem once at the See (TGV-040).
 func loadFuncsTable(doc *ast.Document, alias string) *funcsTable {
 	spec := resolveAliasImport(doc, alias, nil)
-	files := parsePackageFiles(filepath.Dir(doc.Path), spec.Path)
-	if files == nil {
-		return nil
+	files, err := parsePackageFiles(filepath.Dir(doc.Path), spec.Path)
+	if err != nil {
+		return &funcsTable{ImportPath: spec.Path, Problem: strings.Join(strings.Fields(err.Error()), " ")}
 	}
 	value, declared := findFuncsVar(files)
 	if !declared {
@@ -26,7 +28,7 @@ func loadFuncsTable(doc *ast.Document, alias string) *funcsTable {
 	}
 	entries, ok := readFuncsEntries(value, files)
 	if !ok {
-		return nil
+		return &funcsTable{ImportPath: spec.Path, Declared: true, Problem: "Funcs of Go package \"" + spec.Path + "\" cannot be read statically: it must be a map literal (toulmin.Registry{…}) whose keys are string literals"}
 	}
 	return &funcsTable{ImportPath: spec.Path, Declared: true, Entries: entries}
 }

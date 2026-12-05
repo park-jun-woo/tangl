@@ -12,7 +12,8 @@ import (
 // TestCheckFuncs runs CheckFuncs over a hand-built document whose aliases
 // resolve into the fixture module testdata/funcsmod: calls (readable Funcs),
 // toulmin (no Funcs), broken (does not parse), dynamic (Funcs not a literal)
-// and missing (not in the module) — the last three are skipped silently.
+// and missing (not in the module) — the last three are one TGV-040 each, at
+// their See, before the call-site errors; their calls are not checked.
 func TestCheckFuncs(t *testing.T) {
 	const p = "testdata/funcsmod/policy.md"
 	doc := &ast.Document{
@@ -20,9 +21,10 @@ func TestCheckFuncs(t *testing.T) {
 		Sees: []ast.See{
 			{Alias: "c", Package: "example.com/funcsmod/calls"},
 			{Alias: "t", Package: "example.com/funcsmod/toulmin"},
-			{Alias: "b", Package: "example.com/funcsmod/broken"},
-			{Alias: "d", Package: "example.com/funcsmod/dynamic"},
-			{Alias: "m", Package: "example.com/funcsmod/missing"},
+			{Alias: "b", Package: "example.com/funcsmod/broken", Line: 30},
+			{Alias: "d", Package: "example.com/funcsmod/dynamic", Line: 31},
+			{Alias: "d", Package: "example.com/funcsmod/calls", Line: 32},
+			{Alias: "m", Package: "example.com/funcsmod/missing", Line: 33, PackageSpan: ast.Span{Line: 33, Col: 9, EndLine: 33, EndCol: 20}},
 		},
 		Rules: []ast.InlineRule{
 			{Name: "rule do", Using: &ast.Ref{Alias: "c", Name: "Respond"}, Line: 20},
@@ -63,6 +65,9 @@ func TestCheckFuncs(t *testing.T) {
 		t.Fatal("expected errors, got nil")
 	}
 	want := []string{
+		p + ":30: see `b`: the Go package \"example.com/funcsmod/broken\" does not parse: ",
+		p + ":31: see `d`: Funcs of Go package \"example.com/funcsmod/dynamic\" cannot be read statically: it must be a map literal (toulmin.Registry{…}) whose keys are string literals; the calls through it cannot be checked against Funcs",
+		p + ":33: see `m`: cannot locate Go package \"example.com/funcsmod/missing\": ",
 		p + ":20: rule `c`.`Respond`: \"Respond\" in Funcs of package \"example.com/funcsmod/calls\" is a do function; a tangl:Rules entry needs a rule function",
 		p + ":21: rule `c`.`Allow`: argument \"who\" is not an in: name in the Usage of \"Allow\" (allowed: user-id)",
 		p + ":3: rule `c`.`Respond`: \"Respond\" in Funcs of package \"example.com/funcsmod/calls\" is a do function; a case node needs a rule function",
@@ -83,7 +88,7 @@ func TestCheckFuncs(t *testing.T) {
 		t.Fatalf("got %d errors, want %d:\n%s", len(got), len(want), err)
 	}
 	for i := range want {
-		if got[i] != want[i] {
+		if !strings.HasPrefix(got[i], want[i]) || (i > 2 && got[i] != want[i]) {
 			t.Errorf("error %d:\n got  %s\n want %s", i, got[i], want[i])
 		}
 	}

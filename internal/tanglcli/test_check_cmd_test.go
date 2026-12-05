@@ -13,7 +13,7 @@ import (
 // runs "tangl check" against it, expecting a single "ok" line on stdout with no
 // error.
 func TestCheckCmdTransferOK(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "transfer.geul")
+	path := filepath.Join(stubbedDir(t), "transfer.geul")
 	saveTangeul(t, path, buildJudgeTransferDoc())
 
 	cmd := NewRootCmd()

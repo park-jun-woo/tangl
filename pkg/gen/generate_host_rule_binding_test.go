@@ -3,6 +3,7 @@
 package gen
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -16,7 +17,9 @@ func TestGenerateHostRuleBinding(t *testing.T) {
 		"## tangl:Definitions\n- `max attempts` means 3 as `ratchet`.`NewMaxAttempts`\n\n" +
 		"## tangl:Rules\n- `tries exhausted` uses `ratchet`.`triesExhausted` with `max attempts`\n\n" +
 		"## tangl:Cases\n- in case of `gate`\n  1. `tries exhausted` is a counter rule, level fail\n"
-	doc, err := parser.ParseSource(src, "gate.md")
+	dir := t.TempDir()
+	writeFuncsStubs(t, dir, map[string][]string{"example/ratchet": {"triesExhausted"}})
+	doc, err := parser.ParseSource(src, filepath.Join(dir, "gate.md"))
 	if err != nil {
 		t.Fatal(err)
 	}

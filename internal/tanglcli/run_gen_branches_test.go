@@ -18,22 +18,26 @@ import (
 // module (registry.TanglImports during generation), an -o that is a file and
 // a generated file's place taken by a folder; for a .geul, an -o ending in
 // .go, no go.mod, a document gen refuses (a time-of-day `every` schedule,
-// which validate only warns about) and an -o that is a file.
+// which validate only warns about) and an -o that is a file; a document
+// calling through a See whose Go package cannot be located (TGV-040).
 func TestRunGenBranches(t *testing.T) {
-	genGoEnv(t)
 	tree, nomodTree := writeGenTree(t, true), writeGenTree(t, false)
+	writeFuncsStubs(t, nomodTree, docStubs)
 	zero := filepath.Join(t.TempDir(), "tick.geul")
 	saveTangeul(t, zero, buildZeroTickDoc())
 	bad := filepath.Join(t.TempDir(), "bad.geul")
 	saveTangeul(t, bad, buildLintErrorDoc())
-	judge := filepath.Join(t.TempDir(), "transfer.geul")
+	judge := filepath.Join(stubbedDir(t), "transfer.geul")
 	saveTangeul(t, judge, buildJudgeTransferDoc())
-	nomod := t.TempDir()
+	nomod := stubbedDir(t)
 	saveTangeul(t, filepath.Join(nomod, "transfer.geul"), buildJudgeTransferDoc())
 	if err := os.MkdirAll(filepath.Join(nomod, "bank", "core"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	saveTangeul(t, filepath.Join(nomod, "bank", "core", "core.geul"), buildJudgeTransferDoc())
+	load := filepath.Join(t.TempDir(), "load.md")
+	writeCheckFile(t, load, "## tangl:Subject\n- this document is `l` of `load`\n\n## tangl:See\n- see `m` from `example.com/missing`\n\n"+
+		"## tangl:Rules\n- `ok` uses `m`.`X`\n\n## tangl:Cases\n- in case of `n`\n  1. `ok` is a general rule\n")
 	txt := filepath.Join(t.TempDir(), "notes.txt")
 	writeCheckFile(t, txt, "hi\n")
 	file := filepath.Join(t.TempDir(), "file")
@@ -63,6 +67,7 @@ func TestRunGenBranches(t *testing.T) {
 		{"geul imports", genCmdWith(t), filepath.Join(nomod, "transfer.geul"), "no go.mod"},
 		{"geul generate", genCmdWith(t), zero, `7:00`},
 		{"geul -o is a file", genCmdWith(t, "-o", file), judge, "not a directory"},
+		{"funcs load", genCmdWith(t), load, "load.md:5:16: TGV-040 error: see `m`: cannot locate Go package \"example.com/missing\""},
 	} {
 		tt.cmd.SetOut(&bytes.Buffer{})
 		tt.cmd.SetErr(&bytes.Buffer{})

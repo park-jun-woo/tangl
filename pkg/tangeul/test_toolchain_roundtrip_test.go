@@ -21,7 +21,9 @@ import (
 func TestToolchainRoundtrip(t *testing.T) {
 	direct := buildTransferDoc()
 
-	path := filepath.Join(t.TempDir(), "transfer.geul")
+	dir := t.TempDir()
+	writeFuncsStubs(t, dir, transferStubs)
+	path := filepath.Join(dir, "transfer.geul")
 	if err := Save(direct, path); err != nil {
 		t.Fatalf("Save: %v", err)
 	}

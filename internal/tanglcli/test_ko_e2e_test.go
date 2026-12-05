@@ -26,7 +26,7 @@ func TestKoE2E(t *testing.T) {
 	if err := os.WriteFile(in, src, 0o644); err != nil {
 		t.Fatalf("write fixture copy: %v", err)
 	}
-	out := filepath.Join(t.TempDir(), "saga.geul")
+	out := filepath.Join(stubbedDir(t), "saga.geul")
 
 	enc := NewEncodeCmd()
 	if err := enc.Flags().Set("out", out); err != nil {
