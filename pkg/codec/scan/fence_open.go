@@ -1,20 +1,19 @@
-//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:func feature=tangl type=parser control=sequence
 //ff:what fenceOpen — return the fence run (``` or ~~~, 3+) opening a code block, or ""
 package scan
 
-// fenceOpen returns the run of backticks or tildes (three or more) that opens a
-// fenced code block at the start of the trimmed line t, or "" when t does not
-// open a fence. The returned run is the minimum closing fence.
-func fenceOpen(t string) string {
-	if len(t) < 3 || (t[0] != '`' && t[0] != '~') {
+import "strings"
+
+// fenceOpen returns the run of backticks or tildes (three or more, after at
+// most three leading spaces — fenceRun) that opens a fenced code block on
+// line, or "" when line does not open a fence. As in the EN parser
+// (parser.fenceOpen, CommonMark), a backtick fence's info string may not
+// contain a backtick, so a one-line "```x```" is inline code, not a fence. The
+// returned run is the minimum closing fence.
+func fenceOpen(line string) string {
+	run, rest, ok := fenceRun(line)
+	if !ok || (run[0] == '`' && strings.Contains(rest, "`")) {
 		return ""
 	}
-	n := 0
-	for n < len(t) && t[n] == t[0] {
-		n++
-	}
-	if n < 3 {
-		return ""
-	}
-	return t[:n]
+	return run
 }

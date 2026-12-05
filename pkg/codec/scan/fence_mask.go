@@ -2,8 +2,6 @@
 //ff:what fenceMask — mark the lines that open, close, or sit inside a fenced code block
 package scan
 
-import "strings"
-
 // fenceMask marks every line that belongs to a fenced code block (``` or ~~~):
 // the opening fence, its content, and the closing fence. A fence closes on a
 // line of at least as many of the same fence character and nothing else; an
@@ -13,14 +11,13 @@ func fenceMask(lines []Line) []bool {
 	mask := make([]bool, len(lines))
 	var fence string
 	for i, ln := range lines {
-		t := strings.TrimSpace(ln.Text)
 		if fence == "" {
-			fence = fenceOpen(t)
+			fence = fenceOpen(ln.Text)
 			mask[i] = fence != ""
 			continue
 		}
 		mask[i] = true
-		if fenceCloses(t, fence) {
+		if fenceCloses(ln.Text, fence) {
 			fence = ""
 		}
 	}

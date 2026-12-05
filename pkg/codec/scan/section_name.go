@@ -6,9 +6,13 @@ import "strings"
 
 // sectionName extracts the raw name from a `## tangl:<Name>` heading line,
 // matching the parser's tanglSectionName rule. It reports ok=false for any
-// other heading or non-heading line. The name is kept verbatim; locale
+// other heading or non-heading line (a line indented four spaces is not a
+// heading — isHeading). The name is kept verbatim; locale
 // canonicalization is the codec's job.
 func sectionName(text string) (string, bool) {
+	if !isHeading(text) {
+		return "", false
+	}
 	trimmed := strings.TrimSpace(text)
 	if !strings.HasPrefix(trimmed, "## tangl:") {
 		return "", false
