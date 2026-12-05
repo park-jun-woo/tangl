@@ -1,0 +1,15 @@
+//ff:func feature=tangl type=util control=iteration dimension=1
+//ff:what List.Error — join every diagnostic's text onto its own line
+package diag
+
+import "strings"
+
+// Error implements the error interface, joining every diagnostic's text onto
+// its own line.
+func (l List) Error() string {
+	lines := make([]string, len(l))
+	for i, d := range l {
+		lines[i] = d.Error()
+	}
+	return strings.Join(lines, "\n")
+}

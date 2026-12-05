@@ -1,0 +1,31 @@
+//ff:func feature=tangl type=util control=iteration dimension=1
+//ff:what TestLocate — Locate fills the statement span of line-only diagnostics and leaves the rest
+package diag
+
+import "testing"
+
+func TestLocate(t *testing.T) {
+	src := []byte("## tangl:Cases\r\n- in case of `x`\n  12. `a` is a general rule  \n\n   plain\n")
+	l := List{
+		{Code: "a", Pos: Pos{Line: 2}},
+		{Code: "b", Pos: Pos{Line: 3}},
+		{Code: "c", Pos: Pos{Line: 4}},
+		{Code: "d", Pos: Pos{Line: 0}},
+		{Code: "e", Pos: Pos{Line: 99}},
+		{Code: "f", Pos: Pos{Line: 1, Col: 4}},
+		{Code: "g", Pos: Pos{Line: 5}},
+	}
+	got := l.Locate(src)
+	want := []struct{ col, endLine, endCol int }{
+		{3, 2, 17}, {7, 3, 28}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {4, 0, 0}, {4, 5, 9},
+	}
+	for i, w := range want {
+		d := got[i]
+		if d.Pos.Col != w.col || d.End.Line != w.endLine || d.End.Col != w.endCol {
+			t.Errorf("%s: pos %+v end %+v, want col %d end %d:%d", d.Code, d.Pos, d.End, w.col, w.endLine, w.endCol)
+		}
+	}
+	if l[0].Pos.Col != 0 {
+		t.Fatal("Locate must not modify its receiver")
+	}
+}
