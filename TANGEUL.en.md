@@ -23,7 +23,7 @@ Markdown (`.md`). List items inside `## tangl:` sections are executable code; te
 
 ## Naming rules
 
-All user-defined names **must be backtick-quoted**. Only keywords (`is`, `a`, `rule`, `don't`, `do`, `run`, `once`, `when`, `unless`, etc.) are used without backticks.
+All user-defined names **must be backtick-quoted**. Only keywords (`is`, `a`, `rule`, `don't`, `do`, `once`, `when`, `unless`, etc.) are used without backticks.
 
 Double quotes and backticks have one uniform meaning in every syntactic position: a matching outer pair of double quotes denotes a string value and is syntax (the quotes are not part of the value), while backticks always denote a name, variable, or path component. This applies equally to definition values, comparison literals, and `is in` items. Unquoted literals retain their existing meaning.
 
@@ -283,7 +283,8 @@ the shortest decimal (`0.8`).
 > a case record of the same document, with no slot for another document's case.
 > `tangl encode` therefore fails on such a node with an explicit error. Until the
 > GEUL grammar grows a cross-document case reference, cross-document composition
-> is reachable only from an in-memory AST (`parser.ParseSource` → `gen`).
+> is reachable only from an in-memory AST (`parser.ParseSource` for English,
+> the `Doc.AST` of `ko.KoCodec{}.Encode` for Korean → `gen`).
 
 | Node | Engine | Meaning (when it attacks) |
 |---|---|---|
@@ -475,7 +476,7 @@ A `do` statement has one form: `` do <func> [once] [with {<name>: <value>, …}]
   - an empty output block `{}` is an error;
   - the old form `into ctx["key"] as name` is not accepted (parser error).
 - The `with` of a rule declaration (`` uses … with `term` ``, `uses … with {…}`) is a separate clause that injects Specs into a rule (§Rule arguments); only the `{…}` value grammar is shared.
-- **AST**: an endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec` (source order). `Exec.Node` is the condition case name (empty for an unconditional `do`) and `Exec.Unless` the negated condition. Arguments are `Exec.Args []DoArg` (Name, Kind `ctx`/`string`/`number`/`object`/`array`, Value, Sub = second-level key, Items `[]DoArg` = nested entries — object fields are named, array elements have Name `""`), the outputs are `Exec.Outputs []DoOutput` (source order; each Key, Sub, Name), and `once` is `Exec.Once`. The order among an endpoint body's `is required` and `do` items is carried by line numbers (`Line`) and the document block order (`doc.Doc.Blocks`).
+- **AST**: an endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec` (source order). `Exec.Node` is the condition case name (empty for an unconditional `do`) and `Exec.Unless` the negated condition. Arguments are `Exec.Args []DoArg` (Name, Kind `ctx`/`string`/`number`/`bool`/`null`/`object`/`array`, Value, Sub = second-level key, Items `[]DoArg` = nested entries — object fields are named, array elements have Name `""`), the outputs are `Exec.Outputs []DoOutput` (source order; each Key, Sub, Name), and `once` is `Exec.Once`. The order among an endpoint body's `is required` and `do` items is carried by line numbers (`Line`) and the document block order (`doc.Doc.Blocks`).
 - **Canonical rendering** (mode 2) writes block entries and elements in source order joined by `, ` (`into {token: ctx["mt"], hash: ctx["mt-hash"]}`).
 - **Round trips.** The KO surface writes the same statement as `` `C` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 {total: 맥락["total"]} 에 쓴다 ``, the negated condition as `` `C` 가 아니면 … ``, and an unconditional `do` without the condition clause (`` `F` 한다 ``, `` 한 번만 `F` 한다 ``). The argument and output blocks have the same shape in both locales, so a `do` with arguments (nested included), outputs, a negated condition or no condition round-trips between EN and KO.
 

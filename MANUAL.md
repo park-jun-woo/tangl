@@ -27,8 +27,8 @@ TANGEUL compiles a markdown document straight into a `toulmin` defeats
 graph plus ordered endpoint execution. The old prototype parser/validate has been fully
 replaced by the pipeline below (the root package `tangl` is the runtime;
 parsing/validation/codegen live in dedicated subpackages). For the
-full English-language grammar reference — the `do`/`undo`/`once`/`when`/`is`/
-`a`/`rule`/`don't`/`run`/`unless` keyword surface, step timing, and effect
+full English-language grammar reference — the `do`/`once`/`when`/`unless`/`is`/
+`a`/`rule`/`don't` keyword surface (`undo`, `run` and `check` are recognized and rejected), step timing, and effect
 summaries — see [TANGEUL.en.md](./TANGEUL.en.md).
 
 ### Document Shape (7 sections, in order)
@@ -127,10 +127,11 @@ Provides and Internal bodies.
 |---|---|---|
 | `pkg/tangl` | runtime used by generated code: saga compensation + once guards | `Required(ctx, fields...) error`, `ErrRequired`, `InitCompensation(ctx)`, `PushCompensation(ctx, fn)`, `Compensate(ctx) error`, `CommitCompensation(ctx)`, `OnceDone(ctx, key) bool`, `OnceMark(ctx, key)`, `Review(ctx, cause, comp) error`, `ReviewError{Cause, Compensate}` |
 | `ast` | locale-independent AST types | `Document`, `Case`, `Node`, `InlineRule`, `Exec`, `Endpoint`, `Definition`, `Ref`, `Role` |
-| `parser` | markdown → AST | `Parse(path string) (*ast.Document, error)`, `ParseSource(src, path string) (*ast.Document, error)` |
+| `parser` | English markdown → AST | `Parse(path string) (*ast.Document, error)`, `ParseSource(src, path string) (*ast.Document, error)` — a parse error is a `diag.List` of TGP diagnostics with statement spans |
 | `tangeul` | binary SSOT stream: `.geul` load/save + AST/prose tiling | `Load`, `Save`, `EqualIgnoringLine`; en/ko surface codecs implement `doc.Codec` (see `TANGEUL.en.md`, `TANGEUL.ko.md`) |
-| `validate` | structural checks + advisories | `Validate(doc *ast.Document) error` (duplicate names, dangling refs, qualifier/force outside `[0, 1]`, undo-without-do, more than one `run` on a node, `every` intervals that are not a positive duration or a time of day, names whose generated Go identifiers collide or that leave no identifier, checking/run/attack/supersede cycles with their paths — collects all violations), `ValidateReferences(doc *ast.Document) error` (only the dangling-reference checks — nodes, cases, aliases; `tangl encode` runs it on the parsed `.md` so every reference error carries its `.md` line), `Lint(doc *ast.Document) []string` (warns on unguarded `do` reachable from `tangl:Internal`, on certainty gates outside `(50%, 100%]`, and on time-of-day `every` schedules, which `gen` does not support) |
-| `effects` | static effect-summary analyzer | `Closure(doc *ast.Document, endpoint string) ([]Entry, error)`; `Entry{Kind, Func, Once, Case, Node}` |
+| `validate` | structural checks + advisories, as coded diagnostics (`DIAGNOSTICS.ko.md`) | `Diagnose(doc *ast.Document) diag.List` (every TGV error, then every TGL warning, in one list), `Validate(doc *ast.Document) error` (the TGV errors as a `diag.List`, nil when none: malformed/duplicate names, See aliases that are not Go identifiers, dangling references, definition/rule/node binding conflicts, invalid `every` intervals, with terms, do/rule argument and output blocks, weights/forces outside `[0, 1]`, Go identifiers gen cannot emit, checking/don't/supersede cycles — and execution statements in a case, which only a `.geul` stream or a hand-built AST can still carry), `ValidateReferences(doc *ast.Document) error` (only the dangling-reference rules, in line order; `tangl encode` runs it on the parsed `.md` so every reference error carries its `.md` line), `Lint(doc *ast.Document) []string` (the TGL warnings as text: a `do` without `once` in a `tangl:Internal` body, certainty gates outside `(50%, 100%]`, time-of-day `every` schedules, which `gen` does not support) |
+| `diag` | the diagnostic type shared by the parsers and the validator | `Diagnostic{Code, Severity, Path, Pos, End, Message}`, `List` (implements `error`; text is one `path:line: message` per diagnostic), `FromError(err) (List, bool)`, `List.Locate(src)` (fill the statement span), code constants `Code*` (TGP parse, TGV validate, TGL lint — listed in `DIAGNOSTICS.ko.md`) |
+| `effects` | static effect-summary analyzer | `Closure(doc *ast.Document, endpoint string) ([]Entry, error)`, `List(doc *ast.Document) []Entry`; `Entry{Owner, Func, Once, Case, Unless, Certainty}` |
 | `gen` | AST → Go source | `Generate`, `GenerateWithOptions` — definitions and materialized list Specs, rules, case graphs, endpoints, internal triggers, `gofmt`-ed. A host function reached through a See alias is emitted with an upper-case first letter (`` `bank`.`withdraw` `` → `bank.Withdraw`); `` see `x` from `tangl/<pkg>` `` imports `github.com/park-jun-woo/tangl/pkg/<pkg>` |
 | `materialize` | eagerly snapshots file-backed Definitions | `DefinitionLoaderRegistry`, `DefinitionLoadRequest`, `DefinitionSnapshot`, `Lists` |
 | `types` | base field types for `Definitions` | `Valid(typeName string, v any) bool` — text/number/integer/boolean/date/time/currency/quantity/email/url |
@@ -213,8 +214,8 @@ This example and the `gen` output below were produced under the previous
 case-attached model (`do`/`undo`/`run` inside cases) and are out of date. Under
 the current spec the `do` statements live in the endpoint and Internal bodies,
 `undo` is not accepted (decision pending), the effect summary is the endpoint's
-own `do` statements, and `tangl gen` emits one do func per endpoint (a `do` with
-arguments or an output is still rejected). The updated outputs are pending.
+own `do` statements, and `tangl gen` emits one do func per endpoint (arguments
+and outputs become `toulmin.InSpec`/`OutSpec` Specs). The updated outputs are pending.
 
 The fixture keeps `` see `log` from `tangl/log` ``, which `gen` would import as
 `github.com/park-jun-woo/tangl/pkg/log` — a package this module does not ship. A

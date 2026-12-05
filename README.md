@@ -24,7 +24,7 @@ tangl decode policy.geul --locale ko    # render the same stream as a Korean aud
 Errors print once to stderr (usage text only for usage errors). Exit status: 0 success (warnings only), 1 validation/parse or I/O error, 2 usage error, 3 internal error. See [MANUAL.md](MANUAL.md#commands).
 
 ```
-$ tangl encode parser/testdata/transfer.md -o transfer.geul
+$ tangl encode pkg/parser/testdata/transfer.md -o transfer.geul
 
 $ tangl check transfer.geul
 ok
@@ -44,7 +44,8 @@ This output was produced under the previous case-attached model and is out of da
 |---|---|---|
 | `pkg/tangl` | Runtime used by generated code: saga compensation, once guards | `Required`, `InitCompensation`, `PushCompensation`, `Compensate`, `OnceDone`, `Review` |
 | `pkg/ast`, `pkg/parser` | Locale-independent AST; markdown to AST | `parser.Parse` |
-| `pkg/validate`, `pkg/effects` | Structural checks and lint; static effect-summary analyzer | `validate.Validate`, `effects.Closure` |
+| `pkg/validate`, `pkg/effects` | Structural checks and lint; static effect-summary analyzer | `validate.Diagnose`, `validate.Validate`, `effects.Closure` |
+| `pkg/diag` | Coded diagnostics (code, severity, position, message) shared by the parsers and the validator; codes in [DIAGNOSTICS.ko.md](DIAGNOSTICS.ko.md) | `diag.Diagnostic`, `diag.List`, `diag.FromError` |
 | `pkg/eval`, `pkg/gen`, `pkg/materialize`, `pkg/types` | Reference evaluator; Go codegen; file-backed list snapshots; field types | `eval.CompileDocument`, `gen.GenerateWithOptions` |
 | `pkg/codec/en`, `pkg/codec/ko`, `pkg/codec/scan` | EN and KO surface codecs over a shared locale-blind span scanner | `codec/en.ENCodec`, `codec/ko.KoCodec` |
 | `pkg/tangeul` | TANGEUL binary SSOT (`.geul` = one GEUL t002 DOC, TOULMIN codec): load/save, AST+prose tiling | `tangeul.Load`, `tangeul.Save` |
@@ -55,6 +56,7 @@ This output was produced under the previous case-attached model and is out of da
 - [TANGEUL.en.md](TANGEUL.en.md) — English grammar reference
 - [TANGEUL.ko.md](TANGEUL.ko.md) — Korean grammar reference
 - [MANUAL.md](MANUAL.md) — manual for AI agents
+- [DIAGNOSTICS.ko.md](DIAGNOSTICS.ko.md) — diagnostic codes and the validation rulebook (Korean)
 - [test/README.md](test/README.md) — example documents and verification notes
 - [pkg/tangeul/README.md](pkg/tangeul/README.md) — binary stream format
 

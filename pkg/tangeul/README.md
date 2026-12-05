@@ -99,7 +99,7 @@ END
 | `tangeul/doc` | `Doc` container + `VerifyTiling` + the surface `Codec` interface + `Register/LookupCodec` |
 
 Surface codecs live outside this tree: the EN codec is `codec/en`
-(`ENCodec.Encode`/`.Decode`) and the KO codec is `codec/ko` (`KoCodec`). The
+(`ENCodec.Encode`/`.RenderStmt`) and the KO codec is `codec/ko` (`KoCodec`). The
 CLI wires them in `internal/tanglcli/register_codecs.go`.
 
 ## Key API

@@ -24,7 +24,7 @@ tangl decode policy.geul --locale ko    # 같은 스트림을 한국어 감사 �
 오류는 stderr에 한 번만 출력한다(사용법 안내는 사용법 오류일 때만). 종료 코드: 0 성공(경고만 있음), 1 검증·파싱 오류나 I/O 오류, 2 사용법 오류, 3 내부 오류. [MANUAL.md](MANUAL.md#commands) 참조.
 
 ```
-$ tangl encode parser/testdata/transfer.md -o transfer.geul
+$ tangl encode pkg/parser/testdata/transfer.md -o transfer.geul
 
 $ tangl check transfer.geul
 ok
@@ -44,7 +44,8 @@ do   log.TransferComplete      (can deposit / recipient valid)
 |---|---|---|
 | `pkg/tangl` | 생성 코드가 쓰는 런타임: saga 보상, once 가드 | `Required`, `InitCompensation`, `PushCompensation`, `Compensate`, `OnceDone`, `Review` |
 | `pkg/ast`, `pkg/parser` | 로케일 독립 AST, 마크다운 → AST | `parser.Parse` |
-| `pkg/validate`, `pkg/effects` | 구조 검증과 lint, 정적 effect summary 분석기 | `validate.Validate`, `effects.Closure` |
+| `pkg/validate`, `pkg/effects` | 구조 검증과 lint, 정적 effect summary 분석기 | `validate.Diagnose`, `validate.Validate`, `effects.Closure` |
+| `pkg/diag` | 파서·검증기가 함께 쓰는 진단(코드·심각도·위치·메시지). 코드표는 [DIAGNOSTICS.ko.md](DIAGNOSTICS.ko.md) | `diag.Diagnostic`, `diag.List`, `diag.FromError` |
 | `pkg/eval`, `pkg/gen`, `pkg/materialize`, `pkg/types` | 참조 평가기, Go 코드 생성, 파일 목록 스냅샷, 필드 타입 | `eval.CompileDocument`, `gen.GenerateWithOptions` |
 | `pkg/codec/en`, `pkg/codec/ko`, `pkg/codec/scan` | 로케일 무관 span 스캐너 위의 한·영 표면 코덱 | `codec/en.ENCodec`, `codec/ko.KoCodec` |
 | `pkg/tangeul` | TANGEUL 이진 단일 진실(`.geul` = GEUL t002 DOC 하나, TOULMIN 코덱): 로드/저장, AST+prose 타일링 | `tangeul.Load`, `tangeul.Save` |
@@ -55,6 +56,7 @@ do   log.TransferComplete      (can deposit / recipient valid)
 - [TANGEUL.ko.md](TANGEUL.ko.md) — 한국어 문법 레퍼런스
 - [TANGEUL.en.md](TANGEUL.en.md) — 영어 문법 레퍼런스
 - [MANUAL.md](MANUAL.md) — AI 에이전트용 매뉴얼(영어)
+- [DIAGNOSTICS.ko.md](DIAGNOSTICS.ko.md) — 진단 코드표와 검증 규칙서
 - [test/README.md](test/README.md) — 예제 문서와 검증 기록
 - [pkg/tangeul/README.md](pkg/tangeul/README.md) — 이진 스트림 형식
 

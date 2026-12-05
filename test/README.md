@@ -45,10 +45,10 @@ $ tangl <sub> /tmp/<file>.geul ...
   그대로는 돌릴 수 없다. 시험(`internal/tanglcli`의 `TestEncodeDecodeEN`,
   `TestKoE2E`)은 이 거부를 확인한 뒤, 업무 본문의 `do`만 뺀 판정 부분으로
   encode → check → (effects) → gen → decode 바이트 항등을 확인한다.
-  `pkg/gen`의 `TestCompileExampleDocs`도 업무 `do`에 대한 gen 거부를 확인한 뒤
-  판정 부분을 생성해 `go build`한다.
-- `effects`는 사안의 실행 간선만 따라가므로 지금 문법의 정상 문서에서는
-  공집합이다.
+  `pkg/gen`의 `TestCompileExampleDocs`는 메모리 AST에서 정상 문서 전부(업무 `do`
+  포함)를 생성해 `go build`한다.
+- `effects`는 업무·내부 본문의 `do` 문장을 소스 순서로 나열한다(사안은 판정만
+  하므로 기여하지 않는다).
 - 아래 "정상 문서" 각 절의 `check`/`effects` 출력, Lint 경고, 보상(undo) 체인
   설명은 문법 변경 **이전의 기록**이다. 특히 `newsletter-tick-warn`의 틱 멱등성
   경고는 이제 내부 본문의 `do`에 대해 난다(`internal line N: do mailer.sendDigest

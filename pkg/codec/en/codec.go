@@ -4,7 +4,7 @@ package en
 
 // ENCodec is the English (`en`) surface codec. It encodes English TANGEUL v0.3
 // markdown into a doc.Doc by reusing parser for the AST and the shared
-// codec/scan for a byte-faithful Block tiling (README contract §3). The
-// mode-2 RenderStmt regeneration is added by a later phase; Locale and Encode live
-// here.
+// codec/scan for a byte-faithful Block tiling (README contract §3). It fully
+// satisfies doc.Codec: Locale and Encode, and the mode-2 RenderStmt
+// regeneration (render_stmt.go).
 type ENCodec struct{}
