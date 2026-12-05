@@ -6,9 +6,10 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // applyNodeSource parses the optional predicate source of a node declaration —
 // "using FUNC_REF [with_clause] [qual_clause] [grounded_clause]" (legacy
-// migration input) or "checking CASE_REF" (verdict composition) — onto n and
-// returns the unconsumed remainder. Text that starts with neither keyword is
-// returned unchanged for the qualifier/level clauses.
+// migration input) or "checking CASE_REF" (verdict composition), the latter
+// and a node without either followed by the optional with/grounded clauses
+// (parseNodeMods) — onto n and returns the unconsumed remainder for the
+// qualifier/level clauses.
 func applyNodeSource(n *ast.Node, rest string, line int, path string) (string, error) {
 	if using, ok := takeKeyword(rest, "using"); ok {
 		ref, with, args, qual, grounds, tail, err := parseUsingClause(using, path, line)
@@ -23,8 +24,12 @@ func applyNodeSource(n *ast.Node, rest string, line int, path string) (string, e
 		if err != nil {
 			return "", err
 		}
-		n.Checking = &ref
-		return tail, nil
+		n.Checking, rest = &ref, tail
 	}
-	return rest, nil
+	with, args, grounds, tail, err := parseNodeMods(rest, path, line)
+	if err != nil {
+		return "", err
+	}
+	n.With, n.Args, n.Grounds = with, args, grounds
+	return tail, nil
 }

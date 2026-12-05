@@ -5,12 +5,17 @@ package validate
 import (
 	"strings"
 	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/parser"
 )
 
 // TestValidateIntervals pins B8: Validate rejects an `every` interval gen
 // cannot schedule (`banana`, `30 bananas`, `-5s`, `0s`, a misspelled until
 // swallowed into the interval) and accepts gen's duration forms; a time of
-// day passes Validate but draws the Lint warning.
+// day passes Validate but draws the Lint warning. The parser already rejects
+// an interval without the shape of one (`banana`, `30 bananas`, `-5s`), so
+// the document is parsed with `30s` and the interval set on the AST — the
+// path a .geul stream or a hand-built AST takes.
 func TestValidateIntervals(t *testing.T) {
 	cases := []struct{ iv, want string }{
 		{"30s", ""},
@@ -29,8 +34,13 @@ func TestValidateIntervals(t *testing.T) {
 	}
 	for _, tc := range cases {
 		src := "## tangl:Subject\n- this document is `t` of `p`\n\n## tangl:See\n- see `m` from `x/m`\n\n## tangl:Cases\n- in case of `c`\n" +
-			"  1. `a` is a general rule using `m`.`isA`\n\n## tangl:Internal\n- every " + tc.iv + "\n  1. do `m`.`act` once when `c`\n"
-		err := validateSource(t, src)
+			"  1. `a` is a general rule using `m`.`isA`\n\n## tangl:Internal\n- every 30s\n  1. do `m`.`act` once when `c`\n"
+		doc, err := parser.ParseSource(src, "iv.md")
+		if err != nil {
+			t.Fatalf("ParseSource: %v", err)
+		}
+		doc.Internals[0].Interval = tc.iv
+		err = Validate(doc)
 		if (tc.want == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), "iv.md:12: tangl:Internal: "+tc.want)) {
 			t.Errorf("every %s: Validate = %v, want %q", tc.iv, err, tc.want)
 		}

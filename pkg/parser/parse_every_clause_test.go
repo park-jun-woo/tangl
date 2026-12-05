@@ -13,18 +13,18 @@ func TestParseEveryClause(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected an error for an empty interval")
 		}
-		if !strings.Contains(err.Error(), "expected interval after 'every'") {
+		if !strings.Contains(err.Error(), "expected an interval") {
 			t.Errorf("unexpected error: %v", err)
 		}
 	})
 
 	t.Run("NoUntilSuccess", func(t *testing.T) {
-		interval, caseName, err := parseEveryClause("  1 day  ", "test.md", 2)
+		interval, caseName, err := parseEveryClause("  1h  ", "test.md", 2)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if interval != "1 day" {
-			t.Errorf("expected interval='1 day', got %q", interval)
+		if interval != "1h" {
+			t.Errorf("expected interval='1h', got %q", interval)
 		}
 		if caseName != "" {
 			t.Errorf("expected empty caseName, got %q", caseName)
@@ -36,13 +36,13 @@ func TestParseEveryClause(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected an error for an empty interval before 'until'")
 		}
-		if !strings.Contains(err.Error(), "expected interval after 'every'") {
+		if !strings.Contains(err.Error(), "expected an interval") {
 			t.Errorf("unexpected error: %v", err)
 		}
 	})
 
 	t.Run("UntilNoBacktick", func(t *testing.T) {
-		_, _, err := parseEveryClause("1 day until notbacktick", "test.md", 4)
+		_, _, err := parseEveryClause("1h until notbacktick", "test.md", 4)
 		if err == nil {
 			t.Fatal("expected an error for a missing backtick-quoted case name")
 		}
@@ -52,7 +52,7 @@ func TestParseEveryClause(t *testing.T) {
 	})
 
 	t.Run("UntilTrailingText", func(t *testing.T) {
-		_, _, err := parseEveryClause("1 day until `done` extra", "test.md", 5)
+		_, _, err := parseEveryClause("1h until `done` extra", "test.md", 5)
 		if err == nil {
 			t.Fatal("expected an error for trailing text")
 		}
@@ -62,12 +62,12 @@ func TestParseEveryClause(t *testing.T) {
 	})
 
 	t.Run("UntilSuccess", func(t *testing.T) {
-		interval, caseName, err := parseEveryClause("1 day until `done`", "test.md", 6)
+		interval, caseName, err := parseEveryClause("1h until `done`", "test.md", 6)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if interval != "1 day" {
-			t.Errorf("expected interval='1 day', got %q", interval)
+		if interval != "1h" {
+			t.Errorf("expected interval='1h', got %q", interval)
 		}
 		if caseName != "done" {
 			t.Errorf("expected caseName='done', got %q", caseName)

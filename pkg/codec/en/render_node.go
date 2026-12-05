@@ -10,11 +10,11 @@ import (
 
 // renderNode renders a case node back to "`<name>` is <a|an> <role> rule" plus its
 // optional trailing clauses: "using <ref>" with its "with `t` and `u` and {…}" sub-clause
-// (renderWith; an argument without a surface form is an error),
-// or "checking <case-ref>" (alias-qualified when Checking.Alias is set), then
-// "qualified <float>" (also without using/checking — the canonical binding of a
-// Rules-declared predicate), the legacy using form's "grounded on" list, then
-// ", level fail|review". The article is "an" for
+// (renderWith; an argument without a surface form is an error), "qualified
+// <float>" and "grounded on" list; or "checking <case-ref>" (alias-qualified
+// when Checking.Alias is set) — or nothing, the canonical binding of a
+// Rules-declared predicate — followed by its with, grounded on and qualified
+// clauses (parseNodeMods); then ", level fail|review". The article is "an" for
 // an except rule and "a" otherwise. It inverts parseNodeItem/applyNodeClause.
 func renderNode(n ast.Node) (string, error) {
 	article, role := "a", "general rule"
@@ -25,20 +25,25 @@ func renderNode(n ast.Node) (string, error) {
 		article, role = "an", "except rule"
 	}
 	s := "`" + n.Name + "` is " + article + " " + role
-	if n.Using != nil {
-		with, err := renderWith(n.With, n.Args)
-		if err != nil {
-			return "", err
-		}
-		s += " using " + renderRef(*n.Using) + with
-	} else if n.Checking != nil {
-		s += " checking " + renderRef(*n.Checking)
+	with, err := renderWith(n.With, n.Args)
+	if err != nil {
+		return "", err
 	}
+	grounds := ""
+	if len(n.Grounds) > 0 {
+		grounds = " grounded on " + renderBacktickNames(n.Grounds)
+	}
+	qual := ""
 	if n.Qualified != nil {
-		s += " qualified " + strconv.FormatFloat(*n.Qualified, 'g', -1, 64)
+		qual = " qualified " + strconv.FormatFloat(*n.Qualified, 'g', -1, 64)
 	}
-	if n.Using != nil && len(n.Grounds) > 0 {
-		s += " grounded on " + renderBacktickNames(n.Grounds)
+	switch {
+	case n.Using != nil:
+		s += " using " + renderRef(*n.Using) + with + qual + grounds
+	case n.Checking != nil:
+		s += " checking " + renderRef(*n.Checking) + with + grounds + qual
+	default:
+		s += with + grounds + qual
 	}
 	if n.Level != ast.LevelUnset {
 		word := "fail"

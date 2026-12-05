@@ -41,13 +41,13 @@ func TestParseInternalHead(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected an error from parseEveryClause")
 		}
-		if !strings.Contains(err.Error(), "expected interval after 'every'") {
+		if !strings.Contains(err.Error(), "expected an interval") {
 			t.Errorf("unexpected error: %v", err)
 		}
 	})
 
 	t.Run("EverySuccess", func(t *testing.T) {
-		it := item{Text: "every 1 day until `done`", Line: 4}
+		it := item{Text: "every 1h until `done`", Line: 4}
 		internal, err := parseInternalHead(it, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -55,8 +55,8 @@ func TestParseInternalHead(t *testing.T) {
 		if internal.Kind != ast.EveryTick {
 			t.Errorf("expected EveryTick, got %v", internal.Kind)
 		}
-		if internal.Interval != "1 day" {
-			t.Errorf("expected Interval='1 day', got %q", internal.Interval)
+		if internal.Interval != "1h" {
+			t.Errorf("expected Interval='1h', got %q", internal.Interval)
 		}
 		if internal.Until != "done" {
 			t.Errorf("expected Until=done, got %q", internal.Until)
