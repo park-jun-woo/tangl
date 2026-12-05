@@ -7,6 +7,10 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	// Keeps the tanglstd require in go.mod (go mod tidy drops it otherwise):
+	// GoMod pins generated demo modules to the tanglstd version required here.
+	_ "github.com/park-jun-woo/tanglstd/expression"
 )
 
 // TestGoMod checks the rendered go.mod with and without local toulmin and
