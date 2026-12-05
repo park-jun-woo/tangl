@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=sequence
-//ff:what TestDocumentFiles — documents of a directory in name order, an encoded .geul dropped, an unreadable .md an error
+//ff:what TestDocumentFiles — documents of a directory in name order, an encoded .geul dropped, an unreadable .md or directory an error
 package registry
 
 import (
@@ -11,6 +11,9 @@ import (
 
 func TestDocumentFiles(t *testing.T) {
 	dir := t.TempDir()
+	if _, err := documentFiles(filepath.Join(dir, "missing")); err == nil {
+		t.Fatal("a missing directory must be an error")
+	}
 	writeTestFile(t, filepath.Join(dir, "b.md"), "## tangl:Subject\n")
 	writeTestFile(t, filepath.Join(dir, "b.geul"), "stream")
 	writeTestFile(t, filepath.Join(dir, "c.geul"), "stream")
