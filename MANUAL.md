@@ -1,6 +1,6 @@
 # tangl — Manual for AI Agents
 
-tangl is TANGEUL, a markdown policy language compiled onto the toulmin rule engine (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`, imported as a dependency, v0.9.1). For engine concepts (Graph, Rule, Spec, Ground, h-Categoriser, evaluation flow), see the toulmin MANUAL: https://github.com/park-jun-woo/toulmin/blob/main/MANUAL.md
+tangl is TANGEUL, a markdown policy language compiled onto the toulmin rule engine (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`, imported as a dependency, v0.10.0). For engine concepts (Graph, Rule, Spec, Ground, h-Categoriser, evaluation flow), see the toulmin MANUAL: https://github.com/park-jun-woo/toulmin/blob/main/MANUAL.md
 
 Module: `github.com/park-jun-woo/tangl`. Install the CLI: `go install github.com/park-jun-woo/tangl/cmd/tangl@latest`.
 
@@ -55,7 +55,9 @@ condition + `do`), and `` do `F` `` without a condition always fires (KO
 `` `F` 한다 ``; a certainty gate or `unless` needs a condition). Naming a case in
 a condition is the judgment: a case is judged once per endpoint/Internal
 execution, when it first appears in a condition, and its verdict and evidence
-are reused until the execution ends, even if later `do`s change ctx.
+are reused until the execution ends, even if later `do`s change ctx. Likewise
+the same rule function with the same Specs is evaluated once per execution,
+even when several cases use it; generated code remembers the result.
 `is required` is checked at its written position. A `do` that returns an error
 stops the execution, which returns that error. `once` guards a `do` (`tangl.OnceDone` / `tangl.OnceMark`)
 so a retried call with the same ctx does not repeat the action. `undo` is no
@@ -84,14 +86,26 @@ create them.
 An endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec`,
 an Internal trigger's in `ast.Internal.Execs` (source order; `Exec.Node` =
 condition case, empty for an unconditional `do`; `Exec.Unless` = negated condition).
-A `do` may carry semi-JSON named arguments and one output — EN
-`` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into ctx["total"] as total when `C` ``,
-KO `` `C` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 맥락["total"] 에 total 를 쓴다 `` —
-carried as `ast.Exec.Args []ast.DoArg` / `ast.Exec.Output *ast.DoOutput`; a ctx
-reference may go two levels deep (`ctx["user"]["id"]`, `Sub`), never three. Both
-forms name the output (`DoOutput.Name`, required), so such a `do` round-trips
-between EN and KO. `gen` passes them as `toulmin.Specs` of `toulmin.InSpec`
-(ctx `Path`, string or `int64` `Value`) and `toulmin.OutSpec`, and `encode` has no `.geul` slot for endpoint
+A `do` may carry semi-JSON named arguments and a json-like output block — EN
+`` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into {total: ctx["total"]} when `C` ``,
+KO `` `C` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 {total: 맥락["total"]} 에 쓴다 `` —
+carried as `ast.Exec.Args []ast.DoArg` / `ast.Exec.Outputs []ast.DoOutput`. A ctx
+reference may go two levels deep (`ctx["user"]["id"]`, `Sub`), never three. An
+argument value may also be a nested object or array (`DoArg` Kind
+`object`/`array`, `Items`): level 2 is an object or an array, level 3 only an
+object inside a level-2 array, with scalar values
+(`` do `auth`.`IssueToken` with {claims: {id: ctx["user"]["id"], sid: ctx["user-sessions"]["id"]}} ``).
+The output block has one or more `name: ctx[…]` entries
+(`` into {token: ctx["mt"], hash: ctx["mt-hash"]} ``, KO `해서 {…} 에 쓴다`); the
+old `into ctx["k"] as name` / `해서 맥락["k"] 에 name 을 쓴다` forms are errors.
+Such a `do` round-trips between EN and KO. `gen` passes them as `toulmin.Specs`
+of `toulmin.InSpec` (ctx `Path`; string, `int64`, or a `map[string]any`/`[]any`
+built at call time whose ctx references are read when the `do` runs, `nil` if
+missing) and one `toulmin.OutSpec` per output entry. A host rule takes arguments
+the same way through its `with` clause
+(`` `n` uses `auth`.`VerifyPassword` with {password: ctx["request"]["password"]} ``,
+KO `` … {…} 을 기준으로 하는 … 쓰는 규칙이다 ``), generated as `.With(toulmin.InSpec{…}, …)`.
+`encode` has no `.geul` slot for endpoint
 or Internal `do` statements, so it rejects them with an explicit error.
 
 ### Effect Summary

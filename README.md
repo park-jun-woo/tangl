@@ -2,7 +2,7 @@
 
 [한국어](README.ko.md)
 
-TANGEUL is a markdown policy language compiled onto the [toulmin](https://github.com/park-jun-woo/toulmin) rule engine, which this module imports as a dependency (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`, v0.9.1). A `tangl:Cases` block compiles straight to a `toulmin.Graph` and only judges; execution is the ordered `do` statements of a `tangl:Provides` endpoint body or a `tangl:Internal` trigger body, each conditioned on a case (`when`/`unless`) or unconditional, with a static effect summary for audit (compensation via `undo` is decision pending). This repository holds the TANGEUL toolchain: parser, validator, evaluator, Go code generator, EN/KO codecs, the `.geul` binary stream, and the `tangl` CLI.
+TANGEUL is a markdown policy language compiled onto the [toulmin](https://github.com/park-jun-woo/toulmin) rule engine, which this module imports as a dependency (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`, v0.10.0). A `tangl:Cases` block compiles straight to a `toulmin.Graph` and only judges; execution is the ordered `do` statements of a `tangl:Provides` endpoint body or a `tangl:Internal` trigger body, each conditioned on a case (`when`/`unless`) or unconditional, with a static effect summary for audit (compensation via `undo` is decision pending). This repository holds the TANGEUL toolchain: parser, validator, evaluator, Go code generator, EN/KO codecs, the `.geul` binary stream, and the `tangl` CLI.
 
 ## Install
 
