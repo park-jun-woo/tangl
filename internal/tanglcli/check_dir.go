@@ -7,13 +7,13 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/tangeul/registry"
 )
 
-// checkDir checks every TANGL package under root (registry.PackageDirs,
+// checkDir checks every TANGL package under root (packageDirs,
 // root included, recursively; directories without TANGL documents are not
 // packages): each gets registry.CheckPackage, and the documents of a package
 // whose diagnostics hold no error get the gen.CheckFuncs check (funcsErrs).
 func checkDir(root string) diag.List {
 	var diags diag.List
-	for _, dir := range registry.PackageDirs(root) {
+	for _, dir := range packageDirs(root) {
 		docs, ds := registry.CheckPackage(dir)
 		diags = append(diags, ds...)
 		diags = append(diags, funcsErrs(ds, docs)...)

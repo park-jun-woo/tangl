@@ -19,12 +19,16 @@ tangl encode policy.md -o policy.geul   # absorb the .md surface into a .geul st
 tangl check policy.md                   # check one document (.md or .geul): validate + lint + Funcs
 tangl check services/                   # package-check every TANGL package under it, recursively
 tangl effects policy.geul pay           # static effect summary of endpoint "pay"
-tangl gen policy.geul -o pay_gen.go     # compile the document to Go source
+tangl gen services/ --target go -o out/ # check, then generate every package under it: out/<package dir>/*.go
+tangl gen policy.md -t go -o out/       # check, then generate the package of the document's directory into out/
+tangl gen policy.geul -t go             # check, then generate one .geul document to stdout (-o DIR: DIR/policy.go)
 tangl decode policy.geul                # render the stream back to text (mode-1, byte-identical)
 tangl decode policy.geul --locale ko    # render the same stream as a Korean audit surface (mode-2)
 ```
 
 `tangl check <path>` on a file checks only that file, as a package of one document (the single-document rules): a `.md` is parsed in the language (Korean or English) of its `## tangl:` section headers, a `.geul` is read with its tiling verified. On a directory it walks everything under it, and every directory holding TANGL documents is one package and gets the package check (`registry.CheckPackage`: the per-document rules plus the package rules). Directories without TANGL documents and non-TANGL files are skipped. Documents (packages) without errors then get the Funcs check (`gen.CheckFuncs`). Every diagnostic, error or warning, is one line on stderr, `path:line:col: CODE severity: message` (e.g. `orders/b.md:7:3: TGV-030 error: …`), sorted by path, line and column; line and column are 1-based, 0 when unknown. Funcs check errors are diagnostics too (TGV-033 to TGV-037), sorted among the others. With no error, `ok` goes to stdout and the exit status is 0 (warnings alone succeed); with an error it is 1.
+
+`tangl gen <path> --target go -o <folder>` first checks `<path>` exactly as `tangl check <path>` does (a directory: every package under it; a `.md`: the package of its directory; a `.geul`: that document), Funcs check included. Any error diagnostic stops it: the same lines `tangl check` prints go to stderr, exit 1, nothing is generated. Warnings go to stderr and generation goes on. `--target` (`-t`) is required and `go` is the only target; a missing or unknown one is a usage error (exit 2). A directory or `.md` is generated package by package (`tango.Translate`) into `-o`, at the package's place relative to the input (`services/shop` → `out/shop`): one `.go` per document, named after the document file, plus `tangl_helpers.go`. Only those files are written — a file of the same name is overwritten, every other file under `-o` is left alone, nothing is deleted. A `.geul` is one document (helpers inline): to stdout without `-o`, to `<folder>/<name>.go` with it (an `-o` ending in `.go` is an error). Generated code imports another TANGL package by the Go import path of that package's **document** directory, and calls the host functions of its own package unqualified, so it builds as is when `-o` is the input directory itself (`tangl gen services -t go -o services`).
 
 Errors print once to stderr (usage text only for usage errors). Exit status: 0 success (warnings only), 1 validation/parse or I/O error, 2 usage error, 3 internal error. See [MANUAL.md](MANUAL.md#commands).
 

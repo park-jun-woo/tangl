@@ -1,22 +1,23 @@
-//ff:func feature=cli type=command control=sequence
+//ff:func feature=cli type=command control=iteration dimension=1
 //ff:what TestNewGenCmd — NewGenCmd builds the gen subcommand
 package tanglcli
 
 import "testing"
 
 // TestNewGenCmd covers the single branch of NewGenCmd: it always returns a
-// *cobra.Command populated with the "gen <file.geul>" use string, short
-// description, an exact-one-arg validator, the runGen handler wired as RunE,
-// and an "out"/"o" flag defaulting to "".
+// *cobra.Command populated with the "gen <dir|file> --target go -o <out>" use
+// string, short description, an exact-one-arg validator, the runGen handler
+// wired as RunE, and "target"/"t" and "out"/"o" flags defaulting to "" (no
+// silent target).
 func TestNewGenCmd(t *testing.T) {
 	cmd := NewGenCmd()
 	if cmd == nil {
 		t.Fatal("NewGenCmd() returned nil")
 	}
-	if got, want := cmd.Use, "gen <file.geul>"; got != want {
+	if got, want := cmd.Use, "gen <dir|file> --target go -o <out>"; got != want {
 		t.Errorf("Use = %q, want %q", got, want)
 	}
-	if got, want := cmd.Short, "Generate Go source code for a .geul file"; got != want {
+	if got, want := cmd.Short, "Check TANGL documents and generate Go code from them"; got != want {
 		t.Errorf("Short = %q, want %q", got, want)
 	}
 	if cmd.Args == nil {
@@ -31,14 +32,13 @@ func TestNewGenCmd(t *testing.T) {
 	if cmd.RunE == nil {
 		t.Fatal("RunE must be set")
 	}
-	outFlag := cmd.Flags().Lookup("out")
-	if outFlag == nil {
-		t.Fatal("expected an 'out' flag to be registered")
-	}
-	if got, want := outFlag.Shorthand, "o"; got != want {
-		t.Errorf("out flag shorthand = %q, want %q", got, want)
-	}
-	if got, want := outFlag.DefValue, ""; got != want {
-		t.Errorf("out flag default = %q, want %q", got, want)
+	for name, short := range map[string]string{"target": "t", "out": "o"} {
+		f := cmd.Flags().Lookup(name)
+		if f == nil {
+			t.Fatalf("expected a %q flag to be registered", name)
+		}
+		if f.Shorthand != short || f.DefValue != "" {
+			t.Errorf("%s flag: shorthand %q default %q, want %q and \"\"", name, f.Shorthand, f.DefValue, short)
+		}
 	}
 }

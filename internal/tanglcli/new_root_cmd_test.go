@@ -22,7 +22,7 @@ func TestNewRootCmd(t *testing.T) {
 		"check <file.md|file.geul|dir>": false,
 		"ast <file.geul>":   false,
 		"effects <file.geul> <endpoint> | <subject>.<endpoint>": false,
-		"gen <file.geul>":    false,
+		"gen <dir|file> --target go -o <out>": false,
 		"encode <file.md>":   false,
 		"decode <file.geul>": false,
 	}

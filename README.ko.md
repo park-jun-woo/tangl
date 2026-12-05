@@ -19,12 +19,16 @@ tangl encode policy.md -o policy.geul   # .md 표면을 .geul 스트림으로 �
 tangl check policy.md                   # 문서 하나 검사(.md·.geul): 검증 + lint + Funcs
 tangl check services/                   # 아래 모든 TANGL 패키지를 재귀로 패키지 검사
 tangl effects policy.geul pay           # 엔드포인트 "pay"의 정적 effect summary
-tangl gen policy.geul -o pay_gen.go     # 문서를 Go 소스로 컴파일
+tangl gen services/ --target go -o out/ # 검사 후 아래 모든 패키지를 생성: out/<패키지 디렉터리>/*.go
+tangl gen policy.md -t go -o out/       # 검사 후 문서가 있는 디렉터리의 패키지를 out/에 생성
+tangl gen policy.geul -t go             # 검사 후 .geul 문서 하나를 stdout으로 생성(-o DIR이면 DIR/policy.go)
 tangl decode policy.geul                # 스트림을 다시 텍스트로 렌더링 (모드 1, 바이트 항등)
 tangl decode policy.geul --locale ko    # 같은 스트림을 한국어 감사 표면으로 렌더링 (모드 2)
 ```
 
 `tangl check <경로>`는 파일이면 그 파일 하나만(문서 하나짜리 패키지 — 단일 문서 규칙) 검사한다. `.md`는 `## tangl:` 섹션 머리의 언어(한국어·영어)로 파싱하고 `.geul`은 타일링을 확인하고 읽는다. 디렉터리면 그 아래를 재귀로 돌며 TANGL 문서가 든 디렉터리마다 한 패키지로 패키지 검사(`registry.CheckPackage`: 문서별 규칙 + 패키지 규칙)를 한다. TANGL 문서가 없는 디렉터리와 TANGL이 아닌 파일은 건너뛴다. 오류가 없는 문서(패키지)는 이어서 `gen.CheckFuncs`로 Funcs를 검사한다. 진단은 오류·경고 모두 stderr에 한 줄씩 `path:line:col: CODE severity: message`(예: `orders/b.md:7:3: TGV-030 error: …`) 꼴로, 경로·줄·열 순으로 낸다. 줄·열은 1부터 세고 모르면 0이다. Funcs 검사 오류도 진단(TGV-033~037)이라 다른 진단과 함께 정렬해 낸다. 오류가 없으면 stdout에 `ok`를 쓰고 종료 0(경고만 있어도 0), 오류가 있으면 종료 1이다.
+
+`tangl gen <경로> --target go -o <폴더>`는 먼저 `<경로>`를 `tangl check <경로>`와 똑같이 검사한다(디렉터리는 그 아래 모든 패키지, `.md`는 그 디렉터리의 패키지, `.geul`은 그 문서 하나, Funcs 검사 포함). 오류 진단이 하나라도 있으면 `tangl check`가 내는 것과 같은 줄을 stderr에 내고 종료 1, 아무것도 생성하지 않는다. 경고는 stderr에 내고 생성을 이어 간다. `--target`(`-t`)은 필수이고 대상은 `go`뿐이다 — 없거나 모르는 값이면 사용법 오류(종료 2)다. 디렉터리나 `.md`는 패키지마다(`tango.Translate`) `-o` 아래, 입력에서의 상대 위치에 생성한다(`services/shop` → `out/shop`): 문서마다 문서 파일 이름의 `.go` 하나와 `tangl_helpers.go`. 이 파일만 쓴다 — 같은 이름의 파일은 덮어쓰고 `-o` 아래 다른 파일은 건드리지 않으며 아무것도 지우지 않는다. `.geul`은 문서 하나(도우미 함수 포함)를 `-o`가 없으면 stdout으로, 있으면 `<폴더>/<이름>.go`로 쓴다(`.go`로 끝나는 `-o`는 오류). 생성 코드는 다른 TANGL 패키지를 그 패키지 **문서** 디렉터리의 Go import 경로로 가져오고 자기 패키지의 호스트 함수를 한정 없이 부르므로, `-o`가 입력 디렉터리 자신일 때(`tangl gen services -t go -o services`) 그대로 빌드된다.
 
 오류는 stderr에 한 번만 출력한다(사용법 안내는 사용법 오류일 때만). 종료 코드: 0 성공(경고만 있음), 1 검증·파싱 오류나 I/O 오류, 2 사용법 오류, 3 내부 오류. [MANUAL.md](MANUAL.md#commands) 참조.
 

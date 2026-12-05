@@ -1,50 +1,43 @@
 //ff:func feature=cli type=command control=sequence
-//ff:what runGen — loads, validates, resolves TANGL-package imports, and generates Go source for a .geul file
+//ff:what runGen — tangl gen: checks the input like tangl check and, with no error, generates it for the --target
 package tanglcli
 
 import (
-	"fmt"
 	"os"
+	"path/filepath"
 
-	"github.com/park-jun-woo/tangl/pkg/gen"
-	"github.com/park-jun-woo/tangl/pkg/tangeul/registry"
-	"github.com/park-jun-woo/tangl/pkg/validate"
 	"github.com/spf13/cobra"
 )
 
-// runGen loads the .geul at args[0], validates the Document (aborting on
-// error), and generates its Go source. A .geul cannot carry an alias-qualified
-// (cross-document) checking clause — the stream encoder rejects it — so no
-// cross-document cycle check is needed here. The See aliases whose paths name
-// TANGL packages are resolved to Go import paths by the registry
-// (registry.TanglImports, the one place that resolves See paths) and handed to
-// gen; a referenced package that cannot be resolved aborts. `reads … from`
-// definitions are materialized through defaultLoaders (the built-in `JSON
-// list` loader). With no -o/--out flag the source is printed to stdout;
-// otherwise it is written to that path (mode 0644).
+// runGen generates args[0] — a directory, a .md or a .geul — for the required
+// --target (genTarget; only "go"). The input is first checked the way `tangl
+// check` checks it, the Funcs check included (genDiags); any error
+// diagnostic stops it with the same lines check prints, and nothing is
+// generated (warnings go to stderr and generation goes on). A directory or a
+// .md is then translated package by package with tango (genPackages) into
+// the -o folder; a .geul takes the former single-document gen path with the
+// document the check read (genGeul).
 func runGen(cmd *cobra.Command, args []string) error {
-	d, err := loadExecutable(args[0])
-	if err != nil {
-		return err
-	}
-	if err := validate.Validate(d.AST); err != nil {
-		return err
-	}
-	imports, err := registry.TanglImports(d.AST)
-	if err != nil {
-		return err
-	}
-	src, err := gen.GenerateWithOptions(d.AST, gen.GenerateOptions{Loaders: defaultLoaders(), Imports: imports})
-	if err != nil {
+	if _, err := genTarget(cmd); err != nil {
 		return err
 	}
 	out, err := cmd.Flags().GetString("out")
 	if err != nil {
 		return err
 	}
-	if out == "" {
-		fmt.Fprint(cmd.OutOrStdout(), src)
-		return nil
+	info, err := os.Stat(args[0])
+	if err != nil {
+		return err
 	}
-	return os.WriteFile(out, []byte(src), 0644)
+	doc, diags, err := genDiags(args[0], info.IsDir())
+	if err != nil {
+		return err
+	}
+	if err := gateDiags(cmd, diags); err != nil {
+		return err
+	}
+	if info.IsDir() || filepath.Ext(args[0]) == ".md" {
+		return genPackages(args[0], info.IsDir(), out)
+	}
+	return genGeul(cmd, doc, args[0], out)
 }

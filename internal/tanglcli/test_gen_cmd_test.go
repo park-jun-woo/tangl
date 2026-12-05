@@ -1,5 +1,5 @@
 //ff:func feature=cli type=command control=sequence
-//ff:what TestGenCmdTransfer — gen on the judgment-only transfer .geul fixture prints a generated-file header to stdout, and -o writes it to a file instead
+//ff:what TestGenCmdTransfer — gen --target go on the judgment-only transfer .geul fixture prints a generated-file header to stdout, and -o <folder> writes <folder>/transfer.go instead
 package tanglcli
 
 import (
@@ -11,9 +11,9 @@ import (
 )
 
 // TestGenCmdTransfer saves the judgment-only transfer fixture to a .geul file and runs
-// "tangl gen" against it both with no -o flag, checking the generated source is
-// printed to stdout with the "Code generated" banner, and with an -o flag,
-// checking the generated source is written to that file (and not to stdout) with
+// "tangl gen --target go" against it both with no -o flag, checking the generated source is
+// printed to stdout with the "Code generated" banner, and with an -o folder,
+// checking the generated source is written to <folder>/transfer.go (and not to stdout) with
 // the same banner.
 func TestGenCmdTransfer(t *testing.T) {
 	src := filepath.Join(t.TempDir(), "transfer.geul")
@@ -23,7 +23,7 @@ func TestGenCmdTransfer(t *testing.T) {
 		cmd := NewRootCmd()
 		var out bytes.Buffer
 		cmd.SetOut(&out)
-		cmd.SetArgs([]string{"gen", src})
+		cmd.SetArgs([]string{"gen", src, "--target", "go"})
 		if err := cmd.Execute(); err != nil {
 			t.Fatalf("Execute: %v", err)
 		}
@@ -35,12 +35,13 @@ func TestGenCmdTransfer(t *testing.T) {
 		}
 	})
 
-	t.Run("out file", func(t *testing.T) {
-		outPath := filepath.Join(t.TempDir(), "transfer_gen.go")
+	t.Run("out folder", func(t *testing.T) {
+		outDir := filepath.Join(t.TempDir(), "out")
+		outPath := filepath.Join(outDir, "transfer.go")
 		cmd := NewRootCmd()
 		var out bytes.Buffer
 		cmd.SetOut(&out)
-		cmd.SetArgs([]string{"gen", src, "-o", outPath})
+		cmd.SetArgs([]string{"gen", src, "-t", "go", "-o", outDir})
 		if err := cmd.Execute(); err != nil {
 			t.Fatalf("Execute: %v", err)
 		}

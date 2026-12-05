@@ -52,7 +52,7 @@ func TestEncodeDecodeEN(t *testing.T) {
 		}
 		run(t, "check", tangeulPath)
 		run(t, "effects", tangeulPath, f.endpoint)
-		run(t, "gen", tangeulPath)
+		run(t, "gen", tangeulPath, "--target", "go")
 
 		decoded := run(t, "decode", tangeulPath)
 		if !bytes.Equal([]byte(decoded), src) {

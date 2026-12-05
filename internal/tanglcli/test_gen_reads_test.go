@@ -33,7 +33,7 @@ func TestGenReadsJSONList(t *testing.T) {
 		t.Fatalf("encode exit %d: %s", code, errOut.String())
 	}
 	out.Reset()
-	if code := Execute([]string{"gen", geul}, &out, &errOut); code != 0 {
+	if code := Execute([]string{"gen", geul, "--target", "go"}, &out, &errOut); code != 0 {
 		t.Fatalf("gen exit %d: %s", code, errOut.String())
 	}
 	if !strings.Contains(out.String(), `"spam.example", "junk.example"`) {
