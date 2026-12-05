@@ -24,7 +24,9 @@
 | `validate.Diagnose(doc)` | `diag.List` — `Validate`의 오류(TGV) 다음에 `Lint`의 경고(TGL). 줄만 있다(AST에 열이 없다) — 원문이 있으면 `List.Locate(src)`로 문장 범위를 채운다 |
 | `validate.Validate(doc)` | `error` = `Diagnose`의 오류만 담은 `diag.List`, 없으면 `nil` |
 | `validate.ValidateReferences(doc)` | `error` = 참조 규칙(TGV-008·009·010) 진단을 줄 순서로 담은 `diag.List`, 없으면 `nil` |
-| `registry.DiagnosePackage(dir)` | `diag.List` — 디렉터리의 문서들(`.md`·`.geul`)을 한 패키지로 읽어 문서마다 TGV·TGL과 패키지 규칙(도달 R)을 낸다 |
+| `registry.DiagnosePackage(dir)` | `diag.List` — 디렉터리의 문서들(`.md`·`.geul`)을 한 패키지로 읽어 문서마다(파일 이름 순) `validate.DiagnoseInPackage`의 TGV·TGL을 내고, 이어서 패키지 규칙(도달 R)을 낸다 |
+| `validate.DiagnoseInPackage(doc, pkgCases, tanglCases)` | `diag.List` — `Diagnose`와 같되 같은 패키지의 사안 이름(`pkgCases`)과 TANGL 패키지 별칭마다 그 패키지의 사안 이름(`tanglCases`)을 알고 돌린다(TGV-009·028). 둘 다 nil이면 `Diagnose`와 같다 |
+| `registry.TanglImports(doc)` | 별칭 → 생성 Go import 경로(TANGL 패키지 별칭만) — `gen`의 `GenerateOptions.Imports`로 넘긴다 |
 | `validate.Lint(doc)` | `[]string` — `Diagnose`의 경고를 글로 바꾼 것(예전 꼴) |
 
 인코더 자신의 불변식 실패(`doc.VerifyTiling`, 스캐너·파서 어긋남)는 문서의 잘못이 아니라 내부 오류라 진단이 아니다 — 코드 없는 보통 `error`다.
@@ -113,12 +115,12 @@
 | TGV-024 | Go 식별자 없음 | 사안·노드·규칙·정의·필드·업무 이름이 Go 식별자로 남는 글자가 없음(한자·이모지만) | 빈 이름은 TGV-001 몫 | ko §한글 이름 → Go 식별자 매핑 / en §Naming rules | P | if-else |
 | TGV-025 | Go 식별자 충돌 | 같은 범위(패키지·사안 빌더·구조체)에서 서로 다른 이름이 같은 Go 식별자가 되거나 Go 키워드·생성 코드 예약 이름·import 이름과 겹침 | 같은 이름끼리는 TGV-002 몫. 참조 별칭이 Go 키워드·미리 선언된 식별자면 `<별칭>pkg`로 바꾼 이름으로 견준다 — 바꾼 이름이 다른 식별자와 겹치면 위반이다 | ko §한글 이름 → Go 식별자 매핑 / en §Naming rules | P | 표 구동(식별자 목록 → 첫 등장 대조) |
 | TGV-026 | 노드 변수 가림 | 사안 빌더의 노드 변수가 그 뒤 문장이 쓰는 식별자(규칙 함수 뿌리, 기준 용어, `toulmin` 등)를 가림 | 노드 자신의 같은 이름 규칙 함수는 가림이 아니다. `g`·`toulmin`·`tangl`·`_`는 TGV-025가 적는다 | en §Naming rules(Go 생성) | P | if-else |
-| TGV-027 | 순환 | 문서 안 `판정` 사안 그래프, 한 사안의 무효다·공격한다 그래프, 배제한다 그래프에 순환 | 별칭 붙은 문서 간 판정은 이 문서의 그래프에서 뺀다(로더가 문서 간 순환을 본다). 같은 순환은 한 번만 적는다 | en §Node registration, §Supersede edges(Acyclicity) | P | 그래프 탐색(DFS) |
-| TGV-028 | 참조 종류와 쓰임 | TANGL 패키지 별칭으로 함수를 부름(쓰는·do·`의 결과`), Go 패키지 별칭으로 사안을 판정함 | 종류는 경로가 가리키는 것으로 정한다: 선언한 문서 디렉터리 기준으로 TANGL 문서가 든 디렉터리면 TANGL 패키지, 아니면 Go 패키지. 예외의 예외: 둘 다 될 수 있으면 로컬 TANGL 패키지 | ko §참조 / en §References | R | if-else |
+| TGV-027 | 순환 | 문서 안 `판정` 사안 그래프, 한 사안의 무효다·공격한다 그래프, 배제한다 그래프에 순환 | 별칭 붙은 문서 간 판정은 이 문서의 그래프에서 뺀다(패키지 검사가 문서 간·패키지 간 순환을 본다 — 둘 이상의 문서에 걸친 순환만 적는다). 같은 순환은 한 번만 적는다 | en §Node registration, §Supersede edges(Acyclicity) | P·R | 그래프 탐색(DFS) |
+| TGV-028 | 참조 종류와 쓰임 | TANGL 패키지 별칭으로 함수를 부름(쓰는(노드·규칙)·do·`의 결과`·`참이면`·정의의 `타입` 팩토리), Go 패키지 별칭으로 사안을 판정함 | 종류는 경로가 가리키는 것으로 정한다: 선언한 문서 디렉터리 기준으로 TANGL 문서가 든 디렉터리면 TANGL 패키지, 아니면 Go 패키지. 예외의 예외: 둘 다 될 수 있으면 로컬 TANGL 패키지 | ko §참조 / en §References | R | if-else |
 | TGV-029 | 패키지 이름 불일치 | 한 디렉터리의 문서들이 서로 다른 패키지 이름을 선언함 | 없음 | ko §주제 / en §Subject | R | if-else |
-| TGV-030 | 패키지 안 이름 중복 | 같은 패키지의 두 문서가 같은 사안·정의·규칙 이름을 선언함 | 한 문서 안의 중복은 TGV-002가 적는다 | ko §주제 / en §Subject | R | if-else |
+| TGV-030 | 패키지 안 이름 중복 | 같은 패키지의 두 문서가 같은 종류(사안·정의·규칙)의 같은 이름을 선언함 | 한 문서 안의 중복은 TGV-002가 적는다 | ko §주제 / en §Subject | R | if-else |
 | TGV-031 | 문서 이름 중복 | 같은 패키지의 두 문서가 같은 문서 이름을 선언함 | 없음 | ko §주제 / en §Subject | R | if-else |
-| TGV-032 | 참조 패키지 읽기 | TANGL 패키지로 판정된 디렉터리나 그 문서를 읽을 수 없음, 참조를 따라가다 패키지 적재 순환 | 없음 | ko §참조 / en §References | R | if-else |
+| TGV-032 | 참조 패키지 읽기 | TANGL 패키지로 판정된 디렉터리나 그 문서를 읽을 수 없음(파싱 실패 포함 — 참조 줄에 적는다), 참조를 따라가다 패키지 적재 순환 | 없음 | ko §참조 / en §References | R | if-else |
 
 ## 린트 — TGL
 
