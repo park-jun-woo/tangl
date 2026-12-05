@@ -11,7 +11,7 @@ import (
 
 func TestFuncAliasSites(t *testing.T) {
 	doc := &ast.Document{
-		Defs: []ast.Definition{{Name: "d", SpecRef: &ast.Ref{Alias: "a", Name: "S"}, Line: 1}, {Name: "plain", SpecRef: &ast.Ref{Name: "S"}}, {Name: "none"}},
+		Defs:  []ast.Definition{{Name: "d", SpecRef: &ast.Ref{Alias: "a", Name: "S"}, Line: 1}, {Name: "plain", SpecRef: &ast.Ref{Name: "S"}}, {Name: "none"}},
 		Rules: []ast.InlineRule{{Name: "r", Using: &ast.Ref{Alias: "b", Name: "F"}, Line: 2}},
 		Cases: []ast.Case{{Name: "c",
 			Nodes: []ast.Node{{Name: "n", Using: &ast.Ref{Alias: "c", Name: "F"}, Line: 3}, {Name: "local", Using: &ast.Ref{Name: "F"}}, {Name: "bare"}},

@@ -1,0 +1,32 @@
+//ff:func feature=tangl type=util control=sequence
+//ff:what TestDocumentFiles — documents of a directory in name order, an encoded .geul dropped, an unreadable .md an error
+package registry
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+func TestDocumentFiles(t *testing.T) {
+	dir := t.TempDir()
+	writeTestFile(t, filepath.Join(dir, "b.md"), "## tangl:Subject\n")
+	writeTestFile(t, filepath.Join(dir, "b.geul"), "stream")
+	writeTestFile(t, filepath.Join(dir, "c.geul"), "stream")
+	writeTestFile(t, filepath.Join(dir, "a.md"), "# notes\n")
+	writeTestFile(t, filepath.Join(dir, "sub", "d.md"), "## tangl:Subject\n")
+	writeTestFile(t, filepath.Join(dir, "e.txt"), "## tangl:Subject\n")
+	names, err := documentFiles(dir)
+	if err != nil || !reflect.DeepEqual(names, []string{"b.md", "c.geul"}) {
+		t.Fatalf("names = %v, err = %v", names, err)
+	}
+	locked := filepath.Join(dir, "z.md")
+	writeTestFile(t, locked, "## tangl:Subject\n")
+	if err := os.Chmod(locked, 0o000); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := documentFiles(dir); err == nil {
+		t.Fatal("an unreadable .md must be an error")
+	}
+}
