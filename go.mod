@@ -14,4 +14,4 @@ require (
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 )
 
-replace github.com/park-jun-woo/toulmin/go => /home/parkjunwoo/.clari/repos/toulmin/go
+replace github.com/park-jun-woo/toulmin/go => /home/parkjunwoo/6-github/toulmin/go
