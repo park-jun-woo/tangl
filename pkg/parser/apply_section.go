@@ -9,11 +9,12 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func applySection(doc *ast.Document, sec section, path string) error {
 	switch sec.Name {
 	case "Subject":
-		name, err := parseSubjectSection(sec, path)
+		name, pkg, err := parseSubjectSection(sec, path)
 		if err != nil {
 			return err
 		}
 		doc.Subject = name
+		doc.Package = pkg
 	case "See":
 		sees, err := parseSeeSection(sec, path)
 		if err != nil {

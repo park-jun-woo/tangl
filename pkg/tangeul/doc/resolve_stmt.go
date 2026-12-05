@@ -23,7 +23,7 @@ func ResolveStmt(d *Doc, ref StmtRef) (any, error) {
 		if len(ref.Path) != 0 {
 			return nil, fmt.Errorf("tangeul/doc: Subject Path must be nil, got %v", ref.Path)
 		}
-		return a.Subject, nil
+		return Subject{Package: a.Package, Name: a.Subject}, nil
 	case toulmin.SectionSee:
 		if len(ref.Path) != 1 {
 			return nil, fmt.Errorf("tangeul/doc: See Path must be [i], got %v", ref.Path)

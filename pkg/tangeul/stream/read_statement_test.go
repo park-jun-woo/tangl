@@ -11,7 +11,7 @@ import (
 )
 
 // TestReadStatement reads the Subject statement of an encoded document (TEXT,
-// NAMESPACE, LABEL — three records starting after SOURCE, SECTION and its
+// TEXT, NAMESPACE, LABEL, LABEL — five records starting after SOURCE, SECTION and its
 // heading PROSE), then checks a malformed NODE and a prefix with no body.
 func TestReadStatement(t *testing.T) {
 	b, err := WriteDoc(buildTransferDoc())
@@ -20,7 +20,7 @@ func TestReadStatement(t *testing.T) {
 	}
 	d, packets := docPackets(t, b)
 	next, err := readStatement(d, packets, 3)
-	if err != nil || next != 6 || len(d.blocks) != 1 || d.ast.Subject == "" {
+	if err != nil || next != 8 || len(d.blocks) != 1 || d.ast.Subject == "" {
 		t.Fatalf("success: next=%d blocks=%d subject=%q err=%v", next, len(d.blocks), d.ast.Subject, err)
 	}
 	badNode := rawPacket{Class: classNode, Rec: core.Record{Kind: core.KindEdge, Codec: toulmin.CodecCaseDeclare}}

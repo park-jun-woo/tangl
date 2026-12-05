@@ -12,12 +12,12 @@ import (
 func TestApplySection(t *testing.T) {
 	t.Run("SubjectSuccess", func(t *testing.T) {
 		doc := &ast.Document{}
-		sec := section{Name: "Subject", HeaderLine: 1, LineOffset: 2, Lines: []string{"- this document is `myapp`"}}
+		sec := section{Name: "Subject", HeaderLine: 1, LineOffset: 2, Lines: []string{"- this document is `myapp` of `p`"}}
 		if err := applySection(doc, sec, "test.md"); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if doc.Subject != "myapp" {
-			t.Fatalf("expected Subject to be myapp, got %q", doc.Subject)
+		if doc.Subject != "myapp" || doc.Package != "p" {
+			t.Fatalf("expected Subject myapp of p, got %q of %q", doc.Subject, doc.Package)
 		}
 	})
 

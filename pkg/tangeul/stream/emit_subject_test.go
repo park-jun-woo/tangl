@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=sequence
-//ff:what TestEmitSubject — encodes the Subject declaration as a Namespace node with a name label
+//ff:what TestEmitSubject — encodes the Subject declaration as a Namespace node with document and package name labels
 package stream
 
 import (
@@ -19,7 +19,7 @@ func TestEmitSubject(t *testing.T) {
 	ref := doc.StmtRef{Sec: 1}
 	e := &enc{tt: &tidTable{byRef: map[string]toulmin.TID{}}, wire: testWire, next: 100}
 
-	got, err := emitSubject(e, ref, "transfer", toulmin.Span{})
+	got, err := emitSubject(e, ref, doc.Subject{Package: "bank", Name: "transfer"}, toulmin.Span{})
 	if err != nil {
 		t.Fatalf("emitSubject: %v", err)
 	}

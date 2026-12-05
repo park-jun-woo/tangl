@@ -34,7 +34,7 @@ func TestStepRead(t *testing.T) {
 	d, packets = docPackets(t, b)
 	pending = -1
 	next := 1
-	for _, want := range []int{2, 3, 6} {
+	for _, want := range []int{2, 3, 8} {
 		if next, err = stepRead(d, packets, next, &pending); err != nil || next != want {
 			t.Fatalf("step to %d: got %d %v", want, next, err)
 		}

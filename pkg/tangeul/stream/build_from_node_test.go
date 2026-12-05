@@ -17,7 +17,7 @@ import (
 // case, endpoint, trigger — plus the default arm for an unrecognized type, and
 // checks that nodeType/nodeName are always recorded first.
 func TestBuildFromNode(t *testing.T) {
-	labels := map[toulmin.TID][]string{1: {"x"}}
+	labels := map[toulmin.TID][]string{1: {"x", "p"}}
 
 	// build runs buildFromNode with the shared labels, failing on error.
 	build := func(t *testing.T, d *dec, p toulmin.NodePacket, cond ast.Expr) doc.StmtRef {
@@ -32,8 +32,8 @@ func TestBuildFromNode(t *testing.T) {
 	t.Run("namespace", func(t *testing.T) {
 		d := newDec(testWire)
 		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeNamespace}, nil)
-		if d.ast.Subject != "x" || ref.Sec != toulmin.SectionSubject {
-			t.Errorf("Subject=%q ref=%+v", d.ast.Subject, ref)
+		if d.ast.Subject != "x" || d.ast.Package != "p" || ref.Sec != toulmin.SectionSubject {
+			t.Errorf("Subject=%q Package=%q ref=%+v", d.ast.Subject, d.ast.Package, ref)
 		}
 	})
 

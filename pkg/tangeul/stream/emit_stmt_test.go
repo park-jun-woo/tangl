@@ -24,7 +24,7 @@ func TestEmitStmt(t *testing.T) {
 		elem    any
 		wantErr bool
 	}{
-		{"subject", doc.StmtRef{Sec: toulmin.SectionSubject}, "sys", false},
+		{"subject", doc.StmtRef{Sec: toulmin.SectionSubject}, doc.Subject{Package: "p", Name: "sys"}, false},
 		{"see", doc.StmtRef{Sec: toulmin.SectionSee, Path: []int{0}}, ast.See{Alias: "a", Package: "p"}, false},
 		{"definitions", doc.StmtRef{Sec: toulmin.SectionDefinitions, Path: []int{0}}, ast.Definition{Name: "n", Kind: ast.StructDef}, false},
 		{"rules", doc.StmtRef{Sec: toulmin.SectionRules, Path: []int{0}}, ast.InlineRule{Name: "r", Cond: ast.Compare{Field: "f", Op: "equals", Value: "1"}}, false},

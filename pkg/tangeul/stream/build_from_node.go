@@ -23,8 +23,7 @@ func buildFromNode(d *dec, p toulmin.NodePacket, labels map[toulmin.TID][]string
 
 	switch p.Type {
 	case toulmin.NodeNamespace:
-		d.ast.Subject = name
-		return doc.StmtRef{Sec: toulmin.SectionSubject}, nil
+		return buildSubject(d, tid, labels)
 	case toulmin.NodeAlias:
 		return buildAlias(d, name, rel)
 	case toulmin.NodeTerm:

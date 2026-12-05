@@ -28,9 +28,11 @@ func TestInterpretStmt(t *testing.T) {
 	t.Run("singlePrimarySuccess", func(t *testing.T) {
 		d := newDec(testWire)
 		d.texts[1] = "acct"
+		d.texts[2] = "bank"
 		body := []rawPacket{
 			isNodeRaw(t, toulmin.NodePacket{TID: 5, Type: toulmin.NodeNamespace, Span: span}),
 			isEdgeRaw(t, toulmin.EdgePacket{Prop: toulmin.PropLabel, Src: 5, DstTID: 1, Span: span}),
+			isEdgeRaw(t, toulmin.EdgePacket{Prop: toulmin.PropLabel, Src: 5, DstTID: 2, Span: span}),
 		}
 		blk, err := interpretStmt(d, nil, body)
 		if err != nil {
@@ -39,8 +41,8 @@ func TestInterpretStmt(t *testing.T) {
 		if blk.Kind != doc.StmtBlock || blk.Ref.Sec != toulmin.SectionSubject {
 			t.Errorf("got %+v, want a Subject StmtBlock", blk)
 		}
-		if d.ast.Subject != "acct" {
-			t.Errorf("Subject = %q, want %q", d.ast.Subject, "acct")
+		if d.ast.Subject != "acct" || d.ast.Package != "bank" {
+			t.Errorf("Subject = %q of %q, want acct of bank", d.ast.Subject, d.ast.Package)
 		}
 	})
 	t.Run("singlePrimaryBuildFromNodeError", func(t *testing.T) {

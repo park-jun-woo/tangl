@@ -17,6 +17,7 @@ import (
 // are hard errors.
 func TestResolveStmt(t *testing.T) {
 	a := &ast.Document{
+		Package:   "pk",
 		Subject:   "sub",
 		Sees:      []ast.See{{Alias: "a", Package: "p"}},
 		Defs:      []ast.Definition{{Name: "d0", Fields: []ast.Field{{Name: "f0", Type: "T"}}}},
@@ -33,7 +34,7 @@ func TestResolveStmt(t *testing.T) {
 		want    any
 		wantErr bool
 	}{
-		{"subject", StmtRef{toulmin.SectionSubject, nil}, "sub", false},
+		{"subject", StmtRef{toulmin.SectionSubject, nil}, Subject{Package: "pk", Name: "sub"}, false},
 		{"see", StmtRef{toulmin.SectionSee, []int{0}}, a.Sees[0], false},
 		{"def", StmtRef{toulmin.SectionDefinitions, []int{0}}, a.Defs[0], false},
 		{"def field", StmtRef{toulmin.SectionDefinitions, []int{0, 0}}, a.Defs[0].Fields[0], false},

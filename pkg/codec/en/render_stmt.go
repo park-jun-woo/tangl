@@ -3,8 +3,6 @@
 package en
 
 import (
-	"github.com/geul-org/gogeul/pkg/toulmin"
-
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
@@ -16,10 +14,10 @@ var _ doc.Codec = (*ENCodec)(nil)
 // RenderStmt resolves ref to its AST element via doc.ResolveStmt and regenerates
 // the English canonical statement text (README contract §3). The result is a
 // single line except for a Rules inline rule, whose nested condition tree renders
-// multi-line; the core renderer owns list markers and section indentation. A bare
-// string is either the Subject (Sec Subject) or a legacy Line-less run/check case
-// name (only from a decoded stream), disambiguated by ref.Sec and the slotKind at
-// Path[1] (ResolveStmt yields such a string only for a 3-element Path). ResolveStmt
+// multi-line; the core renderer owns list markers and section indentation. The
+// Subject resolves to a doc.Subject; a bare string is a legacy Line-less run/check
+// case name (only from a decoded stream), disambiguated by the slotKind at Path[1]
+// (ResolveStmt yields such a string only for a 3-element Path). ResolveStmt
 // returns a closed set of element types; the one left after the cases below is
 // ast.Internal, so the default case renders it.
 func (ENCodec) RenderStmt(d *doc.Doc, ref doc.StmtRef) (string, error) {
@@ -28,10 +26,9 @@ func (ENCodec) RenderStmt(d *doc.Doc, ref doc.StmtRef) (string, error) {
 		return "", err
 	}
 	switch v := el.(type) {
+	case doc.Subject:
+		return renderSubject(v), nil
 	case string:
-		if ref.Sec == toulmin.SectionSubject {
-			return renderSubject(v), nil
-		}
 		return renderRunCheck(ref.Path[1], v)
 	case ast.See:
 		return renderSee(v), nil

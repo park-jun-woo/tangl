@@ -44,7 +44,7 @@ An unquoted literal on a comparison's right side may not contain a backtick or `
 
 | Section | Role | Required | Allowed syntax |
 |---|---|---|---|
-| `tangl:Subject` | Subject declaration | required | `this document is` |
+| `tangl:Subject` | Subject declaration (package and document name) | required | `this document is … of` |
 | `tangl:See` | Reference declaration | optional | `see ... from` |
 | `tangl:Definitions` | Term and Spec definitions | optional | `means ... as`, JSON string arrays, `reads ... from`, `has ... as` |
 | `tangl:Rules` | Predicate declarations | optional | `` `name` when ``, `` `name` uses ``, `and`, `or`, `not`, `either` |
@@ -77,24 +77,36 @@ Judgment and execution live in **different sections**:
 ## Subject (tangl:Subject)
 
 ```
-- this document is `<namespace>`
+- this document is `<document>` of `<package>`
 ```
-The document's namespace, used for human-readable graph labels. External case references do **not** use the target document's own namespace; instead a referring document reaches another document's cases through a See-declared **local alias**, `` `alias`.`caseName` `` (the same local-alias mechanism as `using`, analogous to Go's `import x "path"`). See §Cases (`checking`) and §References.
+The subject declares the **package name** and the **document name** — as in Go, a package is a directory and a document is a file in it. The old single-name form (`` this document is `x` ``) is a parser error (TGP-020) that points to the new form.
+
+- The **package name** is the `package` clause of the generated Go file as written, so it must be a Go identifier and not a Go keyword, `main` or `_` (TGV-023).
+- **Every document in one directory declares the same package name** — a mismatch is an error (TGV-029). A package name that differs from the directory name is a warning (TGL-005).
+- **Case, Definition and Rule names are unique within a package** — two documents of one package declaring the same name is an error (TGV-030).
+- **Document names are unique within a package** (TGV-031). The document name names the generated file and labels traces.
+- **Documents of the same package use each other's cases by name, without a See declaration** (like identifiers of one Go package): the `X` of `` checking `X` `` or of a `do` condition `` when `X` `` is looked up in the other documents of the package when this document has no such case.
+- Package rules cannot be checked from one document, so the **package check** (`pkg/tangeul/registry` reading a directory's documents together) owns them. Checking a single document (`validate.Validate`) treats it as a one-document package; a document that uses a case from another document of its package is checked through the package check.
+
+External case references in **another** package go through a See-declared **local alias**, `` `alias`.`caseName` `` (analogous to Go's `import x "path"`). See §Cases (`checking`) and §References.
 
 ## References (tangl:See)
 
 ```
-- see `<alias>` from `<package_path>`
+- see `<alias>` from `<path>`
 ```
-Rule functions and Spec factories of the referenced package are used as `` `alias`.`Name` ``.
+
+**The kind of a reference is decided by what its path names**, not by where the alias is used (`using` or `checking`):
+- **TANGL package**: when, relative to the declaring document's directory, `<path>` is a directory holding TANGL documents (`.md` or `.geul`), the documents of that directory are the referenced package (a path never names a single file). The plain form is the default — `` see `admin` from `admin` ``; `./admin` is accepted with the same meaning, and so is a path going up (`../admin`). Its cases are judged as `` checking `admin`.`case` ``.
+- **Go package**: otherwise `<path>` is a Go import path (toulmin and the like), and the package's rule functions and Spec factories are called as `` `alias`.`Name` ``.
+- **When both could apply, the local TANGL package wins**: with a `log` directory of TANGL documents next to the document, `` see `l` from `log` `` names that directory, not Go's standard `log`.
+- Path resolution (relative path → directory → documents, and the generated Go import path) happens only in `pkg/tangeul/registry`. The generated Go import path of a TANGL package is the module path of the nearest `go.mod` above its directory joined with the directory's path relative to that module root.
+- A mismatch between kind and use is an error (TGV-028): calling a function through a TANGL-package alias (`` uses `admin`.`F` ``, `` do `admin`.`F` ``) or judging a case through a Go-package alias (`` checking `log`.`X` ``). A case missing from the referenced TANGL package is TGV-009, and a path whose directory cannot be read is TGV-032. The kind needs the filesystem, so the package check owns these three.
+- Cross-document composition is a Go **cross-package call fixed at `gen` time** (not a runtime dynamic loader): `gen` emits `` `alias`.`Checking<Case>` ``. See §Cases (`checking` · CASE_REF).
 
 `gen` uses the alias itself as the Go import name, so an alias must be a **Go identifier** — a letter (Hangul included) or `_` followed by letters, digits and `_`. An alias with a space or punctuation such as `-` or `.` (`` `account funcs` ``), or the lone `_`, is a `tangl check` error (TGV-011). A Go keyword or predeclared identifier (`error`, …) is accepted (imported as `<alias>pkg`, §Provides).
 
-A `<package_path>` that begins with `tangl/` names a package inside this module: `gen` imports `tangl/<pkg>` as `github.com/park-jun-woo/tangl/pkg/<pkg>` (the module ships `tangl/types`). Any other path is the Go import path as written, so an application's own packages (`app/log`, `bank/core`) are written in full.
-
-The **same** `see` declaration is read two ways, decided by where the alias is used:
-- In a **`using`** clause the alias is a **Go import path** — the referenced package's rule functions and Spec factories are called as `` `alias`.`Name` `` (the existing behavior, unchanged).
-- In a **`checking`** clause the alias names **another TANGEUL document**: `<package_path>` is resolved as a **sibling `.geul` file path relative to the declaring document's directory** (a missing `.geul` extension is appended), *not* as a Go import path. Cross-document composition is a Go **cross-package call fixed at `gen` time** (not a runtime dynamic loader): `gen` emits `` `alias`.`Checking<Case>` `` and derives that package's Go import path from where the sibling document lives (its nearest enclosing `go.mod`). See §Cases (`checking` · CASE_REF).
+A Go package path that begins with `tangl/` names a package inside this module: `gen` imports `tangl/<pkg>` as `github.com/park-jun-woo/tangl/pkg/<pkg>` (the module ships `tangl/types`). Any other Go path is the import path as written, so an application's own Go packages (`app/log`, `bank/core`) are written in full.
 
 ## Term definitions (tangl:Definitions)
 
@@ -312,7 +324,7 @@ evaluation time.
 | `with <Spec>` | judgment-criteria spec | fixed at declaration time |
 | `grounded on <ground>` | external fact resolved at evaluation time | evaluation time — a different axis |
 
-`checking <case>` is **judgment composition** — using another case's verdict as a rule. It **compiles to Evaluate** and fires no side effects. Circular references are forbidden. The target is a `CASE_REF` (the same grammar as `FUNC_REF`): a bare local `` `case` `` names a case in the same document, and an alias-qualified `` `alias`.`case` `` names a case reached through a See-declared local alias (cross-document). A cross-document reference **compiles to a Go cross-package call fixed at `gen` time**: `gen` emits `` `alias`.`Checking<Case>` `` — a call into the exported wrapper the referenced document's own `gen` output publishes for that case — and adds an import of the referenced document's generated package (its import path derived from the sibling `.geul`'s location; see §References). Every case is externally addressable, so a document exports a `Checking<Case>` wrapper for **each** of its cases, whether or not it checks them itself. Cross-document cycles (A's case checks B's case checks A's case) are rejected by the multi-document loader before `gen` runs. (The `.geul` stream cannot yet carry a cross-document reference — see the note under §Node registration.)
+`checking <case>` is **judgment composition** — using another case's verdict as a rule. It **compiles to Evaluate** and fires no side effects. Circular references are forbidden. The target is a `CASE_REF` (the same grammar as `FUNC_REF`): a bare local `` `case` `` names a case in the same document or, failing that, in another document of the same package, and an alias-qualified `` `alias`.`case` `` names a case of another TANGL package reached through a See-declared local alias. A cross-document reference **compiles to a Go cross-package call fixed at `gen` time**: `gen` emits `` `alias`.`Checking<Case>` `` — a call into the exported wrapper the referenced document's own `gen` output publishes for that case — and adds an import of the referenced document's generated package (its import path derived by the registry from the referenced package directory; see §References). Every case is externally addressable, so a document exports a `Checking<Case>` wrapper for **each** of its cases, whether or not it checks them itself. Cross-document cycles (A's case checks B's case checks A's case) are rejected by the multi-document loader before `gen` runs. (The `.geul` stream cannot yet carry a cross-document reference — see the note under §Node registration.)
 
 > **Implementation note (case composition rule)**: a case may have multiple warrants (`general rule`). The "case's judgment" that `checking` references is composed by the following rule — among a case's Evaluate results, **if one or more warrants prevail (verdict > 0), the case is established**. `until` (§Internal) and the condition of a `do` statement (§Provides) use the same rule — equivalently, the case's verdict (the maximum verdict among its general rules, `−1` if none) is `> 0`. A `checking` node is a bool rule: established → `+1`, otherwise `−1`. If evaluating the checked case fails (a rule panics or returns an out-of-range verdict), the generated wrapper does not fold the failure into `−1`; it re-raises it, and the calling graph's `Evaluate`/`Run` returns that error.
 
@@ -602,7 +614,7 @@ When a customer orders, place a cup, pour water, extract, and serve. The cases o
 judge whether each step is possible; the endpoint moves the arm step by step on those judgments.
 
 ## tangl:Subject
-- this document is `americano`
+- this document is `americano` of `coffee`
 
 ## tangl:See
 - see `arm` from `robot/arm`
@@ -658,7 +670,7 @@ Each step's judgment sees the world changed by the steps before it — step 2's 
 
 ```markdown
 ## tangl:Subject
-- this document is `api`
+- this document is `api` of `security`
 
 ## tangl:See
 - see `policy` from `bank/policy`
@@ -710,7 +722,7 @@ The exception does not attack `authenticate`; it removes `block ip` (a gate on t
 Withdraw, then deposit. If a withdrawal or deposit is not possible, reject.
 
 ## tangl:Subject
-- this document is `transfer`
+- this document is `transfer` of `bank`
 
 ## tangl:See
 - see `bank` from `bank/core`
@@ -850,7 +862,7 @@ CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local ca
 
 | TANGEUL | Go |
 |---|---|
-| `` this document is `x` `` | `package x` |
+| `` this document is `d` of `p` `` | `package p` (the generated file of document `d`) |
 | `` see `p` from `path` `` | `import p "path"` (`tangl/<pkg>` → `import p "github.com/park-jun-woo/tangl/pkg/<pkg>"`) |
 | `` `x` means ["a", "b"] `` | `toulmin.NewStringListSpec("x", []string{"a", "b"})` |
 | `` `x` reads `loader` from "./x.json" `` | loader snapshot at compile/generate time, then the same `NewStringListSpec` |
@@ -859,7 +871,7 @@ CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local ca
 | `` `x` is a counter rule using fn `` | `x := g.Counter(fn)` |
 | `` `x` is an except rule using fn `` | `x := g.Except(fn)` |
 | `` `x` is a general rule checking `y` `` | `x := g.Rule(checkCase(y))` — **`y` is Evaluate (pure)**; an Evaluate error is re-raised, never folded into `−1` |
-| `` `x` is a general rule checking `alias`.`y` `` | `x := g.Rule(alias.CheckingY)` — cross-package call; `alias` resolves to a Go import path derived from the sibling `.geul`'s location, and `CheckingY` is the exported wrapper the referenced document emits for case `y` (Evaluate, pure) |
+| `` `x` is a general rule checking `alias`.`y` `` | `x := g.Rule(alias.CheckingY)` — cross-package call; `alias` resolves to the Go import path the registry derives from the referenced package directory, and `CheckingY` is the exported wrapper the referenced document emits for case `y` (Evaluate, pure) |
 | `` `n` when <expr> `` (a `tangl:Rules` entry) | `func n(toulmin.Context, toulmin.Specs) (bool, any)` — the second return is an auto-generated witness `toulmin.Fact` |
 | `` `n` uses `p`.`fn` with `x` grounded on `body` `` | host predicate declaration; `x` is injected as a Spec and `body` is the ground contract |
 | `` result of `f` `` (host value call, **deprecated**) | `func f(toulmin.Context, toulmin.Specs) (any, error)` |
