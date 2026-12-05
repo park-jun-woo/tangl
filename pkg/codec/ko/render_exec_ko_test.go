@@ -24,9 +24,9 @@ func TestRenderExecKo(t *testing.T) {
 		{ast.Exec{Kind: ast.DoExec, Func: arm, Node: "주문 접수", Once: true, Certainty: &ast.Certainty{Op: "at least", Percent: 75}},
 			"`주문 접수` 확신 75% 이상이면 한 번만 `팔`.`placeCup` 한다"},
 		{ast.Exec{Kind: ast.DoExec, Func: &ast.Ref{Alias: "math", Name: "Sum"}, Node: "X", Once: true,
-			Args:   []ast.DoArg{{Name: "list", Kind: ast.CtxArg, Value: "list"}, {Name: "key", Kind: ast.StringArg, Value: "money"}},
-			Output: &ast.DoOutput{Key: "total", Name: "total"}},
-			"`X` 면 한 번만 {list: 맥락[\"list\"], key: \"money\"} 로 `math`.`Sum` 해서 맥락[\"total\"] 에 total 를 쓴다"},
+			Args:    []ast.DoArg{{Name: "list", Kind: ast.CtxArg, Value: "list"}, {Name: "key", Kind: ast.StringArg, Value: "money"}},
+			Outputs: []ast.DoOutput{{Key: "total", Name: "total"}}},
+			"`X` 면 한 번만 {list: 맥락[\"list\"], key: \"money\"} 로 `math`.`Sum` 해서 {total: 맥락[\"total\"]} 에 쓴다"},
 		{ast.Exec{Kind: ast.UndoExec, Func: &ast.Ref{Alias: "은행", Name: "refund"}, Node: "잔액 충분"},
 			"`잔액 충분` 이면 `은행`.`refund` 로 되돌린다"},
 		{ast.Exec{Kind: ast.RunExec, Case: "입금 가능", Node: "잔액 충분"},
@@ -45,7 +45,7 @@ func TestRenderExecKo(t *testing.T) {
 	if _, err := renderExecKo(ast.Exec{Kind: ast.UndoExec, Func: arm, Node: "n", Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "1"}}}); err == nil {
 		t.Error("renderExecKo accepted an undo edge carrying arguments")
 	}
-	if _, err := renderExecKo(ast.Exec{Kind: ast.RunExec, Case: "c", Node: "n", Output: &ast.DoOutput{Key: "k", Name: "k"}}); err == nil {
+	if _, err := renderExecKo(ast.Exec{Kind: ast.RunExec, Case: "c", Node: "n", Outputs: []ast.DoOutput{{Key: "k", Name: "k"}}}); err == nil {
 		t.Error("renderExecKo accepted a run edge carrying an output")
 	}
 	if _, err := renderExecKo(ast.Exec{Kind: ast.ExecKind(99), Node: "n"}); err == nil {

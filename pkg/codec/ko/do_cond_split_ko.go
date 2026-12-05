@@ -12,7 +12,9 @@ import "strings"
 // the alias half of a ref (`a`.`f`), or when nothing follows the name but text
 // ending in 면 (a condition missing its function ref, e.g. '`X` 면' — split so
 // the caller reports the missing ref instead of reading `X` as the function).
-// Otherwise the do is unconditional: node and cond are "" and rest is the whole
+// A name followed by 해서 is the function of an unconditional do with an output
+// block (`F` 해서 {…} 에 쓴다), never a condition. Otherwise the do is
+// unconditional: node and cond are "" and rest is the whole
 // body.
 func doCondSplitKo(body string) (node, cond, rest string) {
 	name, after, ok := takeBacktick(body)
@@ -23,7 +25,7 @@ func doCondSplitKo(body string) (node, cond, rest string) {
 	if end < 0 && strings.HasSuffix(strings.TrimSpace(after), "면") {
 		return name, after, ""
 	}
-	if end < 0 || strings.TrimSpace(after[:end]) == "" {
+	if end < 0 || strings.TrimSpace(after[:end]) == "" || strings.HasPrefix(strings.TrimSpace(after), "해서") {
 		return "", "", body
 	}
 	return name, after[:end], after[end:]

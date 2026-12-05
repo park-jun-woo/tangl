@@ -3,13 +3,14 @@
 package ko
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 // TestParseDoArgKo checks that parseDoArgKo reads `name: value` with a ctx
-// reference, a string literal, or digits (spacing around ':' optional), and
+// reference, a string literal, digits, or a nested object (spacing around ':' optional), and
 // rejects a missing name or ':', unsupported literals (true, null, -1, 1.5, an
 // unquoted word), an unterminated string, and the EN spelling ctx[...].
 func TestParseDoArgKo(t *testing.T) {
@@ -21,10 +22,11 @@ func TestParseDoArgKo(t *testing.T) {
 		{"list: 맥락[\"list\"], x", ast.DoArg{Name: "list", Kind: ast.CtxArg, Value: "list"}, ", x"},
 		{" 열쇠 :\"money\"}", ast.DoArg{Name: "열쇠", Kind: ast.StringArg, Value: "money"}, "}"},
 		{"n_2: 42 }", ast.DoArg{Name: "n_2", Kind: ast.NumberArg, Value: "42"}, " }"},
+		{"claims-x: {id: 1} }", ast.DoArg{Name: "claims-x", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "id", Kind: ast.NumberArg, Value: "1"}}}, " }"},
 	}
 	for _, c := range ok {
 		got, rest, err := parseDoArgKo(c.in, 1, "t.md")
-		if err != nil || got != c.want || rest != c.rest {
+		if err != nil || !reflect.DeepEqual(got, c.want) || rest != c.rest {
 			t.Errorf("%q = %+v, %q, %v", c.in, got, rest, err)
 		}
 	}

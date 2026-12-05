@@ -45,7 +45,7 @@ func (KoCodec) RenderStmt(d *doc.Doc, ref doc.StmtRef) (string, error) {
 	case ast.Require:
 		return renderRequireKo(v), nil
 	case ast.Node:
-		return renderNodeKo(v), nil
+		return renderNodeKo(v)
 	case ast.Attack:
 		return renderAttackKo(v), nil
 	case ast.Supersede:

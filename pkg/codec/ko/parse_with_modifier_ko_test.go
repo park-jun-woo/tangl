@@ -7,7 +7,10 @@ import "testing"
 func TestParseWithModifierKo(t *testing.T) {
 	// (a) 기준절 확정 — single term followed by '을 기준으로 하는'.
 	t.Run("SingleTermWith", func(t *testing.T) {
-		terms, rest, ok := parseWithModifierKo("`서빙 온도` 를 기준으로 하는 `센서`.`temperatureLow` 쓰는")
+		terms, args, rest, ok, err := parseWithModifierKo("`서빙 온도` 를 기준으로 하는 `센서`.`temperatureLow` 쓰는", 1, "t.md")
+		if args != nil || err != nil {
+			t.Fatalf("args=%v err=%v", args, err)
+		}
 		if !ok {
 			t.Fatal("expected the 기준 modifier to be recognized")
 		}
@@ -21,7 +24,10 @@ func TestParseWithModifierKo(t *testing.T) {
 
 	// (a) 그리고-chained terms.
 	t.Run("ChainedTermsWith", func(t *testing.T) {
-		terms, rest, ok := parseWithModifierKo("`신용 기준` 그리고 `연체 이력` 을 기준으로 하는 `심사`.`Evaluate` 쓰는")
+		terms, args, rest, ok, err := parseWithModifierKo("`신용 기준` 그리고 `연체 이력` 을 기준으로 하는 `심사`.`Evaluate` 쓰는", 1, "t.md")
+		if args != nil || err != nil {
+			t.Fatalf("args=%v err=%v", args, err)
+		}
 		if !ok {
 			t.Fatal("expected the chained 기준 modifier to be recognized")
 		}
@@ -37,7 +43,10 @@ func TestParseWithModifierKo(t *testing.T) {
 	// leaving s fully unconsumed for the caller's '쓰는' handling.
 	t.Run("PkgFnRefBacktracks", func(t *testing.T) {
 		in := "`센서`.`noCupAvailable` 쓰는"
-		terms, rest, ok := parseWithModifierKo(in)
+		terms, args, rest, ok, err := parseWithModifierKo(in, 1, "t.md")
+		if args != nil || err != nil {
+			t.Fatalf("args=%v err=%v", args, err)
+		}
 		if ok || terms != nil || rest != in {
 			t.Fatalf("expected clean backtrack, got terms=%v rest=%q ok=%v", terms, rest, ok)
 		}
@@ -46,7 +55,10 @@ func TestParseWithModifierKo(t *testing.T) {
 	// (c) '`Y` 판정 쓰는' — backtick run not followed by 기준으로, so backtrack.
 	t.Run("CheckingBacktracks", func(t *testing.T) {
 		in := "`하위 판정` 판정 쓰는"
-		terms, rest, ok := parseWithModifierKo(in)
+		terms, args, rest, ok, err := parseWithModifierKo(in, 1, "t.md")
+		if args != nil || err != nil {
+			t.Fatalf("args=%v err=%v", args, err)
+		}
 		if ok || terms != nil || rest != in {
 			t.Fatalf("expected clean backtrack, got terms=%v rest=%q ok=%v", terms, rest, ok)
 		}
@@ -55,7 +67,10 @@ func TestParseWithModifierKo(t *testing.T) {
 	// Not a backtick at all (e.g. leads with 가중치).
 	t.Run("NoBacktickBacktracks", func(t *testing.T) {
 		in := "가중치 0.8 의"
-		terms, rest, ok := parseWithModifierKo(in)
+		terms, args, rest, ok, err := parseWithModifierKo(in, 1, "t.md")
+		if args != nil || err != nil {
+			t.Fatalf("args=%v err=%v", args, err)
+		}
 		if ok || terms != nil || rest != in {
 			t.Fatalf("expected clean backtrack, got terms=%v rest=%q ok=%v", terms, rest, ok)
 		}
@@ -64,7 +79,10 @@ func TestParseWithModifierKo(t *testing.T) {
 	// Comma abutting 하는 (separator left by strings.Join) is tolerated — the
 	// leading comma stays in rest for the caller's skipParticlesKo.
 	t.Run("AbuttingSeparatorComma", func(t *testing.T) {
-		terms, rest, ok := parseWithModifierKo("`차단 목록` 을 기준으로 하는, 가중치 0.8 의")
+		terms, args, rest, ok, err := parseWithModifierKo("`차단 목록` 을 기준으로 하는, 가중치 0.8 의", 1, "t.md")
+		if args != nil || err != nil {
+			t.Fatalf("args=%v err=%v", args, err)
+		}
 		if !ok {
 			t.Fatal("expected the 기준 modifier before a separator comma")
 		}

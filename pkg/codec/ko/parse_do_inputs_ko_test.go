@@ -10,9 +10,9 @@ import (
 )
 
 // TestParseDoInputsKo drives parseDoInputsKo over argument blocks with one or
-// several arguments, closed by 로/으로 attached or spaced, checking the
+// several arguments (nested objects/arrays included), closed by 로/으로 attached or spaced, checking the
 // arguments (source order kept) and the text handed back for the function ref.
-// An empty block, a bad argument, a missing ',' or '}', and a missing or glued
+// An empty top-level block, a bad argument, a missing ',' or '}', and a missing or glued
 // 로/으로 are errors. Duplicate names pass here (validate rejects them).
 func TestParseDoInputsKo(t *testing.T) {
 	list := ast.DoArg{Name: "list", Kind: ast.CtxArg, Value: "list"}
@@ -26,6 +26,7 @@ func TestParseDoInputsKo(t *testing.T) {
 		{" {key:\"money\",list:맥락[\"list\"]}로`F`", []ast.DoArg{key, list}, "`F`"},
 		{"{list: 맥락[\"list\"]} 으로", []ast.DoArg{list}, ""},
 		{"{key: \"money\", key: \"money\"} 로 `F`", []ast.DoArg{key, key}, " `F`"},
+		{"{claims: {id: 맥락[\"u\"], tags: []}} 로 `F`", []ast.DoArg{{Name: "claims", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "id", Kind: ast.CtxArg, Value: "u"}, {Name: "tags", Kind: ast.ArrayArg}}}}, " `F`"},
 	}
 	for _, c := range ok {
 		got, rest, err := parseDoInputsKo(c.in, 1, "t.md")

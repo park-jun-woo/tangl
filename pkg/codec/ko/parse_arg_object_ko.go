@@ -1,0 +1,36 @@
+//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:what parseArgObjectKo — parse a json-like argument object '{name: value, …}' (possibly empty)
+package ko
+
+import (
+	"strings"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
+
+// parseArgObjectKo parses an argument object at the start of s (after
+// spaces/tabs), which must start with '{': zero or more `name: value` fields
+// (parseDoArgKo — the name follows takeNameWordKo, kebab-case allowed) joined by
+// commas, then '}'. It returns the fields in source order (nil for '{}') and the
+// text after '}'. A missing ',' or '}' is an error; duplicate names and depth
+// limits are left to validate.
+func parseArgObjectKo(s string, line int, path string) ([]ast.DoArg, string, error) {
+	rest := strings.TrimLeft(strings.TrimPrefix(strings.TrimLeft(s, " \t"), "{"), " \t")
+	var items []ast.DoArg
+	for !strings.HasPrefix(rest, "}") {
+		sep := len(items) > 0
+		if sep && !strings.HasPrefix(rest, ",") {
+			return nil, "", errAtKo(path, line, "expected ',' or '}' in arguments, got %q", rest)
+		}
+		if sep {
+			rest = rest[1:]
+		}
+		a, r, err := parseDoArgKo(rest, line, path)
+		if err != nil {
+			return nil, "", err
+		}
+		items = append(items, a)
+		rest = strings.TrimLeft(r, " \t")
+	}
+	return items, rest[1:], nil
+}

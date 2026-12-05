@@ -10,12 +10,12 @@ import (
 
 // renderExecKo renders an execution edge back to its KO surface form by kind:
 // the do statement (renderDoStmtKo: "`<node>` 면 [한 번만] [{이름: 값} 로] `<F>` (한다 |
-// 해서 맥락["k"] 에 이름 을 쓴다)"), "`<node>` 면 `<F>` 로 되돌린다" (undo), or "`<node>` 면
+// 해서 {이름: 맥락["k"]} 에 쓴다)"), "`<node>` 면 `<F>` 로 되돌린다" (undo), or "`<node>` 면
 // `<case>` 진행한다" (run). The condition node comes first; a 확신 gate replaces the
 // bare 면, and the undo 로(로/으로) is 받침-selected. Arguments/output belong to a do
 // edge only; an undo/run edge carrying them is an error. It inverts parseExecKo.
 func renderExecKo(e ast.Exec) (string, error) {
-	if (len(e.Args) > 0 || e.Output != nil) && e.Kind != ast.DoExec {
+	if (len(e.Args) > 0 || len(e.Outputs) > 0) && e.Kind != ast.DoExec {
 		return "", fmt.Errorf("ko: %s edge carries arguments/output; only a do edge takes them", e.Kind)
 	}
 	node := "`" + e.Node + "`"

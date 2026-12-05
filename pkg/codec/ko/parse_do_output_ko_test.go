@@ -1,40 +1,46 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestParseDoOutputKo — attached/spaced 해서·에·을, and the missing-part errors
+//ff:what TestParseDoOutputKo — attached/spaced 해서·에, multi-entry blocks, the retired form, and the missing-part errors
 package ko
 
 import (
+	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// TestParseDoOutputKo checks that parseDoOutputKo reads 해서 맥락["k"] 에 name 을
-// with 해서, 에, and 을/를 attached or spaced, and rejects a missing 해서, ctx
-// reference, 에, name, or 을/를, a glued 에, a three-level path, and extra text; a two-level key is accepted.
+// TestParseDoOutputKo checks that parseDoOutputKo reads 해서 {name: 맥락["k"], …} 에
+// with 해서 and 에 attached or spaced, one or more entries with one- or
+// two-level paths, and rejects a missing 해서, the retired '해서 맥락["k"] 에 이름 을'
+// form (with a message naming the new form), a missing block, a malformed block,
+// a missing 에, and extra text.
 func TestParseDoOutputKo(t *testing.T) {
-	want := ast.DoOutput{Key: "total", Name: "total"}
+	one := []ast.DoOutput{{Key: "total", Name: "total"}}
 	for _, in := range []string{
-		" 해서 맥락[\"total\"] 에 total 을 ",
-		"해서맥락[\"total\"]에 total을",
-		" 해서 맥락[\"total\"]에 total 를",
+		" 해서 {total: 맥락[\"total\"]} 에 ",
+		"해서{total:맥락[\"total\"]}에",
+		" 해서 {total: 맥락[\"total\"]}에",
 	} {
-		if got, err := parseDoOutputKo(in, 1, "t.md"); err != nil || *got != want {
+		if got, err := parseDoOutputKo(in, 1, "t.md"); err != nil || !reflect.DeepEqual(got, one) {
 			t.Errorf("%q = %+v, %v", in, got, err)
 		}
 	}
-	if got, err := parseDoOutputKo(" 해서 맥락[\"user\"][\"token\"] 에 token 을", 1, "t.md"); err != nil || *got != (ast.DoOutput{Key: "user", Sub: "token", Name: "token"}) {
-		t.Errorf("two-level output = %+v, %v", got, err)
+	want := []ast.DoOutput{{Key: "mt", Name: "token"}, {Key: "user", Sub: "mt-hash", Name: "token-hash"}}
+	if got, err := parseDoOutputKo(" 해서 {token: 맥락[\"mt\"], token-hash: 맥락[\"user\"][\"mt-hash\"]} 에", 1, "t.md"); err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("multi-entry output = %+v, %v", got, err)
+	}
+	_, err := parseDoOutputKo(" 해서 맥락[\"total\"] 에 total 을", 1, "t.md")
+	if err == nil || !strings.Contains(err.Error(), "해서 {이름: 맥락[\"키\"]} 에 쓴다") {
+		t.Errorf("retired form: %v", err)
 	}
 	for _, in := range []string{
-		" 맥락[\"total\"] 에 total 을",
-		" 해서 \"total\" 에 total 을",
-		" 해서 맥락[\"total\"] total 을",
-		" 해서 맥락[\"total\"] 에total 을",
-		" 해서 맥락[\"total\"] 에 을",
-		" 해서 맥락[\"total\"] 에 ",
-		" 해서 맥락[\"total\"] 에 total",
-		" 해서 맥락[\"total\"] 에 total 을 더",
-		" 해서 맥락[\"a\"][\"b\"][\"c\"] 에 total 을",
+		" {total: 맥락[\"total\"]} 에",
+		" 해서 total 에",
+		" 해서 {total: 맥락[\"total\"]}",
+		" 해서 {total: 맥락[\"total\"]} 에 더",
+		" 해서 {total: 맥락[\"total\"]} 을",
+		" 해서 {} 에",
 	} {
 		if _, err := parseDoOutputKo(in, 1, "t.md"); err == nil {
 			t.Errorf("%q: expected error", in)

@@ -1,21 +1,38 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what renderWithKo — render the '`a` 그리고 `b` 을 기준으로 하는' adnominal With modifier
+//ff:what renderWithKo — render the '`a` 그리고 `b` [그리고 {…}] 을 기준으로 하는' adnominal With modifier
 package ko
 
-// renderWithKo renders a node's 기준 modifier: backtick terms chained by 그리고,
-// then the 받침-selected object particle of the last term, then '기준으로 하는'
-// (parseWithModifierKo's inverse). An empty list renders to the empty string.
-func renderWithKo(with []string) string {
-	if len(with) == 0 {
-		return ""
+import "github.com/park-jun-woo/tangl/pkg/ast"
+
+// renderWithKo renders a node's or host rule's 기준 modifier: the backtick terms
+// chained by 그리고, then — when there are rule arguments — the {…} block
+// (renderDoArgsKo) as the last term, then the object particle (받침-selected by
+// the last term's name, 을 after a block) and '기준으로 하는'
+// (parseWithModifierKo's inverse; canonical order: terms first, then the
+// block). No terms and no arguments render to the empty string; an argument
+// without a surface form is an error.
+func renderWithKo(with []string, args []ast.DoArg) (string, error) {
+	var parts []string
+	for _, t := range with {
+		parts = append(parts, "`"+t+"`")
 	}
-	s := ""
-	for i, t := range with {
-		if i > 0 {
-			s += " 그리고 "
+	particle := "을"
+	if len(with) > 0 {
+		particle = josaFor(with[len(with)-1], "을", "를")
+	}
+	if len(args) > 0 {
+		block, err := renderDoArgsKo(args)
+		if err != nil {
+			return "", err
 		}
-		s += "`" + t + "`"
+		parts, particle = append(parts, block), "을"
 	}
-	last := with[len(with)-1]
-	return s + " " + josaFor(last, "을", "를") + " 기준으로 하는"
+	if len(parts) == 0 {
+		return "", nil
+	}
+	s := parts[0]
+	for _, p := range parts[1:] {
+		s += " 그리고 " + p
+	}
+	return s + " " + particle + " 기준으로 하는", nil
 }

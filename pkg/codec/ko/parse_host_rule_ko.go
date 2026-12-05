@@ -12,7 +12,7 @@ import (
 // parseHostRuleKo parses a host-function rule declaration ending in 규칙이다. The
 // bool reports whether the entry is a host declaration at all (false leaves it to
 // the condition-rule parser). The declaration carries the host function (쓰는),
-// optional criteria (기준으로) and grounds (근거로); weight and level are rejected
+// optional criteria (기준으로 — Definitions terms and a {…} rule argument block) and grounds (근거로); weight and level are rejected
 // because they belong to a case binding. A declaration takes no nested items.
 func parseHostRuleKo(it scan.Item, path string) (ast.InlineRule, bool, error) {
 	body, ok := takeSuffixKo(it.Text, "규칙이다")
@@ -48,5 +48,5 @@ func parseHostRuleKo(it scan.Item, path string) (ast.InlineRule, bool, error) {
 	if err := noChildrenKo(it, path); err != nil {
 		return ast.InlineRule{}, true, err
 	}
-	return ast.InlineRule{Name: name, Using: n.Using, With: n.With, Grounds: n.Grounds, Line: it.No}, true, nil
+	return ast.InlineRule{Name: name, Using: n.Using, With: n.With, Args: n.Args, Grounds: n.Grounds, Line: it.No}, true, nil
 }

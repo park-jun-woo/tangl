@@ -21,6 +21,7 @@ func TestParseHostRuleKoErrors(t *testing.T) {
 		{"`r` 은 `사안` 판정 쓰는 규칙이다", "requires a host function, not a checking case"},
 		{"`r` 은 가중치 0.5 의 `래칫`.`f` 쓰는 규칙이다", "weight and level belong to a case binding"},
 		{"`r` 은 실패를 보고하는 `래칫`.`f` 쓰는 규칙이다", "weight and level belong to a case binding"},
+		{"`r` 은 {} 을 기준으로 하는 `래칫`.`f` 쓰는 규칙이다", "empty rule argument block"},
 	} {
 		_, ok, err := parseHostRuleKo(scan.Item{Text: c.text, No: 2}, "t.md")
 		if !ok || err == nil || !strings.Contains(err.Error(), c.want) {

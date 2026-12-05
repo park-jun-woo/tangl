@@ -11,7 +11,8 @@ import (
 // TestRenderNodeKo checks the node variants in the adnominal canonical form: a bare
 // general rule, a single-기준 counter rule using a function, a 기준+가중 except rule, a
 // checking (판정) general rule, a 보고 (fail/review) level rule, the three-modifier
-// composition (기준, 가중, 보고 joined by ", "), and a bare-기준 general rule.
+// composition (기준, 가중, 보고 joined by ", "), a bare-기준 general rule, rule
+// argument blocks alone and after a term, and an unrenderable rule argument.
 func TestRenderNodeKo(t *testing.T) {
 	q08 := 0.8
 	cases := []struct {
@@ -38,10 +39,17 @@ func TestRenderNodeKo(t *testing.T) {
 			"`IP 차단` 은 `차단 목록` 을 기준으로 하는, 가중치 0.8 의, 실패를 보고하는 `정책`.`IsIPBlocked` 쓰는 반박 규칙이다"},
 		{ast.Node{Name: "기본 승인", Role: ast.GeneralRule, With: []string{"승인 기준"}},
 			"`기본 승인` 은 `승인 기준` 을 기준으로 하는 일반 규칙이다"},
+		{ast.Node{Name: "비밀번호 맞음", Role: ast.GeneralRule, Using: &ast.Ref{Alias: "auth", Name: "VerifyPassword"}, Args: []ast.DoArg{{Name: "password", Kind: ast.CtxArg, Value: "request", Sub: "password"}}},
+			"`비밀번호 맞음` 은 {password: 맥락[\"request\"][\"password\"]} 을 기준으로 하는 `auth`.`VerifyPassword` 쓰는 일반 규칙이다"},
+		{ast.Node{Name: "IP 차단", Role: ast.CounterRule, Using: &ast.Ref{Alias: "정책", Name: "F"}, With: []string{"차단 목록"}, Args: []ast.DoArg{{Name: "n", Kind: ast.NumberArg, Value: "3"}}, Qualified: &q08},
+			"`IP 차단` 은 `차단 목록` 그리고 {n: 3} 을 기준으로 하는, 가중치 0.8 의 `정책`.`F` 쓰는 반박 규칙이다"},
 	}
 	for _, c := range cases {
-		if got := renderNodeKo(c.n); got != c.want {
-			t.Errorf("renderNodeKo(%+v) = %q, want %q", c.n, got, c.want)
+		if got, err := renderNodeKo(c.n); err != nil || got != c.want {
+			t.Errorf("renderNodeKo(%+v) = %q, %v; want %q", c.n, got, err, c.want)
 		}
+	}
+	if _, err := renderNodeKo(ast.Node{Name: "x", Args: []ast.DoArg{{Name: "a", Kind: ast.StringArg, Value: "q\""}}}); err == nil {
+		t.Error("unrenderable rule argument: expected error")
 	}
 }

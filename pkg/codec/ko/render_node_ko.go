@@ -10,12 +10,13 @@ import (
 )
 
 // renderNodeKo renders a case node in the adnominal canonical form: the subject,
-// then the fixed-order modifiers — '<terms> 을 기준으로 하는' (With), '<names> 를 근거로
+// then the fixed-order modifiers — '<terms> [그리고 {…}] 을 기준으로 하는' (With, Args), '<names> 를 근거로
 // 하는' (Grounds), '가중치 <float> 의' (Qualified), '실패를/검토를 보고하는' (Level) — joined by ", " when two or more,
 // then the optional '<ref> 쓰는'/'<case-ref> 판정 쓰는' clause (an alias-qualified
 // '`별칭`.`Y` 판정 쓰는' for a cross-document case), the role word, and 규칙이다.
-// It inverts parseNodeKo/parseNodeModifiersKo.
-func renderNodeKo(n ast.Node) string {
+// A rule argument without a surface form is an error. It inverts
+// parseNodeKo/parseNodeModifiersKo.
+func renderNodeKo(n ast.Node) (string, error) {
 	role := "일반"
 	switch n.Role {
 	case ast.CounterRule:
@@ -24,8 +25,12 @@ func renderNodeKo(n ast.Node) string {
 		role = "예외"
 	}
 	var mods []string
-	if len(n.With) > 0 {
-		mods = append(mods, renderWithKo(n.With))
+	with, err := renderWithKo(n.With, n.Args)
+	if err != nil {
+		return "", err
+	}
+	if with != "" {
+		mods = append(mods, with)
 	}
 	if len(n.Grounds) > 0 {
 		mods = append(mods, renderGroundsKo(n.Grounds))
@@ -48,5 +53,5 @@ func renderNodeKo(n ast.Node) string {
 	} else if n.Checking != nil {
 		s += renderRefKo(*n.Checking) + " 판정 쓰는 "
 	}
-	return s + role + " 규칙이다"
+	return s + role + " 규칙이다", nil
 }

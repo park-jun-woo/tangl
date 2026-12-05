@@ -7,7 +7,8 @@ import "testing"
 // TestDoCondSplitKo checks each doCondSplitKo outcome: a condition name with
 // its 면/아니면/확신 text before 한 번만, '{' or a backtick ref; an unconditional
 // body (no leading backtick, a leading `a`.`f` ref, or a bare `F` followed only
-// by blanks/particles) returned whole; and a name followed only by text ending
+// by blanks/particles or by 해서 and an output block) returned whole; and a
+// name followed only by text ending
 // in 면, split with an empty rest.
 func TestDoCondSplitKo(t *testing.T) {
 	cases := []struct {
@@ -24,6 +25,9 @@ func TestDoCondSplitKo(t *testing.T) {
 		{"`F` 을 ", "", "", "`F` 을 "},
 		{"`F` 한 번만", "", "", "`F` 한 번만"},
 		{"`F` 해서 맥락[\"k\"] 에 k 을 ", "", "", "`F` 해서 맥락[\"k\"] 에 k 을 "},
+		{"`F` 해서 {k: 맥락[\"k\"]} 에 ", "", "", "`F` 해서 {k: 맥락[\"k\"]} 에 "},
+		{"`F`해서{k: 맥락[\"k\"]}에", "", "", "`F`해서{k: 맥락[\"k\"]}에"},
+		{"`X` 면 `F` 해서 {k: 맥락[\"k\"]} 에 ", "X", " 면 ", "`F` 해서 {k: 맥락[\"k\"]} 에 "},
 		{"", "", "", ""},
 	}
 	for _, c := range cases {

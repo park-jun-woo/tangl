@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestRenderDoArgValueKo — each value kind, and quote, non-digit number, and unknown-kind errors
+//ff:what TestRenderDoArgValueKo — each value kind incl. objects/arrays, and quote, non-digit number, scalar-on-container, and unknown-kind errors
 package ko
 
 import (
@@ -8,19 +8,27 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// TestRenderDoArgValueKo checks the three renderings and that a quote in a ctx
-// key or string, a number that is not plain digits, and an unknown kind are
-// errors.
+// TestRenderDoArgValueKo checks the renderings of every kind (nested and empty
+// objects/arrays included) and that a quote in a ctx key or string, a number
+// that is not plain digits, a Value or Sub on an object/array, and an unknown
+// kind are errors.
 func TestRenderDoArgValueKo(t *testing.T) {
-	ok := map[ast.DoArg]string{
-		{Name: "a", Kind: ast.CtxArg, Value: "k"}:            "맥락[\"k\"]",
-		{Name: "a", Kind: ast.StringArg, Value: "s"}:         "\"s\"",
-		{Name: "a", Kind: ast.NumberArg, Value: "12"}:        "12",
-		{Name: "a", Kind: ast.CtxArg, Value: "u", Sub: "id"}: "맥락[\"u\"][\"id\"]",
+	ok := []struct {
+		a    ast.DoArg
+		want string
+	}{
+		{ast.DoArg{Name: "a", Kind: ast.CtxArg, Value: "k"}, "맥락[\"k\"]"},
+		{ast.DoArg{Name: "a", Kind: ast.StringArg, Value: "s"}, "\"s\""},
+		{ast.DoArg{Name: "a", Kind: ast.NumberArg, Value: "12"}, "12"},
+		{ast.DoArg{Name: "a", Kind: ast.CtxArg, Value: "u", Sub: "id"}, "맥락[\"u\"][\"id\"]"},
+		{ast.DoArg{Name: "a", Kind: ast.ObjectArg}, "{}"},
+		{ast.DoArg{Name: "a", Kind: ast.ArrayArg}, "[]"},
+		{ast.DoArg{Name: "a", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "id", Kind: ast.CtxArg, Value: "u"}, {Name: "l", Kind: ast.ArrayArg, Items: []ast.DoArg{{Kind: ast.NumberArg, Value: "1"}, {Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "x", Kind: ast.StringArg, Value: "y"}}}}}}},
+			"{id: 맥락[\"u\"], l: [1, {x: \"y\"}]}"},
 	}
-	for a, want := range ok {
-		if got, err := renderDoArgValueKo(a); err != nil || got != want {
-			t.Errorf("%+v = %q, %v", a, got, err)
+	for _, c := range ok {
+		if got, err := renderDoArgValueKo(c.a); err != nil || got != c.want {
+			t.Errorf("%+v = %q, %v", c.a, got, err)
 		}
 	}
 	for _, a := range []ast.DoArg{
@@ -31,6 +39,8 @@ func TestRenderDoArgValueKo(t *testing.T) {
 		{Name: "a", Kind: "bool", Value: "true"},
 		{Name: "a", Kind: ast.CtxArg, Value: ""},
 		{Name: "a", Kind: ast.StringArg, Value: "s", Sub: "x"},
+		{Name: "a", Kind: ast.ObjectArg, Value: "x"},
+		{Name: "a", Kind: ast.ArrayArg, Sub: "x"},
 	} {
 		if _, err := renderDoArgValueKo(a); err == nil {
 			t.Errorf("%+v: expected error", a)

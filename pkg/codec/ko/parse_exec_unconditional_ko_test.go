@@ -20,7 +20,8 @@ func TestParseExecUnconditionalKo(t *testing.T) {
 		{"`F` 한다", "", "F", false, false},
 		{"`a`.`f` 한다", "a", "f", false, false},
 		{"한 번만 `a`.`f` 한다", "a", "f", true, false},
-		{"{id: 맥락[\"me\"][\"sid\"]} 로 `Session`.`FindByID` 해서 맥락[\"sess\"] 에 sess 를 쓴다", "Session", "FindByID", false, true},
+		{"{id: 맥락[\"me\"][\"sid\"]} 로 `Session`.`FindByID` 해서 {sess: 맥락[\"sess\"]} 에 쓴다", "Session", "FindByID", false, true},
+		{"`F` 해서 {token: 맥락[\"mt\"], hash: 맥락[\"mt-hash\"]} 에 쓴다", "", "F", false, true},
 	}
 	for _, c := range cases {
 		ex, ok, err := parseExecKo(scan.Item{Text: c.text, No: 2}, "t.md")
@@ -28,7 +29,7 @@ func TestParseExecUnconditionalKo(t *testing.T) {
 			t.Errorf("%q: ok=%v err=%v", c.text, ok, err)
 			continue
 		}
-		if ex.Kind != ast.DoExec || ex.Node != "" || ex.Unless || ex.Once != c.once || ex.Func.Alias != c.alias || ex.Func.Name != c.name || (ex.Output != nil) != c.out {
+		if ex.Kind != ast.DoExec || ex.Node != "" || ex.Unless || ex.Once != c.once || ex.Func.Alias != c.alias || ex.Func.Name != c.name || (len(ex.Outputs) > 0) != c.out {
 			t.Errorf("%q: got %+v", c.text, ex)
 		}
 	}

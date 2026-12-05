@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestParseHostRuleKoDirect — a full host declaration yields name, host ref, criteria and grounds
+//ff:what TestParseHostRuleKoDirect — a full host declaration yields name, host ref, criteria, rule arguments and grounds
 package ko
 
 import (
@@ -18,6 +18,11 @@ func TestParseHostRuleKoDirect(t *testing.T) {
 	want := ast.InlineRule{Name: "시도 소진", Using: &ast.Ref{Alias: "래칫", Name: "triesExhausted"}, With: []string{"최대 시도"}, Grounds: []string{"시도 기록", "로그"}, Line: 7}
 	if !reflect.DeepEqual(rule, want) {
 		t.Fatalf("rule = %+v, want %+v", rule, want)
+	}
+	args, ok, err := parseHostRuleKo(scan.Item{Text: "`비밀번호 맞음` 은 {password-hash: 맥락[\"user\"][\"password-hash\"], password: 맥락[\"request\"][\"password\"]} 을 기준으로 하는 `auth`.`VerifyPassword` 쓰는 규칙이다", No: 9}, "t.md")
+	wantArgs := ast.InlineRule{Name: "비밀번호 맞음", Using: &ast.Ref{Alias: "auth", Name: "VerifyPassword"}, Args: []ast.DoArg{{Name: "password-hash", Kind: ast.CtxArg, Value: "user", Sub: "password-hash"}, {Name: "password", Kind: ast.CtxArg, Value: "request", Sub: "password"}}, Line: 9}
+	if err != nil || !ok || !reflect.DeepEqual(args, wantArgs) {
+		t.Fatalf("args = %+v ok=%v err=%v", args, ok, err)
 	}
 	bare, ok, err := parseHostRuleKo(scan.Item{Text: "`단순` 은 `검사` 쓰는 규칙이다", No: 8}, "t.md")
 	if err != nil || !ok || bare.Using == nil || bare.Using.Name != "검사" || bare.Using.Alias != "" || bare.Grounds != nil || bare.With != nil {

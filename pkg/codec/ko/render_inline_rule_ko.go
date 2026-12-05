@@ -17,8 +17,12 @@ import (
 func renderInlineRuleKo(r ast.InlineRule) (string, error) {
 	if r.Using != nil {
 		s := "`" + r.Name + "` " + josaFor(r.Name, "은", "는") + " "
-		if len(r.With) > 0 {
-			s += renderWithKo(r.With) + " "
+		with, err := renderWithKo(r.With, r.Args)
+		if err != nil {
+			return "", err
+		}
+		if with != "" {
+			s += with + " "
 		}
 		if len(r.Grounds) > 0 {
 			s += renderGroundsKo(r.Grounds) + " "
