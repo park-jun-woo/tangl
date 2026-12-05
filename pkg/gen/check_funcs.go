@@ -2,11 +2,7 @@
 //ff:what CheckFuncs — checks every alias-qualified call against the referenced package's Funcs registry
 package gen
 
-import (
-	"errors"
-
-	"github.com/park-jun-woo/tangl/pkg/ast"
-)
+import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // CheckFuncs reports every alias-qualified TANGL call that the referenced Go
 // package does not list in its Funcs registry. It checks tangl:Rules entries
@@ -16,9 +12,10 @@ import (
 // must be an `in:` name of its Usage — unless its `in:` is the wildcard "*"
 // — and each output name an `out:` name).
 // Packages are read statically from source; an alias whose package cannot be
-// located, parsed or read is skipped. Unaliased (same-package) references and
-// host calls inside rule expressions are not checked. Errors are joined in
-// document order: rules, then case nodes, then provides, then internals.
+// located, parsed or read is skipped. Unaliased (same-package) references
+// are not checked. The violations come back as a diag.List of TGV-033…037
+// error diagnostics (nil when there are none), in document order: rules,
+// then case nodes, then provides, then internals.
 func CheckFuncs(doc *ast.Document) error {
 	cache := map[string]*funcsTable{}
 	errs := inlineRuleFuncErrs(doc, cache)
@@ -29,5 +26,5 @@ func CheckFuncs(doc *ast.Document) error {
 	for _, in := range doc.Internals {
 		errs = append(errs, execFuncErrs(doc, cache, in.Execs)...)
 	}
-	return errors.Join(errs...)
+	return errs.Err()
 }

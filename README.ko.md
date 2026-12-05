@@ -24,7 +24,7 @@ tangl decode policy.geul                # 스트림을 다시 텍스트로 렌�
 tangl decode policy.geul --locale ko    # 같은 스트림을 한국어 감사 표면으로 렌더링 (모드 2)
 ```
 
-`tangl check <경로>`는 파일이면 그 파일 하나만(문서 하나짜리 패키지 — 단일 문서 규칙) 검사한다. `.md`는 `## tangl:` 섹션 머리의 언어(한국어·영어)로 파싱하고 `.geul`은 타일링을 확인하고 읽는다. 디렉터리면 그 아래를 재귀로 돌며 TANGL 문서가 든 디렉터리마다 한 패키지로 패키지 검사(`registry.CheckPackage`: 문서별 규칙 + 패키지 규칙)를 한다. TANGL 문서가 없는 디렉터리와 TANGL이 아닌 파일은 건너뛴다. 오류가 없는 문서(패키지)는 이어서 `gen.CheckFuncs`로 Funcs를 검사한다. 진단은 오류·경고 모두 stderr에 한 줄씩 `path:line:col: CODE severity: message`(예: `orders/b.md:7:3: TGV-030 error: …`) 꼴로, 경로·줄·열 순으로 낸다. 줄·열은 1부터 세고 모르면 0이다. Funcs 오류는 코드가 없어 그 뒤에 `path:line: message`로 낸다. 오류가 없으면 stdout에 `ok`를 쓰고 종료 0(경고만 있어도 0), 오류가 있으면 종료 1이다.
+`tangl check <경로>`는 파일이면 그 파일 하나만(문서 하나짜리 패키지 — 단일 문서 규칙) 검사한다. `.md`는 `## tangl:` 섹션 머리의 언어(한국어·영어)로 파싱하고 `.geul`은 타일링을 확인하고 읽는다. 디렉터리면 그 아래를 재귀로 돌며 TANGL 문서가 든 디렉터리마다 한 패키지로 패키지 검사(`registry.CheckPackage`: 문서별 규칙 + 패키지 규칙)를 한다. TANGL 문서가 없는 디렉터리와 TANGL이 아닌 파일은 건너뛴다. 오류가 없는 문서(패키지)는 이어서 `gen.CheckFuncs`로 Funcs를 검사한다. 진단은 오류·경고 모두 stderr에 한 줄씩 `path:line:col: CODE severity: message`(예: `orders/b.md:7:3: TGV-030 error: …`) 꼴로, 경로·줄·열 순으로 낸다. 줄·열은 1부터 세고 모르면 0이다. Funcs 검사 오류도 진단(TGV-033~037)이라 다른 진단과 함께 정렬해 낸다. 오류가 없으면 stdout에 `ok`를 쓰고 종료 0(경고만 있어도 0), 오류가 있으면 종료 1이다.
 
 오류는 stderr에 한 번만 출력한다(사용법 안내는 사용법 오류일 때만). 종료 코드: 0 성공(경고만 있음), 1 검증·파싱 오류나 I/O 오류, 2 사용법 오류, 3 내부 오류. [MANUAL.md](MANUAL.md#commands) 참조.
 

@@ -18,15 +18,15 @@ import (
 // through tangeul.Load with its tiling verified); one that cannot be read
 // gives its diagnostics (TGP, or TGV-032). A read document gives
 // validate.Diagnose (TGV errors, then TGL warnings) and, when that holds no
-// error, the gen.CheckFuncs errors (funcsErrs).
-func checkFile(path string) (diag.List, []error, error) {
+// error, the gen.CheckFuncs diagnostics (funcsErrs) after them.
+func checkFile(path string) (diag.List, error) {
 	if ext := filepath.Ext(path); ext != ".md" && ext != ".geul" {
-		return nil, nil, fmt.Errorf("%s: not a TANGL document file; tangl check takes a .md, a .geul or a directory", path)
+		return nil, fmt.Errorf("%s: not a TANGL document file; tangl check takes a .md, a .geul or a directory", path)
 	}
 	d, diags := registry.ReadDocument(path)
 	if d == nil {
-		return diags, nil, nil
+		return diags, nil
 	}
 	diags = validate.Diagnose(d)
-	return diags, funcsErrs(diags, []*ast.Document{d}), nil
+	return append(diags, funcsErrs(diags, []*ast.Document{d})...), nil
 }

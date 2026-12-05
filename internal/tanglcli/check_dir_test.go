@@ -14,10 +14,7 @@ import (
 // without TANGL documents gives nothing at all.
 func TestCheckDir(t *testing.T) {
 	root := writeCheckTree(t)
-	diags, ferrs := checkDir(root)
-	if ferrs != nil {
-		t.Errorf("funcs errors = %v, want none", ferrs)
-	}
+	diags := checkDir(root)
 	got := map[string]string{}
 	for _, d := range diags {
 		rel, _ := filepath.Rel(root, d.Path)
@@ -31,7 +28,7 @@ func TestCheckDir(t *testing.T) {
 		t.Errorf("diagnostics = %v, want %v", diags, want)
 	}
 
-	if diags, ferrs := checkDir(filepath.Join(root, "notes")); len(diags) != 0 || ferrs != nil {
-		t.Errorf("notes: %v, %v, want nothing", diags, ferrs)
+	if diags := checkDir(filepath.Join(root, "notes")); len(diags) != 0 {
+		t.Errorf("notes: %v, want nothing", diags)
 	}
 }

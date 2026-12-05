@@ -2,13 +2,16 @@
 //ff:what execFuncErrs — checks each aliased do statement against Funcs (kind do, in/out names)
 package gen
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // execFuncErrs checks every alias-qualified do statement of one body: the
 // function must be listed in Funcs, be a do, and accept the statement's
 // argument and output names.
-func execFuncErrs(doc *ast.Document, cache map[string]*funcsTable, execs []ast.Exec) []error {
-	var errs []error
+func execFuncErrs(doc *ast.Document, cache map[string]*funcsTable, execs []ast.Exec) diag.List {
+	var errs diag.List
 	for _, e := range execs {
 		if e.Func == nil || e.Func.Alias == "" {
 			continue

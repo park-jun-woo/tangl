@@ -33,8 +33,8 @@ path, then line, then column:
   path:line:col: CODE severity: message
 
 CODE is TGP-NNN (parse), TGV-NNN (validate) or TGL-NNN (lint, a warning);
-line and col are 1-based, 0 when unknown. Funcs check errors follow, one per
-line, as "path:line: message" (they carry no code). With no error "ok" is
+line and col are 1-based, 0 when unknown. The Funcs check reports in the
+same form (TGV-033 to TGV-037). With no error "ok" is
 printed to stdout and the exit status is 0 (warnings alone succeed); with an
 error the exit status is 1.`,
 		Args: usageArgs(cobra.ExactArgs(1)),

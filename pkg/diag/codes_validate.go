@@ -37,4 +37,9 @@ const (
 	CodePackageDuplicate   = "TGV-030" // a case, definition, rule or endpoint name declared by two documents of one package
 	CodeDocumentDuplicate  = "TGV-031" // a document name declared twice in one package
 	CodePackageLoad        = "TGV-032" // a referenced TANGL package directory or its documents cannot be read
+	CodeFuncsMissing       = "TGV-033" // a Go package called through a See alias declares no Funcs registry
+	CodeFuncUnlisted       = "TGV-034" // an alias-qualified function is not listed in its package's Funcs
+	CodeFuncKind           = "TGV-035" // a Funcs entry's kind (rule or do) is not the one its call site needs
+	CodeFuncInName         = "TGV-036" // an argument name is not an in: name of the function's Usage
+	CodeFuncOutName        = "TGV-037" // an output name is not an out: name of the function's Usage
 )

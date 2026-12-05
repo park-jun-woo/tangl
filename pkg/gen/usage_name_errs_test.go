@@ -6,30 +6,31 @@ import (
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 func TestUsageNameErrs(t *testing.T) {
 	e := funcsEntry{In: []string{"a", "b"}, Out: []string{"id"}, UsageKnown: true}
 	site := funcSite{Ref: &ast.Ref{Alias: "p", Name: "F"}, Args: []ast.DoArg{{Name: "a"}, {Name: "z"}}, Outputs: []ast.DoOutput{{Key: "r", Name: "id"}, {Key: "s", Name: "nope"}}}
-	errs := usageNameErrs("W", site, e)
+	errs := usageNameErrs("d.md", "W", site, e)
 	want := []string{
-		`W: argument "z" is not an in: name in the Usage of "F" (allowed: a, b)`,
-		`W: output "nope" is not an out: name in the Usage of "F" (allowed: id)`,
+		`d.md:0: W: argument "z" is not an in: name in the Usage of "F" (allowed: a, b)`,
+		`d.md:0: W: output "nope" is not an out: name in the Usage of "F" (allowed: id)`,
 	}
-	if len(errs) != 2 || errs[0].Error() != want[0] || errs[1].Error() != want[1] {
+	if len(errs) != 2 || errs[0].Error() != want[0] || errs[1].Error() != want[1] || errs[0].Code != diag.CodeFuncInName || errs[1].Code != diag.CodeFuncOutName {
 		t.Errorf("got %v, want %v", errs, want)
 	}
 	site = funcSite{Ref: site.Ref, Args: []ast.DoArg{{Name: "b"}}, Outputs: []ast.DoOutput{{Key: "r", Name: "id"}}}
-	if errs := usageNameErrs("W", site, e); errs != nil {
+	if errs := usageNameErrs("d.md", "W", site, e); errs != nil {
 		t.Errorf("matching names: got %v", errs)
 	}
 	site.Outputs = nil
-	if errs := usageNameErrs("W", site, funcsEntry{In: []string{"b"}}); errs != nil {
+	if errs := usageNameErrs("d.md", "W", site, funcsEntry{In: []string{"b"}}); errs != nil {
 		t.Errorf("no output: got %v", errs)
 	}
 	site = funcSite{Ref: site.Ref, Args: []ast.DoArg{{Name: "user"}, {Name: "access_token"}}, Outputs: []ast.DoOutput{{Key: "r", Name: "nope"}}}
-	errs = usageNameErrs("W", site, funcsEntry{In: []string{"*"}, Out: []string{"id"}})
-	if len(errs) != 1 || errs[0].Error() != `W: output "nope" is not an out: name in the Usage of "F" (allowed: id)` {
+	errs = usageNameErrs("d.md", "W", site, funcsEntry{In: []string{"*"}, Out: []string{"id"}})
+	if len(errs) != 1 || errs[0].Error() != `d.md:0: W: output "nope" is not an out: name in the Usage of "F" (allowed: id)` {
 		t.Errorf("wildcard in: got %v", errs)
 	}
 }

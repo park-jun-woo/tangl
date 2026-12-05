@@ -279,7 +279,8 @@ source is read once) is one TANGL package and gets the package check
 (`registry.CheckPackage`: the per-document rules run knowing the package, plus
 the package rules TGV-025/027…032 and TGL-005). Directories without TANGL
 documents and non-TANGL files are skipped. A document (single file) or package
-(directory) without errors then gets the Funcs check (`gen.CheckFuncs`).
+(directory) without errors then gets the Funcs check (`gen.CheckFuncs`), whose
+errors are diagnostics TGV-033…037 printed like the others.
 
 Every `check` diagnostic, error or warning, is one line on stderr:
 
@@ -294,8 +295,7 @@ billing/pay.md:0:0: TGL-005 warning: package "pay" differs from its directory na
 filled from the source with `diag.List.Locate`: the statement start). It is
 `diag.Diagnostic.Error()` (`path:line: message`) with the column, code and
 severity added. Lines are sorted by path, then line, then column; an identical
-repeated line is printed once. Funcs check errors carry no code yet and follow
-the diagnostics as `path:line: message`. Warnings share stderr with errors so
+repeated line is printed once. Warnings share stderr with errors so
 the report is one sorted stream; stdout carries only `ok`, printed when there
 is no error (exit `0`, warnings alone succeed). Any error exits `1`.
 

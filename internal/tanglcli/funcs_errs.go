@@ -9,18 +9,17 @@ import (
 )
 
 // funcsErrs checks every document of docs against the Funcs registries of the
-// packages it calls (gen.CheckFuncs) and returns the errors in document
-// order. Nothing is checked when diags holds an error: the Funcs check reads
+// packages it calls (gen.CheckFuncs) and returns its TGV-033…037
+// diagnostics in document order. Nothing is checked when diags holds an error: the Funcs check reads
 // only valid documents.
-func funcsErrs(diags diag.List, docs []*ast.Document) []error {
+func funcsErrs(diags diag.List, docs []*ast.Document) diag.List {
 	if len(diags.Filter(diag.Error)) > 0 {
 		return nil
 	}
-	var errs []error
+	var out diag.List
 	for _, d := range docs {
-		if err := gen.CheckFuncs(d); err != nil {
-			errs = append(errs, err)
-		}
+		l, _ := diag.FromError(gen.CheckFuncs(d))
+		out = append(out, l...)
 	}
-	return errs
+	return out
 }

@@ -2,14 +2,17 @@
 //ff:what caseNodeFuncErrs — checks each case node's aliased using function: listed in Funcs, a rule, `{…}` names in its Usage
 package gen
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // caseNodeFuncErrs checks every case node whose using function is
 // alias-qualified (a checking node names a case, not a function, and is
 // skipped): the function must be listed in Funcs, be a rule, and accept the
 // node's `{…}` argument names as `in:` names.
-func caseNodeFuncErrs(doc *ast.Document, cache map[string]*funcsTable) []error {
-	var errs []error
+func caseNodeFuncErrs(doc *ast.Document, cache map[string]*funcsTable) diag.List {
+	var errs diag.List
 	for _, c := range doc.Cases {
 		for _, n := range c.Nodes {
 			if n.Using == nil || n.Using.Alias == "" || n.Checking != nil {
