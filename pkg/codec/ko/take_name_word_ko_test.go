@@ -11,6 +11,8 @@ func TestTakeNameWordKo(t *testing.T) {
 		{" list: x", "list", ": x"},
 		{"합계를", "합계를", ""},
 		{"_a1 을", "_a1", " 을"},
+		{"token-hash 를", "token-hash", " 를"},
+		{"a-b- 를", "a-b", "- 를"},
 	}
 	for _, c := range ok {
 		name, rest, found := takeNameWordKo(c.in)
@@ -18,7 +20,7 @@ func TestTakeNameWordKo(t *testing.T) {
 			t.Errorf("%q = %q, %q, %v", c.in, name, rest, found)
 		}
 	}
-	for _, in := range []string{"1a", "", ": x", "\"a\""} {
+	for _, in := range []string{"1a", "", ": x", "\"a\"", "-a"} {
 		if _, _, found := takeNameWordKo(in); found {
 			t.Errorf("%q: expected not found", in)
 		}

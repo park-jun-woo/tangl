@@ -34,7 +34,7 @@ func TestRoundtripDoArgs(t *testing.T) {
 	if !bytes.Contains(enOut, []byte("do `calc`.`Sum` once with {list: ctx[\"list\"], key: \"money\"} into ctx[\"total\"] as total when `합계 가능`")) {
 		t.Errorf("EN rendering lacks the canonical do statement\n%s", enOut)
 	}
-	for _, want := range []string{"do `log`.`Deny` with {code: 403, message: \"exam_close\"} unless `합계 가능`", "do `log`.`Pass` once unless `한도 초과`", "8. do `calc`.`Begin`\n", "do `calc`.`FindByID` once with {id: ctx[\"me\"][\"sid\"]} into ctx[\"sess\"] as sess\n", "1. do `log`.`Tick` once\n", "2. do `log`.`Pass` unless `한도 초과`\n"} {
+	for _, want := range []string{"do `log`.`Deny` with {code: 403, message: \"exam_close\"} unless `합계 가능`", "do `log`.`Pass` once unless `한도 초과`", "8. do `calc`.`Begin`\n", "do `calc`.`FindByID` once with {session-id: ctx[\"me\"][\"sid\"]} into ctx[\"sess\"] as token-hash\n", "1. do `log`.`Tick` once\n", "2. do `log`.`Pass` unless `한도 초과`\n"} {
 		if !bytes.Contains(enOut, []byte(want)) {
 			t.Errorf("EN rendering lacks %q\n%s", want, enOut)
 		}

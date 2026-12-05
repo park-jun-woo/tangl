@@ -27,7 +27,7 @@ do 문장은 이름 인자(맥락 참조 또는 리터럴)와 출력 하나를 �
   6. `합계 가능` 이 아니면 {code: 403, message: "exam_close"} 로 `log`.`Deny` 한다
   7. `한도 초과` 가 아니면 한 번만 `log`.`Pass` 한다
   8. `calc`.`Begin` 한다
-  9. 한 번만 {id: 맥락["me"]["sid"]} 로 `calc`.`FindByID` 해서 맥락["sess"] 에 sess 를 쓴다
+  9. 한 번만 {session-id: 맥락["me"]["sid"]} 로 `calc`.`FindByID` 해서 맥락["sess"] 에 token-hash 를 쓴다
 
 ## tangl:내부
 - 매 1분마다
