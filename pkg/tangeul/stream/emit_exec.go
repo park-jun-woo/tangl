@@ -27,7 +27,7 @@ func emitExecStmt(e *enc, ref doc.StmtRef, x ast.Exec, span toulmin.Span) ([]cor
 	if err != nil {
 		return nil, err
 	}
-	if len(x.Args) > 0 || x.Output != nil {
+	if len(x.Args) > 0 || len(x.Outputs) > 0 {
 		return nil, fmt.Errorf("tangeul/stream: case %q: %s exec when `%s` has arguments/output, which cannot be encoded: GEUL TOULMIN has no slot for do arguments/output", caseLabel(e, ref.Path[0]), x.Kind, x.Node)
 	}
 	ep, err := execFlags(x)

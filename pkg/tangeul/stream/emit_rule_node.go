@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=sequence
-//ff:what emitRuleNode — encode an in-case rule node (role, using, checking, with, qualifier, label)
+//ff:what emitRuleNode — encode an in-case rule node (role, using, checking, with, qualifier, label); rule arguments are rejected
 package stream
 
 import (
@@ -18,8 +18,12 @@ import (
 // F_WITH/F_GROUNDS name TEXTs, an F_QUAL qualifier, and its name label. An undeclared
 // `checking` case is a hard error, and so is an alias-qualified (cross-document)
 // one: the GEUL TOULMIN NODE F_CHECK field is a REF to a case record of the same
-// document, so there is no slot for another document's case.
+// document, so there is no slot for another document's case. A node carrying
+// {…} rule arguments (Args) is an error too: the stream has no slot for them.
 func emitRuleNode(e *enc, ref doc.StmtRef, n ast.Node, span toulmin.Span) ([]core.Word, error) {
+	if len(n.Args) > 0 {
+		return nil, fmt.Errorf("tangeul/stream: node %q: rule arguments cannot be encoded: GEUL TOULMIN has no slot for rule arguments", n.Name)
+	}
 	self := e.tt.byRef[tidKey(ref)]
 	role, err := codebook.RoleFromAST(n.Role)
 	if err != nil {

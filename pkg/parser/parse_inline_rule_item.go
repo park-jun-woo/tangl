@@ -16,7 +16,7 @@ func parseInlineRuleItem(it item, path string) (ast.InlineRule, error) {
 		return ast.InlineRule{}, errAt(path, it.Line, "expected backtick-quoted rule name, got %q", it.Text)
 	}
 	if using, host := takeKeyword(rest, "uses"); host {
-		ref, with, qual, grounds, tail, err := parseUsingClause(using, path, it.Line)
+		ref, with, args, qual, grounds, tail, err := parseUsingClause(using, path, it.Line)
 		if err != nil {
 			return ast.InlineRule{}, err
 		}
@@ -29,7 +29,7 @@ func parseInlineRuleItem(it item, path string) (ast.InlineRule, error) {
 		if err := rejectChildren(it, path); err != nil {
 			return ast.InlineRule{}, err
 		}
-		return ast.InlineRule{Name: name, Using: &ref, With: with, Grounds: grounds, Line: it.Line}, nil
+		return ast.InlineRule{Name: name, Using: &ref, With: with, Args: args, Grounds: grounds, Line: it.Line}, nil
 	}
 	rest, ok = takeKeyword(rest, "when")
 	if !ok {

@@ -9,13 +9,14 @@ import (
 )
 
 // renderNode renders a case node back to "`<name>` is <a|an> <role> rule" plus its
-// optional trailing clauses: "using <ref>" with its "with `t` and `u`" sub-clause,
+// optional trailing clauses: "using <ref>" with its "with `t` and `u` and {…}" sub-clause
+// (renderWith; an argument without a surface form is an error),
 // or "checking <case-ref>" (alias-qualified when Checking.Alias is set), then
 // "qualified <float>" (also without using/checking — the canonical binding of a
 // Rules-declared predicate), the legacy using form's "grounded on" list, then
 // ", level fail|review". The article is "an" for
 // an except rule and "a" otherwise. It inverts parseNodeItem/applyNodeClause.
-func renderNode(n ast.Node) string {
+func renderNode(n ast.Node) (string, error) {
 	article, role := "a", "general rule"
 	switch n.Role {
 	case ast.CounterRule:
@@ -25,7 +26,11 @@ func renderNode(n ast.Node) string {
 	}
 	s := "`" + n.Name + "` is " + article + " " + role
 	if n.Using != nil {
-		s += " using " + renderRef(*n.Using) + renderWith(n.With)
+		with, err := renderWith(n.With, n.Args)
+		if err != nil {
+			return "", err
+		}
+		s += " using " + renderRef(*n.Using) + with
 	} else if n.Checking != nil {
 		s += " checking " + renderRef(*n.Checking)
 	}
@@ -42,5 +47,5 @@ func renderNode(n ast.Node) string {
 		}
 		s += ", level " + word
 	}
-	return s
+	return s, nil
 }

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestRenderNode — renderNode covers role/article, using+with+qualified+grounds, (alias) checking, bare qualified, and level
+//ff:what TestRenderNode — renderNode covers role/article, using+with+qualified+grounds, (alias) checking, bare qualified, level, rule args
 package en
 
 import (
@@ -11,7 +11,8 @@ import (
 // TestRenderNode checks the node variants: a bare general rule, a counter rule
 // using a function, an except rule (article "an") with `with`+`qualified`, a
 // general rule composing another case via `checking`, and counter rules carrying
-// a `, level fail` / `, level review` clause.
+// a `, level fail` / `, level review` clause, a {…} rule argument block, and
+// the error of an unrenderable argument.
 func TestRenderNode(t *testing.T) {
 	q := 0.8
 	cases := []struct {
@@ -36,10 +37,16 @@ func TestRenderNode(t *testing.T) {
 			"`remote ok` is a general rule checking `loan`.`can renew` qualified 0.8"},
 		{ast.Node{Name: "src", Role: ast.CounterRule, Using: &ast.Ref{Alias: "chk", Name: "F"}, Grounds: []string{"body", "mx"}},
 			"`src` is a counter rule using `chk`.`F` grounded on `body` and `mx`"},
+		{ast.Node{Name: "pw ok", Role: ast.GeneralRule, Using: &ast.Ref{Alias: "auth", Name: "VerifyPassword"}, Args: []ast.DoArg{{Name: "password", Kind: ast.CtxArg, Value: "request", Sub: "password"}}},
+			"`pw ok` is a general rule using `auth`.`VerifyPassword` with {password: ctx[\"request\"][\"password\"]}"},
 	}
 	for _, tc := range cases {
-		if got := renderNode(tc.n); got != tc.want {
-			t.Errorf("renderNode(%+v) = %q, want %q", tc.n, got, tc.want)
+		if got, err := renderNode(tc.n); err != nil || got != tc.want {
+			t.Errorf("renderNode(%+v) = %q, %v, want %q", tc.n, got, err, tc.want)
 		}
+	}
+	bad := ast.Node{Name: "x", Role: ast.GeneralRule, Using: &ast.Ref{Name: "F"}, Args: []ast.DoArg{{Name: "a", Kind: "bool"}}}
+	if _, err := renderNode(bad); err == nil {
+		t.Error("node with an unrenderable argument: expected error")
 	}
 }

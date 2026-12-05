@@ -9,11 +9,11 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// TestParseDoExecArgs checks the EN do edge's with/into clauses after the
-// optional once, with and without a certainty clause, and rejects a leading
+// TestParseDoExecArgs checks the EN do edge's with/into clauses (nested
+// object/array arguments, several outputs) after the optional once, with and without a certainty clause, and rejects a leading
 // once, once after with/into, into before with, the retired from clause, the KO
-// spelling 맥락[...], a quoted output key without ctx[...], an output without
-// "as <name>", and a three-level ctx path for an argument or the output; a
+// spelling 맥락[...], a quoted output key without {…}, the removed
+// `into ctx["k"] as name` form, an empty with block, a malformed array, and a three-level ctx path for an argument or the output; a
 // two-level path is accepted for both.
 func TestParseDoExecArgs(t *testing.T) {
 	sum := &ast.Ref{Alias: "math", Name: "Sum"}
@@ -22,13 +22,20 @@ func TestParseDoExecArgs(t *testing.T) {
 		in   string
 		want ast.Exec
 	}{
-		{"`math`.`Sum` with {list: ctx[\"list\"], key: \"money\"} into ctx[\"total\"] as total when `X`",
-			ast.Exec{Func: sum, Args: args, Output: &ast.DoOutput{Key: "total", Name: "total"}}},
+		{"`math`.`Sum` with {list: ctx[\"list\"], key: \"money\"} into {total: ctx[\"total\"]} when `X`",
+			ast.Exec{Func: sum, Args: args, Outputs: []ast.DoOutput{{Key: "total", Name: "total"}}}},
 		{"`math`.`Sum` once with {list:ctx[\"list\"],key:\"money\"} when `X` if at least 75% certain",
 			ast.Exec{Func: sum, Once: true, Args: args, Certainty: &ast.Certainty{Op: "at least", Percent: 75}}},
-		{"`math`.`Sum` into ctx[\"now\"] as now when `X`", ast.Exec{Func: sum, Output: &ast.DoOutput{Key: "now", Name: "now"}}},
-		{"`math`.`Sum` with {id: ctx[\"user\"][\"id\"]} into ctx[\"user\"][\"token\"] as token when `X`",
-			ast.Exec{Func: sum, Args: []ast.DoArg{{Name: "id", Kind: ast.CtxArg, Value: "user", Sub: "id"}}, Output: &ast.DoOutput{Key: "user", Sub: "token", Name: "token"}}},
+		{"`math`.`Sum` into {now: ctx[\"now\"], at: ctx[\"clock\"][\"at\"]} when `X`", ast.Exec{Func: sum, Outputs: []ast.DoOutput{{Key: "now", Name: "now"}, {Key: "clock", Sub: "at", Name: "at"}}}},
+		{"`math`.`Sum` with {id: ctx[\"user\"][\"id\"]} into {token: ctx[\"user\"][\"token\"]} when `X`",
+			ast.Exec{Func: sum, Args: []ast.DoArg{{Name: "id", Kind: ast.CtxArg, Value: "user", Sub: "id"}}, Outputs: []ast.DoOutput{{Key: "user", Sub: "token", Name: "token"}}}},
+		{"`auth`.`IssueToken` with {claims: {id: ctx[\"user\"][\"id\"], roles: [\"admin\", 2, {a: ctx[\"x\"]}, []], meta: {}}} when `X`",
+			ast.Exec{Func: &ast.Ref{Alias: "auth", Name: "IssueToken"}, Args: []ast.DoArg{{Name: "claims", Kind: ast.ObjectArg, Items: []ast.DoArg{
+				{Name: "id", Kind: ast.CtxArg, Value: "user", Sub: "id"},
+				{Name: "roles", Kind: ast.ArrayArg, Items: []ast.DoArg{
+					{Kind: ast.StringArg, Value: "admin"}, {Kind: ast.NumberArg, Value: "2"},
+					{Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "a", Kind: ast.CtxArg, Value: "x"}}}, {Kind: ast.ArrayArg}}},
+				{Name: "meta", Kind: ast.ObjectArg}}}}}},
 	}
 	for _, c := range ok {
 		got, matched, err := parseDoExec(c.in, 3, "t.md")
@@ -44,13 +51,15 @@ func TestParseDoExecArgs(t *testing.T) {
 	for _, in := range []string{
 		"once `F` when `X`",
 		"`F` with {a: 1} once when `X`",
-		"`F` into ctx[\"k\"] with {a: 1} when `X`",
+		"`F` into {k: ctx[\"k\"]} with {a: 1} when `X`",
 		"`F` from \"a\" when `X`",
 		"`F` with {a: 맥락[\"a\"]} when `X`",
 		"`F` into \"k\" when `X`",
-		"`F` into ctx[\"a\"][\"b\"][\"c\"] as a when `X`",
+		"`F` into {a: ctx[\"a\"][\"b\"][\"c\"]} when `X`",
 		"`F` with {a: ctx[\"a\"][\"b\"][\"c\"]} when `X`",
-		"`F` into ctx[\"k\"] when `X`",
+		"`F` into ctx[\"k\"] as k when `X`",
+		"`F` with {} when `X`",
+		"`F` with {a: [1 2]} when `X`",
 		"`F` with {a: 1} into when `X`",
 	} {
 		if _, matched, err := parseDoExec(in, 1, "t.md"); !matched || err == nil {

@@ -1,31 +1,46 @@
-//ff:func feature=tangl type=parser control=sequence
-//ff:what parseDoInto — parse a do edge's optional output clause 'into ctx["key"] as name'
+//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:what parseDoInto — parse a do edge's optional output clause 'into {name: ctx["key"], …}'
 package parser
 
-import "github.com/park-jun-woo/tangl/pkg/ast"
+import (
+	"strings"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
 
 // parseDoInto parses the optional output clause of a do edge: the keyword
-// "into", a ctx reference ctx["key"] or ctx["key"]["sub"] (parseCtxRef), the
-// keyword "as", and the
-// function output name (takeNameWord) — the output name is written to the key.
-// Without "into" it returns nil and rest unchanged; "into" without the ctx
-// reference or without "as <name>" is an error.
-func parseDoInto(rest string, line int, path string) (*ast.DoOutput, string, error) {
+// "into" followed by a json-like object {name: ctx["key"], name2:
+// ctx["key"]["sub"], …} (parseArgObject) mapping each function output name to
+// the ctx path it is written to, in source order. Without "into" it returns nil
+// and rest unchanged. The removed form `into ctx["k"] as name`, a missing '{',
+// an empty block, and a value that is not a ctx reference are errors; duplicate
+// names/paths are left to validate.
+func parseDoInto(rest string, line int, path string) ([]ast.DoOutput, string, error) {
 	r, ok := takeKeyword(rest, "into")
 	if !ok {
 		return nil, rest, nil
 	}
-	key, sub, r, err := parseCtxRef(r, line, path)
+	r = trimStart(r)
+	if strings.HasPrefix(r, "ctx[") {
+		return nil, "", errAt(path, line, "the output form 'into ctx[\"k\"] as name' is no longer accepted; write 'into {name: ctx[\"k\"]}'")
+	}
+	r, ok = strings.CutPrefix(r, "{")
+	if !ok {
+		return nil, "", errAt(path, line, "expected '{' after 'into' in do edge, got %q", r)
+	}
+	args, r, err := parseArgObject(r, line, path)
 	if err != nil {
 		return nil, "", err
 	}
-	r, ok = takeKeyword(r, "as")
-	if !ok {
-		return nil, "", errAt(path, line, "expected 'as <output name>' after into ctx[%q]", key)
+	if len(args) == 0 {
+		return nil, "", errAt(path, line, "empty output block 'into {}' is not allowed")
 	}
-	name, r, ok := takeNameWord(r)
-	if !ok {
-		return nil, "", errAt(path, line, "expected output name after 'as', got %q", r)
+	outs := make([]ast.DoOutput, 0, len(args))
+	for _, a := range args {
+		if a.Kind != ast.CtxArg {
+			return nil, "", errAt(path, line, "do output %q must be written to a ctx reference (ctx[\"key\"]), got a %s value", a.Name, a.Kind)
+		}
+		outs = append(outs, ast.DoOutput{Key: a.Value, Sub: a.Sub, Name: a.Name})
 	}
-	return &ast.DoOutput{Key: key, Sub: sub, Name: name}, r, nil
+	return outs, r, nil
 }

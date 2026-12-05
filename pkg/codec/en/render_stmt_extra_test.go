@@ -12,6 +12,9 @@ import (
 
 // TestRenderStmtExtra covers statement forms the fixtures do not exercise — struct
 // definitions with `has` fields, a node with `with`+`qualified`, `checking`,
+// rule arguments (a {…} block in a Rules host entry's and a case node's with
+// clause, before or after the terms), nested object/array do arguments,
+// several do outputs,
 // require-as-type, provides do statements (once with a certainty gate, unless,
 // and an unconditional do with with/into clauses), numbered body markers, and
 // internal do statements (when, unless, unconditional) under `on <event>` and
@@ -26,13 +29,16 @@ func TestRenderStmtExtra(t *testing.T) {
 		"- `applicant` means\n" +
 		"  - has `income` as Currency\n" +
 		"  - has `spec` as `p`.`Spec`\n\n" +
+		"## tangl:Rules\n" +
+		"- `pw ok` uses `auth`.`VerifyPassword` with {password-hash: ctx[\"user\"][\"password-hash\"], password: ctx[\"request\"][\"password\"]}\n" +
+		"- `listed` uses `p`.`listed` with {tags: [\"a\", 2, {k: ctx[\"x\"]}]} and `threshold`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `can go`\n" +
 		"  1. `user` is required\n" +
 		"  2. `age` is required as Integer\n" +
 		"  3. `ok` is a general rule using `p`.`check` with `threshold` qualified 0.75\n" +
 		"  4. `bad` is a counter rule using `p`.`isBad`\n" +
-		"  5. `warn` is an except rule using `p`.`warn`\n" +
+		"  5. `warn` is an except rule using `p`.`warn` with `threshold` and {limit: 3, by: {id: ctx[\"user\"][\"id\"], set: []}} qualified 0.5\n" +
 		"  6. don't `ok` when `bad`\n" +
 		"- in case of `can sub`\n" +
 		"  1. `x` is required\n" +
@@ -42,7 +48,8 @@ func TestRenderStmtExtra(t *testing.T) {
 		"  1. `user` is required\n" +
 		"  2. do `p`.`act` once when `can go` if at least 80% certain\n" +
 		"  3. do `p`.`sub` unless `can sub`\n" +
-		"  4. do `p`.`audit` with {by: ctx[\"user\"]} into ctx[\"log\"] as entry\n\n" +
+		"  4. do `p`.`audit` with {by: ctx[\"user\"]} into {entry: ctx[\"log\"]}\n" +
+		"  5. do `auth`.`IssueToken` with {claims: {id: ctx[\"user\"][\"id\"], roles: [{a: 1}, {a: ctx[\"x\"]}], meta: {}}} into {token: ctx[\"mt\"], hash: ctx[\"mt-hash\"][\"v\"]} when `can go`\n\n" +
 		"## tangl:Internal\n" +
 		"- on `p`.`event`\n" +
 		"  1. do `p`.`tick` when `can go`\n" +

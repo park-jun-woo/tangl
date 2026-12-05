@@ -11,11 +11,11 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // returned unchanged for the qualifier/level clauses.
 func applyNodeSource(n *ast.Node, rest string, line int, path string) (string, error) {
 	if using, ok := takeKeyword(rest, "using"); ok {
-		ref, with, qual, grounds, tail, err := parseUsingClause(using, path, line)
+		ref, with, args, qual, grounds, tail, err := parseUsingClause(using, path, line)
 		if err != nil {
 			return "", err
 		}
-		n.Using, n.With, n.Qualified, n.Grounds = &ref, with, qual, grounds
+		n.Using, n.With, n.Args, n.Qualified, n.Grounds = &ref, with, args, qual, grounds
 		return tail, nil
 	}
 	if checking, ok := takeKeyword(rest, "checking"); ok {

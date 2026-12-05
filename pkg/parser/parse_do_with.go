@@ -1,4 +1,4 @@
-//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:func feature=tangl type=parser control=sequence
 //ff:what parseDoWith — parse a do edge's optional argument clause 'with {name: value, …}'
 package parser
 
@@ -9,10 +9,10 @@ import (
 )
 
 // parseDoWith parses the optional argument clause of a do edge: the keyword
-// "with" followed by '{', one or more `name: value` arguments (parseDoArg)
-// joined by commas, and '}'. Without "with" it returns nil and rest unchanged.
-// An empty block and a missing '{', ',' or '}' are errors. Duplicate names are
-// left to validate.
+// "with" followed by a json-like object '{' name: value, … '}'
+// (parseArgObject; values may nest objects and arrays). Without "with" it
+// returns nil and rest unchanged. A missing '{' and an empty top-level block
+// are errors. Duplicate names and nesting depth are left to validate.
 func parseDoWith(rest string, line int, path string) ([]ast.DoArg, string, error) {
 	r, ok := takeKeyword(rest, "with")
 	if !ok {
@@ -22,20 +22,12 @@ func parseDoWith(rest string, line int, path string) ([]ast.DoArg, string, error
 	if !ok {
 		return nil, "", errAt(path, line, "expected '{' after 'with' in do edge, got %q", r)
 	}
-	var args []ast.DoArg
-	for {
-		a, r2, err := parseDoArg(r, line, path)
-		if err != nil {
-			return nil, "", err
-		}
-		args = append(args, a)
-		r = trimStart(r2)
-		if strings.HasPrefix(r, "}") {
-			return args, r[1:], nil
-		}
-		if !strings.HasPrefix(r, ",") {
-			return nil, "", errAt(path, line, "expected ',' or '}' in do arguments, got %q", r)
-		}
-		r = r[1:]
+	args, r, err := parseArgObject(r, line, path)
+	if err != nil {
+		return nil, "", err
 	}
+	if len(args) == 0 {
+		return nil, "", errAt(path, line, "empty argument block 'with {}' is not allowed")
+	}
+	return args, r, nil
 }

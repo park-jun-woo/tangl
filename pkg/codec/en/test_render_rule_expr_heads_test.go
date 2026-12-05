@@ -13,13 +13,13 @@ import (
 // nested-body exists is a head plus list, and a predicate Call is one line.
 func TestRenderRuleExprHeads(t *testing.T) {
 	// Lone Call rule head.
-	call := renderRule(ast.InlineRule{Name: "spammy", Cond: ast.Call{Fn: ast.Ref{Alias: "check", Name: "isSpam"}}})
+	call, _ := renderRule(ast.InlineRule{Name: "spammy", Cond: ast.Call{Fn: ast.Ref{Alias: "check", Name: "isSpam"}}})
 	if call != "`spammy` when `check`.`isSpam` holds" {
 		t.Errorf("call head = %q", call)
 	}
 
 	// Lone Exists with a lone-compare body: fully one line.
-	lone := renderRule(ast.InlineRule{Name: "hasCoupon", Cond: ast.Exists{
+	lone, _ := renderRule(ast.InlineRule{Name: "hasCoupon", Cond: ast.Exists{
 		Source: ast.Path{Steps: []string{"coupons"}}, Binder: "c",
 		Cond: ast.Compare{Field: "c", Op: "is at most", Rhs: ast.Path{Steps: []string{"basePrice"}}},
 	}})
@@ -28,7 +28,7 @@ func TestRenderRuleExprHeads(t *testing.T) {
 	}
 
 	// Exists with a nested body: head line plus a depth-1 list.
-	nested := renderRule(ast.InlineRule{Name: "activePromotion", Cond: ast.Exists{
+	nested, _ := renderRule(ast.InlineRule{Name: "activePromotion", Cond: ast.Exists{
 		Source: ast.Path{Steps: []string{"promotions"}}, Binder: "p",
 		Cond: ast.Logic{Op: "and", Terms: []ast.Expr{
 			ast.Compare{Op: "equals", Value: "true", Lhs: ast.Path{Steps: []string{"p", "active"}}},

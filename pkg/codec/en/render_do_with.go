@@ -1,27 +1,19 @@
-//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:func feature=tangl type=parser control=sequence
 //ff:what renderDoWith — render a do edge's ' with {name: value, …}' clause
 package en
 
-import (
-	"strings"
-
-	"github.com/park-jun-woo/tangl/pkg/ast"
-)
+import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // renderDoWith renders the do arguments as " with {name: value, …}" in source
-// order, each value by renderDoArgValue, and "" when there are none. It inverts
-// parser.parseDoWith.
+// order (renderArgObject, values may nest), and "" when there are none. It
+// inverts parser.parseDoWith.
 func renderDoWith(args []ast.DoArg) (string, error) {
 	if len(args) == 0 {
 		return "", nil
 	}
-	parts := make([]string, 0, len(args))
-	for _, a := range args {
-		v, err := renderDoArgValue(a)
-		if err != nil {
-			return "", err
-		}
-		parts = append(parts, a.Name+": "+v)
+	obj, err := renderArgObject(args)
+	if err != nil {
+		return "", err
 	}
-	return " with {" + strings.Join(parts, ", ") + "}", nil
+	return " with " + obj, nil
 }

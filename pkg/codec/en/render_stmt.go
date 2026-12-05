@@ -40,13 +40,13 @@ func (ENCodec) RenderStmt(d *doc.Doc, ref doc.StmtRef) (string, error) {
 	case ast.Field:
 		return renderField(v), nil
 	case ast.InlineRule:
-		return renderRule(v), nil
+		return renderRule(v)
 	case ast.Case:
 		return renderCase(v), nil
 	case ast.Require:
 		return renderRequire(v), nil
 	case ast.Node:
-		return renderNode(v), nil
+		return renderNode(v)
 	case ast.Attack:
 		return renderAttack(v), nil
 	case ast.Supersede:

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what parseUsingClause — parse "FUNC_REF [with_clause] [qual_clause]"
+//ff:what parseUsingClause — parse "FUNC_REF [with_clause] [qual_clause] [grounded_clause]"
 package parser
 
 import (
@@ -8,28 +8,30 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// parseUsingClause parses the function reference following "using", plus
-// its optional "with" and "qualified" clauses.
-func parseUsingClause(s string, path string, line int) (ast.Ref, []string, *float64, []string, string, error) {
+// parseUsingClause parses the function reference following "using"/"uses",
+// plus its optional "with" (definitions terms and rule arguments,
+// parseWithClause), "qualified" and "grounded" clauses.
+func parseUsingClause(s string, path string, line int) (ast.Ref, []string, []ast.DoArg, *float64, []string, string, error) {
 	ref, rest, ok := parseRef(s)
 	if !ok {
-		return ast.Ref{}, nil, nil, nil, "", errAt(path, line, "expected function reference after 'using'")
+		return ast.Ref{}, nil, nil, nil, nil, "", errAt(path, line, "expected function reference after 'using'")
 	}
 	var with []string
+	var args []ast.DoArg
 	rest = strings.TrimSpace(rest)
 	if r2, ok2 := takeKeyword(rest, "with"); ok2 {
-		terms, tail, err := parseWithClause(r2, path, line)
+		terms, a, tail, err := parseWithClause(r2, path, line)
 		if err != nil {
-			return ast.Ref{}, nil, nil, nil, "", err
+			return ast.Ref{}, nil, nil, nil, nil, "", err
 		}
-		with, rest = terms, tail
+		with, args, rest = terms, a, tail
 	}
 	var qual *float64
 	rest = strings.TrimSpace(rest)
 	if r3, ok3 := takeKeyword(rest, "qualified"); ok3 {
 		q, tail, err := parseQualifiedClause(r3, path, line)
 		if err != nil {
-			return ast.Ref{}, nil, nil, nil, "", err
+			return ast.Ref{}, nil, nil, nil, nil, "", err
 		}
 		qual, rest = &q, tail
 	}
@@ -38,9 +40,9 @@ func parseUsingClause(s string, path string, line int) (ast.Ref, []string, *floa
 	if r4, ok4 := takeKeyword(rest, "grounded"); ok4 {
 		g, tail, err := parseGroundedClause(r4, path, line)
 		if err != nil {
-			return ast.Ref{}, nil, nil, nil, "", err
+			return ast.Ref{}, nil, nil, nil, nil, "", err
 		}
 		grounds, rest = g, tail
 	}
-	return ref, with, qual, grounds, rest, nil
+	return ref, with, args, qual, grounds, rest, nil
 }

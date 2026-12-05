@@ -1,27 +1,37 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what parseWithClause — parse "with_arg [and with_arg]*" term list
+//ff:what parseWithClause — parse "with_arg [and with_arg]*" (definitions terms and at most one {…} rule argument block)
 package parser
 
-import "strings"
+import (
+	"strings"
 
-// parseWithClause parses a "with `term1` and `term2` ..." clause into the
-// list of referenced Definitions term names.
-func parseWithClause(s string, path string, line int) ([]string, string, error) {
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
+
+// parseWithClause parses a "with `term1` and {name: value, …} and `term2` ..."
+// clause (parseWithTerm per term): the referenced Definitions term names in
+// source order, and the arguments of the one optional {…} rule argument block,
+// which may stand at any position among the terms.
+func parseWithClause(s string, path string, line int) ([]string, []ast.DoArg, string, error) {
 	var terms []string
+	var args []ast.DoArg
 	rest := s
 	for {
-		name, tail, ok := takeBacktick(rest)
-		if !ok {
-			return nil, "", errAt(path, line, "expected backtick-quoted term after 'with'/'and'")
+		name, a, tail, err := parseWithTerm(rest, args != nil, path, line)
+		if err != nil {
+			return nil, nil, "", err
 		}
-		terms = append(terms, name)
+		if a != nil {
+			args = a
+		} else {
+			terms = append(terms, name)
+		}
 		rest = tail
-		trimmed := strings.TrimSpace(rest)
-		if r2, ok2 := takeKeyword(trimmed, "and"); ok2 {
+		if r2, ok := takeKeyword(strings.TrimSpace(rest), "and"); ok {
 			rest = r2
 			continue
 		}
 		break
 	}
-	return terms, rest, nil
+	return terms, args, rest, nil
 }

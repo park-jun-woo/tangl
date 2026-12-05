@@ -3,6 +3,7 @@
 package parser
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
@@ -23,7 +24,7 @@ func TestParseDoArg(t *testing.T) {
 	}
 	for _, c := range ok {
 		got, rest, err := parseDoArg(c.in, 1, "t.md")
-		if err != nil || got != c.want || rest != c.rest {
+		if err != nil || !reflect.DeepEqual(got, c.want) || rest != c.rest {
 			t.Errorf("%q = %+v, %q, %v", c.in, got, rest, err)
 		}
 	}

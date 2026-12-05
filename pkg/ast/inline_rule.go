@@ -8,6 +8,7 @@ type InlineRule struct {
 	Cond    Expr     `json:"cond,omitempty"`
 	Using   *Ref     `json:"using,omitempty"`
 	With    []string `json:"with,omitempty"`
+	Args    []DoArg  `json:"args,omitempty"` // `{…}` rule arguments of the with clause (InSpecs), in source order
 	Grounds []string `json:"grounds,omitempty"`
 	Line    int      `json:"line"`
 }

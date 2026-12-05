@@ -1,25 +1,43 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestParseDoInto — absent clause, a named ctx output, and the target/as/name errors
+//ff:what TestParseDoInto — absent clause, one and several ctx outputs, and the old-form/brace/empty/non-ctx errors
 package parser
 
-import "testing"
+import (
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
 
 // TestParseDoInto checks that parseDoInto leaves text without "into" untouched,
-// reads into ctx["key"] as name (one or two levels), and rejects a three-level key, a non-ctx target, a missing "as",
-// and a missing name.
+// reads into {name: ctx["key"], …} (one or two levels, several entries in
+// source order), and rejects the removed `into ctx["k"] as name` form, a
+// missing '{', an empty block, a non-ctx value, a three-level key, and a
+// malformed block.
 func TestParseDoInto(t *testing.T) {
 	if out, rest, err := parseDoInto(" when `X`", 1, "t.md"); err != nil || out != nil || rest != " when `X`" {
 		t.Errorf("absent = %+v, %q, %v", out, rest, err)
 	}
-	if out, rest, err := parseDoInto(" into ctx[\"total\"] as total when", 1, "t.md"); err != nil || out == nil || out.Key != "total" || out.Name != "total" || rest != " when" {
-		t.Errorf("present = %+v, %q, %v", out, rest, err)
+	if out, rest, err := parseDoInto(" into {total: ctx[\"total\"]} when", 1, "t.md"); err != nil || !reflect.DeepEqual(out, []ast.DoOutput{{Key: "total", Name: "total"}}) || rest != " when" {
+		t.Errorf("one = %+v, %q, %v", out, rest, err)
 	}
-	if out, _, err := parseDoInto(" into ctx[\"user\"][\"token\"] as token", 1, "t.md"); err != nil || out == nil || out.Key != "user" || out.Sub != "token" || out.Name != "token" {
-		t.Errorf("two-level = %+v, %v", out, err)
+	want := []ast.DoOutput{{Key: "mt", Name: "token"}, {Key: "user", Sub: "token-hash", Name: "hash"}}
+	if out, _, err := parseDoInto(" into {token: ctx[\"mt\"], hash: ctx[\"user\"][\"token-hash\"]}", 1, "t.md"); err != nil || !reflect.DeepEqual(out, want) {
+		t.Errorf("two = %+v, %v", out, err)
 	}
-	for _, in := range []string{" into \"total\" as total", " into ctx[\"a\"][\"b\"][\"c\"] as x", " into ctx[\"total\"] when", " into ctx[\"total\"] as 1x", " into ctx[\"total\"] as"} {
-		if _, _, err := parseDoInto(in, 1, "t.md"); err == nil {
-			t.Errorf("%q: expected error", in)
+	errs := []struct{ in, msg string }{
+		{" into ctx[\"total\"] as total", "is no longer accepted"},
+		{" into \"total\"", "expected '{' after 'into'"},
+		{" into {}", "empty output block"},
+		{" into {total: \"total\"}", "must be written to a ctx reference"},
+		{" into {total: {a: ctx[\"x\"]}}", "must be written to a ctx reference"},
+		{" into {total: ctx[\"a\"][\"b\"][\"c\"]}", "deeper than two levels"},
+		{" into {total: ctx[\"a\"]", "expected ',' or '}'"},
+	}
+	for _, c := range errs {
+		if _, _, err := parseDoInto(c.in, 1, "t.md"); err == nil || !strings.Contains(err.Error(), c.msg) {
+			t.Errorf("%q: err = %v, want %q", c.in, err, c.msg)
 		}
 	}
 }

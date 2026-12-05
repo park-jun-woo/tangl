@@ -9,6 +9,7 @@ type Node struct {
 	Using     *Ref     `json:"using,omitempty"`    // nil implies a same-package function of the same name
 	Checking  *Ref     `json:"checking,omitempty"` // target case, optionally alias-qualified; nil means "no checking clause"
 	With      []string `json:"with,omitempty"`     // Definitions term names
+	Args      []DoArg  `json:"args,omitempty"`     // `{…}` rule arguments of the with clause (InSpecs), in source order
 	Qualified *float64 `json:"qualified,omitempty"`
 	Grounds   []string `json:"grounds,omitempty"` // ground fact names (evaluation-time external facts); distinct axis from With (declaration-time spec)
 	Level     Level    `json:"level,omitempty"`

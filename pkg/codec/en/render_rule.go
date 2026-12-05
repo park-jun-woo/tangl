@@ -14,25 +14,30 @@ import (
 // holds"); and/or chains, either, not, and nested-body exists use the multi-line
 // head + nested list. This mirrors the parser's rule-head dispatch (inline_term =
 // exists_term | call_term | compare), so the canonical form re-parses to the same
-// tree from its minimal shape.
-func renderRule(r ast.InlineRule) string {
+// tree from its minimal shape. A host rule's with clause (terms, then the {…}
+// rule argument block) is rendered by renderWith, whose error it returns.
+func renderRule(r ast.InlineRule) (string, error) {
 	if r.Using != nil {
 		s := "`" + r.Name + "` uses " + renderRef(*r.Using)
-		s += renderWith(r.With)
+		with, err := renderWith(r.With, r.Args)
+		if err != nil {
+			return "", err
+		}
+		s += with
 		if len(r.Grounds) > 0 {
 			s += " grounded on " + renderBacktickNames(r.Grounds)
 		}
-		return s
+		return s, nil
 	}
 	head := "`" + r.Name + "` when"
 	switch c := r.Cond.(type) {
 	case ast.Compare:
-		return head + " " + renderCompare(c)
+		return head + " " + renderCompare(c), nil
 	case ast.Exists:
-		return strings.Join(renderExists(head+" ", c, 0), "\n")
+		return strings.Join(renderExists(head+" ", c, 0), "\n"), nil
 	case ast.Call:
-		return head + " " + renderRef(c.Fn) + " holds"
+		return head + " " + renderRef(c.Fn) + " holds", nil
 	}
 	lines := renderCondList(r.Cond, 1)
-	return head + "\n" + strings.Join(lines, "\n")
+	return head + "\n" + strings.Join(lines, "\n"), nil
 }

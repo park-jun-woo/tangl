@@ -10,18 +10,18 @@ package ast
 // attached to a node) is no longer valid; the field remains so older ASTs and
 // streams can still be read and rejected.
 //
-// A do edge may carry named arguments (Args, each a ctx reference or a literal)
-// and one output (Output: a function output name written to a ctx key). Only
-// the KO surface writes them so far. Args keep source order for rendering; as
-// named arguments their order has no meaning.
+// A do statement may carry named arguments (Args: a ctx reference, a literal,
+// or a json-like object/array of them) and outputs (Outputs: each a function
+// output name written to a ctx path). Args and Outputs keep source order for
+// rendering; as named entries their order has no meaning.
 type Exec struct {
 	Kind      ExecKind   `json:"kind"`
-	Func      *Ref       `json:"func,omitempty"`   // do/undo target
-	Args      []DoArg    `json:"args,omitempty"`   // do named arguments, in source order
-	Output    *DoOutput  `json:"output,omitempty"` // do output (nil = none)
-	Case      string     `json:"case,omitempty"`   // run target case
-	Node      string     `json:"node"`             // when <node> trigger (a case name in a provides/internal body; "" = unconditional do)
-	Unless    bool       `json:"unless,omitempty"` // negated condition: fires when Node is not established
+	Func      *Ref       `json:"func,omitempty"`    // do/undo target
+	Args      []DoArg    `json:"args,omitempty"`    // do named arguments, in source order
+	Outputs   []DoOutput `json:"outputs,omitempty"` // do outputs, in source order
+	Case      string     `json:"case,omitempty"`    // run target case
+	Node      string     `json:"node"`              // when <node> trigger (a case name in a provides/internal body; "" = unconditional do)
+	Unless    bool       `json:"unless,omitempty"`  // negated condition: fires when Node is not established
 	Once      bool       `json:"once,omitempty"`
 	Certainty *Certainty `json:"certainty,omitempty"`
 	Line      int        `json:"line"`

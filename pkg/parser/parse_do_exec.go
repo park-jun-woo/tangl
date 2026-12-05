@@ -1,15 +1,15 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what parseDoExec — parse "FUNC_REF [once] [with {…}] [into ctx["k"]] [when NAME [certainty_clause] | unless NAME]"
+//ff:what parseDoExec — parse "FUNC_REF [once] [with {…}] [into {name: ctx["k"], …}] [when NAME [certainty_clause] | unless NAME]"
 package parser
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // parseDoExec parses do_edge (the "do" keyword already consumed by the caller):
-// "do F [once] [with {name: value, …}] [into ctx["key"]] [when `X` [gate] |
+// "do F [once] [with {name: value, …}] [into {name: ctx["key"], …}] [when `X` [gate] |
 // unless `X`]" (parseDoCond). Without a condition the do is unconditional;
 // unless negates the condition and takes no gate. once
 // comes right after the function ref; the with clause carries named arguments
-// (parseDoWith) and the into clause the output ctx key (parseDoInto).
+// (parseDoWith) and the into clause the outputs (parseDoInto).
 func parseDoExec(rest string, line int, path string) (ast.Exec, bool, error) {
 	ref, rest, ok := parseRef(rest)
 	if !ok {
@@ -20,7 +20,7 @@ func parseDoExec(rest string, line int, path string) (ast.Exec, bool, error) {
 	if err != nil {
 		return ast.Exec{}, true, err
 	}
-	out, rest, err := parseDoInto(rest, line, path)
+	outs, rest, err := parseDoInto(rest, line, path)
 	if err != nil {
 		return ast.Exec{}, true, err
 	}
@@ -28,5 +28,5 @@ func parseDoExec(rest string, line int, path string) (ast.Exec, bool, error) {
 	if err != nil {
 		return ast.Exec{}, true, err
 	}
-	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Output: out, Node: node, Unless: unless, Once: once, Certainty: cert, Line: line}, true, nil
+	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Outputs: outs, Node: node, Unless: unless, Once: once, Certainty: cert, Line: line}, true, nil
 }

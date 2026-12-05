@@ -9,14 +9,14 @@ import (
 )
 
 // renderExec renders an execution edge back to its surface form by kind:
-// "do <ref> [once] [with {…}] [into ctx["k"]] [when `<node>` [if <op> N% certain] |
+// "do <ref> [once] [with {…}] [into {name: ctx["k"], …}] [when `<node>` [if <op> N% certain] |
 // unless `<node>`]" (the condition by renderDoCond)
 // (the with/into clauses by renderDoTail), "undo <ref> when `<node>`", or
 // "run `<case>` when `<node>`". Arguments/output belong to a do edge only; an
 // undo/run edge carrying them is an error. It inverts
 // parseDoExec/parseUndoExec/parseRunExec.
 func renderExec(e ast.Exec) (string, error) {
-	if (len(e.Args) > 0 || e.Output != nil) && e.Kind != ast.DoExec {
+	if (len(e.Args) > 0 || len(e.Outputs) > 0) && e.Kind != ast.DoExec {
 		return "", fmt.Errorf("en: %s edge carries arguments/output; only a do edge takes them", e.Kind)
 	}
 	switch e.Kind {

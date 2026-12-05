@@ -9,7 +9,7 @@ import (
 
 func TestParseUsingClause_Grounded(t *testing.T) {
 	t.Run("GroundedOnly", func(t *testing.T) {
-		ref, with, qual, grounds, rest, err := parseUsingClause("`fn` grounded on `source-body`", "test.md", 1)
+		ref, with, _, qual, grounds, rest, err := parseUsingClause("`fn` grounded on `source-body`", "test.md", 1)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -28,7 +28,7 @@ func TestParseUsingClause_Grounded(t *testing.T) {
 	})
 
 	t.Run("WithAndGrounded", func(t *testing.T) {
-		ref, with, _, grounds, rest, err := parseUsingClause("`fn` with `term1` grounded on `source-body` and `mx`", "test.md", 2)
+		ref, with, _, _, grounds, rest, err := parseUsingClause("`fn` with `term1` grounded on `source-body` and `mx`", "test.md", 2)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -47,7 +47,7 @@ func TestParseUsingClause_Grounded(t *testing.T) {
 	})
 
 	t.Run("WithQualifiedGrounded", func(t *testing.T) {
-		ref, with, qual, grounds, rest, err := parseUsingClause("`fn` with `term1` qualified 0.5 grounded on `source-body`", "test.md", 3)
+		ref, with, _, qual, grounds, rest, err := parseUsingClause("`fn` with `term1` qualified 0.5 grounded on `source-body`", "test.md", 3)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -69,7 +69,7 @@ func TestParseUsingClause_Grounded(t *testing.T) {
 	})
 
 	t.Run("GroundedError", func(t *testing.T) {
-		_, _, _, _, _, err := parseUsingClause("`fn` grounded on notbacktick", "test.md", 4)
+		_, _, _, _, _, _, err := parseUsingClause("`fn` grounded on notbacktick", "test.md", 4)
 		if err == nil {
 			t.Fatal("expected an error from parseGroundedClause")
 		}
