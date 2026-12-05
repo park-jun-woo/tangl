@@ -7,7 +7,8 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // doCallExpr renders a do or undo statement's host call in the do signature
 // func(toulmin.Context, toulmin.Specs) error: the function selector applied to
 // the context expression ctx ("ctx" in a do body) and the statement's specs
-// (doSpecsExpr — nil without arguments/output).
+// (doSpecsExpr — nil without arguments/outputs; nested ctx references read
+// through ctx).
 func doCallExpr(e ast.Exec, ctx string) string {
-	return refSelector(e.Func) + "(" + ctx + ", " + doSpecsExpr(e) + ")"
+	return refSelector(e.Func) + "(" + ctx + ", " + doSpecsExpr(e, ctx) + ")"
 }

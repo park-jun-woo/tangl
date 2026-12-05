@@ -12,13 +12,14 @@ import (
 // renderInternalEvery writes an unexported ticker-driven runner for an
 // "every <interval> [until <case>]" trigger. Its do statements form a local
 // do func `tick` (writeDoBody, once keys owned by the runner's function name)
-// executed once per tick, sharing ctx across the whole loop (the "once"
+// executed once per tick (each tick is one execution with its own rule result
+// memo when memo is set), sharing ctx across the whole loop (the "once"
 // guard's lifetime). Before each tick the "until" case (if any) is judged and
 // a verdict > 0 ends the loop; a failed until judgment does not end it. A do
 // error ends that tick only — Internal has no caller to report it to. An
 // interval normalizeInterval cannot turn into a positive duration (e.g. the
 // clock schedule "7:00") is an error and nothing is written.
-func renderInternalEvery(w *strings.Builder, subject string, in ast.Internal, idx int) error {
+func renderInternalEvery(w *strings.Builder, subject string, in ast.Internal, idx int, memo bool) error {
 	d, err := normalizeInterval(in.Interval)
 	if err != nil {
 		return fmt.Errorf("gen: internal line %d: %w", in.Line, err)
@@ -26,7 +27,7 @@ func renderInternalEvery(w *strings.Builder, subject string, in ast.Internal, id
 	fnName := tickFuncName(in, idx)
 	fmt.Fprintf(w, "func %s(ctx toulmin.Context) {\n", fnName)
 	fmt.Fprintln(w, "\ttick := func(ctx toulmin.Context, specs toulmin.Specs) error {")
-	writeDoBody(w, subject, fnName, orderBodySteps(nil, in.Execs))
+	writeDoBody(w, subject, fnName, orderBodySteps(nil, in.Execs), memo)
 	fmt.Fprintln(w, "\t}")
 	fmt.Fprintf(w, "\tticker := time.NewTicker(time.Duration(%d)) // interval: %q\n", int64(d), in.Interval)
 	fmt.Fprintln(w, "\tdefer ticker.Stop()")

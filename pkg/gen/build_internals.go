@@ -12,8 +12,11 @@ import (
 // handler or an "every" tick runner — in document order, stopping at the
 // first entry that carries the legacy run/check lists
 // (checkLegacyRunsChecks), a do statement with a number argument int64
-// cannot hold (checkDoSpecs), or an "every" interval gen cannot schedule.
-func buildInternals(w *strings.Builder, doc *ast.Document) error {
+// cannot hold (checkDoSpecs), or an "every" interval gen cannot schedule. Do
+// bodies open a rule result memo when the file has memo wrappers
+// (gc.Flags.NeedsMemo).
+func buildInternals(w *strings.Builder, gc *genContext) error {
+	doc := gc.Doc
 	for i, in := range doc.Internals {
 		if err := checkLegacyRunsChecks("internal", in.Line, in.Runs, in.Checks); err != nil {
 			return err
@@ -22,10 +25,10 @@ func buildInternals(w *strings.Builder, doc *ast.Document) error {
 			return err
 		}
 		if in.Kind != ast.EveryTick {
-			renderInternalOn(w, doc.Subject, in, i)
+			renderInternalOn(w, doc.Subject, in, i, gc.Flags.NeedsMemo)
 			continue
 		}
-		if err := renderInternalEvery(w, doc.Subject, in, i); err != nil {
+		if err := renderInternalEvery(w, doc.Subject, in, i, gc.Flags.NeedsMemo); err != nil {
 			return err
 		}
 	}

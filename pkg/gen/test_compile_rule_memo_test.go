@@ -1,0 +1,93 @@
+//ff:func feature=tangl type=codegen control=iteration dimension=1
+//ff:what TestCompileRuleMemo — a rule shared by two cases runs once per execution (again in a new one); rule `{…}` args reach the rule
+package gen
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+
+	"github.com/park-jun-woo/tangl/internal/demomod"
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
+
+// TestCompileRuleMemo generates, from a hand-built document, three cases whose
+// nodes use the same-package rule `expensive` — cases a and b with the same
+// `{…}` arguments (a top-level ctx reference and a literal object), case c
+// with a different literal — plus a bool rule, and an endpoint whose do
+// statements are conditioned on a, b and c. It runs `go test` on the result in
+// a throwaway module: one endpoint execution evaluates expensive twice (a and
+// b share one result, c has other specs) and the bool rule once; a second
+// execution evaluates them again; a case graph evaluated outside an execution
+// calls the rule directly; the memo ctx key is restored after an execution;
+// the rule reads its arguments with toulmin.Arg (the ctx path at evaluation
+// time, the object literal as map[string]any).
+func TestCompileRuleMemo(t *testing.T) {
+	args := func(pw ast.DoArg) []ast.DoArg {
+		pw.Name = "pw"
+		return []ast.DoArg{pw, {Name: "opts", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "min", Kind: ast.NumberArg, Value: "2"}}}}
+	}
+	shared := ast.DoArg{Kind: ast.CtxArg, Value: "req", Sub: "pw"}
+	using := &ast.Ref{Name: "expensive"}
+	doc := &ast.Document{
+		Subject: "memo",
+		Cases: []ast.Case{
+			{Name: "a", Nodes: []ast.Node{{Name: "verified", Role: ast.GeneralRule, Using: using, Args: args(shared)}}},
+			{Name: "b", Nodes: []ast.Node{
+				{Name: "checked", Role: ast.GeneralRule, Using: using, Args: args(shared)},
+				{Name: "flag", Role: ast.GeneralRule, Using: &ast.Ref{Name: "boolRule"}},
+			}},
+			{Name: "c", Nodes: []ast.Node{{Name: "other", Role: ast.GeneralRule, Using: using, Args: args(ast.DoArg{Kind: ast.StringArg, Value: "x"})}}},
+		},
+		Provides: []ast.Endpoint{{Name: "login", Execs: []ast.Exec{
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "mark"}, Node: "a", Line: 1},
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "mark"}, Node: "b", Line: 2},
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "mark"}, Node: "c", Unless: true, Line: 3},
+		}}},
+	}
+	out, err := Generate(doc)
+	if err != nil {
+		t.Fatalf("Generate: %v", err)
+	}
+	dir := t.TempDir()
+	repoRoot, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := demomod.Write(dir, "memo", repoRoot); err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]string{
+		"memo.go": out,
+		"stub.go": "package memo\n\nimport \"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"\n\n" +
+			"var calls, boolCalls int\n\n" +
+			"func expensive(ctx toulmin.Context, specs toulmin.Specs) (float64, any) {\n\tcalls++\n" +
+			"\tpw, err := toulmin.Arg[string](ctx, specs, \"pw\")\n\tif err != nil {\n\t\tpanic(err)\n\t}\n" +
+			"\topts, err := toulmin.Arg[map[string]any](ctx, specs, \"opts\")\n\tif err != nil || opts[\"min\"] != int64(2) {\n\t\tpanic(opts)\n\t}\n" +
+			"\tif pw == \"ok\" {\n\t\treturn 1, nil\n\t}\n\treturn -1, nil\n}\n\n" +
+			"func boolRule(ctx toulmin.Context, specs toulmin.Specs) (bool, any) {\n\tboolCalls++\n\treturn true, nil\n}\n\n" +
+			"func mark(ctx toulmin.Context, specs toulmin.Specs) error {\n\tn, _ := ctx.Get(\"marks\")\n\tctx.Set(\"marks\", n.(int)+1)\n\treturn nil\n}\n",
+		"memo_test.go": "package memo\n\nimport (\n\t\"testing\"\n\n\t\"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"\n)\n\n" +
+			"func TestMemo(t *testing.T) {\n\tctx := toulmin.NewContext()\n" +
+			"\tctx.Set(\"req\", map[string]any{\"pw\": \"ok\"})\n\tctx.Set(\"marks\", 0)\n" +
+			"\tfor run := 1; run <= 2; run++ {\n" +
+			"\t\tif err := Login(ctx, nil); err != nil {\n\t\t\tt.Fatal(err)\n\t\t}\n" +
+			"\t\tif calls != 2*run || boolCalls != run {\n\t\t\tt.Fatalf(\"run %d: expensive ran %d times, boolRule %d times\", run, calls, boolCalls)\n\t\t}\n" +
+			"\t\tif m, _ := ctx.Get(\"marks\"); m != 3*run {\n\t\t\tt.Fatalf(\"run %d: marks = %v\", run, m)\n\t\t}\n" +
+			"\t\tif v, _ := ctx.Get(tanglMemoKey); v != nil {\n\t\t\tt.Fatalf(\"memo left in ctx: %#v\", v)\n\t\t}\n\t}\n" +
+			"\tif _, err := aGraph.Evaluate(ctx); err != nil {\n\t\tt.Fatal(err)\n\t}\n" +
+			"\tif _, err := bGraph.Evaluate(ctx); err != nil {\n\t\tt.Fatal(err)\n\t}\n" +
+			"\tif calls != 6 {\n\t\tt.Fatalf(\"outside an execution: expensive ran %d times, want 6\", calls)\n\t}\n}\n",
+	}
+	for name, body := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cmd := exec.Command("go", "test", "./...")
+	cmd.Dir, cmd.Env = dir, append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "GOWORK=off")
+	if cmdOut, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generated test failed: %v\n%s\n--- generated source ---\n%s", err, cmdOut, out)
+	}
+}

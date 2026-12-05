@@ -15,7 +15,7 @@ func TestRenderInternalEvery(t *testing.T) {
 		in := ast.Internal{Kind: ast.EveryTick, Interval: "30s", Execs: []ast.Exec{
 			{Kind: ast.DoExec, Func: &ast.Ref{Alias: "mailer", Name: "send"}, Node: "caseA", Once: true, Line: 3},
 		}}
-		if err := renderInternalEvery(&w, "news", in, 0); err != nil {
+		if err := renderInternalEvery(&w, "news", in, 0, false); err != nil {
 			t.Fatal(err)
 		}
 		out := w.String()
@@ -40,7 +40,7 @@ func TestRenderInternalEvery(t *testing.T) {
 	t.Run("unsupported interval is an error, not a 24h fallback", func(t *testing.T) {
 		var w strings.Builder
 		in := ast.Internal{Kind: ast.EveryTick, Interval: "7:00", Line: 12}
-		err := renderInternalEvery(&w, "news", in, 1)
+		err := renderInternalEvery(&w, "news", in, 1, false)
 		if err == nil || !strings.Contains(err.Error(), `gen: internal line 12: unsupported interval "7:00"`) {
 			t.Fatalf("err = %v, want unsupported interval error", err)
 		}
@@ -52,7 +52,7 @@ func TestRenderInternalEvery(t *testing.T) {
 	t.Run("with until emits termination guard", func(t *testing.T) {
 		var w strings.Builder
 		in := ast.Internal{Kind: ast.EveryTick, Interval: "1m", Until: "doneCase"}
-		if err := renderInternalEvery(&w, "news", in, 2); err != nil {
+		if err := renderInternalEvery(&w, "news", in, 2, false); err != nil {
 			t.Fatal(err)
 		}
 		out := w.String()

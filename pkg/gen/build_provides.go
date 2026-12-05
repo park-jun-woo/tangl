@@ -20,7 +20,7 @@ func buildProvides(w *strings.Builder, gc *genContext) error {
 		if err := checkDoSpecs(owner, ep.Execs); err != nil {
 			return err
 		}
-		renderEndpoint(w, gc.Doc.Subject, ep)
+		renderEndpoint(w, gc.Doc.Subject, ep, gc.Flags.NeedsMemo)
 	}
 	return nil
 }

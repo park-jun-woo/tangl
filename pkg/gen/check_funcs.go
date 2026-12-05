@@ -9,17 +9,19 @@ import (
 )
 
 // CheckFuncs reports every alias-qualified TANGL call that the referenced Go
-// package does not list in its Funcs registry. It checks case nodes using an
-// aliased function (the entry must be a rule) and the do statements of
+// package does not list in its Funcs registry. It checks tangl:Rules entries
+// and case nodes using an aliased function (the entry must be a rule and each
+// `{…}` argument name an `in:` name of its Usage) and the do statements of
 // provides and internal bodies (the entry must be a do, each argument name
-// must be an `in:` name of its Usage and the output name an `out:` name).
+// must be an `in:` name of its Usage and each output name an `out:` name).
 // Packages are read statically from source; an alias whose package cannot be
 // located, parsed or read is skipped. Unaliased (same-package) references and
 // host calls inside rule expressions are not checked. Errors are joined in
-// document order: case nodes, then provides, then internals.
+// document order: rules, then case nodes, then provides, then internals.
 func CheckFuncs(doc *ast.Document) error {
 	cache := map[string]*funcsTable{}
-	errs := caseNodeFuncErrs(doc, cache)
+	errs := inlineRuleFuncErrs(doc, cache)
+	errs = append(errs, caseNodeFuncErrs(doc, cache)...)
 	for _, ep := range doc.Provides {
 		errs = append(errs, execFuncErrs(doc, cache, ep.Execs)...)
 	}

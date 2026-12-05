@@ -1,5 +1,5 @@
-//ff:func feature=tangl type=codegen control=selection
-//ff:what doInSpecExpr — the toulmin.InSpec literal of one do argument (ctx path, string, or int64 number)
+//ff:func feature=tangl type=codegen control=sequence
+//ff:what doInSpecExpr — the toulmin.InSpec literal of one argument (top-level ctx path, or a literal/object/array Value)
 package gen
 
 import (
@@ -8,17 +8,15 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// doInSpecExpr renders one do argument as a toulmin.InSpec literal: a ctx
-// reference becomes Path (doSpecPath), a string literal Value: "…", and a number
-// Value: int64(n) — checkDoSpecs has already verified n fits int64.
-func doInSpecExpr(a ast.DoArg) string {
+// doInSpecExpr renders one do or rule argument as a toulmin.InSpec literal: a
+// top-level ctx reference becomes Path (doSpecPath), read by toulmin when the
+// input is asked for; any other value becomes Value: argValueExpr(a, ctxExpr)
+// — a string, an int64 number, or a map[string]any/[]any whose nested ctx
+// references are read through ctxExpr when the literal is evaluated.
+func doInSpecExpr(a ast.DoArg, ctxExpr string) string {
 	head := "toulmin.InSpec{Name: " + strconv.Quote(a.Name) + ", "
-	switch a.Kind {
-	case ast.CtxArg:
+	if a.Kind == ast.CtxArg {
 		return head + "Path: " + doSpecPath(a.Value, a.Sub) + "}"
-	case ast.NumberArg:
-		return head + "Value: int64(" + a.Value + ")}"
-	default:
-		return head + "Value: " + strconv.Quote(a.Value) + "}"
 	}
+	return head + "Value: " + argValueExpr(a, ctxExpr) + "}"
 }

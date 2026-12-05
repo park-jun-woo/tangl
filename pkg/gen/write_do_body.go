@@ -14,8 +14,13 @@ import (
 // (writeDoStep). A condition case is judged once, at its first reference
 // (writeCaseJudgment), and its verdict variable is reused by every later do
 // naming it. owner is the once-key owner (onceKey); the body ends in
-// "return nil".
-func writeDoBody(w *strings.Builder, subject, owner string, steps []bodyStep) {
+// "return nil". When memo is set (the file has memo wrappers) and the body
+// judges a case, the body first opens a fresh rule result memo for this
+// execution (tanglMemoScope), restored when the do func returns.
+func writeDoBody(w *strings.Builder, subject, owner string, steps []bodyStep, memo bool) {
+	if memo && judgesCase(steps) {
+		fmt.Fprintln(w, "\tdefer tanglMemoScope(ctx)()")
+	}
 	verdicts := make(map[string]string)
 	for _, s := range steps {
 		if s.Require != nil {

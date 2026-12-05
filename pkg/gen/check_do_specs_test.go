@@ -17,7 +17,7 @@ func TestCheckDoSpecs(t *testing.T) {
 	f := &ast.Ref{Alias: "calc", Name: "Sum"}
 	ok := []ast.Exec{
 		{Kind: ast.DoExec, Func: f, Args: []ast.DoArg{{Name: "list", Kind: ast.CtxArg, Value: "list"}, {Name: "max", Kind: ast.NumberArg, Value: "9223372036854775807"}}},
-		{Kind: ast.DoExec, Func: f, Output: &ast.DoOutput{Key: "total", Name: "total"}},
+		{Kind: ast.DoExec, Func: f, Outputs: []ast.DoOutput{{Key: "total", Name: "total"}}},
 		{Kind: ast.UndoExec, Func: f}, {Kind: ast.RunExec, Case: "c"},
 	}
 	if err := checkDoSpecs(`provides "p"`, ok); err != nil {
@@ -27,5 +27,12 @@ func TestCheckDoSpecs(t *testing.T) {
 	err := checkDoSpecs(`provides "p"`, append(ok, big))
 	if err == nil || !strings.Contains(err.Error(), `gen: provides "p" line 7: do calc.Sum argument "max": number 9223372036854775808 does not fit int64`) {
 		t.Errorf("got %v", err)
+	}
+	nested := ast.Exec{Kind: ast.DoExec, Func: f, Line: 8, Args: []ast.DoArg{{Name: "claims", Kind: ast.ObjectArg, Items: []ast.DoArg{
+		{Name: "ids", Kind: ast.ArrayArg, Items: []ast.DoArg{{Kind: ast.NumberArg, Value: "1"}, {Kind: ast.NumberArg, Value: "99999999999999999999"}}},
+	}}}}
+	err = checkDoSpecs(`internal`, append(ok, nested))
+	if err == nil || !strings.Contains(err.Error(), `gen: internal line 8: do calc.Sum argument "claims": number 99999999999999999999 does not fit int64`) {
+		t.Errorf("nested: got %v", err)
 	}
 }

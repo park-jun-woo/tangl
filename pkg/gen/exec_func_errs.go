@@ -13,7 +13,7 @@ func execFuncErrs(doc *ast.Document, cache map[string]*funcsTable, execs []ast.E
 		if e.Func == nil || e.Func.Alias == "" {
 			continue
 		}
-		site := funcSite{Line: e.Line, Label: "do", Role: "a do statement", Ref: e.Func, Want: funcKindDo, Args: e.Args, Output: e.Output}
+		site := funcSite{Line: e.Line, Label: "do", Role: "a do statement", Ref: e.Func, Want: funcKindDo, Args: e.Args, Outputs: e.Outputs}
 		errs = append(errs, funcSiteErrs(doc.Path, site, lookupFuncsTable(doc, e.Func.Alias, cache))...)
 	}
 	return errs

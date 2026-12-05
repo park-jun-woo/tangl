@@ -12,7 +12,7 @@ import (
 func TestRenderInternalOn(t *testing.T) {
 	t.Run("empty body", func(t *testing.T) {
 		var w strings.Builder
-		renderInternalOn(&w, "s", ast.Internal{Kind: ast.OnEvent, Event: "sensor.press"}, 0)
+		renderInternalOn(&w, "s", ast.Internal{Kind: ast.OnEvent, Event: "sensor.press"}, 0, false)
 		want := "// onSensorpress0 handles the \"sensor.press\" event. TODO: wire this to the event source.\n" +
 			"func onSensorpress0(ctx toulmin.Context, specs toulmin.Specs) error {\n\treturn nil\n}\n\n"
 		if got := w.String(); got != want {
@@ -26,7 +26,7 @@ func TestRenderInternalOn(t *testing.T) {
 			{Kind: ast.DoExec, Func: &ast.Ref{Name: "boot"}, Line: 2},
 			{Kind: ast.DoExec, Func: &ast.Ref{Name: "warm"}, Node: "ready", Once: true, Line: 3},
 		}}
-		renderInternalOn(&w, "s", in, 1)
+		renderInternalOn(&w, "s", in, 1, false)
 		out := w.String()
 		for _, want := range []string{
 			"func onStart1(ctx toulmin.Context, specs toulmin.Specs) error {\n",

@@ -16,6 +16,14 @@ func TestCollectFlags(t *testing.T) {
 		}
 	})
 
+	t.Run("nested do argument ctx ref", func(t *testing.T) {
+		doc := &ast.Document{Provides: []ast.Endpoint{{Execs: []ast.Exec{{Kind: ast.DoExec,
+			Args: []ast.DoArg{{Name: "o", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "k", Kind: ast.CtxArg, Value: "k"}}}}}}}}}
+		if flags := collectFlags(doc); flags != (genFlags{NeedsCtxArg: true}) {
+			t.Errorf("expected only NeedsCtxArg, got %+v", flags)
+		}
+	})
+
 	t.Run("flat compare rule", func(t *testing.T) {
 		doc := &ast.Document{
 			Rules: []ast.InlineRule{{Name: "r1", Cond: ast.Compare{Field: "x", Op: "equals", Value: "1"}}},

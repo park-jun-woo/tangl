@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=sequence
-//ff:what TestUsageNameErrs — known and unknown argument names, no output, known and unknown output names
+//ff:what TestUsageNameErrs — known and unknown argument names, no outputs, known and unknown output names
 package gen
 
 import (
@@ -10,7 +10,7 @@ import (
 
 func TestUsageNameErrs(t *testing.T) {
 	e := funcsEntry{In: []string{"a", "b"}, Out: []string{"id"}, UsageKnown: true}
-	site := funcSite{Ref: &ast.Ref{Alias: "p", Name: "F"}, Args: []ast.DoArg{{Name: "a"}, {Name: "z"}}, Output: &ast.DoOutput{Key: "r", Name: "nope"}}
+	site := funcSite{Ref: &ast.Ref{Alias: "p", Name: "F"}, Args: []ast.DoArg{{Name: "a"}, {Name: "z"}}, Outputs: []ast.DoOutput{{Key: "r", Name: "id"}, {Key: "s", Name: "nope"}}}
 	errs := usageNameErrs("W", site, e)
 	want := []string{
 		`W: argument "z" is not an in: name in the Usage of "F" (allowed: a, b)`,
@@ -19,11 +19,11 @@ func TestUsageNameErrs(t *testing.T) {
 	if len(errs) != 2 || errs[0].Error() != want[0] || errs[1].Error() != want[1] {
 		t.Errorf("got %v, want %v", errs, want)
 	}
-	site = funcSite{Ref: site.Ref, Args: []ast.DoArg{{Name: "b"}}, Output: &ast.DoOutput{Key: "r", Name: "id"}}
+	site = funcSite{Ref: site.Ref, Args: []ast.DoArg{{Name: "b"}}, Outputs: []ast.DoOutput{{Key: "r", Name: "id"}}}
 	if errs := usageNameErrs("W", site, e); errs != nil {
 		t.Errorf("matching names: got %v", errs)
 	}
-	site.Output = nil
+	site.Outputs = nil
 	if errs := usageNameErrs("W", site, funcsEntry{In: []string{"b"}}); errs != nil {
 		t.Errorf("no output: got %v", errs)
 	}

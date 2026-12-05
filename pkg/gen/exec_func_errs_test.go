@@ -15,9 +15,9 @@ func TestExecFuncErrs(t *testing.T) {
 		{Kind: ast.DoExec, Line: 1},
 		{Kind: ast.DoExec, Func: &ast.Ref{Name: "local"}, Line: 2},
 		{Kind: ast.DoExec, Func: &ast.Ref{Alias: "c", Name: "Respond"}, Line: 3,
-			Args: []ast.DoArg{{Name: "code"}}, Output: &ast.DoOutput{Key: "r", Name: "id"}},
+			Args: []ast.DoArg{{Name: "code"}}, Outputs: []ast.DoOutput{{Key: "r", Name: "id"}}},
 		{Kind: ast.DoExec, Func: &ast.Ref{Alias: "c", Name: "Respond"}, Line: 4,
-			Args: []ast.DoArg{{Name: "bogus"}}, Output: &ast.DoOutput{Key: "r", Name: "nope"}},
+			Args: []ast.DoArg{{Name: "bogus"}}, Outputs: []ast.DoOutput{{Key: "r", Name: "nope"}}},
 	}
 	errs := execFuncErrs(doc, map[string]*funcsTable{}, execs)
 	want := []string{

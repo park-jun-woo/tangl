@@ -54,6 +54,13 @@ func TestBuildImports(t *testing.T) {
 		}
 	})
 
+	t.Run("memo alone gates fmt only", func(t *testing.T) {
+		specs, err := buildImports(&genContext{Doc: &ast.Document{}, Flags: genFlags{NeedsMemo: true}})
+		if err != nil || len(specs) != 2 || specs[1].Path != "fmt" {
+			t.Errorf("got %+v, %v; want toulmin and fmt", specs, err)
+		}
+	})
+
 	t.Run("itoa alone gates strconv only", func(t *testing.T) {
 		gc := &genContext{Doc: &ast.Document{}, Flags: genFlags{NeedsItoa: true}}
 		specs, err := buildImports(gc)

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestCheckFuncs — every call-site check against the fixture module's Funcs registries, in document order
+//ff:what TestCheckFuncs — every call-site check (rules, case nodes, do statements) against the fixture module's Funcs registries, in document order
 package gen
 
 import (
@@ -24,6 +24,10 @@ func TestCheckFuncs(t *testing.T) {
 			{Alias: "d", Package: "example.com/funcsmod/dynamic"},
 			{Alias: "m", Package: "example.com/funcsmod/missing"},
 		},
+		Rules: []ast.InlineRule{
+			{Name: "rule do", Using: &ast.Ref{Alias: "c", Name: "Respond"}, Line: 20},
+			{Name: "rule args", Using: &ast.Ref{Alias: "c", Name: "Allow"}, Args: []ast.DoArg{{Name: "user-id"}, {Name: "who"}}, Line: 21},
+		},
 		Cases: []ast.Case{{Name: "ok", Nodes: []ast.Node{
 			{Name: "allowed", Using: &ast.Ref{Alias: "c", Name: "Allow"}, Line: 1},
 			{Name: "gated", Using: &ast.Ref{Alias: "c", Name: "Gate"}, Line: 2},
@@ -37,10 +41,10 @@ func TestCheckFuncs(t *testing.T) {
 		}}},
 		Provides: []ast.Endpoint{{Name: "e", Execs: []ast.Exec{
 			{Kind: ast.DoExec, Func: &ast.Ref{Alias: "c", Name: "Respond"}, Line: 10,
-				Args:   []ast.DoArg{{Name: "code"}, {Name: "bogus"}, {Name: "message"}},
-				Output: &ast.DoOutput{Key: "r", Name: "id"}},
-			{Kind: ast.DoExec, Func: &ast.Ref{Alias: "c", Name: "Respond"}, Line: 11, Output: &ast.DoOutput{Key: "r", Name: "nope"}},
-			{Kind: ast.DoExec, Func: &ast.Ref{Alias: "c", Name: "Allow"}, Line: 12, Args: []ast.DoArg{{Name: "user-id"}}, Output: &ast.DoOutput{Key: "r", Name: "x"}},
+				Args:    []ast.DoArg{{Name: "code"}, {Name: "bogus"}, {Name: "message"}},
+				Outputs: []ast.DoOutput{{Key: "r", Name: "id"}}},
+			{Kind: ast.DoExec, Func: &ast.Ref{Alias: "c", Name: "Respond"}, Line: 11, Outputs: []ast.DoOutput{{Key: "r", Name: "id"}, {Key: "s", Name: "nope"}}},
+			{Kind: ast.DoExec, Func: &ast.Ref{Alias: "c", Name: "Allow"}, Line: 12, Args: []ast.DoArg{{Name: "user-id"}}, Outputs: []ast.DoOutput{{Key: "r", Name: "x"}}},
 			{Kind: ast.DoExec, Func: &ast.Ref{Alias: "c", Name: "Loose"}, Line: 13, Args: []ast.DoArg{{Name: "anything"}}},
 			{Kind: ast.DoExec, Func: &ast.Ref{Alias: "t", Name: "X"}, Line: 14},
 			{Kind: ast.DoExec, Func: &ast.Ref{Alias: "d", Name: "X"}, Line: 15},
@@ -57,6 +61,8 @@ func TestCheckFuncs(t *testing.T) {
 		t.Fatal("expected errors, got nil")
 	}
 	want := []string{
+		p + ":20: rule `c`.`Respond`: \"Respond\" in Funcs of package \"example.com/funcsmod/calls\" is a do function; a tangl:Rules entry needs a rule function",
+		p + ":21: rule `c`.`Allow`: argument \"who\" is not an in: name in the Usage of \"Allow\" (allowed: user-id)",
 		p + ":3: rule `c`.`Respond`: \"Respond\" in Funcs of package \"example.com/funcsmod/calls\" is a do function; a case node needs a rule function",
 		p + ":4: rule `c`.`Bad`: \"Bad\" in Funcs of package \"example.com/funcsmod/calls\" is neither a rule nor a do function (its signature matches neither form); a case node needs a rule function",
 		p + ":5: rule `c`.`Nope`: \"Nope\" is not listed in Funcs of package \"example.com/funcsmod/calls\" (listed: Allow, Bad, Gate, Loose, Respond)",

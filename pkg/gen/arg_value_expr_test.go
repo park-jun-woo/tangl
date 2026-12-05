@@ -1,0 +1,35 @@
+//ff:func feature=tangl type=codegen control=iteration dimension=1
+//ff:what TestArgValueExpr — string, number, nested ctx (1 and 2 steps), object and array values render as Go expressions
+package gen
+
+import (
+	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
+
+func TestArgValueExpr(t *testing.T) {
+	cases := []struct {
+		a    ast.DoArg
+		want string
+	}{
+		{ast.DoArg{Kind: ast.StringArg, Value: `a"b`}, `"a\"b"`},
+		{ast.DoArg{Kind: ast.NumberArg, Value: "7"}, `int64(7)`},
+		{ast.DoArg{Kind: ast.CtxArg, Value: "user"}, `tanglCtxArg(c, "user")`},
+		{ast.DoArg{Kind: ast.CtxArg, Value: "user", Sub: "id"}, `tanglCtxArg(c, "user", "id")`},
+		{ast.DoArg{Kind: ast.ObjectArg}, `map[string]any{}`},
+		{ast.DoArg{Kind: ast.ArrayArg}, `[]any{}`},
+		{ast.DoArg{Kind: ast.ObjectArg, Items: []ast.DoArg{
+			{Name: "id", Kind: ast.CtxArg, Value: "user", Sub: "id"},
+			{Name: "items", Kind: ast.ArrayArg, Items: []ast.DoArg{
+				{Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "1"}}},
+				{Kind: ast.StringArg, Value: "x"},
+			}},
+		}}, `map[string]any{"id": tanglCtxArg(c, "user", "id"), "items": []any{map[string]any{"a": int64(1)}, "x"}}`},
+	}
+	for _, c := range cases {
+		if got := argValueExpr(c.a, "c"); got != c.want {
+			t.Errorf("argValueExpr(%+v) = %s, want %s", c.a, got, c.want)
+		}
+	}
+}

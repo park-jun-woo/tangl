@@ -1,12 +1,13 @@
 //ff:func feature=tangl type=validator control=iteration dimension=2 pattern=error-collection
-//ff:what caseNodeFuncErrs — checks each case node's aliased using function is a rule listed in Funcs
+//ff:what caseNodeFuncErrs — checks each case node's aliased using function: listed in Funcs, a rule, `{…}` names in its Usage
 package gen
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // caseNodeFuncErrs checks every case node whose using function is
 // alias-qualified (a checking node names a case, not a function, and is
-// skipped): the function must be listed in Funcs and be a rule.
+// skipped): the function must be listed in Funcs, be a rule, and accept the
+// node's `{…}` argument names as `in:` names.
 func caseNodeFuncErrs(doc *ast.Document, cache map[string]*funcsTable) []error {
 	var errs []error
 	for _, c := range doc.Cases {
@@ -14,7 +15,7 @@ func caseNodeFuncErrs(doc *ast.Document, cache map[string]*funcsTable) []error {
 			if n.Using == nil || n.Using.Alias == "" || n.Checking != nil {
 				continue
 			}
-			site := funcSite{Line: n.Line, Label: "rule", Role: "a case node", Ref: n.Using, Want: funcKindRule}
+			site := funcSite{Line: n.Line, Label: "rule", Role: "a case node", Ref: n.Using, Want: funcKindRule, Args: n.Args}
 			errs = append(errs, funcSiteErrs(doc.Path, site, lookupFuncsTable(doc, n.Using.Alias, cache))...)
 		}
 	}

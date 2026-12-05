@@ -14,7 +14,7 @@ func buildImports(gc *genContext) ([]importSpec, error) {
 	if gc.Flags.NeedsTime {
 		specs = append(specs, importSpec{Path: "time"})
 	}
-	if gc.Flags.NeedsCompareVal {
+	if gc.Flags.NeedsCompareVal || gc.Flags.NeedsMemo {
 		specs = append(specs, importSpec{Path: "fmt"})
 	}
 	if gc.Flags.NeedsWalk || gc.Flags.NeedsAny {

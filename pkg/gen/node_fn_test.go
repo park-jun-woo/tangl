@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestNodeFn — tests nodeFn for using-ref, checking-wrapper-hit, checking-wrapper-miss, and plain-name branches
+//ff:what TestNodeFn — tests nodeFn for using-ref (its memo wrapper), checking-wrapper-hit, checking-wrapper-miss, and plain-name branches
 package gen
 
 import (
@@ -17,31 +17,31 @@ func TestNodeFn(t *testing.T) {
 	}{
 		{
 			name: "using ref takes precedence",
-			gc:   &genContext{},
+			gc:   &genContext{Doc: &ast.Document{}, Memo: map[string]string{"otherFn": "tanglRuleOtherFn"}},
 			n:    ast.Node{Name: "myNode", Using: &ast.Ref{Name: "otherFn"}},
-			want: "otherFn",
+			want: "tanglRuleOtherFn",
 		},
 		{
 			name: "using ref with alias",
-			gc:   &genContext{},
+			gc:   &genContext{Doc: &ast.Document{}, Memo: map[string]string{"pkg.OtherFn": "tanglRulePkgOtherFn"}},
 			n:    ast.Node{Name: "myNode", Using: &ast.Ref{Alias: "pkg", Name: "otherFn"}},
-			want: "pkg.OtherFn",
+			want: "tanglRulePkgOtherFn",
 		},
 		{
 			name: "checking wrapper found",
-			gc:   &genContext{CheckWrappers: map[string]string{"caseA": "check1"}},
+			gc:   &genContext{Doc: &ast.Document{Cases: []ast.Case{{Name: "caseA"}}}, CheckWrappers: map[string]string{"caseA": "check1"}},
 			n:    ast.Node{Name: "myNode", Checking: &ast.Ref{Name: "caseA"}},
 			want: "check1",
 		},
 		{
 			name: "checking set but wrapper missing falls back to goIdent",
-			gc:   &genContext{CheckWrappers: map[string]string{}},
+			gc:   &genContext{Doc: &ast.Document{}, CheckWrappers: map[string]string{}},
 			n:    ast.Node{Name: "my node", Checking: &ast.Ref{Name: "caseB"}},
 			want: "myNode",
 		},
 		{
 			name: "no using no checking falls back to goIdent",
-			gc:   &genContext{},
+			gc:   &genContext{Doc: &ast.Document{}},
 			n:    ast.Node{Name: "plain node"},
 			want: "plainNode",
 		},

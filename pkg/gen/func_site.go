@@ -5,15 +5,16 @@ package gen
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // funcSite is one alias-qualified call site: a do statement (Label "do",
-// Want funcKindDo, with its arguments and output) or a case node's using
-// function (Label "rule", Want funcKindRule, no names). Role names the call
+// Want funcKindDo, with its arguments and outputs) or a rule's using function
+// — a case node or a tangl:Rules entry (Label "rule", Want funcKindRule, with
+// its `{…}` arguments, no outputs). Role names the call
 // site in the kind-mismatch message.
 type funcSite struct {
-	Line   int
-	Label  string
-	Role   string
-	Ref    *ast.Ref
-	Want   funcKind
-	Args   []ast.DoArg
-	Output *ast.DoOutput
+	Line    int
+	Label   string
+	Role    string
+	Ref     *ast.Ref
+	Want    funcKind
+	Args    []ast.DoArg
+	Outputs []ast.DoOutput
 }

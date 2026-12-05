@@ -13,10 +13,14 @@ import (
 // registration, defeat edges and supersede edges, in that document order —
 // followed by its package-level graph var. A case only judges: one carrying
 // execution statements (an AST the parsers no longer produce; validate rejects
-// it) is an error and nothing is written.
+// it) is an error and nothing is written, and so is a node `{…}` rule argument
+// gen cannot register (checkCaseRuleArgs).
 func renderCase(w *strings.Builder, gc *genContext, c ast.Case) error {
 	if len(c.Execs) > 0 {
 		return fmt.Errorf("gen: case %q line %d: a case only judges; do/undo/run statements in a case are not generated", c.Name, c.Execs[0].Line)
+	}
+	if err := checkCaseRuleArgs(c); err != nil {
+		return err
 	}
 	subject := gc.Doc.Subject
 	fnName := "new" + goIdentExported(c.Name) + "Graph"

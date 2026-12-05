@@ -17,9 +17,10 @@ func TestWriteRuleHelpers(t *testing.T) {
 	writeRuleHelpers(&w, genFlags{
 		NeedsCompareVal: true, NeedsCtxVal: true, NeedsSpecVal: true, NeedsWalk: true,
 		NeedsAnd: true, NeedsOr: true, NeedsNot: true, NeedsAny: true, NeedsHolds: true,
+		NeedsCtxArg: true, NeedsMemo: true,
 	})
 	got := w.String()
-	for _, fn := range []string{"tanglCompareVal", "tanglCtxVal", "tanglSpecVal", "tanglWalk", "tanglAnd", "tanglOr", "tanglNot", "tanglAny", "tanglHolds"} {
+	for _, fn := range []string{"tanglCompareVal", "tanglCtxVal", "tanglSpecVal", "tanglWalk", "tanglAnd", "tanglOr", "tanglNot", "tanglAny", "tanglHolds", "tanglCtxArg", "tanglMemoScope"} {
 		if !strings.Contains(got, "func "+fn+"(") {
 			t.Errorf("expected %s helper to be emitted", fn)
 		}

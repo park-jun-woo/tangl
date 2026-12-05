@@ -33,6 +33,16 @@ func TestBuildRules(t *testing.T) {
 		}
 	})
 
+	t.Run("rule argument gen cannot register, also on a using entry", func(t *testing.T) {
+		rules := []ast.InlineRule{{Name: "host", Using: &ast.Ref{Alias: "a", Name: "F"}, Line: 2,
+			Args: []ast.DoArg{{Name: "n", Kind: ast.NumberArg, Value: "99999999999999999999"}}}}
+		var w strings.Builder
+		err := buildRules(&w, rules)
+		if err == nil || err.Error() != `gen: rule "host" line 2: rule argument "n": number 99999999999999999999 does not fit int64` {
+			t.Errorf("err = %v", err)
+		}
+	})
+
 	t.Run("error propagates", func(t *testing.T) {
 		rules := []ast.InlineRule{
 			{Name: "bad rule", Cond: nil},

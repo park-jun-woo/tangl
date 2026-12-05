@@ -12,7 +12,9 @@ import (
 
 // GenerateWithOptions generates source after checking every alias-qualified
 // call against its package's Funcs (CheckFuncs) and eagerly snapshotting file
-// definitions.
+// definitions. Every using function a case node registers goes through a memo
+// wrapper (collectMemoWrappers), so within one endpoint/internal execution the
+// same rule function with the same specs is evaluated once across cases.
 func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error) {
 	if err := CheckFuncs(doc); err != nil {
 		return "", err
@@ -23,6 +25,8 @@ func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error
 	}
 	lists := snapshotLists(materialized)
 	gc := &genContext{Doc: doc, Flags: collectFlags(doc), Rules: indexRulesByName(doc.Rules)}
+	gc.Memo = collectMemoWrappers(gc)
+	gc.Flags.NeedsMemo = len(gc.Memo) > 0
 	imports, err := buildImports(gc)
 	if err != nil {
 		return "", err
@@ -36,6 +40,7 @@ func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error
 	if err := buildRules(&body, doc.Rules); err != nil {
 		return "", err
 	}
+	buildMemoWrappers(&body, gc)
 	gc.CheckWrappers = buildCheckingWrappers(&body, doc)
 	if err := buildCases(&body, gc); err != nil {
 		return "", err
@@ -43,7 +48,7 @@ func GenerateWithOptions(doc *ast.Document, opts GenerateOptions) (string, error
 	if err := buildProvides(&body, gc); err != nil {
 		return "", err
 	}
-	if err := buildInternals(&body, doc); err != nil {
+	if err := buildInternals(&body, gc); err != nil {
 		return "", err
 	}
 	var out strings.Builder

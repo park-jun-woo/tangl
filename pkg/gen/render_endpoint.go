@@ -12,10 +12,10 @@ import (
 // renderEndpoint writes one Provides entry as an exported do func
 // func(ctx toulmin.Context, specs toulmin.Specs) error whose body runs the
 // endpoint's is-required checks and do statements in written order
-// (writeDoBody), once keys owned by the endpoint name.
-func renderEndpoint(w *strings.Builder, subject string, ep ast.Endpoint) {
+// (writeDoBody, memo as given), once keys owned by the endpoint name.
+func renderEndpoint(w *strings.Builder, subject string, ep ast.Endpoint, memo bool) {
 	fmt.Fprintf(w, "func %s(ctx toulmin.Context, specs toulmin.Specs) error {\n", goIdentExported(ep.Name))
-	writeDoBody(w, subject, ep.Name, orderBodySteps(ep.Requires, ep.Execs))
+	writeDoBody(w, subject, ep.Name, orderBodySteps(ep.Requires, ep.Execs), memo)
 	fmt.Fprintln(w, "}")
 	fmt.Fprintln(w)
 }

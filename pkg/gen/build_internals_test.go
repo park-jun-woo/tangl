@@ -12,7 +12,7 @@ import (
 func TestBuildInternals(t *testing.T) {
 	t.Run("empty", func(t *testing.T) {
 		var w strings.Builder
-		if err := buildInternals(&w, &ast.Document{}); err != nil || w.String() != "" {
+		if err := buildInternals(&w, &genContext{Doc: &ast.Document{}}); err != nil || w.String() != "" {
 			t.Errorf("expected no output, got %q, %v", w.String(), err)
 		}
 	})
@@ -25,7 +25,7 @@ func TestBuildInternals(t *testing.T) {
 			},
 		}
 		var w strings.Builder
-		if err := buildInternals(&w, doc); err != nil {
+		if err := buildInternals(&w, &genContext{Doc: doc}); err != nil {
 			t.Fatal(err)
 		}
 		out := w.String()
@@ -40,7 +40,7 @@ func TestBuildInternals(t *testing.T) {
 	t.Run("legacy run/check lists", func(t *testing.T) {
 		doc := &ast.Document{Internals: []ast.Internal{{Kind: ast.OnEvent, Event: "start", Runs: []string{"c"}, Line: 3}}}
 		var w strings.Builder
-		if err := buildInternals(&w, doc); err == nil || err.Error() != "gen: internal line 3: run/check statements are not generated (name the case in a do statement's condition)" {
+		if err := buildInternals(&w, &genContext{Doc: doc}); err == nil || err.Error() != "gen: internal line 3: run/check statements are not generated (name the case in a do statement's condition)" {
 			t.Errorf("err = %v, want the legacy run/check error", err)
 		}
 	})
@@ -50,7 +50,7 @@ func TestBuildInternals(t *testing.T) {
 			{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Args: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "99999999999999999999"}}, Line: 5},
 		}}}}
 		var w strings.Builder
-		if err := buildInternals(&w, doc); err == nil || !strings.Contains(err.Error(), `gen: internal line 5: do f argument "a": number 99999999999999999999 does not fit int64`) {
+		if err := buildInternals(&w, &genContext{Doc: doc}); err == nil || !strings.Contains(err.Error(), `gen: internal line 5: do f argument "a": number 99999999999999999999 does not fit int64`) {
 			t.Errorf("err = %v, want the do-specs error", err)
 		}
 	})
@@ -58,7 +58,7 @@ func TestBuildInternals(t *testing.T) {
 	t.Run("unsupported interval", func(t *testing.T) {
 		doc := &ast.Document{Internals: []ast.Internal{{Kind: ast.EveryTick, Interval: "garbage"}}}
 		var w strings.Builder
-		if err := buildInternals(&w, doc); err == nil || !strings.Contains(err.Error(), "unsupported interval") {
+		if err := buildInternals(&w, &genContext{Doc: doc}); err == nil || !strings.Contains(err.Error(), "unsupported interval") {
 			t.Errorf("err = %v, want unsupported interval", err)
 		}
 	})
