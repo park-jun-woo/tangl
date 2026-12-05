@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestArgValueExpr — string, number, nested ctx (1 and 2 steps), object and array values render as Go expressions
+//ff:what TestArgValueExpr — string, int64/float64 number, bool, nil, nested ctx (1 and 2 steps), object and array values render as Go expressions
 package gen
 
 import (
@@ -15,6 +15,9 @@ func TestArgValueExpr(t *testing.T) {
 	}{
 		{ast.DoArg{Kind: ast.StringArg, Value: `a"b`}, `"a\"b"`},
 		{ast.DoArg{Kind: ast.NumberArg, Value: "7"}, `int64(7)`},
+		{ast.DoArg{Kind: ast.NumberArg, Value: "-1.5e3"}, `float64(-1500)`},
+		{ast.DoArg{Kind: ast.BoolArg, Value: "false"}, `false`},
+		{ast.DoArg{Kind: ast.NullArg}, `nil`},
 		{ast.DoArg{Kind: ast.CtxArg, Value: "user"}, `tanglCtxArg(c, "user")`},
 		{ast.DoArg{Kind: ast.CtxArg, Value: "user", Sub: "id"}, `tanglCtxArg(c, "user", "id")`},
 		{ast.DoArg{Kind: ast.ObjectArg}, `map[string]any{}`},
