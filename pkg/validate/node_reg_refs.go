@@ -17,7 +17,7 @@ func nodeRegRefs(n ast.Node, idx identIndex) []string {
 	}
 	terms := n.With
 	if r, ok := idx.rules[n.Name]; ok {
-		terms = append(append(append([]string{}, terms...), r.With...), ast.RuleSpecNames(r)...)
+		terms = append(append([]string{}, terms...), r.With...)
 	}
 	for _, t := range terms {
 		refs = append(refs, withIdent(t, idx))

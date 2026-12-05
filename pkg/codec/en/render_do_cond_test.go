@@ -20,6 +20,7 @@ func TestRenderDoCond(t *testing.T) {
 		{ast.Exec{Func: fn, Node: "c"}, " when `c`"},
 		{ast.Exec{Func: fn, Node: "c", Certainty: gate}, " when `c` if at least 75% certain"},
 		{ast.Exec{Func: fn, Node: "c", Unless: true}, " unless `c`"},
+		{ast.Exec{Func: fn, Node: "c", NodeAlias: "adm"}, " when `adm`.`c`"},
 	} {
 		got, err := renderDoCond(tc.e)
 		if err != nil || got != tc.want {

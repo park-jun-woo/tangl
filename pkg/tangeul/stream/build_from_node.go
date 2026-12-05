@@ -15,7 +15,7 @@ import (
 // builder for its NodeType (namespace, alias, term, field, rule, case, endpoint,
 // trigger), returning the StmtRef of the AST element it appends. Reference-heavy
 // types delegate to helpers that resolve their linking edges via findRel.
-func buildFromNode(d *dec, p toulmin.NodePacket, labels map[toulmin.TID][]string, rel []toulmin.EdgePacket, cond ast.Expr) (doc.StmtRef, error) {
+func buildFromNode(d *dec, p toulmin.NodePacket, labels map[toulmin.TID][]string, rel []toulmin.EdgePacket) (doc.StmtRef, error) {
 	tid := toulmin.TID(p.TID)
 	name := firstLabel(labels, tid)
 	d.nodeType[tid] = p.Type
@@ -31,7 +31,7 @@ func buildFromNode(d *dec, p toulmin.NodePacket, labels map[toulmin.TID][]string
 	case toulmin.NodeField:
 		return buildField(d, tid, name, labels, rel)
 	case toulmin.NodeRule:
-		return buildRuleOrInline(d, p, name, labels, cond)
+		return buildRuleOrInline(d, p, name, labels)
 	case toulmin.NodeCase:
 		idx := len(d.ast.Cases)
 		d.ast.Cases = append(d.ast.Cases, ast.Case{Name: name})

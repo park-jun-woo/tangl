@@ -12,7 +12,7 @@ func TestCollectUsedAliasesRules(t *testing.T) {
 	used := collectUsedAliases(&ast.Document{Rules: []ast.InlineRule{
 		{Name: "a", Using: &ast.Ref{Alias: "ratchet", Name: "f"}},
 		{Name: "b", Using: &ast.Ref{Name: "local"}},
-		{Name: "c", Cond: ast.Compare{Field: "x", Op: "is empty"}},
+		{Name: "c"},
 	}})
 	if len(used) != 1 || !used["ratchet"] {
 		t.Fatalf("used = %v, want only ratchet", used)

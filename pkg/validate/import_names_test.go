@@ -11,12 +11,12 @@ import (
 )
 
 // TestImportNames checks that validate's importNames is a superset of
-// gen.ImportNames for documents exercising every gated import (compare
-// operators, paths, any/exists, every ticks, once, See aliases) and for See
+// gen.ImportNames for documents exercising every gated import (every ticks,
+// once, See aliases) and for See
 // aliases `error` and `type`, which both sides import as errorpkg / typepkg.
 func TestImportNames(t *testing.T) {
 	var docs []*ast.Document
-	for _, path := range []string{"../parser/testdata/transfer.md", "../parser/testdata/rules_expr.md", "../parser/testdata/grounded.md", "../parser/testdata/supersede_level.md", "../../test/factory-line-cascade.md", "../../test/newsletter-tick-fixed.md"} {
+	for _, path := range []string{"../parser/testdata/transfer.md", "../parser/testdata/grounded.md", "../parser/testdata/supersede_level.md", "../../test/factory-line-cascade.md", "../../test/newsletter-tick-fixed.md"} {
 		doc, err := parser.Parse(path)
 		if err != nil {
 			t.Fatalf("%s: %v", path, err)

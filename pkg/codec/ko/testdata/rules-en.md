@@ -1,13 +1,15 @@
 ## tangl:Subject
 - this document is `대출심사` of `testdata`
 
+## tangl:See
+- see `심사` from `app/loan`
+
+## tangl:Definitions
+- `신용 기준` means 650 as `심사`.`Threshold`
+
 ## tangl:Rules
-- `신용 충분` when `신용점수` is at least 650
-- `우대 대상` when
-  - either
-    - `등급` equals "VIP"
-    - and `연체 이력` is empty
-  - or `직원` equals true
+- `신용 충분` uses `심사`.`creditOK` with `신용 기준`
+- `우대 대상` uses `심사`.`isPreferred` grounded on `신청 원문`
 
 ## tangl:Cases
 - in case of `승인 가능`

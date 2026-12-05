@@ -21,10 +21,7 @@ func buildRichDoc() *doc.Doc {
 		{Name: "serve temperature", Kind: ast.ConstDef, Value: "65°C", SpecRef: &ast.Ref{Alias: "sensor", Name: "Temperature"}},
 		{Name: "config", Kind: ast.StructDef, Fields: []ast.Field{{Name: "host", Type: "Text"}, {Name: "port", Type: "Integer"}}},
 	}
-	a.Rules = []ast.InlineRule{{Name: "ready", Cond: ast.Logic{Op: "and", Terms: []ast.Expr{
-		ast.Compare{Field: "level", Op: "is at least", Value: "5"},
-		ast.Not{Term: ast.Compare{Field: "name", Op: "is empty"}},
-	}}}}
+	a.Rules = []ast.InlineRule{{Name: "ready", Using: &ast.Ref{Alias: "sensor", Name: "isReady"}, With: []string{"serve temperature"}}}
 	a.Cases = []ast.Case{
 		{
 			Name:     "can serve",

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestEncodeRulesKo — a 규칙 doc (nested condition tree) tiles and matches its EN counterpart's AST
+//ff:what TestEncodeRulesKo — a 규칙 doc (host declarations with 기준·근거 clauses) tiles and matches its EN counterpart's AST
 package ko
 
 import (
@@ -14,9 +14,9 @@ import (
 )
 
 // TestEncodeRulesKo exercises the tangl:규칙 section (absent from the three example
-// fixtures): a simple ~이상이면 rule and a 다음이면 rule whose nested 다음 중/그리고/또는
-// tree becomes one absorbed StmtBlock. It checks byte-faithful tiling and that the
-// KO-encoded AST matches the EN counterpart's parse (Line ignored, Path aligned).
+// fixtures): host rule declarations with a 기준 clause and a 근거 clause. It checks
+// byte-faithful tiling and that the KO-encoded AST matches the EN counterpart's
+// parse (Line ignored, Path aligned).
 func TestEncodeRulesKo(t *testing.T) {
 	koPath := filepath.Join("testdata", "rules-ko.md")
 	src, err := os.ReadFile(koPath)

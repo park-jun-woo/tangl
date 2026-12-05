@@ -40,7 +40,7 @@ func TestRoundtripStreamKo(t *testing.T) {
 			t.Errorf("%s: Save err = %v, want %q", name, err, want)
 		}
 	}
-	for _, name := range []string{"rules", "rules_expr", "nocases_required"} {
+	for _, name := range []string{"rules", "nocases_required"} {
 		p := filepath.Join("testdata", name+"-ko.md")
 		src, err := os.ReadFile(p)
 		if err != nil {

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestCheckPackageIdents — collisions across rules, definitions, cases, endpoints, internals and reserved names
+//ff:what TestCheckPackageIdents — collisions across definitions, cases, endpoints, internals and reserved names
 package validate
 
 import (
@@ -11,17 +11,16 @@ import (
 func TestCheckPackageIdents(t *testing.T) {
 	doc := &ast.Document{
 		Path:      "x.geul",
-		Rules:     []ast.InlineRule{{Name: "on c 0", Line: 1}, {Name: "nil", Line: 2}},
-		Defs:      []ast.Definition{{Name: "c graph", Kind: ast.ConstDef, Line: 3}},
+		Defs:      []ast.Definition{{Name: "on c 0", Kind: ast.ConstDef, Line: 1}, {Name: "nil", Kind: ast.ConstDef, Line: 2}, {Name: "c graph", Kind: ast.ConstDef, Line: 3}},
 		Cases:     []ast.Case{{Name: "c", Line: 4}},
 		Provides:  []ast.Endpoint{{Name: "checking c", Line: 5}},
 		Internals: []ast.Internal{{Kind: ast.OnEvent, Event: "c", Line: 6}},
 	}
 	want := []string{
-		`x.geul:2: rule "nil" becomes Go identifier "nil", colliding with predeclared identifier "nil"`,
+		`x.geul:2: definition "nil" becomes Go identifier "nil", colliding with predeclared identifier "nil"`,
 		`x.geul:4: case "c" becomes Go identifier "cGraph", colliding with definition "c graph"`,
 		`x.geul:5: endpoint "checking c" becomes Go identifier "CheckingC", colliding with case "c"`,
-		`x.geul:6: internal entry #1 becomes Go identifier "onC0", colliding with rule "on c 0"`,
+		`x.geul:6: internal entry #1 becomes Go identifier "onC0", colliding with definition "on c 0"`,
 	}
 	errs := checkPackageIdents(doc)
 	if len(errs) != len(want) {

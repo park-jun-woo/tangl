@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=sequence
-//ff:what TestRuleCallAliases — uses alias, predicate calls, value calls in compare and exists, unqualified skipped
+//ff:what TestRuleCallAliases — the uses alias; unqualified and function-less rules give none
 package validate
 
 import (
@@ -10,19 +10,13 @@ import (
 )
 
 func TestRuleCallAliases(t *testing.T) {
-	r := ast.InlineRule{
-		Using: &ast.Ref{Alias: "u", Name: "F"},
-		Cond: ast.Logic{Op: "and", Terms: []ast.Expr{
-			ast.Call{Fn: ast.Ref{Alias: "p", Name: "F"}},
-			ast.Call{Fn: ast.Ref{Name: "local"}},
-			ast.Compare{Lhs: ast.Call{Fn: ast.Ref{Alias: "l", Name: "F"}}, Rhs: ast.Call{Fn: ast.Ref{Alias: "r", Name: "F"}}},
-			ast.Exists{Source: ast.Call{Fn: ast.Ref{Alias: "s", Name: "F"}}},
-		}},
-	}
-	if got := ruleCallAliases(r); !reflect.DeepEqual(got, []string{"u", "p", "l", "r", "s"}) {
+	if got := ruleCallAliases(ast.InlineRule{Using: &ast.Ref{Alias: "u", Name: "F"}}); !reflect.DeepEqual(got, []string{"u"}) {
 		t.Fatalf("got %v", got)
 	}
 	if got := ruleCallAliases(ast.InlineRule{Using: &ast.Ref{Name: "F"}}); got != nil {
 		t.Fatalf("unqualified: %v", got)
+	}
+	if got := ruleCallAliases(ast.InlineRule{}); got != nil {
+		t.Fatalf("no host function: %v", got)
 	}
 }

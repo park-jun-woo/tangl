@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestCheckWithRefsRules — rule With/SpecRef terms must be defined (when explicit) and Spec-capable; duplicates report once
+//ff:what TestCheckWithRefsRules — rule With terms must be defined and Spec-capable; duplicates report once
 package validate
 
 import (
@@ -18,10 +18,9 @@ func TestCheckWithRefsRules(t *testing.T) {
 			{Name: "plain", Kind: ast.ConstDef, Value: "1"},
 		},
 		Rules: []ast.InlineRule{
-			{Name: "ok", Line: 2, With: []string{"domains"}, Cond: ast.Compare{Lhs: ast.SpecRef{Steps: []string{"domains"}}, Op: "is not empty"}},
-			{Name: "missing", Line: 3, With: []string{"ghost", "ghost"}, Cond: ast.Compare{Field: "x", Op: "is empty"}},
-			{Name: "inferred undefined", Line: 4, Cond: ast.Compare{Lhs: ast.SpecRef{Steps: []string{"nowhere"}}, Op: "is empty"}},
-			{Name: "not spec", Line: 5, With: []string{"shape"}, Cond: ast.Compare{Lhs: ast.SpecRef{Steps: []string{"plain"}}, Op: "is empty"}},
+			{Name: "ok", Line: 2, With: []string{"domains"}, Using: &ast.Ref{Alias: "check", Name: "F"}},
+			{Name: "missing", Line: 3, With: []string{"ghost", "ghost"}, Using: &ast.Ref{Alias: "check", Name: "F"}},
+			{Name: "not spec", Line: 5, With: []string{"shape", "plain"}, Using: &ast.Ref{Alias: "check", Name: "F"}},
 		},
 	}
 	errs := checkWithRefs(doc)

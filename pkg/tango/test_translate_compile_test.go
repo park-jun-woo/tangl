@@ -17,7 +17,9 @@ import (
 // shop, and runs `go test ./...`: `can order` holds when the Korean
 // sibling's case (amount below 100) or package bank's case (positive
 // balance, imported as demo/bank) holds, so PlaceOrder and Gyeolje (which
-// judges the English sibling's case) both fire unless neither holds.
+// judges the English sibling's case) both fire unless neither holds; audit
+// and refund, conditioned on bank's case through `bank`.`solvent`, fire when
+// the balance is positive.
 func TestTranslateCompile(t *testing.T) {
 	root := t.TempDir()
 	repoRoot, err := filepath.Abs(filepath.Join("..", ".."))
@@ -53,6 +55,16 @@ func charge(ctx toulmin.Context, specs toulmin.Specs) error {
 	calls = append(calls, "charge")
 	return nil
 }
+
+func audit(ctx toulmin.Context, specs toulmin.Specs) error {
+	calls = append(calls, "audit")
+	return nil
+}
+
+func refund(ctx toulmin.Context, specs toulmin.Specs) error {
+	calls = append(calls, "refund")
+	return nil
+}
 `,
 		"shop/shop_test.go": `package shop
 
@@ -68,9 +80,9 @@ func TestShop(t *testing.T) {
 		balance, amount int
 		want            []string
 	}{
-		{5, 50, []string{"reserve", "charge"}},
+		{5, 50, []string{"reserve", "audit", "charge", "refund"}},
 		{0, 50, []string{"reserve", "charge"}},
-		{5, 500, []string{"reserve", "charge"}},
+		{5, 500, []string{"reserve", "audit", "charge", "refund"}},
 		{0, 500, nil},
 	} {
 		calls = nil

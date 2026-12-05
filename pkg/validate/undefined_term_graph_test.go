@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestUndefinedTermGraph — an undefined explicit term violates; an inferred or defined one does not
+//ff:what TestUndefinedTermGraph — an undefined term violates; a defined one does not
 package validate
 
 import "testing"
@@ -9,10 +9,8 @@ func TestUndefinedTermGraph(t *testing.T) {
 		f    termFact
 		want bool
 	}{
-		{termFact{Defined: false, Explicit: true}, true},
-		{termFact{Defined: false, Explicit: false}, false},
-		{termFact{Defined: true, Explicit: true}, false},
-		{termFact{Defined: true, Explicit: false}, false},
+		{termFact{Defined: false}, true},
+		{termFact{Defined: true}, false},
 	}
 	for _, c := range cases {
 		if got := violates(undefinedTermGraph(), c.f); got != c.want {

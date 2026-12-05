@@ -13,10 +13,10 @@ Core principle: **repetition is only safe on top of idempotency, and failure is 
 Markdown (`.md`). List items inside `## tangl:` sections are executable code; text outside those sections is documentation.
 
 - `## tangl:SectionName` — start of an executable code section. The header is exactly `## tangl:` plus a section name: `##tangl:`, `### tangl:`, `# tangl:`, `## Tangl:`, `##  tangl:` (two spaces) and an empty name are a "malformed tangl section header" error, and an unknown name is an "unknown tangl section" error. A section ends at the next ATX heading (`#` to `######` followed by a space or the end of the line). A leading UTF-8 BOM is ignored.
-- `- statement` — unordered executable code: top-level items of every section (including the `in case of`, `provides` and `on`/`every` heads themselves) and the nested items of Subject, See, Definitions and Rules (a Rules `1. ` multi-line head included)
+- `- statement` — unordered executable code: top-level items of every section (including the `in case of`, `provides` and `on`/`every` heads themselves) and the nested items of a struct Definition
 - `1. statement` — ordered executable code. Numbers start at 1 and run without gaps; a non-contiguous number is a parser error
 - **Ordered bodies use numbered items only.** The bodies of `tangl:Cases`, `tangl:Provides` and `tangl:Internal` — the nested items under an `in case of` head, a `provides` head, and an `on`/`every` head — are ordered top to bottom, so `1. `, `2. `, … is their only form; a `- ` item in such a body is an error. An endpoint or Internal body executes in that order (§Provides, §Internal, §Execution order determinism)
-- `  - ` / `  1. ` — nested list. Only statements that open a block take nested items (`in case of`, `provides`, `on`/`every`, a struct `means`, a multi-line Rules head and its `either`/`not`/`any of` groups). A nested item under any other statement — the Subject, a See, a constant Definition, a node, a `do` statement, a one-line Rules head, a `uses` rule — is an error
+- `  - ` / `  1. ` — nested list. Only statements that open a block take nested items (`in case of`, `provides`, `on`/`every`, a struct `means`). A nested item under any other statement — the Subject, a See, a constant Definition, a node, a `do` statement, a Rules entry — is an error
 - `- ~~statement~~` — strikethrough is a comment. Ignored by the parser. An edge referencing a struck-through node without strikethrough is an error
 - **Inside a `## tangl:` section only blank lines and `- ` / `N. ` list items are allowed.** Any other non-blank line is a `file.md:N: unreadable line in tangl section` error: another list marker (`* `, `+ `, `1) `), a `-` not followed by a space (`-x`, `-<TAB>`), a line with no list marker (prose), a `#…` line that is not a heading, or a fenced code block (```` ``` ````/`~~~`). An item indented less than its first sibling is also an error. Prose belongs outside the sections
 - `## General Heading` / other text outside `## tangl:` sections — documentation (ignored by the parser). Headers and list items inside a fenced code block there are not parsed
@@ -25,7 +25,7 @@ Markdown (`.md`). List items inside `## tangl:` sections are executable code; te
 
 All user-defined names **must be backtick-quoted**. Only keywords (`is`, `a`, `rule`, `don't`, `do`, `once`, `when`, `unless`, etc.) are used without backticks.
 
-Double quotes and backticks have one uniform meaning in every syntactic position: a matching outer pair of double quotes denotes a string value and is syntax (the quotes are not part of the value), while backticks always denote a name, variable, or path component. This applies equally to definition values, comparison literals, and `is in` items. Unquoted literals retain their existing meaning.
+Double quotes and backticks have one uniform meaning in every syntactic position: a matching outer pair of double quotes denotes a string value and is syntax (the quotes are not part of the value), while backticks always denote a name, variable, or path component. This applies equally to definition values and the values of `{…}` argument blocks. Unquoted literals retain their existing meaning.
 
 ```
 `authenticate` is a general rule
@@ -38,8 +38,6 @@ Backticks visually separate variables from keywords. Backticked = user-defined n
 
 A backtick name must be non-empty, with no leading or trailing whitespace, no run of consecutive spaces, and no control characters or invalid UTF-8 (a parser error). A name must also survive Go code generation: `tangl check` (`validate.Validate`) rejects a name whose generated Go identifier collides with another name's in the same scope (`order received` and `orderReceived`, or two Korean names that transliterate alike), with a Go keyword, with a name the generated code reserves (`g`, `tangl`, `toulmin`, …) or with an import name, and a name that leaves no identifier at all (only Han characters or emoji). The message shows both original names and the identifier. A See alias itself may be a Go keyword or a Go predeclared identifier (`error`, `string`, `len`, …): `tangl gen` imports such a package under the name `<alias>pkg` (`error` → `errorpkg`), and the collision check uses that import name.
 
-An unquoted literal on a comparison's right side may not contain a backtick or ` and ` / ` or ` (a parser error): put further conditions in nested `- and …` / `- or …` items, or quote the literal.
-
 ## The seven sections
 
 | Section | Role | Required | Allowed syntax |
@@ -47,14 +45,14 @@ An unquoted literal on a comparison's right side may not contain a backtick or `
 | `tangl:Subject` | Subject declaration (package and document name) | required | `this document is … of` |
 | `tangl:See` | Reference declaration | optional | `see ... from` |
 | `tangl:Definitions` | Term and Spec definitions | optional | `means ... as`, JSON string arrays, `reads ... from`, `has ... as` |
-| `tangl:Rules` | Predicate declarations | optional | `` `name` when ``, `` `name` uses ``, `and`, `or`, `not`, `either` |
+| `tangl:Rules` | Predicate declarations | optional | `` `name` uses ``, `with`, `grounded on` |
 | `tangl:Cases` | Judgment | optional | `in case of`, `is required`, `is a .../counter/except rule`, `checking`, `qualified`, `don't ... when`, `attacks ... with force`, `supersedes` |
 | `tangl:Provides` | Endpoints — executed in order | optional | `provides`, `is required`, `do`, `do ... when`, **`do ... once when`**, **`do ... unless`**, `with {…}`, `into {name: ctx["k"], …}` |
 | `tangl:Internal` | Internal work (ticks/events) — executed in order | optional | `on`, `every`, `until`, `do` (same forms as Provides) |
 
 Order: Subject → See → Definitions → Rules → Cases → Provides → Internal. Each statement type belongs only to its designated section — in particular, an execution statement (`do`, `do … once`, a certainty-gated `do`, `run C when X`, `undo`) inside a case is an error, and `run`/`check` (removed) inside an endpoint or Internal body is an error.
 
-Only `tangl:Subject` is required. `tangl:Cases`, `tangl:Provides` and `tangl:Internal` are each optional, but **a document needs at least one of the three** — a document with none of them is an error (TGP-005). A `tangl:Cases` section, when present, needs at least one case (`` in case of `X` ``, TGP-005). A document without cases — an operation document with only Provides and/or Internal — names in its `do` conditions the cases of other documents of the same package (§Subject). A case of another TANGL package cannot be a `do` condition as `` `alias`.`case` `` (parser error TGP-014): a case of the same package composes it with `` checking `alias`.`case` `` and the `do` is conditioned on that case. `gen` emits no `Checking<Case>` wrapper and no graph for a document without cases.
+Only `tangl:Subject` is required. `tangl:Cases`, `tangl:Provides` and `tangl:Internal` are each optional, but **a document needs at least one of the three** — a document with none of them is an error (TGP-005). A `tangl:Cases` section, when present, needs at least one case (`` in case of `X` ``, TGP-005). A document without cases — an operation document with only Provides and/or Internal — names in its `do` conditions the cases of other documents of the same package (§Subject). A case of another TANGL package is a `do` condition as `` `alias`.`case` `` (§Provides). `gen` emits no `Checking<Case>` wrapper and no graph for a document without cases.
 
 Each section appears at most once; a repeated section is an error that names the line of the first declaration. `tangl:Subject` holds exactly one item. A `provides` endpoint and an `on`/`every` trigger need at least one nested item, and a struct `means` at least one `has` field (the `+` in §Parsing grammar).
 
@@ -103,7 +101,7 @@ External case references in **another** package go through a See-declared **loca
 - **Go package**: otherwise `<path>` is a Go import path (toulmin and the like), and the package's rule functions and Spec factories are called as `` `alias`.`Name` ``.
 - **When both could apply, the local TANGL package wins**: with a `log` directory of TANGL documents next to the document, `` see `l` from `log` `` names that directory, not Go's standard `log`.
 - Path resolution (relative path → directory → documents, and the generated Go import path) happens only in `pkg/tangeul/registry`. The generated Go import path of a TANGL package is the module path of the nearest `go.mod` above its directory joined with the directory's path relative to that module root — `registry.TanglImports` computes it and hands it to `gen` as `GenerateOptions.Imports` (as `tangl gen` does). An `x.md` and an `x.geul` side by side are one document; only the `.md` is read.
-- A mismatch between kind and use is an error (TGV-028): calling a function through a TANGL-package alias (`` uses `admin`.`F` ``, `` do `admin`.`F` ``) or judging a case through a Go-package alias (`` checking `log`.`X` ``). A case missing from the referenced TANGL package is TGV-009, and a path whose directory cannot be read is TGV-032. The kind needs the filesystem, so the package check owns these three.
+- A mismatch between kind and use is an error (TGV-028): calling a function through a TANGL-package alias (`` uses `admin`.`F` ``, `` do `admin`.`F` ``) or judging a case through a Go-package alias (`` checking `log`.`X` ``, the `do` condition `` when `log`.`X` ``). A case missing from the referenced TANGL package is TGV-009, and a path whose directory cannot be read is TGV-032. The kind needs the filesystem, so the package check owns these three.
 - Cross-document composition is a Go **cross-package call fixed at `gen` time** (not a runtime dynamic loader): `gen` emits `` `alias`.`Checking<Case>` ``. See §Cases (`checking` · CASE_REF).
 
 `gen` uses the alias itself as the Go import name, so an alias must be a **Go identifier** — a letter (Hangul included) or `_` followed by letters, digits and `_`. An alias with a space or punctuation such as `-` or `.` (`` `account funcs` ``), or the lone `_`, is a `tangl check` error (TGV-011). A Go keyword or predeclared identifier (`error`, …) is accepted (imported as `<alias>pkg`, §Provides).
@@ -129,36 +127,43 @@ In a file Definition the loader type is a backtick **name** and the path is a do
 
 ## Rules (tangl:Rules)
 
-Rule declarations own the predicate implementation and its predicate inputs.
-An expression rule uses `when`; a host predicate rule uses `uses`. A rule may
-be bound into multiple Cases with different roles, levels, and qualifiers.
+**Judgment has three layers.** An atomic judgment is made by a rule function (a Go host function); combining judgments (warrants, rebuttals, exceptions, `don't`, `supersedes`, `checking` another case) is the job of a case; the conclusion comes from evaluate. A Rules entry names one atomic judgment and declares its function, its criteria and its grounds — there is no condition-expression grammar (comparisons, logic, paths, quantifiers). Common atomic judgments such as comparisons use the rule functions of toulmin's `expression` package (`github.com/park-jun-woo/toulmin/go/pkg/expression`).
+
+Rule declarations own the predicate implementation and its predicate inputs. A
+rule may be bound into multiple Cases with different roles, levels, and
+qualifiers.
 
 ```
-- `<name>` when <field> <operator> <value>
 - `<name>` uses <func> [with <Spec> | {<name>: <value>, …} [and …]] [grounded on <ground>...]
-1. `<name>` when
-    - either
-      - <condition1>
-      - and <condition2>
-    - or <condition3>
 ```
 
-**Bool and graded rules.** An expression rule (`when`) and a `checking` composition
-produce a boolean judgment, which the engine reads as a verdict of `+1` (applies)
-or `−1` (does not apply). A graded verdict in `[−1, 1]` comes only from a `uses`
-host function with the signature `func(toulmin.Context, toulmin.Specs) (float64, any)`
-— the code generator binds the host function as-is, so either signature works
-there. The reference evaluator (`eval`) is bool-only: its `Resolver`
-returns `func(toulmin.Context, toulmin.Specs) (bool, any)` predicates and
+```
+- `credit ok` uses `expression`.`IsAtLeast` with {value: ctx["credit score"], target: 650}
+- `vip grade` uses `expression`.`IsIn` with {value: ctx["grade"], list: ["VIP", "GOLD"]}
+- `account rows exist` uses `expression`.`IsNotEmpty` with {value: ctx["users"]}
+```
+
+(The See section declares `` see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression` ``.) Every input of an `expression` function is `any`: `IsEmpty`/`IsNotEmpty` and `IsTrue`/`IsNotTrue` take `value`; `Equals`/`NotEquals`, `IsGreaterThan`/`IsNotGreaterThan`, `IsLessThan`/`IsNotLessThan`, `IsAtLeast`/`IsNotAtLeast` and `IsAtMost`/`IsNotAtMost` take `value` and `target`; `IsIn`/`IsNotIn` take `value` and `list`. How a Definitions list (`` `x` means ["a", "b"] ``) is passed as the `list` of `IsIn` is not decided yet — for now `list` is an array literal.
+
+**Combination belongs to cases.** Joining atomic judgments with "and / or / not" is written with a case's general, counter and except rules, its `don't` and `supersedes` edges, and `checking` another case (§Cases). Quantifiers ("any", "all") are also expressed as case combination (the toulmin graph). The form of a case that judges each element of a list is decision pending.
+
+**Removed forms.** The expression rule `` `n` when <condition> `` (KO `` <조건> `n` 이다 `` / `` 다음이면 `n` 이다 ``) and its whole expression grammar — the comparison operators (`is empty`, `is not empty`, `equals`, `is in`, `is greater than`, `is less than`, `is at least`, `is at most`), `and`/`or`/`either`/`not` inside a rule condition, dotted data paths, `` spec `X` ``, the host value call `` result of `f` ``, the host predicate `` `f` holds ``, and the `any of … as … satisfies` quantifier (with the reserved `all`/`count`/`sum`) — no longer exist. A Rules entry `` `n` when … `` is a parser error (TGP-020).
+
+**Bool and graded rules.** A `checking` composition produces a boolean judgment,
+which the engine reads as a verdict of `+1` (applies) or `−1` (does not apply).
+A graded verdict in `[−1, 1]` comes from a `uses` host function with the
+signature `func(toulmin.Context, toulmin.Specs) (float64, any)` — the code
+generator binds the host function as-is, so either signature
+(`(bool, any)` or `(float64, any)`) works there. The reference evaluator
+(`eval`) is bool-only: its `Resolver` returns
+`func(toulmin.Context, toulmin.Specs) (bool, any)` predicates and
 `CompileDocument` yields bool closures, so a graded host rule cannot be checked
 through `eval` today.
 
 `with` and `grounded on` are predicate properties and therefore belong to the
-Rules declaration. For an expression rule, the first step of every `spec`
-operand is also an inferred `with` binding. A Case that cites the rule does not
-repeat these properties.
+Rules declaration. A Case that cites the rule does not repeat these properties.
 
-Operators: `is empty`, `is not empty`, `equals`, `is in`, `is greater than`, `is less than`, `is at most`, `is at least`. Logic: `and`, `or`, `not`, `either` (grouping).
+- **Execution binding** — predicate execution is **not built into the engine** (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`). The implementation provides a **reference evaluator** (`eval`): a consumer loads a document, injects a host-function `Resolver`, and binds each `tangl:Rules` entry to a `func(toulmin.Context, toulmin.Specs) (bool, any)` that receives the rule's `with` Specs. A bare (alias-less) function name resolves to a document rule of that name first, then to the `Resolver`. The code generator (`gen`) is the other path: it registers the host function directly in each case graph.
 
 ### Rule arguments — `{…}` in the `with` clause
 
@@ -171,79 +176,9 @@ A host rule (`uses`) takes named arguments — values read from ctx when the rul
 
 - **The block follows the rules of `do` arguments** (§do arguments and output): the name rule, a repeated name is an error, the top-level `{}` is rejected, and a value is a `ctx[…]` reference (one or two levels), a JSON literal (string, number, `true`/`false`, `null`), or a nested object/array within the same depth limits. A `ctx[…]` reference may stand anywhere in the block — as a top-level value or inside a nested object or array (`{claims: {id: ctx["u"]["id"]}, items: [{a: ctx["x"]}, ctx["y"]["z"]]}`); the depth limits still apply.
 - **Together with definition terms** it is joined with `and`, as terms are today (`` with `blocklist` and {…} ``). A `with` clause holds at most one `{…}` block.
-- **Where it is accepted**: every statement that takes a `with` clause — a `tangl:Rules` entry `` `n` uses <func> with … ``, and a Case node's `using … with …`, which is accepted only as legacy migration input (§Node registration). An expression rule (`when`) has no `with` clause and so takes no `{…}`.
+- **Where it is accepted**: every statement that takes a `with` clause — a `tangl:Rules` entry `` `n` uses <func> with … ``, and a Case node's `using … with …`, which is accepted only as legacy migration input (§Node registration). A `checking` node takes no `{…}` (TGV-022).
 - **Generation**: each entry of the block becomes one `toulmin.InSpec`, passed to `.With(…)` along with the definition-term Specs, with the same value encoding as `do` arguments (every ctx reference, top-level or nested, is carried in `Value` as `toulmin.CtxRef{Path: …}` and resolved against the evaluating Context when the rule function reads it — `nil` if missing; JSON literals and nested values as `Value`). The rule function reads them with `toulmin.Arg`/`OptArg`.
 - **`Funcs` check**: a block name that is not an `in:` name of the function's Usage is an error (§Go code generation, Callable functions).
-
-### Operands
-
-Beyond a plain `` `field` ``, either side of a comparison may be an **operand**:
-
-```
-- `trusted author` when `author`.`trustScore` is at least 0.7
-- `is internal` when `attributes`.`internal` equals true
-- `within budget` when spec `discount`.`min price` is at most `basePrice`
-- `high confidence` when result of `nlp`.`score` is at least 0.7
-- `flagged` when `check`.`isSpam` holds
-- `has coupon` when any of `coupons` as `c` satisfies `c`.`minPrice` is at most `basePrice`
-1. `active promotion` when any of `promotions` as `p` satisfies
-    - `p`.`active` equals true
-    - and `p`.`discount` is at least 10
-```
-
-- **Data path** — a backtick name chain joined by dots (`` `author`.`trustScore` ``) walks struct fields and map keys of the judgment context. A **bare backtick dot-chain is always a data path**; it is never a function call. Host calls must carry an explicit marker (`result of` or `holds`), so an operand can be classified locally without a symbol table.
-- **Spec reference** — `` spec `<term>` `` (optionally path-extended, `` spec `discount`.`min price` ``) reads an argument injected by a node's `with` clause.
-- **Host value call (deprecated)** — `` result of `<func>` `` calls a host function and uses its return value as the operand (either side of a comparison). Deprecated: judgment belongs to rules, and computing a value belongs to a `do` statement in an endpoint or Internal body that writes it into ctx (`` do `f` into {value: ctx["k"]} ``). It still parses, evaluates and generates as before; only the marking is new.
-- **Host predicate call** — `` `<func>` holds `` is a condition term that is true when the host predicate returns true.
-- **Existential quantifier** — `` any of `<source>` as `<binder>` satisfies <condition> `` holds when at least one element of the source collection satisfies the condition. The binder (`` as `c` ``) names the current element and is referenced as the first step of a data path inside the body (`` `c`.`minPrice` ``); it lexically shadows a context key of the same name (the binder wins). A binder must not reuse the name of an enclosing binder in a nested `any of` (load error). When the text after `satisfies` is empty, the body is the item's nested `and`/`or`/`either` condition list; otherwise it is a one-line comparison. An `any of` head may also stand alone as a rule head (`` `has coupon` when any of ... ``).
-- **Right side** — a comparison right side that begins with a backtick, `spec`, or `result` is parsed as an operand; anything else (`650`, `"VIP"`, `a, b, c`) stays a literal value. One matching pair of surrounding double quotes is syntax and is removed (`"VIP"` becomes `VIP`); for a legacy literal `is in`, this normalization is applied to each comma-separated item (`"VIP", "GOLD"` becomes `VIP, GOLD`). A structured list Spec does not split its items, so `"a,b"` remains one member. Consequently a **backtick right side denotes a data path**, not a literal — writing a name in backticks to mean a literal string is not supported.
-- **Reserved quantifiers** — `all of ...`, `count of ...`, and `sum of ...` are reserved words; the parser rejects them with a clear "reserved" error until a later version implements them.
-- **Two-stage name lookup** — a bare `` `name` `` reference resolves **document-local `tangl:Rules` first, then externally** (a Go symbol or a consumer registry). The code generator detects a document/host name collision as a Go duplicate-identifier compile error; a runtime loader follows the same document-local-first rule and may additionally escalate a collision to an error.
-- **Scope of application** — the condition grammar is **predicate-only**: it produces a boolean judgment and has no execution/action statements. Effects live only in `do` statements of `tangl:Provides` endpoint bodies and `tangl:Internal` bodies, never inside a rule condition or a case.
-- **Determinism** — the expression grammar itself has no clock, randomness, or I/O. A clock-dependent predicate is kept pure by injecting the current time as a context key (`now`); a host call is the deliberate escape hatch whose determinism the host owns.
-
-#### Execution binding
-
-- **Execution binding** — the implementation exposes the condition AST and provides a **reference evaluator** (`eval`); predicate execution is **not built into the engine** (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`). A consumer loads a document, injects a host-function resolver, and compiles each `tangl:Rules` entry to a `func(toulmin.Context, toulmin.Specs) (bool, any)`. The code generator (`gen`) is the other path; both produce the same `(bool, evidence)` for the same document and context.
-
-#### Evidence determinism (the witness leaf)
-
-- **Evidence determinism** — evaluation is strict, document-order, left-to-right short-circuit (`and` stops at the first false; `or`/`either` at the first true; `not` inverts; `any of` stops at the first satisfying element). The **leaf where evaluation stopped** — the leaf whose truth value settled the whole result — is the **witness**, and its auto-generated `toulmin.Fact` is returned as the evidence. This makes the evidence deterministic: same (document, context) ⇒ same `(bool, Fact)` down to the byte.
-
-The witness leaf's `toulmin.Fact` is populated per leaf kind:
-
-| Leaf | Where | Expected | Actual |
-|---|---|---|---|
-| Compare (flat / path / spec) | left-side notation — the `Field`, or the path/spec steps joined by `.` (an `any of` element includes its index, e.g. `coupons[2].minPrice`) | `"<op> <right-side notation>"` (e.g. `is at least 0.7`) | the measured left value (nil when there is no value; when the left side is a host value call that returned an error, that error value) |
-| Host predicate call (`holds`) | `alias.name` (or bare `name`) | `holds` | the boolean result — **except** when the host returns a non-nil evidence, which passes through unchanged (the auto-Fact never overwrites what the host already reported) |
-| `any of` — no element satisfies (false) | the source notation | `any of <source> as <binder> satisfies` | the number of elements examined |
-| `any of` — an element satisfies (true) | the satisfying element's inner witness, propagated upward | 〃 | 〃 |
-| `not` | the inner witness, unchanged (the verdict conveys the negation; Expected is not transformed) | | |
-
-#### Comparison & path semantics
-
-- **No-value handling** — a missing ctx key / missing struct field / missing map key / nil intermediate yields "no value"; under the eight operators this behaves exactly as the pre-existing flat comparison did — `is empty` is true on no-value, every other operator is false on no-value.
-- **Numeric comparison** — `is greater than` / `is less than` / `is at most` / `is at least` stringify both sides (`fmt.Sprintf("%v", …)`) and parse them as `float64`; if either fails to parse the comparison is false. `equals` compares stringified forms. `is in` first recognizes a structured `StringLister` and performs exact, case- and whitespace-sensitive membership; otherwise it preserves the legacy comma-separated string comparison.
-- **Binder scope** — inside `` any of ... as `c` satisfies ... ``, a data path whose first step is `c` resolves to the bound element; the binder shadows a same-named ctx key.
-- **`any of` source** — must be a slice or array (iterated in index order — deterministic); a map or non-collection source is treated as zero elements (Go map iteration order is nondeterministic and therefore unsupported).
-- **Determinism (evaluator)** — extending the grammar-level **Determinism** bullet above: the evaluator carries no clock, randomness, or I/O, so a clock-dependent predicate is purified by injecting `now` as a context key, and host calls remain the deliberate escape hatch whose determinism the host owns.
-
-#### Canonical rendering (mode 2)
-
-Mode-2 (normalized) rendering re-emits a rule in its **minimal** shape, the contrapositive of the parser's one-line rule-head dispatch (`inline_term = exists_term | call_term | compare`):
-
-- **Rule head** — a rule whose condition is a **lone comparison** (operand comparisons included), a **lone `any of`** with a lone-comparison body, or a **lone predicate call** renders on one line (`` `name` when <compare> `` / `` `name` when any of ... satisfies <compare> `` / `` `name` when `f` holds ``). An `and`/`or` chain, an `either`, a `not`, or an `any of` with a nested body renders as the `` `name` when `` head plus a nested list.
-- **`any of`** — a lone-comparison body follows `satisfies` on the same line; any other body is the head line plus a nested list.
-- **Predicate call (`holds`)** — always a one-line term, both as a condition term and as a rule head.
-
-For example, a lone-body `any of` stays one line while a nested body expands:
-
-```
-- `has coupon` when any of `coupons` as `c` satisfies `c`.`minPrice` is at most `basePrice`
-- `active promotion` when any of `promotions` as `p` satisfies
-  - `p`.`active` equals true
-  - and `p`.`discount` is at least 10
-```
 
 ## Cases (tangl:Cases) — judgment
 
@@ -435,7 +370,7 @@ The **entry points** this Subject exposes externally. Judgment lives in Cases; e
 | `` do `<func>` unless `<case>` `` | If the case is **not** established (verdict ≤ 0), executes the func — the rejection form |
 | `` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into {total: ctx["total"]} when `<case>` `` | `do` with named arguments and an output block (function output `total` written to ctx key `total`) — §do arguments and output |
 
-- **The condition is a case.** The condition `` `C` `` of a `do` statement is the name of a case in the same document or, failing that, in another document of the same package — not the name of a node inside a case (an unknown case is a `tangl check` error). An alias-qualified `` `alias`.`case` `` cannot be a `do` condition (TGP-014, §The seven sections). `` when `C` `` fires the `do` if case `C`'s verdict is `> 0` (the case is established, §Judgment terms).
+- **The condition is a case.** The condition `` `C` `` of a `do` statement is the name of a case in the same document or, failing that, in another document of the same package — not the name of a node inside a case (an unknown case is a `tangl check` error). An alias-qualified `` `alias`.`case` `` (`` do `F` when `admin`.`can manage` ``) names a case of the TANGL package the See alias refers to; it is checked like `` checking `alias`.`Y` `` in a case body: the alias must be declared in See (TGV-010), it must be a TANGL-package alias (TGV-028), and the package must have that case (TGV-009 — the last two in the package check). `gen` calls that package's `` `alias`.`Checking<Case>` ``. `` when `C` `` fires the `do` if case `C`'s verdict is `> 0` (the case is established, §Judgment terms).
 - **Unconditional `do`.** Without `when`/`unless` a `do` always fires: `` do `F` ``, `` do `F` once ``, `` do `Session`.`FindByID` with {id: ctx["me"]["sid"]} into {sess: ctx["sess"]} ``. A lookup that obtains information a later judgment needs is written this way. A certainty clause or `unless` needs a condition case, so either one on an unconditional `do` is an error.
 - **A case is judged once per endpoint execution.** A case is judged when it first appears in a condition — after the earlier steps (e.g. information-gathering `do`s) have finished — and its result (verdict and evidence) is reused until that endpoint execution ends. A later `do` that changes ctx does not cause re-judgment. Several steps conditioned on the same case (positive or negated) share the first judgment.
 - **Reusing rule results is the engine's job.** Generated code registers named host rule functions directly (`g.Rule(alias.F)`, so traces keep the original function name), and the toulmin engine remembers the result of the same function evaluated with Specs of equal value (ctx references compared by their resolved values) — several cases using the same rule with the same inputs (for example an expensive bcrypt password check) compute it once. The memory is cleared on every ctx write (`MapContext.Set`, a `do`'s outputs, …), so a case first judged after a `do` changed ctx re-evaluates its rules against the new ctx. What happens once per execution is the **case verdict** (above).
@@ -496,7 +431,7 @@ A `do` statement has one form: `` do <func> [once] [with {<name>: <value>, …}]
 
 > **Implementation note (function signature)**: functions referenced by `do` follow the Go signature `func(ctx toulmin.Context, specs toulmin.Specs) error`. Arguments and outputs reach the function as `toulmin.Specs` of `toulmin.InSpec`/`toulmin.OutSpec` (§Go code generation); the function reads inputs with `toulmin.Arg`/`OptArg` and writes its outputs with `specs.Set`.
 
-> **Not yet available**: the `.geul` stream has no slot for an endpoint or Internal `do` statement, so `tangl encode` rejects it with an explicit error. Host value calls (`result of`) and host predicate calls inside rule expressions (`holds`) have no argument/output syntax (a host rule takes arguments through its `with {…}` — §Rule arguments).
+> **Not yet available**: the `.geul` stream has no slot for an endpoint or Internal `do` statement, so `tangl encode` rejects it with an explicit error.
 
 ### Certainty clause
 
@@ -555,7 +490,7 @@ Step 2's judgment comes **after** step 1's execution. Auditors must not read thi
 - **One endpoint = one do func** `func(toulmin.Context, toulmin.Specs) error` that executes the body in order: it checks each `is required` at its position, judges each condition case once (at its first reference) and reuses the verdict (rule-function results are remembered by the toulmin engine), fires the `do`s whose condition holds, and returns the first error.
 - The `once` guard key is `once:<subject>.<endpoint>#<n>` (`<subject>` is the document name), where `<n>` is the 0-based index of the `do` among the body's `do` statements; for an Internal body the generated function name takes the place of `<endpoint>`. Internal bodies generate `on<Document><Event><n>` / `tick<Document><Seed><n>`, so the documents of one package never collide.
 - A `do`'s arguments and outputs become its `toulmin.Specs`, arguments in source order then the outputs in source order: a ctx reference `toulmin.InSpec{Name: "name", Value: toulmin.CtxRef{Path: []string{"key"}}}` (two steps: `[]string{"key", "sub"}`), a string `toulmin.InSpec{Name: "name", Value: "text"}`, an integer `toulmin.InSpec{Name: "name", Value: int64(403)}` (gen rejects one that does not fit `int64`), any other number `Value: float64(-1500)` (gen rejects one with no finite `float64`), `Value: true` / `Value: false`, `Value: nil` (`null`), a nested object or array `toulmin.InSpec{Name: "name", Value: map[string]any{…}}` / `Value: []any{…}` — with strings as `string`, numbers as `int64(n)` / `float64(f)`, `true`/`false` as `bool`, `null` as `nil`, and each ctx reference inside (one or two steps) as `toulmin.CtxRef{Path: …}`. Every ctx reference, top-level or nested, is resolved against the current ctx when the host function reads it with `toulmin.Arg`/`OptArg`/`Specs.Get` — `nil` if missing (not an error). Each entry of the output block becomes one `toulmin.OutSpec{Name: "out-name", Path: []string{"key"}}` (two steps: `[]string{"key", "sub"}`). A `do` with neither passes `nil`.
-- **Callable functions — `Funcs` (R2).** TANGL may call through an alias only functions the referenced package lists in its exported `var Funcs = toulmin.Registry{…}`. When the See path's Go package can be located (via `go list` in the module of the document's directory), `tangl gen` and `tangl check` read its source and report: a package without `Funcs`; a called name not in `Funcs`; a kind mismatch (a `do` statement needs a do function; a case node that `uses` an aliased function and a `tangl:Rules` entry `` `n` uses `alias`.`F` `` need a rule function); a `do` argument name or a rule `with {…}` name that is not an `in:` name of the Usage, or an output-block name that is not an `out:` name (a missing input is not reported — it may be read with `OptArg`). Only the top-level names of a block are checked — nested object keys are not. When the Usage's `in:` is the lone wildcard `"*": T` (a function taking any input names, e.g. toulmin `response`.`JSON`, whose whole argument object is the response body), argument names are not matched (the kind and output-name checks still apply). Types are not checked. A package that cannot be located, or a `Funcs` that cannot be read statically (not a literal, an unreadable Usage, …), is skipped (the old behaviour). Host calls inside rule expressions are not checked.
+- **Callable functions — `Funcs` (R2).** TANGL may call through an alias only functions the referenced package lists in its exported `var Funcs = toulmin.Registry{…}`. When the See path's Go package can be located (via `go list` in the module of the document's directory), `tangl gen` and `tangl check` read its source and report: a package without `Funcs`; a called name not in `Funcs`; a kind mismatch (a `do` statement needs a do function; a case node that `uses` an aliased function and a `tangl:Rules` entry `` `n` uses `alias`.`F` `` need a rule function); a `do` argument name or a rule `with {…}` name that is not an `in:` name of the Usage, or an output-block name that is not an `out:` name (a missing input is not reported — it may be read with `OptArg`). Only the top-level names of a block are checked — nested object keys are not. When the Usage's `in:` is the lone wildcard `"*": T` (a function taking any input names, e.g. toulmin `response`.`JSON`, whose whole argument object is the response body), argument names are not matched (the kind and output-name checks still apply). Types are not checked. A package that cannot be located, or a `Funcs` that cannot be read statically (not a literal, an unreadable Usage, …), is skipped (the old behaviour).
 - `services/` endpoints are wrapped as HTTP handlers and `commands/` endpoints as Cobra subcommands, as before.
 
 ## Internal work (tangl:Internal) — ticks / events (loop layer)
@@ -796,20 +731,7 @@ section = subject_section | see_section | def_section | rules_section
 
 def_stmt   = NAME "means" (JSON_STRING_ARRAY | literal ["as" FUNC_REF] | NEWLINE INDENT field_decl+)
            | NAME "reads" NAME "from" QUOTED_STRING
-rules_stmt = NAME ("when" (inline_term | NEWLINE INDENT cond_list)
-           | "uses" FUNC_REF [with_clause] [grounded_clause])
-inline_term = exists_term | call_term | compare      # rule-head one-line dispatch (either/not are nested-only)
-cond_list  = cond_term (NEWLINE ("and" | "or") cond_term)*
-cond_term  = exists_term | either_term | not_term | call_term | compare
-either_term = "either" NEWLINE INDENT cond_list
-not_term   = "not" (compare | NEWLINE INDENT cond_list)
-exists_term = "any" "of" operand "as" NAME "satisfies" (compare | NEWLINE INDENT cond_list)
-call_term  = FUNC_REF "holds"
-compare    = operand COMPARE_OP [literal | operand]
-operand    = path | "spec" path | "result" "of" FUNC_REF
-path       = NAME ("." NAME)*
-COMPARE_OP = "is" "empty" | "is" "not" "empty" | "equals" | "is" "in"
-           | "is" "greater" "than" | "is" "less" "than" | "is" "at" "most" | "is" "at" "least"
+rules_stmt = NAME "uses" FUNC_REF [with_clause] [grounded_clause]   # "when" (the removed expression rule) is an error
 
 cases_stmt = case_decl | required_decl | node_decl | edge_decl   # no execution statement in a case
 case_decl  = "in" "case" "of" NAME                          # its body items are "N. " ordered items
@@ -832,7 +754,7 @@ provides_decl = "provides" NAME NEWLINE INDENT provides_body+   # body items are
 provides_body = required_decl | do_stmt                    # run/check here is an error; required_decl checked at its position
 required_decl = NAME "is" "required" ["as" TYPE_REF]
 do_stmt    = "do" FUNC_REF ["once"] ["with" do_args] ["into" do_outs]
-             ["when" NAME [certainty_clause] | "unless" NAME]   # NAME = a case of the same package (bare, never alias-qualified); no condition = always fires
+             ["when" CASE_REF [certainty_clause] | "unless" CASE_REF]   # a case of the same package, or `alias`.`case` of a See-declared TANGL package; no condition = always fires
 do_args    = "{" do_arg ("," do_arg)* "}"                  # level 1; top-level "{}" is an error
 do_arg     = ARG_NAME ":" (scalar | obj2 | arr2)
 scalar     = CTX_REF | JSON_STRING | JSON_NUMBER | "true" | "false" | "null"   # JSON literals per RFC 8259
@@ -858,7 +780,7 @@ CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local ca
 
 - A `do`, `run … when`, or `undo` item inside a case is an error. A `run` or `check` item inside an endpoint or Internal body is an error (they are removed). `undo` is recognized as a keyword but rejected in a case, an endpoint and an Internal body (decision pending — §undo).
 - A `- ` item in the body of `in case of`, `provides`, or `on`/`every` is an error; the body is numbered `1. `, `2. `, … without gaps.
-- Keywords: `this`, `document`, `see`, `means`, **`reads`**, `as`, `is`, `a`, `an`, `from`, `general`, `rule`, `counter`, `except`, `case`, `using`, **`uses`**, `checking`, `with`, `qualified`, **`attacks`**, **`force`**, `provides`, `required`, `run`, `check` (both removed — rejected), `do`, `don't`, `not`, `when`, **`unless`**, **`once`**, **`undo`** (rejected — decision pending), `into`, **`supersedes`**, **`level`**, **`fail`**, **`review`**, **`grounded`**, `on`, `every`, `until`, `has`, `if`, `at`, `least`, `above`, `less`, `than`, `most`, `certain`, `and`, `or`, `either`, `empty`, `equals`, `in`, `greater`, **`any`**, **`of`**, **`satisfies`**, **`holds`**, **`result`**, **`spec`**. Reserved (parsed but not yet implemented): **`all`**, **`count`**, **`sum`**.
+- Keywords: `this`, `document`, `see`, `means`, **`reads`**, `as`, `is`, `a`, `an`, `from`, `general`, `rule`, `counter`, `except`, `case`, `using`, **`uses`**, `checking`, `with`, `qualified`, **`attacks`**, **`force`**, `provides`, `required`, `run`, `check` (both removed — rejected), `do`, `don't`, `not`, `when`, **`unless`**, **`once`**, **`undo`** (rejected — decision pending), `into`, **`supersedes`**, **`level`**, **`fail`**, **`review`**, **`grounded`**, `on`, `every`, `until`, `has`, `if`, `at`, `least`, `above`, `less`, `than`, `most`, `certain`, `and`, `in`, `of`, `order`, `supersede`.
 
 ## Go API correspondence table
 
@@ -874,10 +796,7 @@ CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local ca
 | `` `x` is an except rule using fn `` | `x := g.Except(fn)` |
 | `` `x` is a general rule checking `y` `` | `x := g.Rule(checkCase(y))` — **`y` is Evaluate (pure)**; an Evaluate error is re-raised, never folded into `−1` |
 | `` `x` is a general rule checking `alias`.`y` `` | `x := g.Rule(alias.CheckingY)` — cross-package call; `alias` resolves to the Go import path the registry derives from the referenced package directory, and `CheckingY` is the exported wrapper the referenced document emits for case `y` (Evaluate, pure) |
-| `` `n` when <expr> `` (a `tangl:Rules` entry) | `func n(toulmin.Context, toulmin.Specs) (bool, any)` — the second return is an auto-generated witness `toulmin.Fact` |
 | `` `n` uses `p`.`fn` with `x` grounded on `body` `` | host predicate declaration; `x` is injected as a Spec and `body` is the ground contract |
-| `` result of `f` `` (host value call, **deprecated**) | `func f(toulmin.Context, toulmin.Specs) (any, error)` |
-| `` `f` holds `` (host predicate call) | `func f(toulmin.Context, toulmin.Specs) (bool, any)` |
 | `` with `term` `` / `qualified 0.8` | `.With(defs["term"])` / `.Qualifier(0.8)` |
 | `` `n` uses `p`.`fn` with {a: ctx["k"], b: "x"} `` (rule arguments) | `.With(toulmin.InSpec{Name: "a", Path: []string{"k"}}, toulmin.InSpec{Name: "b", Value: "x"})` — one `InSpec` per entry, same value encoding as `do` arguments |
 | `` grounded on `source-body` `` | `.Grounds("source-body")` |
@@ -889,7 +808,7 @@ CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local ca
 | `` in case of `x` `` (the case as a whole) | one rule func `CheckingX(toulmin.Context, toulmin.Specs) (float64, any)` — the maximum verdict among the general rules (`−1` if none) and the `[]toulmin.EvalResult` |
 | `` provides `x` `` | one do func `func(toulmin.Context, toulmin.Specs) error` that runs the body in order and returns the first error |
 | `` do `fn` `` / `` do `fn` when `c` `` / `` do `fn` unless `c` `` | call `fn` (host signature `func fn(toulmin.Context, toulmin.Specs) error`) — always / if `c`'s verdict `> 0` / if `c`'s verdict `≤ 0`; `c` is judged once per execution and reused. `with {…}` entries become `toulmin.InSpec`s (nested values as `map[string]any`/`[]any`; every ctx reference as `toulmin.CtxRef`, resolved when the host function reads it) and each `into {…}` entry one `toulmin.OutSpec` of its Specs |
-| `` `p`.`fn` `` (a host function reached through a See alias, in `uses`/`do`/`holds`/`result of`) | `p.Fn` — the first letter is upper-cased so the Go symbol is exported (`` `bank`.`withdraw` `` → `bank.Withdraw`); a bare same-package name, a name that already starts upper-case, or one that starts with Hangul is kept as written |
+| `` `p`.`fn` `` (a host function reached through a See alias, in `uses`/`do`) | `p.Fn` — the first letter is upper-cased so the Go symbol is exported (`` `bank`.`withdraw` `` → `bank.Withdraw`); a bare same-package name, a name that already starts upper-case, or one that starts with Hangul is kept as written |
 | `` do `fn` when `c` if at least 75% certain `` | gated on the verdict of case `c` (`>= 0.5`) |
 | **`` do `fn` once when `c` ``** | **ctx guard `once:<subject>.<endpoint>#<n>` — consumed after a successful fire** |
 | `` undo `fn` when `n` `` | not accepted — error in a case, an endpoint and an Internal body (**decision pending**) |

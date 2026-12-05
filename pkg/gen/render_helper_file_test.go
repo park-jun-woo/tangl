@@ -8,11 +8,11 @@ import (
 )
 
 func TestRenderHelperFile(t *testing.T) {
-	got, err := renderHelperFile("shop", genFlags{NeedsCaseHelper: true, NeedsWalk: true})
+	got, err := renderHelperFile("shop", genFlags{NeedsCaseHelper: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"package shop\n", `"reflect"`, `"strings"`, "toulmin \"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"", "func tanglCaseVerdict(", "func tanglWalk("} {
+	for _, want := range []string{"package shop\n", "toulmin \"github.com/park-jun-woo/toulmin/go/pkg/toulmin\"", "func tanglCaseVerdict("} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
 		}

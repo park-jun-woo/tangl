@@ -6,7 +6,7 @@ import "testing"
 
 func TestParseRulesSection(t *testing.T) {
 	t.Run("ParseItemsError", func(t *testing.T) {
-		sec := section{Lines: []string{"1. `a` when `x` equals 1", "3. `b` when `x` equals 2"}, LineOffset: 1}
+		sec := section{Lines: []string{"1. `a` uses `f`", "3. `b` uses `g`"}, LineOffset: 1}
 		_, err := parseRulesSection(sec, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for misnumbered ordered list items")
@@ -33,7 +33,7 @@ func TestParseRulesSection(t *testing.T) {
 	})
 
 	t.Run("Success", func(t *testing.T) {
-		sec := section{Lines: []string{"- `a` when `x` equals 1", "- `b` when `x` equals 2"}, LineOffset: 1}
+		sec := section{Lines: []string{"- `a` uses `f`", "- `b` uses `g`"}, LineOffset: 1}
 		rules, err := parseRulesSection(sec, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)

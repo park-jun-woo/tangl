@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=iteration dimension=1
-//ff:what TestEmitRule — encodes an inline rule's condition + Rule node, and propagates an EncodeExpr error
+//ff:what TestEmitRule — encodes a Rules host rule node, and propagates attribute and rule-argument errors
 package stream
 
 import (
@@ -11,9 +11,8 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
-// TestEmitRule covers the condition-encoding error path (an unrecognized
-// Compare operator makes packet.EncodeExpr fail) alongside the success path.
-// appendNode/appendLabel never fail here (NodeRule/PropLabel are always
+// TestEmitRule covers the attribute and rule-argument error paths alongside
+// the success path. appendNode/appendLabel never fail here (NodeRule/PropLabel are always
 // emitted with consistent flags), so their error-return lines are unreachable
 // through any legitimate call and are not exercised.
 func TestEmitRule(t *testing.T) {
@@ -25,8 +24,8 @@ func TestEmitRule(t *testing.T) {
 		rule    ast.InlineRule
 		wantErr bool
 	}{
-		{"valid condition", ast.InlineRule{Name: "ready", Cond: ast.Compare{Field: "level", Op: "equals", Value: "5"}}, false},
-		{"unknown compare op", ast.InlineRule{Name: "bad", Cond: ast.Compare{Field: "level", Op: "bogus", Value: "5"}}, true},
+		{"bare host", ast.InlineRule{Name: "ready", Using: &ast.Ref{Name: "f"}}, false},
+		{"rule arguments", ast.InlineRule{Name: "args", Using: &ast.Ref{Name: "f"}, Args: []ast.DoArg{{Name: "a", Kind: ast.StringArg, Value: "x"}}}, true},
 		{"undeclared using alias", ast.InlineRule{Name: "host", Using: &ast.Ref{Alias: "missing", Name: "f"}}, true},
 	}
 

@@ -12,8 +12,8 @@ func checkRuleBindings(doc *ast.Document) []error {
 	var errs []error
 	for _, rule := range doc.Rules {
 		rules[rule.Name] = rule
-		if (rule.Cond == nil) == (rule.Using == nil) {
-			errs = append(errs, errAt(doc.Path, rule.Line, diag.CodeRuleForm, "rule %q must declare exactly one of a condition or host function", rule.Name))
+		if rule.Using == nil {
+			errs = append(errs, errAt(doc.Path, rule.Line, diag.CodeRuleForm, "rule %q must declare a host function", rule.Name))
 		}
 	}
 	for _, c := range doc.Cases {

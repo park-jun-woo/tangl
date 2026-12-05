@@ -12,7 +12,8 @@ import (
 
 // classifyRecord returns the reader class of r. A record outside the TANGEUL
 // profile (another kind, another Issuer, an unassigned codec) is an error: the
-// profile defines every BODY record.
+// profile defines every BODY record. A PREDICATE-DECLARE record (the removed
+// Rules condition rule) is outside the profile.
 func classifyRecord(r core.Record) (recClass, error) {
 	ref, err := toulmin.RecordRef(r)
 	if err != nil {
@@ -26,7 +27,7 @@ func classifyRecord(r core.Record) (recClass, error) {
 		return classNode, nil
 	case isLink:
 		return classLink, nil
-	case ref.Codec == toulmin.CodecPredicateDeclare || ref.Format == toulmin.FormatText:
+	case ref.Format == toulmin.FormatText:
 		return classPayload, nil
 	case isControl:
 		return classControl, nil

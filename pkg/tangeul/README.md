@@ -95,8 +95,7 @@ END
 | `tangeul` | loader: `Load`/`Save` (`.geul` ↔ `doc.Doc`), `EqualIgnoringLine` AST comparison |
 | `github.com/geul-org/gogeul/pkg/core` | GEUL t002 core (imported, not part of this repo): TAG WORD/Length/ISSUER record framing, DOC container (wrap/split), Values (UTF-8, integer, decimal), declared-width ids |
 | `github.com/geul-org/gogeul/pkg/toulmin` | TOULMIN codec (imported): code tables, codec/format-number mapping, VFix/Gate/Span, NODE/LINK/control/TEXT/SOURCE records |
-| `tangeul/codebook` | tangl AST ↔ TOULMIN code mappings (role, level, operators, field types, exec kinds) |
-| `tangeul/packet` | EXPR: the PREDICATE-DECLARE condition record (tangl expression AST) |
+| `tangeul/codebook` | tangl AST ↔ TOULMIN code mappings (role, level, certainty operators, field types, exec kinds) |
 | `tangeul/stream` | Doc ↔ GEUL DOC serialization (HEAD, Writer/Reader, Edge Id issue/resolve, order preservation) |
 | `tangeul/doc` | `Doc` container + `VerifyTiling` + the surface `Codec` interface + `Register/LookupCodec` |
 

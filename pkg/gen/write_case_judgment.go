@@ -8,16 +8,28 @@ import (
 )
 
 // writeCaseJudgment returns the verdict variable of condition case caseName
-// in the do func being written: "" for an unconditional do (caseName ""), the
-// recorded variable when the case was already judged earlier in the body,
-// otherwise it writes the judgment — tanglCaseVerdict on the case graph, an
-// Evaluate error returned at once — records the variable in verdicts and
-// returns it. So a case is judged once per execution, at its first reference.
-func writeCaseJudgment(w *strings.Builder, verdicts map[string]string, caseName string) string {
+// (of the TANGL package See alias names, when alias is set) in the do func
+// being written: "" for an unconditional do (caseName ""), the recorded
+// variable when the case was already judged earlier in the body, otherwise it
+// writes the judgment, records the variable in verdicts and returns it. A
+// same-package case is judged by tanglCaseVerdict on its case graph, an
+// Evaluate error returned at once; a case of another TANGL package by that
+// package's exported "alias.Checking<Case>" rule func (renderCheckingWrapper),
+// whose Evaluate error panics; its variable "<alias>_<Case>Verdict" carries an
+// underscore no same-package case variable has. So a case is judged once per execution, at its
+// first reference.
+func writeCaseJudgment(w *strings.Builder, verdicts map[string]string, alias, caseName string) string {
 	if caseName == "" {
 		return ""
 	}
-	if v, ok := verdicts[caseName]; ok {
+	key := alias + "." + caseName
+	if v, ok := verdicts[key]; ok {
+		return v
+	}
+	if alias != "" {
+		v := goIdent(alias) + "_" + goIdentExported(caseName) + "Verdict"
+		fmt.Fprintf(w, "\t%s, _ := %s.Checking%s(ctx, nil)\n", v, goImportName(alias), goIdentExported(caseName))
+		verdicts[key] = v
 		return v
 	}
 	ident := goIdent(caseName)
@@ -26,6 +38,6 @@ func writeCaseJudgment(w *strings.Builder, verdicts map[string]string, caseName 
 	fmt.Fprintln(w, "\tif err != nil {")
 	fmt.Fprintln(w, "\t\treturn err")
 	fmt.Fprintln(w, "\t}")
-	verdicts[caseName] = v
+	verdicts[key] = v
 	return v
 }

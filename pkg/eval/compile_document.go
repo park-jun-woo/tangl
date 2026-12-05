@@ -1,4 +1,4 @@
-//ff:func feature=tangl type=engine control=sequence
+//ff:func feature=tangl type=engine control=iteration dimension=1
 //ff:what CompileDocument — materialize definitions, then compile every doc rule with derived rule Specs
 package eval
 
@@ -14,14 +14,13 @@ func CompileDocument(doc *ast.Document, opts CompileOptions) (map[string]func(to
 	if err != nil {
 		return nil, err
 	}
-	idx := buildRuleIndex(doc)
-	edges := buildEdges(doc.Rules, idx.ruleSet)
-	if err := detectRuleCycle(doc.Path, edges, func(n string) int { return idx.lineOf[n] }); err != nil {
-		return nil, err
+	ruleSet := map[string]bool{}
+	for _, r := range doc.Rules {
+		ruleSet[r.Name] = true
 	}
 	compiled := map[string]evalFunc{}
-	dr := docResolver{host: opts.Resolver, ruleSet: idx.ruleSet, compiled: compiled}
-	if err := compileRules(topoOrder(idx.names, edges), idx.byName, dr, compiled); err != nil {
+	dr := docResolver{host: opts.Resolver, ruleSet: ruleSet, compiled: compiled}
+	if err := compileRules(doc.Rules, dr, compiled); err != nil {
 		return nil, err
 	}
 	derived, err := resolveRuleSpecs(doc, opts.Resolver, lists)

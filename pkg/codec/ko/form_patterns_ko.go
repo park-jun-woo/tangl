@@ -16,8 +16,8 @@ const modsPatKo = "((N:with | B:args) (그리고 (N:with | B:args))* 을/를? �
 // boundary markers — 면/이면 of a condition, 이/가 아니면, 로/으로 after an
 // argument block, 해서 and 에 around the output block — are never optional.
 var (
-	// doPatKo: [`C` (면 | 이/가 아니면 | 확신 N% 문턱)] [한 번만] [{…} 로] FUNC (한다 | 해서 {…} 에 쓴다).
-	doPatKo = compilePatternKo("(N:cond (면/이면 | 이/가 아니면:neg | 확신 (P:pct | D:pct %) W:op))? " +
+	// doPatKo: [`C` | `별칭`.`C` (면 | 이/가 아니면 | 확신 N% 문턱)] [한 번만] [{…} 로] FUNC (한다 | 해서 {…} 에 쓴다).
+	doPatKo = compilePatternKo("(R:cond (면/이면 | 이/가 아니면:neg | 확신 (P:pct | D:pct %) W:op))? " +
 		"한_번만/한번만:once? (B:args 로/으로)? R:fn (한다 | 해서 B:out (에_쓴다/에쓴다))")
 	// requirePatKo: `f` 는 필수다[, 타입 T].
 	requirePatKo = compilePatternKo("N:field 은/는? 필수다 (,? 타입 (R:type | W:type))?")
@@ -50,14 +50,6 @@ var (
 	defTailPatKo = compilePatternKo(",? 타입 R:spec")
 	// fileDefPatKo: `x` 는 `loader` 을 "./x.json" 파일에서 읽는다.
 	fileDefPatKo = compilePatternKo("N:name 은/는? N:loader 을/를? S:file? 파일에서 읽는다")
-	// rulePatKo: <조건> `n` 이다 (the condition read verbatim, or 다음이면).
-	rulePatKo = compilePatternKo("A:cond* N:name 이다")
-	// boolPatKo: a bare boolean path term, closed by its ~면 marker.
-	boolPatKo = compilePatternKo("N:step (의 N:step)* 면/이면")
-	// notBoolPatKo: a negated bare boolean path term (이/가 아니고).
-	notBoolPatKo = compilePatternKo("N:step (의 N:step)* 이/가 아니고")
-	// callPatKo: a host predicate term FUNC 가 참이면.
-	callPatKo = compilePatternKo("R:fn 이/가? 참이면")
 	// chainPatKo: `A` > `B` > `C` 순서로 배제한다.
 	chainPatKo = compilePatternKo("N:name (> N:name)+ 순서로 배제한다")
 )

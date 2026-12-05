@@ -5,8 +5,5 @@ package validate
 // helperNames mirrors gen.HelperNames: every shared tangl* helper function
 // gen may write into a generated file.
 func helperNames() []string {
-	return []string{
-		"tanglCompareVal", "tanglCtxVal", "tanglSpecVal", "tanglWalk", "tanglField",
-		"tanglAnd", "tanglOr", "tanglNot", "tanglAny", "tanglHolds", "tanglCaseVerdict",
-	}
+	return []string{"tanglCaseVerdict"}
 }

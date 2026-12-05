@@ -5,14 +5,12 @@ package gen
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // collectFlags scans the Document once to decide which optional imports
-// and shared helper functions (tangl runtime, time, the tangl* rule
-// evaluation helpers, tanglCaseVerdict) the generated file needs.
+// and shared helper functions (tangl runtime, time, tanglCaseVerdict) the
+// generated file needs.
 func collectFlags(doc *ast.Document) genFlags {
-	f := genFlags{
+	return genFlags{
 		NeedsTangl:      needsTangl(doc),
 		NeedsTime:       needsTime(doc),
 		NeedsCaseHelper: needsCaseHelper(doc),
 	}
-	collectRuleFlags(doc.Rules, &f)
-	return f
 }

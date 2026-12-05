@@ -27,7 +27,7 @@ func TestEmitStmt(t *testing.T) {
 		{"subject", doc.StmtRef{Sec: toulmin.SectionSubject}, doc.Subject{Package: "p", Name: "sys"}, false},
 		{"see", doc.StmtRef{Sec: toulmin.SectionSee, Path: []int{0}}, ast.See{Alias: "a", Package: "p"}, false},
 		{"definitions", doc.StmtRef{Sec: toulmin.SectionDefinitions, Path: []int{0}}, ast.Definition{Name: "n", Kind: ast.StructDef}, false},
-		{"rules", doc.StmtRef{Sec: toulmin.SectionRules, Path: []int{0}}, ast.InlineRule{Name: "r", Cond: ast.Compare{Field: "f", Op: "equals", Value: "1"}}, false},
+		{"rules", doc.StmtRef{Sec: toulmin.SectionRules, Path: []int{0}}, ast.InlineRule{Name: "r", Using: &ast.Ref{Name: "f"}}, false},
 		{"cases", doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{0}}, ast.Case{Name: "c"}, false},
 		{"provides", doc.StmtRef{Sec: toulmin.SectionProvides, Path: []int{0}}, ast.Endpoint{Name: "e"}, false},
 		{"internal", doc.StmtRef{Sec: toulmin.SectionInternal, Path: []int{0}}, ast.Internal{Kind: ast.OnEvent, Event: "ev"}, false},

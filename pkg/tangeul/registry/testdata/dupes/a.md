@@ -5,7 +5,7 @@
 - `limit` means 3
 
 ## tangl:Rules
-- `big` when `amount` is at least `limit`
+- `big` uses `isBig`
 
 ## tangl:Cases
 - in case of `x`

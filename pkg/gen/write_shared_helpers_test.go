@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestWriteSharedHelpers — rule helpers by flag, tanglCaseVerdict only with NeedsCaseHelper
+//ff:what TestWriteSharedHelpers — tanglCaseVerdict only with NeedsCaseHelper
 package gen
 
 import (
@@ -9,9 +9,9 @@ import (
 
 func TestWriteSharedHelpers(t *testing.T) {
 	var w strings.Builder
-	writeSharedHelpers(&w, genFlags{NeedsAnd: true})
-	if got := w.String(); !strings.Contains(got, "func tanglAnd(") || strings.Contains(got, "tanglCaseVerdict") {
-		t.Errorf("rule helper only: %q", got)
+	writeSharedHelpers(&w, genFlags{NeedsTangl: true, NeedsTime: true})
+	if got := w.String(); got != "" {
+		t.Errorf("no helper: %q", got)
 	}
 	w.Reset()
 	writeSharedHelpers(&w, genFlags{NeedsCaseHelper: true})

@@ -44,7 +44,7 @@ func TestParseDoExec(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected an error for a missing backtick-quoted node name")
 		}
-		if !strings.Contains(err.Error(), "expected backtick-quoted node name after 'when'") {
+		if !strings.Contains(err.Error(), "expected backtick-quoted case after 'when'") {
 			t.Errorf("unexpected error: %v", err)
 		}
 	})

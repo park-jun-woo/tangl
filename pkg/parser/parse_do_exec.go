@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what parseDoExec — parse "FUNC_REF [once] [with {…}] [into {name: ctx["k"], …}] [when NAME [certainty_clause] | unless NAME]"
+//ff:what parseDoExec — parse "FUNC_REF [once] [with {…}] [into {name: ctx["k"], …}] [when CASE_REF [certainty_clause] | unless CASE_REF]"
 package parser
 
 import (
@@ -27,9 +27,9 @@ func parseDoExec(rest string, line int, path string) (ast.Exec, bool, error) {
 	if err != nil {
 		return ast.Exec{}, true, err
 	}
-	node, unless, cert, err := parseDoCond(rest, line, path)
+	cond, unless, cert, err := parseDoCond(rest, line, path)
 	if err != nil {
 		return ast.Exec{}, true, err
 	}
-	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Outputs: outs, Node: node, Unless: unless, Once: once, Certainty: cert, Line: line}, true, nil
+	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Outputs: outs, Node: cond.Name, NodeAlias: cond.Alias, Unless: unless, Once: once, Certainty: cert, Line: line}, true, nil
 }

@@ -10,9 +10,11 @@ import (
 
 // renderDoCond renders the condition that ends a do statement: nothing for an
 // unconditional do (empty Node), " unless `C`" for a negated one, or
-// " when `C`" with its optional certainty clause. A gate on an unconditional or
+// " when `C`" with its optional certainty clause; C is `alias`.`C` when
+// NodeAlias is set. A gate on an unconditional or
 // negated do has no surface form and is an error.
 func renderDoCond(e ast.Exec) (string, error) {
+	cond := renderRef(ast.Ref{Alias: e.NodeAlias, Name: e.Node})
 	switch {
 	case e.Certainty != nil && (e.Unless || e.Node == ""):
 		return "", fmt.Errorf("en: do %s carries a certainty gate without a 'when' condition", renderRef(*e.Func))
@@ -21,10 +23,10 @@ func renderDoCond(e ast.Exec) (string, error) {
 	case e.Node == "":
 		return "", nil
 	case e.Unless:
-		return " unless `" + e.Node + "`", nil
+		return " unless " + cond, nil
 	case e.Certainty != nil:
-		return " when `" + e.Node + "` " + renderCertainty(*e.Certainty), nil
+		return " when " + cond + " " + renderCertainty(*e.Certainty), nil
 	default:
-		return " when `" + e.Node + "`", nil
+		return " when " + cond, nil
 	}
 }

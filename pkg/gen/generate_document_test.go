@@ -24,14 +24,14 @@ func TestGenerateDocument(t *testing.T) {
 		}
 	}
 	ok := &ast.Document{Package: "p", Subject: "t",
-		Rules: []ast.InlineRule{{Name: "big", Cond: ast.Compare{Field: "x", Op: "equals", Value: "1"}}},
+		Rules: []ast.InlineRule{{Name: "big", Using: &ast.Ref{Name: "isBig"}}},
 		Cases: []ast.Case{{Name: "gate", Nodes: []ast.Node{{Name: "big", Role: ast.GeneralRule}}}}}
 	inline, err := generateDocument(ok, GenerateOptions{}, true)
-	if err != nil || !strings.Contains(inline, "func tanglCaseVerdict(") || !strings.Contains(inline, "func tanglCompareVal(") || !strings.Contains(inline, "\"fmt\"") {
+	if err != nil || !strings.Contains(inline, "func tanglCaseVerdict(") {
 		t.Fatalf("inline helpers missing (%v):\n%s", err, inline)
 	}
 	bare, err := generateDocument(ok, GenerateOptions{}, false)
-	if err != nil || strings.Contains(bare, "func tangl") || strings.Contains(bare, "\"fmt\"") ||
+	if err != nil || strings.Contains(bare, "func tangl") ||
 		!strings.Contains(bare, "tanglCaseVerdict(gateGraph, ctx)") || !strings.Contains(bare, "func newGateGraph() *toulmin.Graph") {
 		t.Fatalf("bare file must call but not declare the helpers (%v):\n%s", err, bare)
 	}

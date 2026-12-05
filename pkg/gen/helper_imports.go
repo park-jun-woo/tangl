@@ -3,26 +3,10 @@
 package gen
 
 // helperImports returns the imports the shared helpers writeSharedHelpers
-// writes for f use: toulmin (tanglCaseVerdict, tanglCtxVal, tanglSpecVal,
-// tanglAny, tanglHolds), fmt and strconv (tanglCompareVal), reflect (tanglWalk,
-// tanglAny) and strings (tanglCompareVal, tanglWalk) — none when f writes no
-// helper that needs them.
+// writes for f use: toulmin (tanglCaseVerdict) — none when f writes no helper.
 func helperImports(f genFlags) []importSpec {
-	var specs []importSpec
-	if f.NeedsCaseHelper || f.NeedsCtxVal || f.NeedsSpecVal || f.NeedsAny || f.NeedsHolds {
-		specs = append(specs, importSpec{Alias: "toulmin", Path: "github.com/park-jun-woo/toulmin/go/pkg/toulmin"})
+	if !f.NeedsCaseHelper {
+		return nil
 	}
-	if f.NeedsCompareVal {
-		specs = append(specs, importSpec{Path: "fmt"})
-	}
-	if f.NeedsWalk || f.NeedsAny {
-		specs = append(specs, importSpec{Path: "reflect"})
-	}
-	if f.NeedsCompareVal {
-		specs = append(specs, importSpec{Path: "strconv"})
-	}
-	if f.NeedsCompareVal || f.NeedsWalk {
-		specs = append(specs, importSpec{Path: "strings"})
-	}
-	return specs
+	return []importSpec{{Alias: "toulmin", Path: "github.com/park-jun-woo/toulmin/go/pkg/toulmin"}}
 }

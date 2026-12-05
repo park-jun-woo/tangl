@@ -26,6 +26,7 @@ func TestDoCondKo(t *testing.T) {
 		{"UnconditionalGate", ast.Exec{Func: &ast.Ref{Name: "f"}, Certainty: &ast.Certainty{Op: "at least", Percent: 80}}, "", true},
 		{"NoGateBatchim", ast.Exec{Node: "팔"}, "`팔` 이면", false},
 		{"NoGateOpen", ast.Exec{Node: "휴가"}, "`휴가` 면", false},
+		{"AliasCase", ast.Exec{Node: "관리 가능", NodeAlias: "adm"}, "`adm`.`관리 가능` 이면", false},
 		{"GateOk", ast.Exec{Node: "팔", Certainty: &ast.Certainty{Op: "at least", Percent: 80}}, "`팔` 확신 80% 이상이면", false},
 		{"UnlessBatchim", ast.Exec{Node: "응시 가능", Unless: true}, "`응시 가능` 이 아니면", false},
 		{"UnlessOpen", ast.Exec{Node: "휴가", Unless: true}, "`휴가` 가 아니면", false},

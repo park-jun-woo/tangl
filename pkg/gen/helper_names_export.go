@@ -3,12 +3,8 @@
 package gen
 
 // HelperNames lists every shared package-level helper function gen may
-// write into a generated file (writeRuleHelpers, writeWalkHelper's
-// tanglField, writeCaseHelper). Exported for validate, which reserves them
-// so no tangl name can generate a colliding identifier.
+// write into a generated file (writeCaseHelper). Exported for validate, which
+// reserves them so no tangl name can generate a colliding identifier.
 func HelperNames() []string {
-	return []string{
-		"tanglCompareVal", "tanglCtxVal", "tanglSpecVal", "tanglWalk", "tanglField",
-		"tanglAnd", "tanglOr", "tanglNot", "tanglAny", "tanglHolds", "tanglCaseVerdict",
-	}
+	return []string{"tanglCaseVerdict"}
 }

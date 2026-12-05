@@ -17,7 +17,7 @@ func resolveRuleSpecs(doc *ast.Document, res Resolver, lists map[string]toulmin.
 	}
 	out := make(map[string]toulmin.Specs)
 	for _, rule := range doc.Rules {
-		terms := uniqueTerms(rule.With, ast.RuleSpecNames(rule))
+		terms := uniqueTerms(rule.With)
 		for _, term := range terms {
 			if list, exists := lists[term]; exists {
 				out[rule.Name] = append(out[rule.Name], list)

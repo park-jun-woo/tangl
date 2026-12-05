@@ -10,7 +10,7 @@ import (
 )
 
 func TestParseHostRuleKo(t *testing.T) {
-	rule, err := parseInlineRuleKo(scan.Item{Text: "`시도 소진` 은 `최대 시도` 를 기준으로 하는 `시도 기록` 을 근거로 하는 `래칫`.`triesExhausted` 쓰는 규칙이다", No: 3}, "t.md")
+	rule, err := ruleItemKo(scan.Item{Text: "`시도 소진` 은 `최대 시도` 를 기준으로 하는 `시도 기록` 을 근거로 하는 `래칫`.`triesExhausted` 쓰는 규칙이다", No: 3}, "t.md")
 	if err != nil {
 		t.Fatal(err)
 	}

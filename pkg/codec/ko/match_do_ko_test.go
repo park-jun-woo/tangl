@@ -16,6 +16,7 @@ func TestMatchDoKo(t *testing.T) {
 		{"`F` 한다", " F once=false unless=false cert=false args=0 outs=0", ""},
 		{"`C` 가 아니면 한 번만 {a: 1} 로 `p`.`F` 해서 {s: 맥락[\"s\"]} 에 쓴다", "C F once=true unless=true cert=false args=1 outs=1", ""},
 		{"`C` 확신 75% 이상이면 `F` 한다", "C F once=false unless=false cert=true args=0 outs=0", ""},
+		{"`adm`.`C` 면 `F` 한다", "adm.C F once=false unless=false cert=false args=0 outs=0", ""},
 		{"`C` 확신 75% 아무면 `F` 한다", "", diag.CodeSyntax},
 		{"{} 로 `F` 한다", "", diag.CodeArgBlock},
 		{"`C` 를 `F` 한다", "", diag.CodeSyntax},
@@ -25,7 +26,7 @@ func TestMatchDoKo(t *testing.T) {
 		ex, err := matchDoKo(toks, 1, "t.md")
 		got := ""
 		if ex.Func != nil {
-			got = fmt.Sprintf("%s %s once=%v unless=%v cert=%v args=%d outs=%d", ex.Node, ex.Func.Name, ex.Once, ex.Unless, ex.Certainty != nil, len(ex.Args), len(ex.Outputs))
+			got = fmt.Sprintf("%s%s %s once=%v unless=%v cert=%v args=%d outs=%d", map[bool]string{true: ex.NodeAlias + ".", false: ""}[ex.NodeAlias != ""], ex.Node, ex.Func.Name, ex.Once, ex.Unless, ex.Certainty != nil, len(ex.Args), len(ex.Outputs))
 		}
 		if got != c.want || codeOfKo(err) != c.code {
 			t.Errorf("matchDoKo(%q) = %q, %v; want %q, code %q", c.in, got, err, c.want, c.code)

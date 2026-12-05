@@ -1,19 +1,12 @@
 //ff:type feature=tangl type=interface
-//ff:what Resolver — host lookup of predicate and value Call functions by alias/name
+//ff:what Resolver — host lookup of rule predicate functions by alias/name
 package eval
 
 import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
-// Resolver resolves host-provided Call references to executable functions.
-// Predicate resolves a `holds` predicate call and Value resolves a
-// `result of` value call. The bool reports whether the reference resolved;
-// an unresolved reference is a compile error, never a runtime lookup.
+// Resolver resolves the host rule function of a tangl:Rules declaration
+// (“ `n` uses `alias`.`F` “). The bool reports whether the reference
+// resolved; an unresolved reference is a compile error, never a runtime lookup.
 type Resolver interface {
 	Predicate(alias, name string) (func(toulmin.Context, toulmin.Specs) (bool, any), bool)
-	// Value resolves a `result of` / `의 결과` value call.
-	//
-	// Deprecated: host value calls are deprecated — judgment belongs to rules,
-	// and computing a value belongs to a do that writes it into ctx. Value still
-	// works unchanged; it is only marked.
-	Value(alias, name string) (func(toulmin.Context, toulmin.Specs) (any, error), bool)
 }

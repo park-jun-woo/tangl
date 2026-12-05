@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestCheckRuleArgs — rule arguments of nodes and Rules entries get the do-argument value checks; checking nodes and expression rules take none
+//ff:what TestCheckRuleArgs — rule arguments of nodes and Rules entries get the do-argument value checks; checking nodes take none
 package validate
 
 import (
@@ -12,7 +12,7 @@ import (
 // TestCheckRuleArgs checks checkRuleArgs: rule arguments on a host-function
 // node (aliased or local) and on a host-function Rules entry pass; the value
 // checks report with the `case "x" node "n"` / `rule "n"` owner and the entry
-// path; a checking node and an expression rule with arguments are rejected.
+// path; a checking node with arguments is rejected.
 func TestCheckRuleArgs(t *testing.T) {
 	ok := []ast.DoArg{{Name: "password", Kind: ast.CtxArg, Value: "request", Sub: "password"}}
 	deep := []ast.DoArg{{Name: "o", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "p", Kind: ast.ObjectArg}}}}
@@ -20,7 +20,6 @@ func TestCheckRuleArgs(t *testing.T) {
 		Path: "r.md",
 		Rules: []ast.InlineRule{
 			{Name: "host", Line: 1, Using: &ast.Ref{Alias: "auth", Name: "VerifyPassword"}, Args: ok},
-			{Name: "expr", Line: 2, Cond: ast.Compare{Field: "x", Op: "is empty"}, Args: ok},
 			{Name: "bad", Line: 3, Using: &ast.Ref{Name: "f"}, Args: []ast.DoArg{{Name: "a", Kind: ast.CtxArg}}},
 		},
 		Cases: []ast.Case{{Name: "c", Nodes: []ast.Node{
@@ -33,7 +32,6 @@ func TestCheckRuleArgs(t *testing.T) {
 	want := []string{
 		`r.md:12: case "c" node "chk": a checking node takes no rule arguments; only a rule with a host function does`,
 		`r.md:13: case "c" node "deep": rule argument "o.p" nests an object too deeply`,
-		`r.md:2: rule "expr": an expression rule takes no rule arguments; only a rule with a host function does`,
 		`r.md:3: rule "bad": rule argument "a" has an empty ctx key`,
 	}
 	errs := checkRuleArgs(doc)

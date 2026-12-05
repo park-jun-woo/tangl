@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=engine control=sequence
-//ff:what compileRule — compile an expression rule or bind a host predicate declaration
+//ff:what compileRule — bind a host rule declaration to its resolved predicate function
 package eval
 
 import (
@@ -8,9 +8,12 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
+// compileRule binds a tangl:Rules host declaration to the predicate res
+// resolves for its function. A rule without a host function, a missing
+// resolver and an unresolved function are compile errors.
 func compileRule(rule ast.InlineRule, res Resolver) (evalFunc, error) {
 	if rule.Using == nil {
-		return compileExpr(rule.Cond, res)
+		return nil, fmt.Errorf("rule %q has no host function", rule.Name)
 	}
 	if res == nil {
 		return nil, fmt.Errorf("rule %q: no resolver for host predicate %s.%s", rule.Name, rule.Using.Alias, rule.Using.Name)

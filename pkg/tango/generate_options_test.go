@@ -28,7 +28,7 @@ func TestGenerateOptions(t *testing.T) {
 	if want := map[string]string{"bank": "demo/bank"}; !reflect.DeepEqual(got[0].Imports, want) {
 		t.Errorf("order.md imports = %v, want %v", got[0].Imports, want)
 	}
-	if len(got[1].Imports) != 0 {
-		t.Errorf("payment.md imports = %v, want none", got[1].Imports)
+	if want := map[string]string{"bank": "demo/bank"}; !reflect.DeepEqual(got[1].Imports, want) {
+		t.Errorf("payment.md imports = %v, want %v", got[1].Imports, want)
 	}
 }

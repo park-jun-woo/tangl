@@ -15,7 +15,7 @@ func TestCheckUsingAliasRefsRules(t *testing.T) {
 		Rules: []ast.InlineRule{
 			{Name: "declared", Line: 2, Using: &ast.Ref{Alias: "ratchet", Name: "f"}},
 			{Name: "bare", Line: 3, Using: &ast.Ref{Name: "local"}},
-			{Name: "expr", Line: 4, Cond: ast.Compare{Field: "x", Op: "is empty"}},
+			{Name: "none", Line: 4},
 			{Name: "stray", Line: 5, Using: &ast.Ref{Alias: "nlp", Name: "g"}},
 		},
 	}

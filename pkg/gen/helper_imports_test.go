@@ -14,14 +14,8 @@ func TestHelperImports(t *testing.T) {
 		want []string
 	}{
 		{genFlags{}, nil},
-		{genFlags{NeedsAnd: true, NeedsOr: true, NeedsNot: true}, nil},
+		{genFlags{NeedsTangl: true, NeedsTime: true}, nil},
 		{genFlags{NeedsCaseHelper: true}, []string{tm}},
-		{genFlags{NeedsCtxVal: true}, []string{tm}},
-		{genFlags{NeedsSpecVal: true}, []string{tm}},
-		{genFlags{NeedsHolds: true}, []string{tm}},
-		{genFlags{NeedsAny: true}, []string{tm, "reflect"}},
-		{genFlags{NeedsWalk: true}, []string{"reflect", "strings"}},
-		{genFlags{NeedsCompareVal: true}, []string{"fmt", "strconv", "strings"}},
 	}
 	for _, c := range cases {
 		var got []string

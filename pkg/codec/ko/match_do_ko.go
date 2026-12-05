@@ -7,7 +7,7 @@ import (
 )
 
 // matchDoKo matches a do statement's tokens against doPatKo:
-// [`C` (면 | 이/가 아니면 | 확신 N% 문턱)] [한 번만] [{…} 로] FUNC (한다 | 해서 {…} 에 쓴다).
+// [`C` | `별칭`.`C` (면 | 이/가 아니면 | 확신 N% 문턱)] [한 번만] [{…} 로] FUNC (한다 | 해서 {…} 에 쓴다).
 // Text outside the pattern — a condition without its 면, a wrong particle in
 // place of 면 (`C` 를 `F` 한다), an argument block without 로, a positional
 // argument — matches no form and is an error (doMissKo). The captured parts
@@ -21,7 +21,8 @@ func matchDoKo(toks []tokKo, line int, path string) (ast.Exec, error) {
 	fn := refOfTokKo(caps["fn"][0])
 	ex.Func = &fn
 	if c := caps["cond"]; len(c) > 0 {
-		ex.Node = c[0].Parts[0]
+		cond := refOfTokKo(c[0])
+		ex.Node, ex.NodeAlias = cond.Name, cond.Alias
 	}
 	if p := caps["pct"]; len(p) > 0 {
 		cert, err := parseCertaintyKo("확신 "+p[0].Text+"% "+caps["op"][0].Text, line, path)

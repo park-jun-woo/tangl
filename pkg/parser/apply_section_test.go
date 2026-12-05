@@ -75,7 +75,7 @@ func TestApplySection(t *testing.T) {
 
 	t.Run("RulesSuccess", func(t *testing.T) {
 		doc := &ast.Document{}
-		sec := section{Name: "Rules", HeaderLine: 1, LineOffset: 2, Lines: []string{"- `r1` when `amount` is empty"}}
+		sec := section{Name: "Rules", HeaderLine: 1, LineOffset: 2, Lines: []string{"- `r1` uses `f`"}}
 		if err := applySection(doc, sec, "test.md"); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}

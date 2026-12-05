@@ -12,8 +12,8 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/parser"
 )
 
-// TestCompileSyntheticDoc generates a synthetic document with no external
-// `see` packages — tangl:Rules, a "checking" node, a provides body mixing
+// TestCompileSyntheticDoc generates a synthetic document whose only `see`
+// package is toulmin's expression — a tangl:Rules host rule, a "checking" node, a provides body mixing
 // is-required declarations with when / unless / unconditional / once / gated
 // do statements, and an on and an every-until Internal — and runs `go test`
 // on the generated package in a throwaway module (no network) together with
@@ -25,8 +25,9 @@ import (
 func TestCompileSyntheticDoc(t *testing.T) {
 	src := "" +
 		"## tangl:Subject\n- this document is `demo` of `demo`\n\n" +
+		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`\n\n" +
 		"## tangl:Definitions\n- `threshold` means 5\n\n" +
-		"## tangl:Rules\n- `qualifies` when `score` is at least 5\n\n" +
+		"## tangl:Rules\n- `qualifies` uses `expression`.`IsAtLeast` with {value: ctx[\"score\"], target: 5}\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `can approve`\n" +
 		"  1. `amount` is required\n" +

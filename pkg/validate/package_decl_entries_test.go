@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestPackageDeclEntries — expression rules, definitions, cases, endpoints and internals in that order; no reserved or import entry
+//ff:what TestPackageDeclEntries — definitions, cases, endpoints and internals in that order; no host rule, reserved or import entry
 package validate
 
 import (
@@ -13,7 +13,7 @@ func TestPackageDeclEntries(t *testing.T) {
 	doc := &ast.Document{
 		Subject:   "shop",
 		Sees:      []ast.See{{Alias: "bank", Package: "x/bank", Line: 1}},
-		Rules:     []ast.InlineRule{{Name: "big", Cond: ast.Compare{Field: "x", Op: "is empty"}, Line: 2}},
+		Rules:     []ast.InlineRule{{Name: "big", Using: &ast.Ref{Alias: "check", Name: "F"}, Line: 2}},
 		Defs:      []ast.Definition{{Name: "limit", Kind: ast.ConstDef, Line: 3}},
 		Cases:     []ast.Case{{Name: "c", Line: 4}},
 		Provides:  []ast.Endpoint{{Name: "pay", Line: 5}},
@@ -23,7 +23,7 @@ func TestPackageDeclEntries(t *testing.T) {
 	for _, e := range packageDeclEntries(doc) {
 		got = append(got, e.Ident)
 	}
-	want := []string{"big", "limit", "newCGraph", "cGraph", "CheckingC", "Pay", "onShopStart0"}
+	want := []string{"limit", "newCGraph", "cGraph", "CheckingC", "Pay", "onShopStart0"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}

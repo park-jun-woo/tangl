@@ -4,6 +4,8 @@
 
 TANGEUL은 [toulmin](https://github.com/park-jun-woo/toulmin) 규칙 엔진 위에 컴파일되는 마크다운 정책 언어다. 이 모듈은 toulmin을 의존성으로 가져온다(`github.com/park-jun-woo/toulmin/go/pkg/toulmin`, v0.10.0). `tangl:사안` 블록은 `toulmin.Graph`로 그대로 컴파일되며 판정만 한다. 실행은 `tangl:업무`·`tangl:내부` 본문의 do 문장이 사안을 조건으로(`면`/`가 아니면`) 또는 조건 없이 순서대로 하고, 감사용 정적 effect summary를 제공한다(`undo` 보상은 결정 대기). 이 저장소는 TANGEUL 도구 체인(파서, 검증기, 평가기, Go 코드 생성기, 한·영 코덱, `.geul` 이진 스트림, `tangl` CLI)을 담는다.
 
+판정은 세 층이다. 원자 판정은 규칙 함수(Go 호스트 함수, 또는 toulmin `expression` 패키지의 비교 함수 `IsAtLeast`·`IsIn`·`IsNotEmpty` 등을 `tangl:규칙`의 호스트 규칙으로 선언)가 하고, 조합(근거·반박·예외·무효다·배제한다·다른 사안 `판정`)은 사안이 하고, 결론은 toulmin 평가가 낸다. 조건식 규칙 문법(`` <조건> `n` 이다 ``)은 없어졌다(TGP-020).
+
 ## 설치
 
 ```bash

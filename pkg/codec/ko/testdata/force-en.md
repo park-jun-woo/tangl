@@ -1,11 +1,14 @@
 ## tangl:Subject
 - this document is `공격세기` of `testdata`
 
+## tangl:See
+- see `심사` from `app/loan`
+
 ## tangl:Rules
-- `신용 충분` when `신용점수` is at least 650
-- `신용 부족` when `신용점수` is less than 500
-- `연체 있음` when `연체 이력` is not empty
-- `내부 직원` when `직원` equals true
+- `신용 충분` uses `심사`.`creditOK`
+- `신용 부족` uses `심사`.`creditLow`
+- `연체 있음` uses `심사`.`hasArrears`
+- `내부 직원` uses `심사`.`isStaff`
 
 ## tangl:Cases
 - in case of `승인 가능`

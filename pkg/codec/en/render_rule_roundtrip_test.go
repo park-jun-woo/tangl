@@ -1,34 +1,30 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestRenderRuleRoundtrip — round-trip nested Rules (either, block not, inline not) through the pipeline
+//ff:what TestRenderRuleRoundtrip — round-trip Rules host declarations (with terms, rule arguments, grounds) and reject the removed when form
 package en
 
 import (
+	"strings"
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/diag"
 	"github.com/park-jun-woo/tangl/pkg/parser"
 	"github.com/park-jun-woo/tangl/pkg/tangeul"
 	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
-// TestRenderRuleRoundtrip drives the Rules multi-line renderer over an either
-// group, a block "not" (a negated and-list), and an inline "not `f` op v" — the
-// nesting shapes the fixtures do not all cover — and asserts encode -> render ->
-// re-parse yields the same AST.
+// TestRenderRuleRoundtrip drives the Rules renderer over host declarations — a
+// bare one, one with a with term, a {…} rule argument block and grounds — and
+// asserts encode -> render -> re-parse yields the same AST. The removed
+// expression rule form is rejected with TGP-020.
 func TestRenderRuleRoundtrip(t *testing.T) {
-	src := "## tangl:Subject\n- this document is `demo` of `p`\n\n" +
-		"## tangl:Rules\n" +
-		"1. `a` when\n" +
-		"    - either\n" +
-		"      - `p` is at least 1\n" +
-		"      - and `q` equals \"x\"\n" +
-		"    - or `r` is less than 2\n" +
-		"- `b` when\n" +
-		"    - not\n" +
-		"      - `s` equals 1\n" +
-		"      - and `t` is not empty\n" +
-		"- `c` when\n" +
-		"    - not `u` is empty\n\n" +
-		"## tangl:Cases\n- in case of `x`\n  1. `f` is required\n"
+	head := "## tangl:Subject\n- this document is `demo` of `p`\n\n" +
+		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`\n\n" +
+		"## tangl:Definitions\n- `limit` means [\"a\", \"b\"]\n\n"
+	src := head + "## tangl:Rules\n" +
+		"- `a` uses `expression`.`IsNotEmpty` with {value: ctx[\"users\"]}\n" +
+		"- `b` uses `expression`.`IsIn` with `limit` and {value: ctx[\"x\"], list: [\"a\", \"b\"]}\n" +
+		"- `c` uses `expression`.`IsTrue` grounded on `source-body`\n\n" +
+		"## tangl:Cases\n- in case of `x`\n  1. `a` is a general rule\n"
 
 	d, err := ENCodec{}.Encode([]byte(src), "rule.md")
 	if err != nil {
@@ -44,5 +40,12 @@ func TestRenderRuleRoundtrip(t *testing.T) {
 	}
 	if !tangeul.EqualIgnoringLine(d.AST, reparsed) {
 		t.Errorf("re-parsed AST differs\n--- rendered ---\n%s", rendered)
+	}
+
+	removed := head + "## tangl:Rules\n- `a` when `x` is empty\n\n## tangl:Cases\n- in case of `x`\n  1. `a` is a general rule\n"
+	_, err = ENCodec{}.Encode([]byte(removed), "rule.md")
+	ds, ok := diag.FromError(err)
+	if !ok || len(ds) != 1 || ds[0].Code != diag.CodeRemovedForm || !strings.Contains(ds[0].Message, "was removed") {
+		t.Fatalf("removed when form: err = %v", err)
 	}
 }

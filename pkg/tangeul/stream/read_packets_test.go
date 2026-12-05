@@ -11,7 +11,8 @@ import (
 )
 
 // TestReadPackets classifies an empty BODY, one record of each class, and
-// rejects a Value record and an unassigned TOULMIN codec.
+// rejects a Value record, an unassigned TOULMIN codec and a PREDICATE-DECLARE
+// (the removed Rules condition rule).
 func TestReadPackets(t *testing.T) {
 	if out, err := readPackets(nil); err != nil || len(out) != 0 {
 		t.Fatalf("empty: %v %v", out, err)
@@ -21,11 +22,10 @@ func TestReadPackets(t *testing.T) {
 	}
 	body := []core.Record{
 		iss(toulmin.FormatSource), iss(toulmin.FormatSection), iss(toulmin.FormatText),
-		{Kind: core.KindEdge, Codec: toulmin.CodecPredicateDeclare},
 		{Kind: core.KindEdge, Codec: toulmin.CodecRuleDeclare},
 		{Kind: core.KindEdge, Codec: toulmin.CodecAttacks},
 	}
-	want := []recClass{classSource, classControl, classPayload, classPayload, classNode, classLink}
+	want := []recClass{classSource, classControl, classPayload, classNode, classLink}
 	out, err := readPackets(body)
 	if err != nil || len(out) != len(want) {
 		t.Fatalf("got %d %v", len(out), err)
@@ -35,7 +35,7 @@ func TestReadPackets(t *testing.T) {
 			t.Fatalf("record %d: class %d want %d", i, out[i].Class, want[i])
 		}
 	}
-	for _, bad := range []core.Record{{Kind: core.KindValue}, {Kind: core.KindEdge, Codec: 0x66}} {
+	for _, bad := range []core.Record{{Kind: core.KindValue}, {Kind: core.KindEdge, Codec: 0x66}, {Kind: core.KindEdge, Codec: toulmin.CodecPredicateDeclare}} {
 		if _, err := readPackets([]core.Record{bad}); err == nil {
 			t.Fatalf("%+v: want error", bad)
 		}

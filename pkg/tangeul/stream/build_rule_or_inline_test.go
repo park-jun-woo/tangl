@@ -23,7 +23,7 @@ func TestBuildRuleOrInline(t *testing.T) {
 		p := toulmin.NodePacket{Role: toulmin.RoleGeneral}
 		labels := map[toulmin.TID][]string{}
 
-		ref, err := buildRuleOrInline(d, p, "myrule", labels, nil)
+		ref, err := buildRuleOrInline(d, p, "myrule", labels)
 		if err != nil {
 			t.Fatalf("buildRuleOrInline: %v", err)
 		}
@@ -40,13 +40,11 @@ func TestBuildRuleOrInline(t *testing.T) {
 		d := newDec(testWire) // curCase == -1
 		p := toulmin.NodePacket{}
 		labels := map[toulmin.TID][]string{}
-		cond := ast.Compare{Field: "a", Op: "equals", Value: "1"}
-
-		ref, err := buildRuleOrInline(d, p, "myinline", labels, cond)
+		ref, err := buildRuleOrInline(d, p, "myinline", labels)
 		if err != nil {
 			t.Fatalf("buildRuleOrInline: %v", err)
 		}
-		want := []ast.InlineRule{{Name: "myinline", Cond: cond}}
+		want := []ast.InlineRule{{Name: "myinline"}}
 		if !reflect.DeepEqual(d.ast.Rules, want) {
 			t.Errorf("Rules = %+v, want %+v", d.ast.Rules, want)
 		}
@@ -59,16 +57,16 @@ func TestBuildRuleOrInline(t *testing.T) {
 	host.texts[5], host.texts[6] = "limit", "source-body"
 	host.funcRef[9] = funcInfo{name: "IsBlocked"}
 	hp := toulmin.NodePacket{Func: &toulmin.FuncRef{Alias: 9}, With: []toulmin.TID{5}, Grounds: []toulmin.TID{6}}
-	if _, err := buildRuleOrInline(host, hp, "ip blocked", nil, nil); err != nil {
+	if _, err := buildRuleOrInline(host, hp, "ip blocked", nil); err != nil {
 		t.Fatalf("host rule: %v", err)
 	}
 	if r := host.ast.Rules[0]; r.Using == nil || r.Using.Name != "IsBlocked" || r.With[0] != "limit" || r.Grounds[0] != "source-body" {
 		t.Fatalf("host rule: %+v", r)
 	}
-	if _, err := buildRuleOrInline(newDec(testWire), toulmin.NodePacket{Func: &toulmin.FuncRef{Alias: 77}}, "x", nil, nil); err == nil {
+	if _, err := buildRuleOrInline(newDec(testWire), toulmin.NodePacket{Func: &toulmin.FuncRef{Alias: 77}}, "x", nil); err == nil {
 		t.Fatal("unknown FUNC node: want error")
 	}
-	if _, err := buildRuleOrInline(newDec(testWire), toulmin.NodePacket{Grounds: []toulmin.TID{5}}, "x", nil, nil); err == nil {
+	if _, err := buildRuleOrInline(newDec(testWire), toulmin.NodePacket{Grounds: []toulmin.TID{5}}, "x", nil); err == nil {
 		t.Fatal("unknown Grounds Text: want error")
 	}
 }

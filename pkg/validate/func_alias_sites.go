@@ -10,8 +10,7 @@ import (
 
 // funcAliasSites lists every alias-qualified function doc calls, in document
 // order: a definition's `as` Spec factory, a tangl:Rules entry's `uses`
-// function and the host calls of its condition (holds and `result of` forms,
-// ruleCallAliases), a case node's `uses` function, a case exec's function, and
+// function (ruleCallAliases), a case node's `uses` function, a case exec's function, and
 // the do/undo function of every provides and internal body statement.
 func funcAliasSites(doc *ast.Document) []aliasSite {
 	var sites []aliasSite

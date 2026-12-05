@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=engine control=sequence
-//ff:what TestNewScope — tests fresh-scope seeding of ctx, specs, and empty binders
+//ff:what TestNewScope — tests fresh-scope seeding of ctx and specs
 package eval
 
 import (
@@ -17,8 +17,5 @@ func TestNewScope(t *testing.T) {
 	}
 	if len(sc.specs) != 1 {
 		t.Fatalf("scope specs not seeded: %v", sc.specs)
-	}
-	if sc.binders == nil || len(sc.binders) != 0 {
-		t.Fatalf("scope binders should start empty, got %v", sc.binders)
 	}
 }

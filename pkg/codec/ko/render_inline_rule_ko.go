@@ -1,43 +1,31 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what renderInlineRuleKo — render a 규칙 entry (one-line single condition or 다음이면 nested tree)
+//ff:what renderInlineRuleKo — render a 규칙 host declaration ('`n` 은 … `별칭`.`함수` 쓰는 규칙이다')
 package ko
 
 import (
-	"strings"
+	"fmt"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// renderInlineRuleKo renders a tangl:규칙 entry. A single-term condition — a leaf
-// Compare or a negated Compare, which parseCondTermKo accepts inline — uses the
-// one-line form "<조건> `name` 이다"; a Logic and/or chain or an Either group uses the
-// multi-line form "다음이면 `name` 이다" plus the nested condition list. This is the
-// inverse of parseInlineRuleKo, whose inline branch parses exactly one condition
-// term while chains and either groups must be nested list items.
+// renderInlineRuleKo renders a tangl:규칙 entry, a host rule declaration: the
+// name, the 기준 clause (terms, then the {…} rule argument block), the 근거
+// clause, and the function. A rule without a host function has no surface form
+// (the condition rule was removed) and is an error.
 func renderInlineRuleKo(r ast.InlineRule) (string, error) {
-	if r.Using != nil {
-		s := "`" + r.Name + "` " + josaFor(r.Name, "은", "는") + " "
-		with, err := renderWithKo(r.With, r.Args)
-		if err != nil {
-			return "", err
-		}
-		if with != "" {
-			s += with + " "
-		}
-		if len(r.Grounds) > 0 {
-			s += renderGroundsKo(r.Grounds) + " "
-		}
-		s += renderRefKo(*r.Using) + " 쓰는 규칙이다"
-		return s, nil
+	if r.Using == nil {
+		return "", fmt.Errorf("rule %q has no host function", r.Name)
 	}
-	if pred, ok, err := renderCondPredKo(r.Cond); err != nil {
-		return "", err
-	} else if ok {
-		return pred + " `" + r.Name + "` 이다", nil
-	}
-	lines, err := renderCondListKo(r.Cond, 1)
+	s := "`" + r.Name + "` " + josaFor(r.Name, "은", "는") + " "
+	with, err := renderWithKo(r.With, r.Args)
 	if err != nil {
 		return "", err
 	}
-	return "다음이면 `" + r.Name + "` 이다\n" + strings.Join(lines, "\n"), nil
+	if with != "" {
+		s += with + " "
+	}
+	if len(r.Grounds) > 0 {
+		s += renderGroundsKo(r.Grounds) + " "
+	}
+	return s + renderRefKo(*r.Using) + " 쓰는 규칙이다", nil
 }

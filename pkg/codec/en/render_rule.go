@@ -1,43 +1,29 @@
-//ff:func feature=tangl type=parser control=selection
-//ff:what renderRule — render an inline Rules entry (one-line lone compare/exists/call or multi-line nested tree)
+//ff:func feature=tangl type=parser control=sequence
+//ff:what renderRule — render a Rules host declaration (`` `n` uses <func> [with …] [grounded on …] ``)
 package en
 
 import (
-	"strings"
+	"fmt"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// renderRule renders a tangl:Rules entry. A lone Compare, a lone Exists with a
-// lone-compare body, or a lone predicate Call round-trips one-line ("`name` when
-// <compare>" / "`name` when any of ... satisfies <compare>" / "`name` when `f`
-// holds"); and/or chains, either, not, and nested-body exists use the multi-line
-// head + nested list. This mirrors the parser's rule-head dispatch (inline_term =
-// exists_term | call_term | compare), so the canonical form re-parses to the same
-// tree from its minimal shape. A host rule's with clause (terms, then the {…}
-// rule argument block) is rendered by renderWith, whose error it returns.
+// renderRule renders a tangl:Rules entry, a host rule declaration. Its with
+// clause (terms, then the {…} rule argument block) is rendered by renderWith,
+// whose error it returns. A rule without a host function has no surface form
+// (the expression rule was removed) and is an error.
 func renderRule(r ast.InlineRule) (string, error) {
-	if r.Using != nil {
-		s := "`" + r.Name + "` uses " + renderRef(*r.Using)
-		with, err := renderWith(r.With, r.Args)
-		if err != nil {
-			return "", err
-		}
-		s += with
-		if len(r.Grounds) > 0 {
-			s += " grounded on " + renderBacktickNames(r.Grounds)
-		}
-		return s, nil
+	if r.Using == nil {
+		return "", fmt.Errorf("rule %q has no host function", r.Name)
 	}
-	head := "`" + r.Name + "` when"
-	switch c := r.Cond.(type) {
-	case ast.Compare:
-		return head + " " + renderCompare(c), nil
-	case ast.Exists:
-		return strings.Join(renderExists(head+" ", c, 0), "\n"), nil
-	case ast.Call:
-		return head + " " + renderRef(c.Fn) + " holds", nil
+	s := "`" + r.Name + "` uses " + renderRef(*r.Using)
+	with, err := renderWith(r.With, r.Args)
+	if err != nil {
+		return "", err
 	}
-	lines := renderCondList(r.Cond, 1)
-	return head + "\n" + strings.Join(lines, "\n"), nil
+	s += with
+	if len(r.Grounds) > 0 {
+		s += " grounded on " + renderBacktickNames(r.Grounds)
+	}
+	return s, nil
 }

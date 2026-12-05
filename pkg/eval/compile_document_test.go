@@ -19,17 +19,17 @@ func TestCompileDocument(t *testing.T) {
 
 	specDoc := &ast.Document{
 		Defs:  []ast.Definition{{Name: "limit", Kind: ast.ConstDef, Value: "3", SpecRef: &ast.Ref{Name: "NewLimit"}}},
-		Rules: []ast.InlineRule{{Name: "r", Cond: ast.Compare{Lhs: ast.SpecRef{Steps: []string{"limit"}}, Op: "is not empty"}}},
+		Rules: []ast.InlineRule{{Name: "r", Using: &ast.Ref{Alias: "x", Name: "Specs"}, With: []string{"limit"}}},
 	}
-	if _, err := CompileDocument(specDoc, CompileOptions{Resolver: failingDefinitionResolver{err: errors.New("boom")}}); err == nil || !strings.Contains(err.Error(), "boom") {
+	if _, err := CompileDocument(specDoc, CompileOptions{Resolver: failingDefinitionResolver{fakeResolver: hostResolver(), err: errors.New("boom")}}); err == nil || !strings.Contains(err.Error(), "boom") {
 		t.Fatalf("rule Spec error: err = %v", err)
 	}
 
-	fns, err := CompileDocument(specDoc, CompileOptions{Resolver: definitionSpecResolver{}})
+	fns, err := CompileDocument(specDoc, CompileOptions{Resolver: definitionSpecResolver{hostResolver()}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := fns["r"](toulmin.NewContext(), nil); !got {
-		t.Fatal("derived Spec limit must be visible to the rule")
+	if got, n := fns["r"](toulmin.NewContext(), nil); !got || n != 1 {
+		t.Fatalf("derived Spec limit must be visible to the rule, got %v %v", got, n)
 	}
 }

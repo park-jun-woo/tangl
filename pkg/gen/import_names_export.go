@@ -9,10 +9,10 @@ import (
 )
 
 // ImportNames returns the identifiers the generated file's import block
-// binds for doc — the same set buildImports emits (toulmin always; tangl,
-// time, fmt, reflect, strconv, strings gated by collectFlags; every used See
+// binds for doc — the same set docImports emits (toulmin always; tangl,
+// time gated by collectFlags; every used See
 // alias (calls and checking targets), imported under its Go import name, goImportName) — sorted. Unlike
-// buildImports it never resolves import paths, so it does no filesystem IO
+// docImports it never resolves import paths, so it does no filesystem IO
 // and cannot fail. Exported for validate's identifier-collision checks.
 func ImportNames(doc *ast.Document) []string {
 	f := collectFlags(doc)
@@ -20,10 +20,6 @@ func ImportNames(doc *ast.Document) []string {
 		"toulmin": true,
 		"tangl":   f.NeedsTangl,
 		"time":    f.NeedsTime,
-		"fmt":     f.NeedsCompareVal,
-		"reflect": f.NeedsWalk || f.NeedsAny,
-		"strconv": f.NeedsCompareVal || f.NeedsItoa,
-		"strings": f.NeedsCompareVal || f.NeedsWalk,
 	}
 	for a := range collectUsedAliases(doc) {
 		gates[goImportName(a)] = true

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=iteration dimension=1
-//ff:what TestClassifyRecord — each record family gets its reader class; foreign records fail
+//ff:what TestClassifyRecord — each record family gets its reader class; foreign records and the removed PREDICATE-DECLARE fail
 package stream
 
 import (
@@ -19,7 +19,6 @@ func TestClassifyRecord(t *testing.T) {
 	}{
 		{core.Record{Kind: core.KindEdge, Codec: toulmin.CodecCaseDeclare}, classNode},
 		{core.Record{Kind: core.KindEdge, Codec: toulmin.CodecDo}, classLink},
-		{core.Record{Kind: core.KindEdge, Codec: toulmin.CodecPredicateDeclare}, classPayload},
 		{iss(toulmin.FormatText), classPayload},
 		{iss(toulmin.FormatProse), classControl},
 		{iss(toulmin.FormatSource), classSource},
@@ -29,7 +28,7 @@ func TestClassifyRecord(t *testing.T) {
 			t.Fatalf("%+v: %d %v", c.r, got, err)
 		}
 	}
-	for _, bad := range []core.Record{{Kind: core.KindMeta}, iss(0xCFFF)} {
+	for _, bad := range []core.Record{{Kind: core.KindMeta}, iss(0xCFFF), {Kind: core.KindEdge, Codec: toulmin.CodecPredicateDeclare}} {
 		if _, err := classifyRecord(bad); err == nil {
 			t.Fatalf("%+v: want error", bad)
 		}

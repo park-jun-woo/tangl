@@ -16,7 +16,7 @@ func TestEncodeMisreadKo(t *testing.T) {
 			"\n\n## tangl:사안\n- `C` 의 경우에\n  1. `r` 은 일반 규칙이다\n  2. " + caseLine +
 			"\n\n## tangl:업무\n- `E` 를 한다면\n  1. " + do + "\n"
 	}
-	good := []string{"`p` 는 `app/p` 에서 참조한다", "`a` 이면 `n` 이다", "`y` 면 `r` 무효다", "`C` 면 `F` 한다"}
+	good := []string{"`p` 는 `app/p` 에서 참조한다", "`n` 은 `f` 쓰는 규칙이다", "`y` 면 `r` 무효다", "`C` 면 `F` 한다"}
 	if _, err := (KoCodec{}).Encode([]byte(doc(good[0], good[1], good[2], good[3])), "t.md"); err != nil {
 		t.Fatalf("canonical document: %v", err)
 	}
@@ -27,7 +27,7 @@ func TestEncodeMisreadKo(t *testing.T) {
 	}{
 		{3, "`C` 와 `F` 한다", 17}, {3, "`C` 를 `F` 한다", 17}, {3, "`C` 도 `F` 한다", 17},
 		{3, "`C` 에서 `F` 한다", 17}, {3, "`C` 의 `F` 한다", 17}, {3, "`C` 를 {a: 1} 로 `F` 한다", 17}, {3, "`x` 로 `F` 한다", 17},
-		{1, "`a` 는 `n` 이다", 8}, {1, "`a` 가 `n` 이다", 8}, {1, "`a` `n` 이다", 8}, {1, "`a` 의 `b` `n` 이다", 8},
+		{1, "`n` 을 `f` 쓰는 규칙이다", 8}, {1, "`n` 은 `f` 를 쓰는 규칙이다", 8}, {1, "`n` 은 `x` 와 `f` 쓰는 규칙이다", 8},
 		{2, "`y` 와 `r` 무효다", 13}, {2, "`y` 와 `r` 를 0.5의 세기로 공격한다", 13}, {2, "`r` 와 `y` 배제한다", 13},
 		{0, "`app/p` 에서 `p` 를 참조한다", 5},
 	}

@@ -29,8 +29,8 @@ func TestRenderStmt(t *testing.T) {
 			Fields: []ast.Field{{Name: "연소득", Type: "Currency"}},
 		}},
 		Rules: []ast.InlineRule{{
-			Name: "신용 충분",
-			Cond: ast.Compare{Field: "신용점수", Op: "is at least", Value: "650"},
+			Name:  "신용 충분",
+			Using: &ast.Ref{Alias: "센서", Name: "creditOK"},
 		}},
 		Cases: []ast.Case{{
 			Name:       "환불 가능",
@@ -60,7 +60,7 @@ func TestRenderStmt(t *testing.T) {
 		{"See", doc.StmtRef{Sec: toulmin.SectionSee, Path: []int{0}}, "`센서` 는 `robot/sensor` 에서 참조한다"},
 		{"Definition", doc.StmtRef{Sec: toulmin.SectionDefinitions, Path: []int{0}}, "`신청인` 은 다음을 뜻한다"},
 		{"Field", doc.StmtRef{Sec: toulmin.SectionDefinitions, Path: []int{0, 0}}, "`연소득` 을 가진다, 타입 Currency"},
-		{"InlineRule", doc.StmtRef{Sec: toulmin.SectionRules, Path: []int{0}}, "`신용점수` 가 650 이상이면 `신용 충분` 이다"},
+		{"InlineRule", doc.StmtRef{Sec: toulmin.SectionRules, Path: []int{0}}, "`신용 충분` 은 `센서`.`creditOK` 쓰는 규칙이다"},
 		{"Case", doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{0}}, "`환불 가능` 의 경우에"},
 		{"Require", doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{0, 0, 0}}, "`사용자` 는 필수다"},
 		{"Node", doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{0, 1, 0}}, "`인증` 은 일반 규칙이다"},

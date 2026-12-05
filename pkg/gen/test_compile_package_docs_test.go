@@ -16,8 +16,8 @@ import (
 )
 
 // TestCompilePackageDocs writes two documents of package shop into one
-// directory — order.md in English, payment.md in Korean — each with an
-// expression rule (so both need tanglCompareVal and tanglCtxVal), a host rule
+// directory — order.md in English, payment.md in Korean — each with a host
+// rule calling toulmin's expression package, a host rule
 // with `{…}` arguments holding nested ctx references, an endpoint and an
 // `on start` handler (the same event in both). The English case checks the
 // Korean case (a node `checking`) and the Korean endpoint and handler are
@@ -31,9 +31,10 @@ import (
 func TestCompilePackageDocs(t *testing.T) {
 	order := "# order\n\n" +
 		"## tangl:Subject\n- this document is `order` of `shop`\n\n" +
+		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`\n\n" +
 		"## tangl:Rules\n" +
 		"- `stock ok` uses `hasStock` with {sku: ctx[\"req\"][\"sku\"], opts: {min: 1, who: ctx[\"user\"]}}\n" +
-		"- `big order` when `qty` is greater than 10\n\n" +
+		"- `big order` uses `expression`.`IsGreaterThan` with {value: ctx[\"qty\"], target: 10}\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `can order`\n" +
 		"  1. `stock ok` is a general rule\n" +
@@ -51,9 +52,10 @@ func TestCompilePackageDocs(t *testing.T) {
 		"  1. do `notify` once when `can order`\n"
 	payment := "# 결제\n\n" +
 		"## tangl:주제\n- 이 문서는 `shop` 의 `payment` 이다\n\n" +
+		"## tangl:참조\n- `expression` 은 `github.com/park-jun-woo/toulmin/go/pkg/expression` 에서 참조한다\n\n" +
 		"## tangl:규칙\n" +
 		"- `카드 유효` 는 {card: 맥락[\"req\"][\"card\"], meta: {who: 맥락[\"user\"]}, list: [맥락[\"user\"]]} 을 기준으로 하는 `cardValid` 쓰는 규칙이다\n" +
-		"- `amount` 가 100 보다 작으면 `소액` 이다\n\n" +
+		"- `소액` 은 {value: 맥락[\"amount\"], target: 100} 을 기준으로 하는 `expression`.`IsLessThan` 쓰는 규칙이다\n\n" +
 		"## tangl:사안\n" +
 		"- `결제 가능` 의 경우에\n" +
 		"  1. `카드 유효` 는 일반 규칙이다\n" +

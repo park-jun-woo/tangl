@@ -31,6 +31,14 @@ full English-language grammar reference — the `do`/`once`/`when`/`unless`/`is`
 `a`/`rule`/`don't` keyword surface (`undo`, `run` and `check` are recognized and rejected), step timing, and effect
 summaries — see [TANGEUL.en.md](./TANGEUL.en.md).
 
+Judgment has three layers: an atomic judgment is a rule function (Go —
+your host function or toulmin's `github.com/park-jun-woo/toulmin/go/pkg/expression`
+comparisons such as `IsAtLeast`, `IsIn`, `IsNotEmpty`, declared through See
+and a `tangl:Rules` host rule with `{…}` arguments); combining judgments
+(warrants, rebuttals, exceptions, `checking` another case) is a case; the
+conclusion is the toulmin evaluation. Quantifiers are expressed by case
+combination (a case form judging each element of a list is decision pending).
+
 ### Document Shape (7 sections, in order)
 
 | Section | Purpose |
@@ -38,12 +46,12 @@ summaries — see [TANGEUL.en.md](./TANGEUL.en.md).
 | `tangl:Subject` | names the package and the document (`this document is \`name\` of \`package\``) |
 | `tangl:See` | imports (`see \`alias\` from \`pkg/path\``) |
 | `tangl:Definitions` | constants, struct types, inline JSON string-list Specs, and registry-loaded file Specs |
-| `tangl:Rules` | named expression or host predicates; owns `with` criteria and `grounded on` fact contracts |
+| `tangl:Rules` | named host rules (`` `n` uses `alias`.`F` ``, KO `` `n` 은 … `별칭`.`F` 쓰는 규칙이다 ``); owns `with` criteria and `{…}` arguments and `grounded on` fact contracts. The condition-rule (expression) grammar is removed (TGP-020) |
 | `tangl:Cases` | binds named Rules to general/counter/except graph roles and case-specific qualifier/level; also owns attacks, supersedes, and checking. Cases only judge — a `do`/`undo`/`run` edge in a case is an error |
 | `tangl:Provides` | external entry points (endpoints); the numbered body runs in order and holds only required inputs and `do` statements, each conditioned on a case (`when`/`unless`) or unconditional; `run`/`check` there is an error |
 | `tangl:Internal` | event/tick-driven triggers with no external caller; the numbered body holds only `do` statements, run in order; `run`/`check` there is an error |
 
-Only `tangl:Subject` is required. `tangl:Cases`, `tangl:Provides` and `tangl:Internal` are each optional, but a document needs at least one of them (TGP-005), and a `tangl:Cases` section, when present, needs at least one case. A document without cases (an operation document with only Provides and/or Internal) conditions its `do` statements on cases of other documents of the same package; a `do` condition is a bare case name, never `` `alias`.`case` `` — a case of another TANGL package is composed with `checking` in a case of the same package.
+Only `tangl:Subject` is required. `tangl:Cases`, `tangl:Provides` and `tangl:Internal` are each optional, but a document needs at least one of them (TGP-005), and a `tangl:Cases` section, when present, needs at least one case. A document without cases (an operation document with only Provides and/or Internal) conditions its `do` statements on cases of other documents of the same package; a case of another TANGL package is a `do` condition as `` `alias`.`case` `` (the alias declared in See, TGV-010; a TANGL-package alias, TGV-028; the case present there, TGV-009), and `gen` calls that package's `alias.Checking<Case>`.
 
 ### Judgment and Execution
 
@@ -81,13 +89,11 @@ create them.
 | Use | Go signature |
 |---|---|
 | rule (`uses`) | `func(toulmin.Context, toulmin.Specs) (float64, any)` or the older `(bool, any)` (the toulmin engine accepts both) |
-| predicate call (`holds` / `참이면`) | `func(toulmin.Context, toulmin.Specs) (bool, any)` |
 | `do` action | `func(ctx toulmin.Context, specs toulmin.Specs) error` — values through ctx, criteria and addresses through Specs |
-| value (`result of` / `의 결과`) — **deprecated** | `func(toulmin.Context, toulmin.Specs) (any, error)` — still parsed, evaluated and generated; judgment belongs to rules and computing a value to a `do` statement in an endpoint or Internal body that writes it into ctx |
 
 An endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec`,
 an Internal trigger's in `ast.Internal.Execs` (source order; `Exec.Node` =
-condition case, empty for an unconditional `do`; `Exec.Unless` = negated condition).
+condition case, empty for an unconditional `do`; `Exec.NodeAlias` = the See alias when the condition is `` `alias`.`case` `` of another TANGL package, judged by that package's `alias.Checking<Case>`; `Exec.Unless` = negated condition).
 A `do` may carry named arguments (JSON plus unquoted keys and ctx references) and a json-like output block — EN
 `` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into {total: ctx["total"]} when `C` ``,
 KO `` `C` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 {total: 맥락["total"]} 에 쓴다 `` —

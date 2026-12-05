@@ -24,7 +24,7 @@ func TestRenderStmt(t *testing.T) {
 			{Name: "threshold", Kind: ast.ConstDef, Value: "10"},
 			{Name: "applicant", Kind: ast.StructDef, Fields: []ast.Field{{Name: "income", Type: "Currency"}}},
 		},
-		Rules: []ast.InlineRule{{Name: "r", Cond: ast.Compare{Field: "f", Op: "equals", Value: "1"}}},
+		Rules: []ast.InlineRule{{Name: "r", Using: fn}},
 		Cases: []ast.Case{{
 			Name:     "can go",
 			Requires: []ast.Require{{Field: "user"}},
@@ -60,7 +60,7 @@ func TestRenderStmt(t *testing.T) {
 		{"see", doc.StmtRef{Sec: toulmin.SectionSee, Path: []int{0}}, "see `p` from `pkg/p`"},
 		{"const definition", doc.StmtRef{Sec: toulmin.SectionDefinitions, Path: []int{0}}, "`threshold` means 10"},
 		{"struct field", doc.StmtRef{Sec: toulmin.SectionDefinitions, Path: []int{1, 0}}, "has `income` as Currency"},
-		{"inline rule", doc.StmtRef{Sec: toulmin.SectionRules, Path: []int{0}}, "`r` when `f` equals 1"},
+		{"inline rule", doc.StmtRef{Sec: toulmin.SectionRules, Path: []int{0}}, "`r` uses `p`.`check`"},
 		{"case head", doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{0}}, "in case of `can go`"},
 		{"require", doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{0, 0, 0}}, "`user` is required"},
 		{"node", doc.StmtRef{Sec: toulmin.SectionCases, Path: []int{0, 1, 0}}, "`ok` is a general rule"},

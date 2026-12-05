@@ -9,7 +9,9 @@ import (
 
 // checkInternalCaseRefs verifies that every case named by a tangl:Internal
 // entry — its `until` clause and each body do statement's condition — exists
-// in the document. An unconditional do (empty condition) names no case.
+// in the document. An unconditional do (empty condition) names no case; a
+// condition case of another TANGL package (`alias`.`case`) is checked by the
+// package check (doCondAliasErr).
 // Legacy run/check statements are rejected as a whole by checkEndpointExecs,
 // so their targets are not checked here.
 func checkInternalCaseRefs(doc *ast.Document, pkgCases map[string]bool) []error {
@@ -20,7 +22,7 @@ func checkInternalCaseRefs(doc *ast.Document, pkgCases map[string]bool) []error 
 			errs = append(errs, errAt(doc.Path, in.Line, diag.CodeMissingCase, "tangl:Internal: until case %q does not exist", in.Until))
 		}
 		for _, e := range in.Execs {
-			if e.Node != "" && !cases[e.Node] {
+			if e.Node != "" && e.NodeAlias == "" && !cases[e.Node] {
 				errs = append(errs, errAt(doc.Path, e.Line, diag.CodeMissingCase, "%s: do condition case %q does not exist", internalOwner(in), e.Node))
 			}
 		}

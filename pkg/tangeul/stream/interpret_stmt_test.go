@@ -5,11 +5,11 @@ package stream
 import (
 	"testing"
 
+	"github.com/geul-org/gogeul/pkg/core"
 	"github.com/geul-org/gogeul/pkg/toulmin"
 
 	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
-	"github.com/park-jun-woo/tangl/pkg/tangeul/packet"
 )
 
 // TestInterpretStmt exercises every branch of interpretStmt: the decodeBody,
@@ -89,13 +89,8 @@ func TestInterpretStmt(t *testing.T) {
 	t.Run("assignPrefixError", func(t *testing.T) {
 		d := newDec(testWire)
 		body := []rawPacket{isNodeRaw(t, toulmin.NodePacket{TID: 1, Type: toulmin.NodeRule, Span: span})}
-		exprWs, err := packet.EncodeExpr(packet.ExprPacket{ID: 5, Cond: ast.Compare{Field: "f", Op: "equals", Value: "x"}}, testWire)
-		if err != nil {
-			t.Fatalf("EncodeExpr: %v", err)
-		}
-		badExpr := rawOf(t, exprWs)
-		badExpr.Rec.Payload = badExpr.Rec.Payload[:len(badExpr.Rec.Payload)-1]
-		if _, err := interpretStmt(d, []rawPacket{badExpr}, body); err == nil {
+		badText := rawPacket{Class: classPayload, Rec: core.Record{Kind: core.KindEdge, Codec: core.CodecIssuer1Word, Issuer: []core.Word{0}, Format: toulmin.FormatText}}
+		if _, err := interpretStmt(d, []rawPacket{badText}, body); err == nil {
 			t.Fatalf("expected error, got nil")
 		}
 	})

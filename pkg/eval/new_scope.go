@@ -4,8 +4,7 @@ package eval
 
 import "github.com/park-jun-woo/toulmin/go/pkg/toulmin"
 
-// newScope creates a fresh scope with an empty binder set for one top-level
-// rule evaluation.
+// newScope creates a fresh scope for one top-level rule evaluation.
 func newScope(ctx toulmin.Context, specs toulmin.Specs) *scope {
-	return &scope{ctx: ctx, specs: specs, binders: map[string]*binding{}}
+	return &scope{ctx: ctx, specs: specs}
 }

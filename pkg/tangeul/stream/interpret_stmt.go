@@ -11,8 +11,7 @@ import (
 // interpretStmt decodes one collected statement (its prefix payloads and
 // same-span Node/Edge body) into an AST element and returns the covering Block.
 // It decodes the body, splits Func nodes from the primary and label edges from
-// relation edges, records the prefix TEXT strings (recovering the Rules EXPR by
-// position), registers Func nodes, then routes to the node- or edge-shaped
+// relation edges, records the prefix TEXT strings, registers Func nodes, then routes to the node- or edge-shaped
 // builder.
 func interpretStmt(d *dec, prefix, body []rawPacket) (doc.Block, error) {
 	nodes, edges, span, err := decodeBody(d, body)
@@ -22,8 +21,7 @@ func interpretStmt(d *dec, prefix, body []rawPacket) (doc.Block, error) {
 	funcNodes, primaries := splitNodes(nodes)
 	labelEdges, rel := splitEdges(edges)
 
-	cond, err := assignPrefix(d, prefix)
-	if err != nil {
+	if err := assignPrefix(d, prefix); err != nil {
 		return doc.Block{}, err
 	}
 	labels, err := buildLabelMap(d, labelEdges)
@@ -37,7 +35,7 @@ func interpretStmt(d *dec, prefix, body []rawPacket) (doc.Block, error) {
 		return doc.Block{}, err
 	}
 	if len(primaries) == 1 {
-		ref, err := buildFromNode(d, primaries[0], labels, rel, cond)
+		ref, err := buildFromNode(d, primaries[0], labels, rel)
 		if err != nil {
 			return doc.Block{}, err
 		}

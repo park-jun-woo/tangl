@@ -23,7 +23,7 @@ func writeDoBody(w *strings.Builder, subject, owner string, steps []bodyStep) {
 			writeRequiredGuard(w, []string{s.Require.Field}, false)
 			continue
 		}
-		v := writeCaseJudgment(w, verdicts, s.Exec.Node)
+		v := writeCaseJudgment(w, verdicts, s.Exec.NodeAlias, s.Exec.Node)
 		writeDoStep(w, *s.Exec, v, onceKey(subject, owner, s.DoIdx))
 	}
 	fmt.Fprintln(w, "\treturn nil")

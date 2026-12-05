@@ -18,8 +18,8 @@ func TestValidateBadlySpacedNames(t *testing.T) {
 		Path:    "id.md",
 		Package: "p", Subject: "t",
 		Rules: []ast.InlineRule{
-			{Name: " a ", Cond: &ast.Compare{Field: "s", Op: "equals", Value: "1"}, Line: 5},
-			{Name: "a  b", Cond: &ast.Compare{Field: "s", Op: "equals", Value: "2"}, Line: 6},
+			{Name: " a ", Using: &ast.Ref{Alias: "check", Name: "F"}, Line: 5},
+			{Name: "a  b", Using: &ast.Ref{Alias: "check", Name: "F"}, Line: 6},
 		},
 		Cases: []ast.Case{{Name: "c", Nodes: []ast.Node{{Name: "r", Role: ast.GeneralRule, Line: 9}}, Line: 8}},
 	}

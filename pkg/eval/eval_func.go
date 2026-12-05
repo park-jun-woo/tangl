@@ -1,7 +1,7 @@
 //ff:type feature=tangl type=engine
-//ff:what evalFunc — a compiled Expr closure evaluating to (verdict, evidence)
+//ff:what evalFunc — a compiled rule closure evaluating to (verdict, evidence)
 package eval
 
-// evalFunc is a compiled condition-tree closure: given a runtime scope it
-// returns the boolean verdict and the witness evidence for that verdict.
+// evalFunc is a compiled rule closure: given a runtime scope it returns the
+// boolean verdict and the evidence the host rule function reported.
 type evalFunc func(sc *scope) (bool, any)

@@ -1,18 +1,19 @@
 # 도서관 대출 갱신 심사
 
 회원의 연체 이력과 대기 예약 상태를 종합해 대출 갱신 가능 여부를 판정한다.
-`tangl:Rules`의 `either`/`and`/`or`/`not`으로 판정 로직을 인라인 조합하고,
-`checking`으로 서로 다른 사안(연체 판정, 연체료 면제 판정)의 verdict를 합성한다.
+원자 판정(비교 하나)은 `tangl:Rules`가 `expression` rule 함수로 선언하고,
+그 조합(그리고·또는·아니면)은 사안이 맡는다 — "그리고"는 일반 규칙과 그것을
+무효로 하는 예외 규칙, "또는"은 한 사안의 일반 규칙 여럿(가장 큰 판정값),
+다른 사안의 판정은 `checking`으로 합성한다. 결론은 evaluate가 낸다.
+
+`no blocking overdue`는 "(연체 0건 그리고 골드 회원) 또는 연체 2건 미만"이다:
+- `is clean gold member` — `no overdue`(일반) 를 `not gold member`(예외) 가 무효로 한다.
+- `has no blocking overdue` — `clean gold`(`is clean gold member` 판정) 또는 `few overdue`.
 
 검증 포인트:
-- `checking`이 참조하는 사안의 실행(`do`)은 **결코 발화하지 않는다** — `run
-  `can process renewal request`` 가 실제로 실행돼도 `can renew loan`의
-  `stampRenewal`/`RenewalResult`는 발화하지 않고, `can process renewal
-  request` 자신의 `ProcessSummary`만 발화해야 한다.
-- `check` 엔드포인트(`renewal eligibility`)는 부수효과가 0이어야 한다 —
-  같은 `can renew loan` 사안을 `run`(엔드포인트 `renew`)으로도, `check`
-  (엔드포인트 `renewal eligibility`)로도 노출해 Evaluate/Run 이중성을 직접
-  대비시킨다.
+- `checking`이 참조하는 사안은 판정만 한다 — 업무 `process renewal`의 효과는
+  `ProcessSummary` 하나뿐이고, `can renew loan`을 조건으로 쓰는 업무 `renew`의
+  `stampRenewal`/`RenewalResult`는 거기 포함되지 않는다.
 
 ## tangl:Subject
 - this document is `library` of `test`
@@ -20,25 +21,32 @@
 ## tangl:See
 - see `catalog` from `library/catalog`
 - see `log` from `tangl/log`
+- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`
 
 ## tangl:Definitions
 - `long term membership years` means 3 as `catalog`.`Threshold`
 
 ## tangl:Rules
-1. `no blocking overdue` when
-    - either
-      - `overdue count` is at most 0
-      - and `membership tier` equals "gold"
-    - or `overdue count` is less than 2
-- `has pending hold from others` when
-    - not `hold conflict` equals "none"
+- `no overdue` uses `expression`.`IsAtMost` with {value: ctx["overdue count"], target: 0}
+- `not gold member` uses `expression`.`NotEquals` with {value: ctx["membership tier"], target: "gold"}
+- `few overdue` uses `expression`.`IsLessThan` with {value: ctx["overdue count"], target: 2}
+- `has pending hold from others` uses `expression`.`NotEquals` with {value: ctx["hold conflict"], target: "none"}
 
 ## tangl:Cases
+- in case of `is clean gold member`
+  1. `no overdue` is a general rule
+  2. `not gold member` is an except rule
+  3. don't `no overdue` when `not gold member`
+
+- in case of `has no blocking overdue`
+  1. `clean gold` is a general rule checking `is clean gold member`
+  2. `few overdue` is a general rule
+
 - in case of `can renew loan`
   1. `member id` is required
   2. `book id` is required
   3. `catalog record exists` is a general rule using `catalog`.`recordExists`
-  4. `no blocking overdue` is a general rule
+  4. `no blocking overdue` is a general rule checking `has no blocking overdue`
   5. `has pending hold from others` is a counter rule
   6. don't `no blocking overdue` when `has pending hold from others`
   7. don't `catalog record exists` when `has pending hold from others`

@@ -13,7 +13,7 @@ func TestWrapClosures(t *testing.T) {
 	compiled := map[string]evalFunc{
 		"r": func(sc *scope) (bool, any) {
 			v, ok := sc.ctx.Get("x")
-			return ok && len(sc.binders) == 0, v
+			return ok, v
 		},
 	}
 	out := wrapClosures(rules, compiled)

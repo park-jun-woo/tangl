@@ -19,20 +19,19 @@ import (
 // with the KO codec (d2), and requires d2 to validate and to equal d1 up to
 // Line. Sources: test/*.md (not bad-*), parser/testdata positives, codec/ko
 // testdata, the examples embedded in TANGEUL.en.md / TANGEUL.ko.md, and inline
-// edge cases (qualified events, not-lists, literals that need quoting).
+// edge cases (qualified events, definition literals that need quoting).
 func TestRoundtripCorpusKo(t *testing.T) {
 	srcs := map[string]string{
-		"inline/qualified-event.md": "## tangl:Subject\n- this document is `ev` of `p`\n\n## tangl:Rules\n- `r` when `x` equals 1\n\n## tangl:Cases\n- in case of `work`\n  1. `r` is a general rule\n\n## tangl:Internal\n- on `sensor`.`buttonPress`\n  1. do `press` when `work`\n- on `access`.complete\n  1. do `deny` unless `work`\n- on start\n  1. do `boot`\n- every 1h30m\n  1. do `tick` once when `work` if at least 75% certain\n",
-		"inline/not-list.md":        "## tangl:Subject\n- this document is `n` of `p`\n\n## tangl:Rules\n- `r` when\n  - not\n    - `x` equals 1\n    - or `y` equals 2\n- `s` when\n  - not `z` is not empty\n  - and `w` equals true\n\n## tangl:Cases\n- in case of `c`\n  1. `r` is a general rule\n  2. `s` is a general rule\n",
-		"inline/literals-ko.md":     "## tangl:주제\n- 이 문서는 `p` 의 `q` 이다\n\n## tangl:정의\n- `별명` 은 \"하늘 을\" 을 뜻한다\n- `마을 이름` 은 \"마을을\" 을 뜻한다\n- `구분` 은 \"다음\" 을 뜻한다\n\n## tangl:규칙\n- `등급` 이 \"A 와\" 와 같으면 `r` 이다\n- `등급` 이 \"B C\", D 중 하나면 `s` 이다\n- `코드` 가 \"VIP와\" 와 같으면 `u` 이다\n\n## tangl:사안\n- `c` 의 경우에\n  1. `r` 은 일반 규칙이다\n  2. `s` 는 일반 규칙이다\n  3. `u` 는 일반 규칙이다\n",
-		"inline/literals-en.md":     "## tangl:Subject\n- this document is `q` of `p`\n\n## tangl:Definitions\n- `nick` means sky blue\n- `town` means 마을을\n\n## tangl:Rules\n- `r` when `grade` equals A 와\n- `s` when `grade` is in B C, D\n\n## tangl:Cases\n- in case of `c`\n  1. `r` is a general rule\n  2. `s` is a general rule\n",
+		"inline/qualified-event.md": "## tangl:Subject\n- this document is `ev` of `p`\n\n## tangl:Rules\n- `r` uses `f`\n\n## tangl:Cases\n- in case of `work`\n  1. `r` is a general rule\n\n## tangl:Internal\n- on `sensor`.`buttonPress`\n  1. do `press` when `work`\n- on `access`.complete\n  1. do `deny` unless `work`\n- on start\n  1. do `boot`\n- every 1h30m\n  1. do `tick` once when `work` if at least 75% certain\n",
+		"inline/literals-ko.md":     "## tangl:주제\n- 이 문서는 `p` 의 `q` 이다\n\n## tangl:정의\n- `별명` 은 \"하늘 을\" 을 뜻한다\n- `마을 이름` 은 \"마을을\" 을 뜻한다\n- `구분` 은 \"다음\" 을 뜻한다\n\n## tangl:규칙\n- `r` 은 `f` 쓰는 규칙이다\n- `s` 는 `f` 쓰는 규칙이다\n- `u` 는 `f` 쓰는 규칙이다\n\n## tangl:사안\n- `c` 의 경우에\n  1. `r` 은 일반 규칙이다\n  2. `s` 는 일반 규칙이다\n  3. `u` 는 일반 규칙이다\n",
+		"inline/literals-en.md":     "## tangl:Subject\n- this document is `q` of `p`\n\n## tangl:Definitions\n- `nick` means sky blue\n- `town` means 마을을\n\n## tangl:Rules\n- `r` uses `f`\n- `s` uses `f`\n\n## tangl:Cases\n- in case of `c`\n  1. `r` is a general rule\n  2. `s` is a general rule\n",
 	}
 	var paths []string
 	for _, g := range []string{"../../../test/*.md", "testdata/*.md"} {
 		m, _ := filepath.Glob(g)
 		paths = append(paths, m...)
 	}
-	paths = append(paths, "../../parser/testdata/transfer.md", "../../parser/testdata/grounded.md", "../../parser/testdata/rules_expr.md", "../../parser/testdata/supersede_level.md", "../../parser/testdata/nocases.md", "../../parser/testdata/nocases_required.md")
+	paths = append(paths, "../../parser/testdata/transfer.md", "../../parser/testdata/grounded.md", "../../parser/testdata/supersede_level.md", "../../parser/testdata/nocases.md", "../../parser/testdata/nocases_required.md")
 	for _, p := range paths {
 		b, err := os.ReadFile(p)
 		if err != nil {

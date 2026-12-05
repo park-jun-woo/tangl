@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what TestInlineRuleFuncErrs — skips expression and unaliased rules; checks aliased using entries (listed, kind, `{…}` names)
+//ff:what TestInlineRuleFuncErrs — skips rules without a host function and unaliased rules; checks aliased using entries (listed, kind, `{…}` names)
 package gen
 
 import (
@@ -11,7 +11,7 @@ import (
 func TestInlineRuleFuncErrs(t *testing.T) {
 	const p = "testdata/funcsmod/policy.md"
 	doc := &ast.Document{Path: p, Sees: []ast.See{{Alias: "c", Package: "example.com/funcsmod/calls"}}, Rules: []ast.InlineRule{
-		{Name: "expr", Cond: ast.Compare{Field: "x", Op: "is empty"}, Line: 1},
+		{Name: "none", Line: 1},
 		{Name: "local", Using: &ast.Ref{Name: "Nope"}, Line: 2},
 		{Name: "ok", Using: &ast.Ref{Alias: "c", Name: "Allow"}, Line: 3},
 		{Name: "do", Using: &ast.Ref{Alias: "c", Name: "Respond"}, Line: 4},

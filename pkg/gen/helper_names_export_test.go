@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestHelperNamesExport — every helper function writeRuleHelpers / writeCaseHelper can emit is listed
+//ff:what TestHelperNamesExport — every helper function writeSharedHelpers can emit is listed
 package gen
 
 import (
@@ -9,8 +9,7 @@ import (
 
 func TestHelperNamesExport(t *testing.T) {
 	var w strings.Builder
-	writeRuleHelpers(&w, genFlags{NeedsCompareVal: true, NeedsCtxVal: true, NeedsSpecVal: true, NeedsWalk: true, NeedsAnd: true, NeedsOr: true, NeedsNot: true, NeedsAny: true, NeedsHolds: true})
-	writeCaseHelper(&w)
+	writeSharedHelpers(&w, genFlags{NeedsCaseHelper: true})
 	out := w.String()
 	names := HelperNames()
 	for _, n := range names {

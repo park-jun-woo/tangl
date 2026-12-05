@@ -22,13 +22,13 @@ const (
 	CodeSyntax            = "TGP-014" // a recognized statement misses or misplaces an element
 	CodeTrailingText      = "TGP-015" // text left over around a complete statement
 	CodeNumber            = "TGP-016" // number out of range or too precise (weight, force, percent)
-	CodeLiteral           = "TGP-017" // comparison literal breaks the quoting rule
+	CodeLiteral           = "TGP-017" // definition value literal breaks the quoting rule (KO)
 	CodeDefinitionValue   = "TGP-018" // JSON string list or file path of a definition is malformed
 	CodeArgBlock          = "TGP-019" // do argument/output block or rule argument block is malformed
-	CodeRemovedForm       = "TGP-020" // a removed form (do/run/undo in a case, run/check/undo in a body, old output form)
+	CodeRemovedForm       = "TGP-020" // a removed form (do/run/undo in a case, run/check/undo in a body, old output form, condition rule)
 	CodeGatePlace         = "TGP-021" // certainty gate where it cannot go
 	CodeSupersedeChain    = "TGP-022" // supersede chain with too few or repeated names
-	CodeReserved          = "TGP-023" // reserved form not supported yet (quantifier)
-	CodeOwnership         = "TGP-024" // property written on the wrong owner (weight on a rule, checking in a rule)
-	CodeCallMarker        = "TGP-025" // dot-chain FUNC_REF without its 의 결과/참이면 marker, or malformed
+	// TGP-023 retired: reserved quantifier of the removed condition rule.
+	CodeOwnership = "TGP-024" // property written on the wrong owner (weight on a rule, checking in a rule)
+	// TGP-025 retired: host-call marker of the removed condition rule.
 )

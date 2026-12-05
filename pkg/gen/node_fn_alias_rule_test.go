@@ -11,7 +11,7 @@ import (
 func TestNodeFnAliasAndRule(t *testing.T) {
 	gc := &genContext{Doc: &ast.Document{}, Rules: map[string]ast.InlineRule{
 		"tries exhausted": {Name: "tries exhausted", Using: &ast.Ref{Alias: "ratchet", Name: "triesExhausted"}},
-		"expr":            {Name: "expr", Cond: ast.Compare{Field: "x", Op: "is empty"}},
+		"bare":            {Name: "bare"},
 	}}
 	if got := nodeFn(gc, ast.Node{Name: "n", Checking: &ast.Ref{Alias: "gate", Name: "can pass"}}); got != "gate.CheckingCanPass" {
 		t.Fatalf("alias checking = %q", got)
@@ -22,7 +22,7 @@ func TestNodeFnAliasAndRule(t *testing.T) {
 	if got := nodeFn(gc, ast.Node{Name: "tries exhausted"}); got != "ratchet.TriesExhausted" {
 		t.Fatalf("bound host rule = %q", got)
 	}
-	if got := nodeFn(gc, ast.Node{Name: "expr"}); got != "expr" {
-		t.Fatalf("expression rule = %q", got)
+	if got := nodeFn(gc, ast.Node{Name: "bare"}); got != "bare" {
+		t.Fatalf("rule without host function = %q", got)
 	}
 }

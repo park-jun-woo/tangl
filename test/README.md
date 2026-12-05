@@ -75,14 +75,18 @@ message` 꼴이다(MANUAL.md §Commands). 아래 기록의 `check` 출력은 그
 
 ## 정상 문서 (기록: 문법 변경 이전에 check 통과)
 
-### 1. `library-renewal.md` — checking 합성 + Rules의 either/and/or/not
+### 1. `library-renewal.md` — checking 합성 + 사안으로 조합한 원자 판정
 
-도서관 대출 갱신 심사. `tangl:Rules`에서 `either`/`and`/`or`/`not` 중첩
-조건 트리로 인라인 규칙 2개(`no blocking overdue`, `has pending hold from
-others`)를 정의하고, Cases에서 이름을 그대로 재사용하는 노드로 참조한다
-(using 절 없는 노드 = 같은 이름의 Rules 함수 바인딩). `can process renewal
-request`는 `checking`으로 `can renew loan`/`can waive late fee` 두 판정을
-순수 합성한다.
+도서관 대출 갱신 심사. `tangl:Rules`는 원자 판정 4개(`no overdue`, `not gold
+member`, `few overdue`, `has pending hold from others`)를 `expression` rule
+함수(`IsAtMost`·`NotEquals`·`IsLessThan`)를 쓰는 호스트 규칙으로 선언하고,
+그 조합은 사안이 맡는다: "그리고"는 `is clean gold member`(일반 규칙
+`no overdue`를 예외 규칙 `not gold member`가 무효로 함), "또는"은 `has no
+blocking overdue`의 일반 규칙 둘(`is clean gold member` 판정, `few overdue`),
+"아니면"은 `NotEquals`다. Cases는 같은 이름의 노드로 Rules를 참조한다. `can
+process renewal request`는 `checking`으로 `can renew loan`/`can waive late
+fee` 두 판정을 순수 합성한다. (예전에는 Rules의 `either`/`and`/`or`/`not`
+조건식으로 썼으나 그 문법은 없어졌다.)
 
 검증한 것:
 - `check test/library-renewal.md` → `ok` (경고 없음)
@@ -91,8 +95,6 @@ request`는 `checking`으로 `can renew loan`/`can waive late fee` 두 판정을
 - `effects ... "process renewal"` → `log.ProcessSummary` 1건만. `can renew
   loan`의 `stampRenewal`/`RenewalResult`는 **포함되지 않음** — `checking`
   경로가 Evaluate로 컴파일되어 순수하다는 것을 직접 확인
-- `ast`로 Rules의 조건 트리가 `Logic{or}` → `Either` → `Logic{and}` /
-  `Not{Compare}`로 정확히 중첩 파싱됨을 확인
 
 ```
 $ tangl check test/library-renewal.md
@@ -378,7 +380,7 @@ ok
 ```
 test/
 ├── README.md                      (이 파일)
-├── library-renewal.md             (a) checking + Rules either/and/or/not
+├── library-renewal.md             (a) checking + 사안으로 조합한 expression 원자 판정
 ├── newsletter-tick-warn.md        (b) once 없는 do (Lint 경고는 지금 재현 안 됨 — 미정)
 ├── newsletter-tick-fixed.md       (b) once + 완료 가드로 고친 버전
 ├── order-saga.md                  (c) 3단계 saga (보상 undo는 빠짐 — 미정)

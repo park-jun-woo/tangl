@@ -25,7 +25,6 @@ func registerCaseNodes(w *strings.Builder, gc *genContext, c ast.Case) map[strin
 		grounds := n.Grounds
 		if rule, ok := gc.Rules[n.Name]; ok {
 			with = appendUniqueStrings(with, rule.With...)
-			with = appendUniqueStrings(with, ast.RuleSpecNames(rule)...)
 			grounds = appendUniqueStrings(grounds, rule.Grounds...)
 		}
 		for _, term := range with {

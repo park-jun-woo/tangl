@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=engine control=sequence
-//ff:what TestResolveRuleSpecs — optional DefinitionResolver materializes inferred rule Specs
+//ff:what TestResolveRuleSpecs — optional DefinitionResolver materializes with-clause rule Specs
 package eval
 
 import (
@@ -11,7 +11,7 @@ import (
 func TestResolveRuleSpecs(t *testing.T) {
 	doc := &ast.Document{
 		Defs:  []ast.Definition{{Name: "limit", Kind: ast.ConstDef, Value: "3", SpecRef: &ast.Ref{Name: "NewLimit"}}},
-		Rules: []ast.InlineRule{{Name: "r", Cond: ast.Compare{Lhs: ast.SpecRef{Steps: []string{"limit", "Value"}}, Op: "equals", Value: "3"}}},
+		Rules: []ast.InlineRule{{Name: "r", Using: &ast.Ref{Alias: "x", Name: "Specs"}, With: []string{"limit"}}},
 	}
 	got, err := resolveRuleSpecs(doc, definitionSpecResolver{}, nil)
 	if err != nil {

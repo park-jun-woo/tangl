@@ -24,7 +24,7 @@ func TestApplyInternalChild(t *testing.T) {
 		{"run `a`", "f.md:10: internal line 7: run/check statements are not accepted in a body"},
 		{"check `b`", "f.md:10: internal line 7: run/check statements are not accepted in a body"},
 		{"undo `f` when `a`", "f.md:10: internal line 7: undo is not accepted in a body"},
-		{"do `f` when a", "f.md:10: expected backtick-quoted node name"},
+		{"do `f` when a", "f.md:10: expected backtick-quoted case"},
 		{"bogus", "f.md:10: internal line 7: unrecognized statement: \"bogus\""},
 	} {
 		err := applyInternalChild(&in, item{Text: tc.text, Line: 10}, "f.md")

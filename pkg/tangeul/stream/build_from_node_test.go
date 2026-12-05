@@ -20,9 +20,9 @@ func TestBuildFromNode(t *testing.T) {
 	labels := map[toulmin.TID][]string{1: {"x", "p"}}
 
 	// build runs buildFromNode with the shared labels, failing on error.
-	build := func(t *testing.T, d *dec, p toulmin.NodePacket, cond ast.Expr) doc.StmtRef {
+	build := func(t *testing.T, d *dec, p toulmin.NodePacket) doc.StmtRef {
 		t.Helper()
-		ref, err := buildFromNode(d, p, labels, nil, cond)
+		ref, err := buildFromNode(d, p, labels, nil)
 		if err != nil {
 			t.Fatalf("buildFromNode: %v", err)
 		}
@@ -31,7 +31,7 @@ func TestBuildFromNode(t *testing.T) {
 
 	t.Run("namespace", func(t *testing.T) {
 		d := newDec(testWire)
-		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeNamespace}, nil)
+		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeNamespace})
 		if d.ast.Subject != "x" || d.ast.Package != "p" || ref.Sec != toulmin.SectionSubject {
 			t.Errorf("Subject=%q Package=%q ref=%+v", d.ast.Subject, d.ast.Package, ref)
 		}
@@ -39,7 +39,7 @@ func TestBuildFromNode(t *testing.T) {
 
 	t.Run("alias", func(t *testing.T) {
 		d := newDec(testWire)
-		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeAlias}, nil)
+		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeAlias})
 		if len(d.ast.Sees) != 1 || ref.Sec != toulmin.SectionSee {
 			t.Errorf("Sees=%+v ref=%+v", d.ast.Sees, ref)
 		}
@@ -47,7 +47,7 @@ func TestBuildFromNode(t *testing.T) {
 
 	t.Run("term", func(t *testing.T) {
 		d := newDec(testWire)
-		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeTerm, Role: toulmin.RoleCode(ast.ConstDef)}, nil)
+		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeTerm, Role: toulmin.RoleCode(ast.ConstDef)})
 		if len(d.ast.Defs) != 1 || ref.Sec != toulmin.SectionDefinitions {
 			t.Errorf("Defs=%+v ref=%+v", d.ast.Defs, ref)
 		}
@@ -57,15 +57,14 @@ func TestBuildFromNode(t *testing.T) {
 		// No has/requires edge: buildField errors, but the dispatch itself is
 		// what this case is exercising.
 		p := toulmin.NodePacket{TID: 1, Type: toulmin.NodeField}
-		if _, err := buildFromNode(newDec(testWire), p, labels, nil, nil); err == nil {
+		if _, err := buildFromNode(newDec(testWire), p, labels, nil); err == nil {
 			t.Fatalf("want error propagated from buildField, got nil")
 		}
 	})
 
 	t.Run("rule", func(t *testing.T) {
 		d := newDec(testWire) // curCase == -1 -> inline rule
-		cond := ast.Compare{Field: "a", Op: "equals", Value: "1"}
-		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeRule}, cond)
+		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeRule})
 		if len(d.ast.Rules) != 1 || ref.Sec != toulmin.SectionRules {
 			t.Errorf("Rules=%+v ref=%+v", d.ast.Rules, ref)
 		}
@@ -73,7 +72,7 @@ func TestBuildFromNode(t *testing.T) {
 
 	t.Run("case", func(t *testing.T) {
 		d := newDec(testWire)
-		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeCase}, nil)
+		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeCase})
 		if len(d.ast.Cases) != 1 || d.curCase != 0 || ref.Sec != toulmin.SectionCases {
 			t.Errorf("Cases=%+v curCase=%d ref=%+v", d.ast.Cases, d.curCase, ref)
 		}
@@ -84,7 +83,7 @@ func TestBuildFromNode(t *testing.T) {
 
 	t.Run("endpoint", func(t *testing.T) {
 		d := newDec(testWire)
-		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeEndpoint}, nil)
+		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeEndpoint})
 		if len(d.ast.Provides) != 1 || ref.Sec != toulmin.SectionProvides {
 			t.Errorf("Provides=%+v ref=%+v", d.ast.Provides, ref)
 		}
@@ -95,21 +94,21 @@ func TestBuildFromNode(t *testing.T) {
 
 	t.Run("trigger", func(t *testing.T) {
 		d := newDec(testWire)
-		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeTrigger, Role: toulmin.RoleCode(ast.OnEvent)}, nil)
+		ref := build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeTrigger, Role: toulmin.RoleCode(ast.OnEvent)})
 		if len(d.ast.Internals) != 1 || ref.Sec != toulmin.SectionInternal {
 			t.Errorf("Internals=%+v ref=%+v", d.ast.Internals, ref)
 		}
 	})
 
 	t.Run("unknown node type", func(t *testing.T) {
-		if _, err := buildFromNode(newDec(testWire), toulmin.NodePacket{TID: 1, Type: toulmin.NodeFunc}, labels, nil, nil); err == nil {
+		if _, err := buildFromNode(newDec(testWire), toulmin.NodePacket{TID: 1, Type: toulmin.NodeFunc}, labels, nil); err == nil {
 			t.Fatalf("want error, got nil")
 		}
 	})
 
 	t.Run("records nodeType and nodeName regardless of type", func(t *testing.T) {
 		d := newDec(testWire)
-		build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeCase}, nil)
+		build(t, d, toulmin.NodePacket{TID: 1, Type: toulmin.NodeCase})
 		if d.nodeType[1] != toulmin.NodeCase || d.nodeName[1] != "x" {
 			t.Errorf("nodeType=%v nodeName=%q", d.nodeType[1], d.nodeName[1])
 		}

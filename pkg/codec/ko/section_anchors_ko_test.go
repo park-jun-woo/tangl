@@ -51,7 +51,7 @@ func TestSectionAnchorsKo(t *testing.T) {
 		{
 			name:  "Rules",
 			code:  toulmin.SectionRules,
-			items: []scan.Item{{Text: "`신용점수` 가 650 이상이면 `신용 충분` 이다", No: 1}},
+			items: []scan.Item{{Text: "`신용 충분` 은 `심사`.`creditOK` 쓰는 규칙이다", No: 1}},
 			check: func(t *testing.T, a *ast.Document) {
 				if len(a.Rules) != 1 {
 					t.Fatalf("rules = %+v", a.Rules)

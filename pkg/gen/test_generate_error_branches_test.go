@@ -9,17 +9,17 @@ import (
 )
 
 func TestGenerate_ErrorBranches(t *testing.T) {
-	// verifies that an unrenderable tangl:Rules condition surfaces as an
+	// verifies that a tangl:Rules entry without a host function surfaces as an
 	// error from Generate (the buildRules err != nil branch).
 	t.Run("buildRules error propagates", func(t *testing.T) {
 		doc := &ast.Document{
 			Package: "p", Subject: "t",
 			Rules: []ast.InlineRule{
-				{Name: "bad rule", Cond: nil},
+				{Name: "bad rule"},
 			},
 		}
 		if _, err := Generate(doc); err == nil {
-			t.Fatal("expected error for unsupported rule condition")
+			t.Fatal("expected error for a rule without a host function")
 		}
 	})
 

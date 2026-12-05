@@ -3,8 +3,8 @@
 package stream
 
 // recClass groups TANGEUL records the way the reader consumes them: span-bearing
-// NODE and LINK records form a statement body, TEXT and PREDICATE-DECLARE
-// records are the statement prefix, framing controls stand alone, and SOURCE
+// NODE and LINK records form a statement body, TEXT records are the statement
+// prefix, framing controls stand alone, and SOURCE
 // opens the BODY.
 type recClass uint8
 

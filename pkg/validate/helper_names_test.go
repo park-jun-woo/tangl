@@ -6,7 +6,7 @@ import "testing"
 
 func TestHelperNames(t *testing.T) {
 	got := helperNames()
-	if len(got) != 11 || got[0] != "tanglCompareVal" || got[10] != "tanglCaseVerdict" {
+	if len(got) != 1 || got[0] != "tanglCaseVerdict" {
 		t.Fatalf("got %v", got)
 	}
 }

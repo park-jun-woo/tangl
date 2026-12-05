@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=selection
-//ff:what ruleItemKo — parse one 규칙 entry: a host declaration, or '<조건> `n` 이다' / '다음이면 `n` 이다' by rulePatKo
+//ff:what ruleItemKo — parse one 규칙 entry: a host declaration; the removed condition rule ('<조건> `n` 이다') is TGP-020
 package ko
 
 import (
@@ -9,36 +9,21 @@ import (
 )
 
 // ruleItemKo parses a 규칙 entry. An entry ending in 규칙이다 is a host
-// declaration (hostRuleItemKo); otherwise rulePatKo splits it into the
-// condition (read verbatim) and the rule name before 이다. A condition of
-// exactly 다음이면 opens the nested condition list (condListKo); any other
-// condition is one term (condItemKo) and takes no nested items.
+// declaration (hostRuleItemKo). An entry ending in 이다 is the removed
+// condition rule form ('<조건> `n` 이다', '다음이면 `n` 이다') and is rejected
+// with TGP-020: an atomic judgment is a rule function. Anything else is no
+// 규칙 statement (TGP-013).
 func ruleItemKo(it scan.Item, path string) (ast.InlineRule, error) {
 	if rule, ok, err := hostRuleItemKo(it, path); ok || err != nil {
 		return rule, err
 	}
 	toks, err := stmtToksKo(it, path)
-	if err != nil {
-		return ast.InlineRule{}, err
-	}
-	caps, ok := matchPatternKo(rulePatKo, toks)
-	if !ok {
-		return ast.InlineRule{}, formMissKo(toks, "이다", "<조건> `이름` 이다", it.No, path)
-	}
-	c := caps["cond"]
-	var cond ast.Expr
 	switch {
-	case len(c) == 0:
-		err = errAtKo(path, it.No, diag.CodeSyntax, "expected a condition before the rule name, got %q", it.Text)
-	case it.Text[c[0].Off:c[len(c)-1].End] == "다음이면":
-		cond, err = condListKo(it.Children, it.No, path)
+	case err != nil:
+	case lastWordKo(toks) == "이다":
+		err = errAtKo(path, it.No, diag.CodeRemovedForm, "the condition rule form '<조건> `이름` 이다' was removed; declare a host rule: '`이름` 은 {…} 을 기준으로 하는 `expression`.`F` 쓰는 규칙이다'")
 	default:
-		if err = noChildrenKo(it, path); err == nil {
-			cond, err = condItemKo(it.Text[c[0].Off:c[len(c)-1].End], nil, it.No, path)
-		}
+		err = formMissKo(toks, "규칙이다", "`이름` 은 … `별칭`.`함수` 쓰는 규칙이다", it.No, path)
 	}
-	if err != nil {
-		return ast.InlineRule{}, err
-	}
-	return ast.InlineRule{Name: caps["name"][0].Parts[0], Cond: cond, Line: it.No}, nil
+	return ast.InlineRule{}, err
 }

@@ -27,8 +27,8 @@ func TestRoundtripReencode(t *testing.T) {
 	}
 	paths := []string{
 		td("americano.md"), td("access.md"), td("transfer.md"),
-		td("rules_expr.md"), td("nocases.md"), td("nocases_required.md"),
-		ex("library-renewal.md"), ex("newsletter-tick-warn.md"),
+		td("nocases.md"), td("nocases_required.md"),
+		ex("newsletter-tick-warn.md"),
 		ex("newsletter-tick-fixed.md"), ex("order-saga.md"),
 		ex("factory-line-cascade.md"),
 	}

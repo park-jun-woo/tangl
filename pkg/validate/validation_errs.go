@@ -20,8 +20,6 @@ func validationErrs(doc *ast.Document, pkgCases map[string]bool) []error {
 	errs = append(errs, referenceErrs(doc, pkgCases)...)
 	errs = append(errs, checkInternalIntervals(doc)...)
 	errs = append(errs, checkWithRefs(doc)...)
-	errs = append(errs, checkRuleCallAliases(doc)...)
-	errs = append(errs, checkExistsBinders(doc)...)
 	errs = append(errs, checkWeights(doc)...)
 	errs = append(errs, checkCaseExecs(doc)...)
 	errs = append(errs, checkEndpointExecs(doc)...)

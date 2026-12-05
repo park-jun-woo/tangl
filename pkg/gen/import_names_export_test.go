@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestImportNamesExport — import names follow the same gates as buildImports, a keyword alias under its pkg-suffixed name
+//ff:what TestImportNamesExport — import names follow the same gates as docImports, a keyword alias under its pkg-suffixed name
 package gen
 
 import (

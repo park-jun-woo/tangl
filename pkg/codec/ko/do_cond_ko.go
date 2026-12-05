@@ -9,13 +9,14 @@ import (
 )
 
 // doCondKo renders the condition clause that opens a do statement: nothing for
-// an unconditional do (empty Node), else the condition name followed by the bare
+// an unconditional do (empty Node), else the condition case (`C`, or
+// `별칭`.`C` with NodeAlias) followed by the bare
 // 받침-selected 면/이면, the negated 이/가 아니면 (받침-selected) when Unless is
 // set, or the 확신 gate (which replaces the 면). A gate or a negation without a
 // condition name, and a negated condition with a gate, have no surface form and
 // are errors.
 func doCondKo(e ast.Exec) (string, error) {
-	node := "`" + e.Node + "`"
+	node := renderRefKo(ast.Ref{Alias: e.NodeAlias, Name: e.Node})
 	switch {
 	case e.Node == "" && (e.Unless || e.Certainty != nil):
 		return "", fmt.Errorf("ko: do statement %s has a negation or certainty gate but no condition case", renderRefKo(*e.Func))

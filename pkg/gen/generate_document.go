@@ -12,13 +12,14 @@ import (
 
 // generateDocument generates the Go file of doc after checking every
 // alias-qualified call against its package's Funcs (CheckFuncs) and eagerly
-// snapshotting file definitions: definitions, inline rules, the Checking rule
-// funcs, case graph builders, provided endpoints and internal triggers, in
-// that order. With inlineHelpers the shared tangl* helpers the document needs
-// (writeSharedHelpers) follow the definitions and the import block is the
-// whole file's (buildImports) — a single-document package. Without them the
-// file holds only the document's own declarations and imports (docImports),
-// and the package's helper file (renderHelperFile) supplies the helpers.
+// snapshotting file definitions: definitions, the Checking rule funcs, case
+// graph builders, provided endpoints and internal triggers, in that order
+// (Rules entries are checked, buildRules, and render no code). With
+// inlineHelpers the shared tangl* helper the document needs
+// (writeSharedHelpers) follows the definitions — a single-document package;
+// its only import, toulmin, is always among the document's own (docImports).
+// Without them the file holds only the document's own declarations, and the
+// package's helper file (renderHelperFile) supplies the helper.
 // Case nodes register their using functions directly, so the toulmin engine
 // memoizes them (within one Context generation) and traces show the host
 // function's own name. The See aliases naming TANGL packages are imported by
@@ -37,10 +38,9 @@ func generateDocument(doc *ast.Document, opts GenerateOptions, inlineHelpers boo
 	var body strings.Builder
 	gc.Defs = buildDefinitions(&body, doc.Defs, lists)
 	if inlineHelpers {
-		imports = buildImports(gc)
 		writeSharedHelpers(&body, gc.Flags)
 	}
-	if err := buildRules(&body, doc.Rules); err != nil {
+	if err := buildRules(doc.Rules); err != nil {
 		return "", err
 	}
 	gc.CheckWrappers = buildCheckingWrappers(&body, doc)

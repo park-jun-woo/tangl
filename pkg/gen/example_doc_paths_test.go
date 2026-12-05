@@ -25,7 +25,7 @@ func exampleDocPaths(t *testing.T, repoRoot string) []string {
 		}
 		paths = append(paths, m)
 	}
-	for _, f := range []string{"transfer", "grounded", "rules_expr", "supersede_level", "nocases", "nocases_required"} {
+	for _, f := range []string{"transfer", "grounded", "supersede_level", "nocases", "nocases_required"} {
 		paths = append(paths, filepath.Join(repoRoot, "pkg", "parser", "testdata", f+".md"))
 	}
 	return paths

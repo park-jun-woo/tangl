@@ -14,7 +14,7 @@ import (
 func TestResolveRuleSpecsBranches(t *testing.T) {
 	ctorDef := ast.Definition{Name: "limit", Kind: ast.ConstDef, Value: "3", SpecRef: &ast.Ref{Name: "NewLimit"}}
 	plainDef := ast.Definition{Name: "plain", Kind: ast.ConstDef, Value: "1"}
-	rule := ast.InlineRule{Name: "r", With: []string{"domains", "plain", "missing"}, Cond: ast.Compare{Lhs: ast.SpecRef{Steps: []string{"limit"}}, Op: "is empty"}}
+	rule := ast.InlineRule{Name: "r", With: []string{"domains", "plain", "missing", "limit"}, Using: &ast.Ref{Alias: "x", Name: "Specs"}}
 	doc := &ast.Document{Defs: []ast.Definition{ctorDef, plainDef}, Rules: []ast.InlineRule{rule}}
 	lists := map[string]toulmin.StringListSpec{"domains": toulmin.NewStringListSpec("domains", []string{"a"})}
 

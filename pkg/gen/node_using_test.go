@@ -15,7 +15,7 @@ func TestNodeUsing(t *testing.T) {
 		Doc: &ast.Document{Cases: []ast.Case{{Name: "here"}}},
 		Rules: map[string]ast.InlineRule{
 			"n":    {Name: "n", Using: ruleRef},
-			"expr": {Name: "expr", Cond: ast.Compare{Field: "x", Op: "is empty"}},
+			"bare": {Name: "bare"},
 		},
 	}
 	cases := []struct {
@@ -28,7 +28,7 @@ func TestNodeUsing(t *testing.T) {
 		{"local checking", ast.Node{Name: "n", Checking: &ast.Ref{Name: "here"}}, nil},
 		{"same-package checking of another document", ast.Node{Name: "n", Checking: &ast.Ref{Name: "elsewhere"}}, nil},
 		{"rule using", ast.Node{Name: "n"}, ruleRef},
-		{"expression rule", ast.Node{Name: "expr"}, nil},
+		{"rule without host function", ast.Node{Name: "bare"}, nil},
 		{"plain", ast.Node{Name: "p"}, nil},
 	}
 	for _, c := range cases {

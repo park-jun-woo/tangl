@@ -1,101 +1,53 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what TestParseInlineRuleItem — tests parseInlineRuleItem for name/when/condList/compare branches
+//ff:what TestParseInlineRuleItem — tests parseInlineRuleItem for name, removed when form, missing uses, using-clause and host branches
 package parser
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 func TestParseInlineRuleItem(t *testing.T) {
 	t.Run("NoBacktickName", func(t *testing.T) {
-		it := item{Text: "rule1 when `x` equals 1", Line: 1}
-		_, err := parseInlineRuleItem(it, "test.md")
-		if err == nil {
-			t.Fatal("expected an error for missing backtick-quoted rule name")
-		}
-		if !strings.Contains(err.Error(), "expected backtick-quoted rule name") {
-			t.Errorf("unexpected error: %v", err)
-		}
-	})
-
-	t.Run("NoWhen", func(t *testing.T) {
-		it := item{Text: "`rule1` if `x` equals 1", Line: 2}
-		_, err := parseInlineRuleItem(it, "test.md")
-		if err == nil {
-			t.Fatal("expected an error for missing 'when'")
-		}
-		if !strings.Contains(err.Error(), "expected 'when' after rule name") {
-			t.Errorf("unexpected error: %v", err)
-		}
-	})
-
-	t.Run("CondListError", func(t *testing.T) {
-		it := item{Text: "`rule1` when", Line: 3}
-		_, err := parseInlineRuleItem(it, "test.md")
-		if err == nil {
-			t.Fatal("expected an error from parseCondList for missing children")
-		}
-		if !strings.HasPrefix(err.Error(), "test.md:3: expected at least one nested condition") {
-			t.Errorf("unexpected error: %v", err)
-		}
-	})
-
-	t.Run("CondListSuccess", func(t *testing.T) {
-		it := item{
-			Text: "`rule1` when",
-			Line: 4,
-			Children: []item{
-				{Text: "`x` equals 1", Line: 5},
-			},
-		}
-		rule, err := parseInlineRuleItem(it, "test.md")
-		if err != nil {
+		_, err := parseInlineRuleItem(item{Text: "rule1 uses `f`", Line: 1}, "test.md")
+		if err == nil || !strings.Contains(err.Error(), "expected backtick-quoted rule name") {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if rule.Name != "rule1" {
-			t.Errorf("expected Name=rule1, got %q", rule.Name)
-		}
-		cmp, ok := rule.Cond.(ast.Compare)
-		if !ok {
-			t.Fatalf("expected ast.Compare cond, got %T", rule.Cond)
-		}
-		if cmp.Field != "x" || cmp.Op != "equals" || cmp.Value != "1" {
-			t.Errorf("unexpected compare: %+v", cmp)
+	})
+	t.Run("RemovedWhenForm", func(t *testing.T) {
+		_, err := parseInlineRuleItem(item{Text: "`rule1` when `x` equals 1", Line: 2}, "test.md")
+		var le *lineError
+		if !errors.As(err, &le) || le.Code != diag.CodeRemovedForm || le.Line != 2 {
+			t.Fatalf("expected TGP-020 at line 2, got %v", err)
 		}
 	})
-
-	t.Run("CompareError", func(t *testing.T) {
-		it := item{Text: "`rule1` when notbacktick equals 1", Line: 6}
-		_, err := parseInlineRuleItem(it, "test.md")
-		if err == nil {
-			t.Fatal("expected an error from parseCompare for a missing backtick field")
-		}
-		if !strings.Contains(err.Error(), "expected backtick-quoted field") {
-			t.Errorf("unexpected error: %v", err)
-		}
-	})
-
-	t.Run("CompareSuccess", func(t *testing.T) {
-		it := item{Text: "`rule1` when `x` equals 1", Line: 7}
-		rule, err := parseInlineRuleItem(it, "test.md")
-		if err != nil {
+	t.Run("NoUses", func(t *testing.T) {
+		_, err := parseInlineRuleItem(item{Text: "`rule1` if `x` equals 1", Line: 3}, "test.md")
+		if err == nil || !strings.Contains(err.Error(), "expected 'uses' after rule name") {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if rule.Name != "rule1" {
-			t.Errorf("expected Name=rule1, got %q", rule.Name)
-		}
-		cmp, ok := rule.Cond.(ast.Compare)
-		if !ok {
-			t.Fatalf("expected ast.Compare cond, got %T", rule.Cond)
-		}
-		if cmp.Field != "x" || cmp.Op != "equals" || cmp.Value != "1" {
-			t.Errorf("unexpected compare: %+v", cmp)
+	})
+	t.Run("UsingClauseError", func(t *testing.T) {
+		if _, err := parseInlineRuleItem(item{Text: "`r` uses", Line: 4}, "test.md"); err == nil {
+			t.Fatal("expected a using-clause error")
 		}
 	})
-
+	t.Run("Qualified", func(t *testing.T) {
+		_, err := parseInlineRuleItem(item{Text: "`r` uses `f` qualified 0.5", Line: 5}, "test.md")
+		var le *lineError
+		if !errors.As(err, &le) || le.Code != diag.CodeOwnership {
+			t.Fatalf("expected TGP-024, got %v", err)
+		}
+	})
+	t.Run("Success", func(t *testing.T) {
+		rule, err := parseInlineRuleItem(item{Text: "`r` uses `expression`.`IsNotEmpty` with {value: ctx[\"users\"]}", Line: 6}, "test.md")
+		if err != nil || rule.Name != "r" || rule.Using == nil || rule.Using.Alias != "expression" || len(rule.Args) != 1 {
+			t.Fatalf("unexpected rule %+v, %v", rule, err)
+		}
+	})
 	t.Run("HostRuleWithChildren", func(t *testing.T) {
 		it := item{Text: "`r` uses `f`", Line: 4, Children: []item{{Text: "and `y` is empty", Line: 5}}}
 		if _, err := parseInlineRuleItem(it, "test.md"); err == nil || errorLine(err) != 5 {

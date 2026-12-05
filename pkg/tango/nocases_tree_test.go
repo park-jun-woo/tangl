@@ -10,13 +10,14 @@ package tango
 // unless), ops/tick.md (Korean, only 내부) conditions its start handler on it,
 // and ops/ping.md (English, Provides and Internal) has only unconditional do
 // statements. Package solo has a single document and no case at all: only a
-// required input and unconditional do statements. A do condition names a
-// bare case — `when `alias`.`case“ is not in the grammar — so the case of the
-// package in .. is reached through the sibling's checking.
+// required input and unconditional do statements. The case of the package in
+// .. is reached through the sibling's checking (shopTree conditions a do on
+// `alias`.`case` directly).
 func noCasesTree() map[string]string {
 	return map[string]string{
 		"policy/policy.md": "## tangl:Subject\n- this document is `policy` of `policy`\n\n" +
-			"## tangl:Rules\n- `funded` when `balance` is greater than 0\n\n" +
+			"## tangl:See\n- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`\n\n" +
+			"## tangl:Rules\n- `funded` uses `expression`.`IsGreaterThan` with {value: ctx[\"balance\"], target: 0}\n\n" +
 			"## tangl:Cases\n" +
 			"- in case of `approved`\n" +
 			"  1. `funded` is a general rule\n",

@@ -7,7 +7,7 @@ import (
 )
 
 // collectStatement gathers the records of one statement starting at packets[i]:
-// the leading span-less payload run (TEXT and, in Rules, the PREDICATE-DECLARE),
+// the leading span-less payload run (TEXT records),
 // then the run of span-bearing NODE/LINK records that share a single block
 // span. The Writer emits every statement in exactly this shape, so the first
 // differing span, a payload after the body, or a control marks the next

@@ -9,7 +9,7 @@ import (
 
 // TestParseCollectErrors covers B9: the parser no longer stops at the first
 // bad item — it reports one "t.md:N: …" line per problem, sorted by line —
-// empty nested condition lists point at their owner's line instead of line 0,
+// a removed rule form points at its own line,
 // and a UTF-8 BOM before the first header is ignored.
 func TestParseCollectErrors(t *testing.T) {
 	src := "## tangl:Subject\n- this document is `t` of `p`\n\n" +
@@ -20,8 +20,8 @@ func TestParseCollectErrors(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected collected errors, got nil")
 	}
-	want := []string{"t.md:5: expected at least one nested condition", "t.md:7: expected at least one nested condition",
-		"t.md:8: expected at least one nested condition", "t.md:9: unreadable line", "t.md:14: unrecognized case statement",
+	want := []string{"t.md:5: the expression rule form", "t.md:6: the expression rule form",
+		"t.md:8: the expression rule form", "t.md:9: unreadable line", "t.md:14: unrecognized case statement",
 		"t.md:15: invalid name", "t.md:18: provides `p` needs at least one nested item"}
 	got := strings.Split(err.Error(), "\n")
 	if len(got) != len(want) {

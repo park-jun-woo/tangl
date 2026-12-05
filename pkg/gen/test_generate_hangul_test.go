@@ -24,8 +24,9 @@ import (
 func TestGenerateHangulDoc(t *testing.T) {
 	src := "" +
 		"## tangl:Subject\n- this document is `demo` of `demo`\n\n" +
+		"## tangl:See\n- see `expression` from `github.com/park-jun-woo/toulmin/go/pkg/expression`\n\n" +
 		"## tangl:Definitions\n- `기준값` means 5\n\n" +
-		"## tangl:Rules\n- `자격` when `점수` is at least 5\n\n" +
+		"## tangl:Rules\n- `자격` uses `expression`.`IsAtLeast` with {value: ctx[\"점수\"], target: 5}\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `출금 가능`\n" +
 		"  1. `금액` is required\n" +
