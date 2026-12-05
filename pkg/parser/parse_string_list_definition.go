@@ -7,9 +7,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/park-jun-woo/tangl/pkg/diag"
-
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 func parseStringListDefinition(name, source, path string, line int) (ast.Definition, bool, error) {

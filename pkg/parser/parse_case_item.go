@@ -5,9 +5,8 @@ package parser
 import (
 	"strings"
 
-	"github.com/park-jun-woo/tangl/pkg/diag"
-
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // parseCaseItem parses "in case of `<name>`" and dispatches its children to

@@ -5,9 +5,8 @@ package parser
 import (
 	"strings"
 
-	"github.com/park-jun-woo/tangl/pkg/diag"
-
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // parseUsingClause parses the function reference following "using"/"uses",

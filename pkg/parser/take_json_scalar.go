@@ -7,9 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/park-jun-woo/tangl/pkg/diag"
-
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // takeJSONScalar decodes the JSON scalar at the start of s with encoding/json

@@ -6,9 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/park-jun-woo/tangl/pkg/diag"
-
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // parseUnitDecimal parses the weight literal following keyword ("qualified" or

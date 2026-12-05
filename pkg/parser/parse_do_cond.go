@@ -5,9 +5,8 @@ package parser
 import (
 	"strings"
 
-	"github.com/park-jun-woo/tangl/pkg/diag"
-
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // parseDoCond parses what follows a do statement's function ref, once, with and

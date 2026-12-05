@@ -5,9 +5,8 @@ package parser
 import (
 	"strings"
 
-	"github.com/park-jun-woo/tangl/pkg/diag"
-
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // applyNodeClause parses the optional trailing clauses of a node declaration,
