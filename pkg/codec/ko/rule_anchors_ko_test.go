@@ -15,7 +15,7 @@ func TestRuleAnchorsKo(t *testing.T) {
 		items := []scan.Item{
 			{Text: "삭제됨", No: 1, Struck: true},
 			{
-				Text: "`x` `n1` 이다",
+				Text: "`x` 이면 `n1` 이다",
 				No:   2,
 				Span: scan.Span{Off: 0, Len: 20},
 			},

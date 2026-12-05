@@ -48,6 +48,14 @@ var (
 	defTailPatKo = compilePatternKo(",? 타입 R:spec")
 	// fileDefPatKo: `x` 는 `loader` 을 "./x.json" 파일에서 읽는다.
 	fileDefPatKo = compilePatternKo("N:name 은/는? N:loader 을/를? S:file? 파일에서 읽는다")
+	// rulePatKo: <조건> `n` 이다 (the condition read verbatim, or 다음이면).
+	rulePatKo = compilePatternKo("A:cond* N:name 이다")
+	// boolPatKo: a bare boolean path term, closed by its ~면 marker.
+	boolPatKo = compilePatternKo("N:step (의 N:step)* 면/이면")
+	// notBoolPatKo: a negated bare boolean path term (이/가 아니고).
+	notBoolPatKo = compilePatternKo("N:step (의 N:step)* 이/가 아니고")
+	// callPatKo: a host predicate term FUNC 가 참이면.
+	callPatKo = compilePatternKo("R:fn 이/가? 참이면")
 	// chainPatKo: `A` > `B` > `C` 순서로 배제한다.
 	chainPatKo = compilePatternKo("N:name (> N:name)+ 순서로 배제한다")
 )

@@ -23,7 +23,7 @@ func ruleAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block
 		if it.Struck {
 			continue
 		}
-		rule, err := parseInlineRuleKo(it, path)
+		rule, err := ruleItemKo(it, path)
 		if err != nil {
 			errs = append(errs, err)
 			continue
