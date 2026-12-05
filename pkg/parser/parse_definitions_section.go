@@ -12,6 +12,10 @@ func parseDefinitionsSection(sec section, path string) ([]ast.Definition, error)
 	defs := make([]ast.Definition, 0, len(items))
 	for _, it := range items {
 		def, err := parseDefinitionItem(it, path)
+		err = trailOrMiss(it, err, func(c item) error {
+			_, err := parseDefinitionItem(c, path)
+			return err
+		}, "means", "reads")
 		if err != nil {
 			errs = appendError(errs, err)
 			continue

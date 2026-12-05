@@ -1,0 +1,45 @@
+//ff:func feature=cli type=command control=sequence
+//ff:what checkLocaleSide — check one edition of a localePair under a directory and return its diagnostics
+package tanglcli
+
+import (
+	"path/filepath"
+	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/diag"
+	"github.com/park-jun-woo/tangl/pkg/tangeul/registry"
+	"github.com/park-jun-woo/tangl/pkg/validate"
+)
+
+// checkLocaleSide writes one edition of r under dir and checks it as the row
+// says: a tree with checkDir(dir); a noPath document read by
+// registry.ReadDocument and checked by validate.Diagnose with its path
+// cleared; any other document with checkFile.
+func checkLocaleSide(t *testing.T, dir string, r localePair, src string, tree map[string]string) diag.List {
+	t.Helper()
+	if tree != nil {
+		for name, s := range tree {
+			writeCheckFile(t, filepath.Join(dir, name), s)
+		}
+		return checkDir(dir)
+	}
+	file := r.file
+	if file == "" {
+		file = "d.md"
+	}
+	p := filepath.Join(dir, file)
+	writeCheckFile(t, p, src)
+	if r.noPath {
+		d, diags := registry.ReadDocument(p)
+		if d == nil {
+			return diags
+		}
+		d.Path = ""
+		return validate.Diagnose(d)
+	}
+	diags, err := checkFile(p)
+	if err != nil {
+		t.Fatalf("%s %s: %v", r.code, r.sub, err)
+	}
+	return diags
+}

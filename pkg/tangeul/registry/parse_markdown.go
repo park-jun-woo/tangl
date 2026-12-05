@@ -9,7 +9,7 @@ import (
 )
 
 // parseMarkdown parses the markdown text src of the document at path: with
-// the Korean codec (ko.KoCodec.Encode) when a section header is Korean
+// the Korean codec (ko.KoCodec.Encode) when the first section header is Korean
 // (tanglHeaderLocale), otherwise with the English parser
 // (parser.ParseSource). A parse error is the parsers' diag.List (TGP codes,
 // statement positions).

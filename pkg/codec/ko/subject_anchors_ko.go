@@ -31,7 +31,9 @@ func subjectAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Bl
 			continue
 		}
 		seen = true
-		err := subjectItemKo(a, it, path)
+		err := trailOrMissKo(it, subjectItemKo(a, it, path), func(c scan.Item) error {
+			return subjectItemKo(&ast.Document{}, c, path)
+		}, "이다")
 		errs = append(errs, err, noChildrenKo(it, path))
 		if err != nil {
 			continue

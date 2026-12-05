@@ -12,6 +12,10 @@ func parseSeeSection(sec section, path string) ([]ast.See, error) {
 	sees := make([]ast.See, 0, len(items))
 	for _, it := range items {
 		see, err := parseSeeItem(it, path)
+		err = trailOrMiss(it, err, func(c item) error {
+			_, err := parseSeeItem(c, path)
+			return err
+		}, "see")
 		if err != nil {
 			errs = appendError(errs, err)
 			continue

@@ -13,7 +13,7 @@ func TestParseQualifiedClause(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected an error for missing a leading float")
 		}
-		if !strings.Contains(err.Error(), "expected float after 'qualified'") {
+		if !strings.Contains(err.Error(), "expected a number after 'qualified'") {
 			t.Errorf("unexpected error: %v", err)
 		}
 	})

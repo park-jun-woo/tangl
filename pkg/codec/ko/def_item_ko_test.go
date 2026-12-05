@@ -47,7 +47,7 @@ func TestDefItemKo(t *testing.T) {
 		{scan.Item{Text: "`x` 는 VIP 만 을 뜻한다"}, diag.CodeLiteral},
 		{scan.Item{Text: "x 는 1 을 뜻한다"}, diag.CodeSyntax},
 		{scan.Item{Text: "`x` 는 1 을 말한다"}, diag.CodeUnknownStatement},
-		{scan.Item{Text: "`x` 는 \"1 을 뜻한다"}, diag.CodeSyntax},
+		{scan.Item{Text: "`x` 는 \"1 을 뜻한다"}, diag.CodeLiteral},
 		{scan.Item{Text: "`x 는 \"a\" 파일에서 읽는다"}, diag.CodeSyntax},
 		{scan.Item{Text: "`x` 는 \"a\" 파일에서 읽는다"}, diag.CodeSyntax},
 		{scan.Item{Text: "`x` 는 `l` 을 파일에서 읽는다"}, diag.CodeDefinitionValue},

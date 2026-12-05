@@ -12,7 +12,8 @@ import (
 // (fileDefItemKo). Otherwise defPatKo locates the 뜻한다 keyword outside every
 // name and string and the value before it is read verbatim: 다음(을) opens a
 // struct whose fields are the children (and takes no tail), a leading '['
-// is a JSON string list (no tail either), anything else a constant with an
+// is a JSON string list (no tail and no child fields either, as a file
+// definition), anything else a constant with an
 // optional ', 타입 <심볼>' tail (defSpecKo).
 func defItemKo(it scan.Item, path string) (ast.Definition, error) {
 	toks, err := stmtToksKo(it, path)
@@ -37,6 +38,9 @@ func defItemKo(it scan.Item, path string) (ast.Definition, error) {
 			return ast.Definition{}, errAtKo(path, it.No, diag.CodeDefinitionValue, "unexpected value after JSON string array: %q", tokensTextKo(tail))
 		}
 		def, _, err := parseStringListDefinitionKo(name, stripAttachedParticleKo(head, "을", "를", false), path, it.No)
+		if err == nil && len(it.Children) != 0 {
+			return ast.Definition{}, errAtKo(path, it.No, diag.CodeNoNestedItems, "string-list definition cannot have child fields")
+		}
 		return defPosKo(def, it, caps["name"][0]), err
 	}
 	spec, err := defSpecKo(tail, it, path)

@@ -17,6 +17,10 @@ func defFieldsKo(items []scan.Item, path string) ([]ast.Field, error) {
 			continue
 		}
 		f, err := fieldItemKo(it, path)
+		err = trailOrMissKo(it, err, func(c scan.Item) error {
+			_, err := fieldItemKo(c, path)
+			return err
+		}, "가진다")
 		if err != nil {
 			return nil, err
 		}

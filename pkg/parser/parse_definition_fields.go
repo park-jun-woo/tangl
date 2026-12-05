@@ -11,6 +11,10 @@ func parseDefinitionFields(children []item, path string) ([]ast.Field, error) {
 	var errs []error
 	for _, child := range children {
 		f, err := parseFieldItem(child, path)
+		err = trailOrMiss(child, err, func(c item) error {
+			_, err := parseFieldItem(c, path)
+			return err
+		}, "has")
 		if err != nil {
 			errs = appendError(errs, err)
 			continue

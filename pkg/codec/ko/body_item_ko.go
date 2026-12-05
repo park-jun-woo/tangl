@@ -13,7 +13,7 @@ import (
 // is matched against doPatKo (matchDoKo); 진행한다·판정한다 and 되돌린다 are
 // removed forms; any other ending is an unknown statement.
 func bodyItemKo(it scan.Item, owner, path string) (ast.Exec, error) {
-	toks, err := stmtToksKo(it, path)
+	toks, err := blockToksKo(it, path)
 	if err != nil {
 		return ast.Exec{}, err
 	}

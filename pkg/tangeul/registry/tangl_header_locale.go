@@ -8,12 +8,13 @@ import (
 )
 
 // tanglHeaderLocale reports the locale of the markdown text src as a TANGL
-// document: "ko" when a `## tangl:` section header outside fenced code blocks
-// (``` or ~~~) names its section in Korean (any non-ASCII letter, as
-// `## tangl:주제`), "en" when there are such headers but none is Korean, and
-// "" when there is none — the text is then not a TANGL document.
+// document, which its first `## tangl:` section header outside fenced code
+// blocks (``` or ~~~) fixes (TANGEUL.ko.md §파일 형식 — one locale per
+// document; a later header of the other locale is TGP-002): "ko" when that
+// header names its section in Korean (any non-ASCII letter, as
+// `## tangl:주제`), "en" otherwise, and "" when there is no header — the text
+// is then not a TANGL document.
 func tanglHeaderLocale(src []byte) string {
-	locale := ""
 	fenced := false
 	for _, line := range strings.Split(string(src), "\n") {
 		trimmed := strings.TrimSpace(line)
@@ -28,7 +29,7 @@ func tanglHeaderLocale(src []byte) string {
 		if strings.IndexFunc(name, func(r rune) bool { return r > unicode.MaxASCII }) >= 0 {
 			return "ko"
 		}
-		locale = "en"
+		return "en"
 	}
-	return locale
+	return ""
 }

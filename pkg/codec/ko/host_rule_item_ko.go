@@ -14,7 +14,7 @@ import (
 // checking clause, a weight, or a level belongs to a case binding (TGP-024),
 // and a declaration takes no nested items.
 func hostRuleItemKo(it scan.Item, path string) (ast.InlineRule, bool, error) {
-	toks, err := stmtToksKo(it, path)
+	toks, err := blockToksKo(it, path)
 	if err != nil || lastWordKo(toks) != "규칙이다" {
 		return ast.InlineRule{}, false, nil
 	}

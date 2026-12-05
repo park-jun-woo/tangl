@@ -24,6 +24,10 @@ func seeAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block,
 			continue
 		}
 		see, err := seeItemKo(it, path)
+		err = trailOrMissKo(it, err, func(c scan.Item) error {
+			_, err := seeItemKo(c, path)
+			return err
+		}, "참조한다")
 		errs = append(errs, err, noChildrenKo(it, path))
 		if err != nil {
 			continue

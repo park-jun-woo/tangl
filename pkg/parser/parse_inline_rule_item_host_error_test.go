@@ -10,7 +10,7 @@ import (
 func TestParseInlineRuleItemHostErrors(t *testing.T) {
 	for _, c := range []struct{ text, want string }{
 		{"`r` uses nothing", "expected function reference after 'using'"},
-		{"`r` uses `ratchet`.`f` qualified 0.5", "qualified belongs to a case binding"},
+		{"`r` uses `ratchet`.`f` qualified 0.5", "qualified and level belong to a case binding"},
 		{"`r` uses `ratchet`.`f` and more", "unexpected trailing text"},
 	} {
 		_, err := parseInlineRuleItem(item{Text: c.text, Line: 6}, "t.md")

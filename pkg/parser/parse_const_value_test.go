@@ -35,10 +35,10 @@ func TestParseConstValue(t *testing.T) {
 		}
 	})
 
-	t.Run("UnmatchedQuoteIsLiteral", func(t *testing.T) {
-		value, _, err := parseConstValue(`"unfinished`, "test.md", textAt{line: 1})
-		if err != nil || value != `"unfinished` {
-			t.Fatalf("got value=%q err=%v", value, err)
+	t.Run("UnmatchedQuoteIsLiteralError", func(t *testing.T) {
+		_, _, err := parseConstValue(`"unfinished`, "test.md", textAt{line: 1})
+		if err == nil || !strings.Contains(err.Error(), "unclosed quoted literal") {
+			t.Fatalf("got err=%v, want an unclosed quoted literal error", err)
 		}
 	})
 

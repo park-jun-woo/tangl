@@ -12,6 +12,10 @@ func parseRulesSection(sec section, path string) ([]ast.InlineRule, error) {
 	rules := make([]ast.InlineRule, 0, len(items))
 	for _, it := range items {
 		r, err := parseInlineRuleItem(it, path)
+		err = trailOrMiss(it, err, func(c item) error {
+			_, err := parseInlineRuleItem(c, path)
+			return err
+		}, "uses", "when")
 		if err != nil {
 			errs = appendError(errs, err)
 			continue

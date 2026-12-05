@@ -10,14 +10,18 @@ import (
 )
 
 // parseConstValue splits "<literal> [as <Ref>]" into its literal value and an
-// optional spec Ref. One matching pair of surrounding double quotes is syntax;
-// unquoted literals retain their existing pass-through behavior.
+// optional spec Ref. The literal is read by parseLiteral (a quoted string
+// alone, or an unquoted value without backticks or control characters).
 func parseConstValue(s string, path string, at textAt) (string, *ast.Ref, error) {
 	idx := strings.Index(s, " as `")
 	if idx < 0 {
-		return stripLiteralQuotes(strings.TrimSpace(s)), nil, nil
+		value, err := parseLiteral(strings.TrimSpace(s), path, at.line)
+		return value, nil, err
 	}
-	value := stripLiteralQuotes(strings.TrimSpace(s[:idx]))
+	value, err := parseLiteral(strings.TrimSpace(s[:idx]), path, at.line)
+	if err != nil {
+		return "", nil, err
+	}
 	refPart := strings.TrimSpace(s[idx+len(" as "):])
 	ref, rest, ok := parseRefAt(refPart, at)
 	if !ok {

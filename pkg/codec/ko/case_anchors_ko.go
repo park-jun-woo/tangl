@@ -14,7 +14,9 @@ import (
 
 // caseAnchorsKo parses each non-struck 사안 item into an ast.Case: the head anchors
 // as {Cases, [ci]} and caseBodyAnchorsKo walks the body children, each of which is
-// a leaf (leafChildrenKo). Problems are collected per case. Struck items are left
+// a leaf (leafChildrenKo). Problems are collected per case; a head that is no
+// case head (its error settled by trailOrMissKo) is the one problem of its
+// item, as in the EN parser. Struck items are left
 // for mergeProseKo to cover as prose.
 func caseAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block, error) {
 	var anchors []doc.Block
@@ -23,13 +25,16 @@ func caseAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block
 		if it.Struck {
 			continue
 		}
-		errs = append(errs, orderedBodyKo(it.Children, "사안", path)...)
-		errs = append(errs, leafChildrenKo(it.Children, path)...)
 		c, err := caseHeadKo(it, path)
 		if err != nil {
-			errs = append(errs, err)
+			errs = append(errs, trailOrMissKo(it, err, func(x scan.Item) error {
+				_, err := caseHeadKo(x, path)
+				return err
+			}, "경우에"))
 			continue
 		}
+		errs = append(errs, orderedBodyKo(it.Children, "사안", path)...)
+		errs = append(errs, leafChildrenKo(it.Children, path)...)
 		ci := len(a.Cases)
 		body, err := caseBodyAnchorsKo(&c, ci, it.Children, path)
 		if err != nil {

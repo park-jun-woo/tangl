@@ -12,7 +12,7 @@ import (
 func parseInternalItem(it item, path string) (ast.Internal, error) {
 	in, err := parseInternalHead(it, path)
 	if err != nil {
-		return ast.Internal{}, err
+		return ast.Internal{}, trailOrMiss(it, err, nil, "on", "every")
 	}
 	if len(it.Children) == 0 {
 		return ast.Internal{}, errAt(path, it.Line, diag.CodeNestedItemsNeeded, "%q needs at least one nested do statement", it.Text)
@@ -20,7 +20,9 @@ func parseInternalItem(it item, path string) (ast.Internal, error) {
 	var errs []error
 	for _, child := range it.Children {
 		errs = appendError(errs, requireOrderedBody(child, "internal", path))
-		errs = appendError(errs, applyInternalChild(&in, child, path))
+		errs = appendError(errs, trailOrMiss(child, applyInternalChild(&in, child, path), func(x item) error {
+			return applyInternalChild(&ast.Internal{}, x, path)
+		}, bodyKeywords...))
 		errs = appendError(errs, rejectChildren(child, path))
 	}
 	return in, joinErrors(errs)

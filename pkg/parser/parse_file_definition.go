@@ -10,6 +10,10 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
+// parseFileDefinition parses rest after a term name as a file definition
+// (reads `Type` from "path"); ok is false when rest does not start with
+// 'reads'. The path is one non-empty quoted string (TGP-018 otherwise — a
+// second string among them); other text after it is left over (TGP-015).
 func parseFileDefinition(name, rest, path string, line int) (ast.Definition, bool, error) {
 	if !strings.HasPrefix(strings.TrimSpace(rest), "reads ") {
 		return ast.Definition{}, false, nil
@@ -24,9 +28,14 @@ func parseFileDefinition(name, rest, path string, line int) (ast.Definition, boo
 		return ast.Definition{}, true, errAt(path, line, diag.CodeSyntax, "expected 'from' after loader type")
 	}
 	rest = strings.TrimSpace(rest)
-	filePath, err := strconv.Unquote(rest)
-	if err != nil || filePath == "" {
+	quoted, err := strconv.QuotedPrefix(rest)
+	tail := strings.TrimSpace(strings.TrimPrefix(rest, quoted))
+	if err != nil || quoted == `""` || strings.HasPrefix(tail, `"`) {
 		return ast.Definition{}, true, errAt(path, line, diag.CodeDefinitionValue, "expected one non-empty quoted file path")
 	}
+	if tail != "" {
+		return ast.Definition{}, true, errAt(path, line, diag.CodeTrailingText, "unexpected trailing text: %q", tail)
+	}
+	filePath, _ := strconv.Unquote(quoted)
 	return ast.Definition{Name: name, Kind: ast.FileSpecDef, LoadType: typeName, FilePath: filePath, Line: line}, true, nil
 }

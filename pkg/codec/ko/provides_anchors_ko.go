@@ -16,7 +16,8 @@ import (
 // providesAnchorsKo parses each non-struck 업무 item into an ast.Endpoint: the head
 // anchors as {Provides, [ei]} and endpointBodyAnchorsKo walks the body children.
 // An endpoint needs a body (provides_body+) of leaf statements; every problem is
-// collected. Struck items become prose via mergeProseKo.
+// collected — a head that is no endpoint head (its error settled by
+// trailOrMissKo) is the one problem of its item, as in the EN parser. Struck items become prose via mergeProseKo.
 func providesAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block, error) {
 	var anchors []doc.Block
 	var errs []error
@@ -24,14 +25,17 @@ func providesAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.B
 		if it.Struck {
 			continue
 		}
+		ep, err := endpointHeadKo(it, path)
+		if err != nil {
+			errs = append(errs, trailOrMissKo(it, err, func(c scan.Item) error {
+				_, err := endpointHeadKo(c, path)
+				return err
+			}, "한다면"))
+			continue
+		}
 		errs = append(errs, needChildrenKo(it, fmt.Sprintf("%q needs at least one nested item (`이름` 은 필수다, or a do statement)", it.Text), path))
 		errs = append(errs, orderedBodyKo(it.Children, "업무", path)...)
 		errs = append(errs, leafChildrenKo(it.Children, path)...)
-		ep, err := endpointHeadKo(it, path)
-		if err != nil {
-			errs = append(errs, err)
-			continue
-		}
 		ei := len(a.Provides)
 		body, err := endpointBodyAnchorsKo(&ep, ei, it.Children, path)
 		errs = append(errs, err)

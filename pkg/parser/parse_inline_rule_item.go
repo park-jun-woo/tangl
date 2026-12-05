@@ -10,6 +10,8 @@ import (
 )
 
 // parseInlineRuleItem parses "`name` uses <func> [with …] [grounded on …]".
+// A checking clause ("`name` checking `C`", "`name` uses checking `C`"), a
+// weight (qualified) or a level belongs to a case binding (TGP-024, as KO).
 // The removed expression rule form "`name` when <condition>" is rejected
 // (TGP-020): an atomic judgment is a rule function, so a comparison is written
 // as a host rule using an expression function.
@@ -22,6 +24,9 @@ func parseInlineRuleItem(it item, path string) (ast.InlineRule, error) {
 		return ast.InlineRule{}, errAt(path, it.Line, diag.CodeRemovedForm, "the expression rule form '`name` when <condition>' was removed; declare a host rule: '`name` uses `expression`.`F` with {…}'")
 	}
 	using, host := takeKeyword(rest, "uses")
+	if isCheckingClause(rest) || (host && isCheckingClause(using)) {
+		return ast.InlineRule{}, errAt(path, it.Line, diag.CodeOwnership, "rule declaration requires a host function, not a checking case")
+	}
 	if !host {
 		return ast.InlineRule{}, errAt(path, it.Line, diag.CodeSyntax, "expected 'uses' after rule name")
 	}
@@ -29,8 +34,8 @@ func parseInlineRuleItem(it item, path string) (ast.InlineRule, error) {
 	if err != nil {
 		return ast.InlineRule{}, err
 	}
-	if qual != nil {
-		return ast.InlineRule{}, errAt(path, it.Line, diag.CodeOwnership, "qualified belongs to a case binding, not a rule declaration")
+	if qual != nil || isLevelClause(tail) {
+		return ast.InlineRule{}, errAt(path, it.Line, diag.CodeOwnership, "qualified and level belong to a case binding, not a rule declaration")
 	}
 	if strings.TrimSpace(tail) != "" {
 		return ast.InlineRule{}, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", tail)

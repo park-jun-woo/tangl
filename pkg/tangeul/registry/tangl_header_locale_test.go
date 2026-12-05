@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=util control=iteration dimension=1
-//ff:what TestTanglHeaderLocale — no header, English, Korean anywhere, fenced headers ignored, CRLF
+//ff:what TestTanglHeaderLocale — no header, English, the first header decides, fenced headers ignored, CRLF
 package registry
 
 import "testing"
@@ -9,7 +9,8 @@ func TestTanglHeaderLocale(t *testing.T) {
 		{"# notes\n", ""},
 		{"```\n## tangl:주제\n```\n", ""},
 		{"~~~\n## tangl:Subject\n~~~\n## tangl:Cases\r\n", "en"},
-		{"## tangl:Subject\n## tangl:사안\n", "ko"},
+		{"## tangl:Subject\n## tangl:사안\n", "en"},
+		{"## tangl:주제\n## tangl:Cases\n", "ko"},
 		{" ## tangl:Subject\n", ""},
 	}
 	for _, tt := range tests {

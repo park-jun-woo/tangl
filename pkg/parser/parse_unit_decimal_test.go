@@ -19,7 +19,7 @@ func TestParseUnitDecimal(t *testing.T) {
 	cases := []struct {
 		in, want string
 	}{
-		{"abc", "expected float after 'force'"},
+		{"abc", "expected a number after 'force'"},
 		{"--1", "invalid force value \"--1\""},
 		{"0.12345", "more than 4 decimal places"},
 		{"1.5", "out of range"},

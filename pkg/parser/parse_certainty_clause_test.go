@@ -24,7 +24,7 @@ func TestParseCertaintyClause(t *testing.T) {
 
 	t.Run("MissingDigits", func(t *testing.T) {
 		_, err := parseCertaintyClause("if at least abc% certain", "test.md", 3)
-		if err == nil || !strings.Contains(err.Error(), "expected integer percent") {
+		if err == nil || !strings.Contains(err.Error(), "expected an integer percent") {
 			t.Fatalf("expected integer percent error, got %v", err)
 		}
 	})

@@ -26,10 +26,13 @@ Module: `github.com/park-jun-woo/tangl`. Install the CLI: `go install github.com
 TANGEUL compiles a markdown document straight into a `toulmin` defeats
 graph plus ordered endpoint execution. The old prototype parser/validate has been fully
 replaced by the pipeline below (the root package `tangl` is the runtime;
-parsing/validation/codegen live in dedicated subpackages). For the
-full English-language grammar reference — the `do`/`once`/`when`/`unless`/`is`/
-`a`/`rule`/`don't` keyword surface (`undo`, `run` and `check` are recognized and rejected), step timing, and effect
-summaries — see [TANGEUL.en.md](./TANGEUL.en.md).
+parsing/validation/codegen live in dedicated subpackages). The grammar
+reference is [TANGEUL.ko.md](./TANGEUL.ko.md), the canonical edition; its
+English translation [TANGEUL.en.md](./TANGEUL.en.md) covers the same grammar —
+the `do`/`once`/`when`/`unless`/`is`/`a`/`rule`/`don't` keyword surface (`undo`,
+`run` and `check` are recognized and rejected), step timing, and effect
+summaries — and the two editions differ only in language: one fault is one
+diagnostic code in either ([DIAGNOSTICS.ko.md](./DIAGNOSTICS.ko.md)).
 
 Judgment has three layers: an atomic judgment is a rule function (Go —
 your host function or toulmin's `github.com/park-jun-woo/toulmin/go/pkg/expression`

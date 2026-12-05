@@ -12,7 +12,8 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
-// ruleAnchorsKo parses each non-struck 규칙 item into an ast.InlineRule and anchors
+// ruleAnchorsKo parses each non-struck 규칙 item into an ast.InlineRule
+// (ruleSettledKo) and anchors
 // the whole head-plus-nested-condition subtree as a single StmtBlock with ref
 // {Rules, [ri]} (README contract §2 — the subtree never anchors deeper). Every
 // problem is collected. Struck items become prose via mergeProseKo.
@@ -23,7 +24,7 @@ func ruleAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Block
 		if it.Struck {
 			continue
 		}
-		rule, err := ruleItemKo(it, path)
+		rule, err := ruleSettledKo(it, path)
 		if err != nil {
 			errs = append(errs, err)
 			continue

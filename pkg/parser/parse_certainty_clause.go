@@ -34,11 +34,14 @@ func parseCertaintyClause(s string, path string, line int) (*ast.Certainty, erro
 		i++
 	}
 	if i == 0 {
-		return nil, errAt(path, line, diag.CodeNumber, "expected integer percent, got %q", rest)
+		return nil, percentMiss(rest, path, line)
 	}
 	pct, rest, err := atoiRest(rest, i, path, line)
 	if err != nil {
 		return nil, err
+	}
+	if strings.HasPrefix(rest, ".") {
+		return nil, errAt(path, line, diag.CodeNumber, "certainty percent must be an integer 0..100, got %q", strings.TrimSpace(s))
 	}
 	if pct > 100 {
 		return nil, errAt(path, line, diag.CodeNumber, "certainty percent %d is out of range 0..100", pct)

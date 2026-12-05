@@ -11,8 +11,8 @@ import (
 func TestDoMissKo(t *testing.T) {
 	cases := map[string]string{
 		"`F` 해서 맥락[\"k\"] 에 `x` 를 쓴다": diag.CodeRemovedForm,
-		"`F` 해서 {a: 맥락[\"k\"]} 쓴다":    diag.CodeSyntax,
-		"`F` 해서":                      diag.CodeSyntax,
+		"`F` 해서 {a: 맥락[\"k\"]} 쓴다":    diag.CodeArgBlock,
+		"`F` 해서":                      diag.CodeArgBlock,
 		"`해서` 맥락[\"k\"]":              diag.CodeSyntax,
 		"`F` 를 한다":                    diag.CodeSyntax,
 	}

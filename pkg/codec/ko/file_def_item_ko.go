@@ -11,14 +11,18 @@ import (
 )
 
 // fileDefItemKo matches a file definition against fileDefPatKo (toks and
-// tokErr are the entry's tokenization). The loader is a backtick name and the
-// path one non-empty quoted string (TGP-018 otherwise); a file definition
-// takes no child fields.
+// tokErr are the entry's tokenization; an unclosed delimiter is reported by
+// defTokErrKo). The loader is a backtick name and the path one non-empty
+// quoted string (TGP-018 otherwise — filePathMissKo); a file definition takes
+// no child fields.
 func fileDefItemKo(it scan.Item, toks []tokKo, tokErr error, path string) (ast.Definition, error) {
 	if tokErr != nil {
-		return ast.Definition{}, tokErr
+		return ast.Definition{}, defTokErrKo(it, tokErr, path)
 	}
 	caps, ok := matchPatternKo(fileDefPatKo, toks)
+	if !ok && filePathMissKo(toks) {
+		return ast.Definition{}, errAtKo(path, it.No, diag.CodeDefinitionValue, "expected one non-empty quoted file path")
+	}
 	if !ok {
 		return ast.Definition{}, errAtKo(path, it.No, diag.CodeSyntax, "expected '`이름` 은 `로더` 을 \"경로\" 파일에서 읽는다', got %q", it.Text)
 	}

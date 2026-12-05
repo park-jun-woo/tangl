@@ -17,7 +17,7 @@ func ruleItemKo(it scan.Item, path string) (ast.InlineRule, error) {
 	if rule, ok, err := hostRuleItemKo(it, path); ok || err != nil {
 		return rule, err
 	}
-	toks, err := stmtToksKo(it, path)
+	toks, err := blockToksKo(it, path)
 	switch {
 	case err != nil:
 	case lastWordKo(toks) == "이다":

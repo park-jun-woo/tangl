@@ -37,7 +37,7 @@ func TestParseSubjectItems(t *testing.T) {
 		{[]item{{Text: "hello", Line: 2}}, "f.md:2: expected 'this document is `name` of `package`'", diag.CodeUnknownStatement},
 		{[]item{{Text: "this document is t", Line: 2}}, "f.md:2: expected backtick-quoted document name", diag.CodeSyntax},
 		{[]item{{Text: "this document is `t`", Line: 2}}, "f.md:2: the single-name subject 'this document is `t`' was removed; write 'this document is `t` of `<package>`'", diag.CodeRemovedForm},
-		{[]item{{Text: "this document is `t` x", Line: 2}}, "f.md:2: unexpected trailing text", diag.CodeTrailingText},
+		{[]item{{Text: "this document is `t` x", Line: 2}}, "f.md:2: expected 'of `package`' after the document name", diag.CodeSyntax},
 		{[]item{{Text: "this document is `t` of p", Line: 2}}, "f.md:2: expected backtick-quoted package name after 'of'", diag.CodeSyntax},
 		{[]item{{Text: "this document is `t` of `p` x", Line: 2}}, "f.md:2: unexpected trailing text", diag.CodeTrailingText},
 	} {
