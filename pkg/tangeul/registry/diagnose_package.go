@@ -2,11 +2,7 @@
 //ff:what DiagnosePackage — the package check: a directory's documents read as one TANGL package, with the packages they refer to
 package registry
 
-import (
-	"path/filepath"
-
-	"github.com/park-jun-woo/tangl/pkg/diag"
-)
+import "github.com/park-jun-woo/tangl/pkg/diag"
 
 // DiagnosePackage checks the TANGL documents of directory dir (.md with a
 // `## tangl:` section header, Korean or English, and .geul — a .geul beside
@@ -33,23 +29,9 @@ import (
 //   - TGV-032 for every package load cycle found while following references.
 //
 // Each diagnostic carries the document path and the statement line (0 when
-// the AST has none, as for the subject).
+// the AST has none, as for the subject). It is CheckPackage without the
+// documents.
 func DiagnosePackage(dir string) diag.List {
-	abs, err := filepath.Abs(dir)
-	if err != nil {
-		return diag.List{diag.Errorf(diag.CodePackageLoad, dir, 0, "cannot read TANGL package directory: %v", err)}
-	}
-	l := &packageLoader{pkgs: make(map[string]*tanglPackage)}
-	root := l.load(filepath.Clean(dir), abs)
-	if root.Err != nil {
-		return diag.List{diag.Errorf(diag.CodePackageLoad, root.Dir, 0, "cannot read TANGL package directory: %v", root.Err)}
-	}
-	out := append(diag.List{}, root.Diags...)
-	out = append(out, packageNameDiags(root)...)
-	out = append(out, duplicateNameDiags(root)...)
-	out = append(out, duplicateDocDiags(root)...)
-	out = append(out, identCollisionDiags(root)...)
-	out = append(out, memberDiags(root)...)
-	out = append(out, crossDocCycleDiags(l, root)...)
-	return append(out, l.cycles...)
+	_, diags := CheckPackage(dir)
+	return diags
 }
