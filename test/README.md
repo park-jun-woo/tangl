@@ -21,6 +21,13 @@ $ tangl <sub> /tmp/<file>.geul ...
 `check` 단계 진단의 `path:line`이 `<file>.geul:0`으로 정규화되는 점만 다르다
 (Phase 008 step 5 재검증 로그는 문서 하단 참조).
 
+지금 `tangl check`는 `.md`를 그대로 받고(`tangl check test/<file>.md`, 언어는
+`## tangl:` 섹션 머리로 정한다), 디렉터리를 주면 그 아래 TANGL 패키지를 모두
+재귀로 패키지 검사한다. 진단은 한 줄에 하나씩 `path:line:col: CODE severity:
+message` 꼴이다(MANUAL.md §Commands). 아래 기록의 `check` 출력은 그 전의
+`path:line: message` 꼴이다. `test/`를 통째로 주면 이 폴더 전체가 한
+패키지가 되어 패키지 규칙(문서 사이 이름 중복 TGV-030·031 등)이 걸리므로, 예제는 파일 하나씩 검사한다.
+
 ## 현재 상태 — 사안은 판정만 한다
 
 문법이 바뀌어 사안(`tangl:Cases`/`tangl:사안`)은 판정만 한다. 사안 본문의

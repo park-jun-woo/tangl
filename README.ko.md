@@ -14,12 +14,15 @@ go install github.com/park-jun-woo/tangl/cmd/tangl@latest
 
 ```bash
 tangl encode policy.md -o policy.geul   # .md 표면을 .geul 스트림으로 흡수 (로케일 자동 판별)
-tangl check policy.geul                 # 검증 + lint
+tangl check policy.md                   # 문서 하나 검사(.md·.geul): 검증 + lint + Funcs
+tangl check services/                   # 아래 모든 TANGL 패키지를 재귀로 패키지 검사
 tangl effects policy.geul pay           # 엔드포인트 "pay"의 정적 effect summary
 tangl gen policy.geul -o pay_gen.go     # 문서를 Go 소스로 컴파일
 tangl decode policy.geul                # 스트림을 다시 텍스트로 렌더링 (모드 1, 바이트 항등)
 tangl decode policy.geul --locale ko    # 같은 스트림을 한국어 감사 표면으로 렌더링 (모드 2)
 ```
+
+`tangl check <경로>`는 파일이면 그 파일 하나만(문서 하나짜리 패키지 — 단일 문서 규칙) 검사한다. `.md`는 `## tangl:` 섹션 머리의 언어(한국어·영어)로 파싱하고 `.geul`은 타일링을 확인하고 읽는다. 디렉터리면 그 아래를 재귀로 돌며 TANGL 문서가 든 디렉터리마다 한 패키지로 패키지 검사(`registry.CheckPackage`: 문서별 규칙 + 패키지 규칙)를 한다. TANGL 문서가 없는 디렉터리와 TANGL이 아닌 파일은 건너뛴다. 오류가 없는 문서(패키지)는 이어서 `gen.CheckFuncs`로 Funcs를 검사한다. 진단은 오류·경고 모두 stderr에 한 줄씩 `path:line:col: CODE severity: message`(예: `orders/b.md:7:3: TGV-030 error: …`) 꼴로, 경로·줄·열 순으로 낸다. 줄·열은 1부터 세고 모르면 0이다. Funcs 오류는 코드가 없어 그 뒤에 `path:line: message`로 낸다. 오류가 없으면 stdout에 `ok`를 쓰고 종료 0(경고만 있어도 0), 오류가 있으면 종료 1이다.
 
 오류는 stderr에 한 번만 출력한다(사용법 안내는 사용법 오류일 때만). 종료 코드: 0 성공(경고만 있음), 1 검증·파싱 오류나 I/O 오류, 2 사용법 오류, 3 내부 오류. [MANUAL.md](MANUAL.md#commands) 참조.
 
@@ -49,7 +52,7 @@ do   log.TransferComplete      (can deposit / recipient valid)
 | `pkg/eval`, `pkg/gen`, `pkg/materialize`, `pkg/types` | 참조 평가기, Go 코드 생성, 파일 목록 스냅샷, 필드 타입 | `eval.CompileDocument`, `gen.GenerateWithOptions` |
 | `pkg/codec/en`, `pkg/codec/ko`, `pkg/codec/scan` | 로케일 무관 span 스캐너 위의 한·영 표면 코덱 | `codec/en.ENCodec`, `codec/ko.KoCodec` |
 | `pkg/tangeul` | TANGEUL 이진 단일 진실(`.geul` = GEUL t002 DOC 하나, TOULMIN 코덱): 로드/저장, AST+prose 타일링 | `tangeul.Load`, `tangeul.Save` |
-| `pkg/tangeul/registry` | TANGL 패키지: 참조 경로의 종류 판정, 패키지 적재, 패키지 검사 | `registry.DiagnosePackage`, `registry.CheckPackage`, `registry.TanglImports` |
+| `pkg/tangeul/registry` | TANGL 패키지: 참조 경로의 종류 판정, 패키지 적재, 패키지 검사 | `registry.DiagnosePackage`, `registry.CheckPackage`, `registry.TanglImports`, `registry.ReadDocument`, `registry.PackageDirs` |
 | `pkg/tango` | `.geul`을 거치지 않는 직접 번역 경로(`.md` → `.go`)의 단일 진입점 | `tango.Translate` |
 | `cmd/tangl`, `internal/tanglcli` | CLI 진입점과 구현 | |
 

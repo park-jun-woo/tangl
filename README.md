@@ -14,12 +14,15 @@ go install github.com/park-jun-woo/tangl/cmd/tangl@latest
 
 ```bash
 tangl encode policy.md -o policy.geul   # absorb the .md surface into a .geul stream (locale auto-detected)
-tangl check policy.geul                 # validate + lint
+tangl check policy.md                   # check one document (.md or .geul): validate + lint + Funcs
+tangl check services/                   # package-check every TANGL package under it, recursively
 tangl effects policy.geul pay           # static effect summary of endpoint "pay"
 tangl gen policy.geul -o pay_gen.go     # compile the document to Go source
 tangl decode policy.geul                # render the stream back to text (mode-1, byte-identical)
 tangl decode policy.geul --locale ko    # render the same stream as a Korean audit surface (mode-2)
 ```
+
+`tangl check <path>` on a file checks only that file, as a package of one document (the single-document rules): a `.md` is parsed in the language (Korean or English) of its `## tangl:` section headers, a `.geul` is read with its tiling verified. On a directory it walks everything under it, and every directory holding TANGL documents is one package and gets the package check (`registry.CheckPackage`: the per-document rules plus the package rules). Directories without TANGL documents and non-TANGL files are skipped. Documents (packages) without errors then get the Funcs check (`gen.CheckFuncs`). Every diagnostic, error or warning, is one line on stderr, `path:line:col: CODE severity: message` (e.g. `orders/b.md:7:3: TGV-030 error: …`), sorted by path, line and column; line and column are 1-based, 0 when unknown. Funcs errors carry no code and follow as `path:line: message`. With no error, `ok` goes to stdout and the exit status is 0 (warnings alone succeed); with an error it is 1.
 
 Errors print once to stderr (usage text only for usage errors). Exit status: 0 success (warnings only), 1 validation/parse or I/O error, 2 usage error, 3 internal error. See [MANUAL.md](MANUAL.md#commands).
 
@@ -49,7 +52,7 @@ This output was produced under the previous case-attached model and is out of da
 | `pkg/eval`, `pkg/gen`, `pkg/materialize`, `pkg/types` | Reference evaluator; Go codegen; file-backed list snapshots; field types | `eval.CompileDocument`, `gen.GenerateWithOptions` |
 | `pkg/codec/en`, `pkg/codec/ko`, `pkg/codec/scan` | EN and KO surface codecs over a shared locale-blind span scanner | `codec/en.ENCodec`, `codec/ko.KoCodec` |
 | `pkg/tangeul` | TANGEUL binary SSOT (`.geul` = one GEUL t002 DOC, TOULMIN codec): load/save, AST+prose tiling | `tangeul.Load`, `tangeul.Save` |
-| `pkg/tangeul/registry` | TANGL packages: See path kind, package loading, the package check | `registry.DiagnosePackage`, `registry.CheckPackage`, `registry.TanglImports` |
+| `pkg/tangeul/registry` | TANGL packages: See path kind, package loading, the package check | `registry.DiagnosePackage`, `registry.CheckPackage`, `registry.TanglImports`, `registry.ReadDocument`, `registry.PackageDirs` |
 | `pkg/tango` | Single entry point of the direct translation path (`.md` → `.go`, not via `.geul`) | `tango.Translate` |
 | `cmd/tangl`, `internal/tanglcli` | CLI entry point and implementation | |
 

@@ -26,8 +26,12 @@
 | `validate.ValidateReferences(doc)` | `error` = 참조 규칙(TGV-008·009·010) 진단을 줄 순서로 담은 `diag.List`, 없으면 `nil` |
 | `registry.DiagnosePackage(dir)` | `diag.List` — 디렉터리의 문서들(`.md`·`.geul`)을 한 패키지로 읽어 문서마다(파일 이름 순) `validate.DiagnoseInPackage`의 TGV·TGL을 내고, 이어서 패키지 규칙(도달 R — 문서 사이의 TGV-025 포함)을 낸다 |
 | `validate.DiagnoseInPackage(doc, pkgCases, tanglCases)` | `diag.List` — `Diagnose`와 같되 같은 패키지의 사안 이름(`pkgCases`)과 TANGL 패키지 별칭마다 그 패키지의 사안 이름(`tanglCases`)을 알고 돌린다(TGV-009·028). 둘 다 nil이면 `Diagnose`와 같다 |
+| `registry.ReadDocument(path)` | `(*ast.Document, diag.List)` — 문서 파일 하나(`.md`는 머리 언어로 파싱, `.geul`은 `tangeul.Load`). 읽지 못하면 AST 없이 TGP 진단 또는 TGV-032 하나 |
+| `registry.PackageDirs(root)` | `[]string` — root 아래(root 포함, 재귀) TANGL 문서가 든 디렉터리. `tangl check <디렉터리>`가 그 하나하나에 `registry.CheckPackage`를 돌린다 |
 | `registry.TanglImports(doc)` | 별칭 → 생성 Go import 경로(TANGL 패키지 별칭만) — `gen`의 `GenerateOptions.Imports`로 넘긴다 |
 | `validate.Lint(doc)` | `[]string` — `Diagnose`의 경고를 글로 바꾼 것(예전 꼴) |
+
+`tangl check`는 진단을 한 줄에 하나씩 `path:line:col: CODE severity: message`(예: `orders/b.md:7:3: TGV-030 error: …`)로 낸다 — `Diagnostic.Error()`에 열·코드·심각도를 더한 꼴이다. 열은 원문이 있으면 `List.Locate`로 채우고, 줄·열을 모르면 0이다. 경로·줄·열 순으로 정렬해 오류·경고 모두 stderr에 쓰고, 오류가 하나라도 있으면 종료 1이다(MANUAL.md §Commands).
 
 인코더 자신의 불변식 실패(`doc.VerifyTiling`, 스캐너·파서 어긋남)는 문서의 잘못이 아니라 내부 오류라 진단이 아니다 — 코드 없는 보통 `error`다.
 

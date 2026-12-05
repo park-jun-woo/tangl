@@ -133,7 +133,7 @@ Provides and Internal bodies.
 | `diag` | the diagnostic type shared by the parsers and the validator | `Diagnostic{Code, Severity, Path, Pos, End, Message}`, `List` (implements `error`; text is one `path:line: message` per diagnostic), `FromError(err) (List, bool)`, `List.Locate(src)` (fill the statement span), code constants `Code*` (TGP parse, TGV validate, TGL lint — listed in `DIAGNOSTICS.ko.md`) |
 | `effects` | static effect-summary analyzer | `Closure(doc *ast.Document, endpoint string) ([]Entry, error)`, `List(doc *ast.Document) []Entry`; `Entry{Owner, Func, Once, Case, Unless, Certainty}` |
 | `gen` | AST → Go source | `Generate`, `GenerateWithOptions`, `GeneratePackage(docs []*ast.Document, opts []GenerateOptions) (files []string, helpers string, err error)` (the documents of one package: one Go file per document plus one shared helper file) (`GenerateOptions.Imports` maps a TANGL-package See alias to its generated Go import path; `tangl gen` fills it from `registry.TanglImports`) — definitions and materialized list Specs, rules, case graphs, endpoints, internal triggers, `gofmt`-ed. A host function reached through a See alias is emitted with an upper-case first letter (`` `bank`.`withdraw` `` → `bank.Withdraw`); `` see `x` from `tangl/<pkg>` `` imports `github.com/park-jun-woo/tangl/pkg/<pkg>` |
-| `tangeul/registry` | TANGL packages: See path kind (a directory of TANGL documents next to the document, else a Go import path), package loading and the package check | `CheckPackage(dir string) (docs []*ast.Document, diags diag.List)`, `DiagnosePackage(dir string) diag.List` (per document the TGV/TGL of `validate.DiagnoseInPackage`, then the package rules TGV-027…032, TGL-005), `TanglImports(doc *ast.Document) (map[string]string, error)` |
+| `tangeul/registry` | TANGL packages: See path kind (a directory of TANGL documents next to the document, else a Go import path), package loading and the package check | `CheckPackage(dir string) (docs []*ast.Document, diags diag.List)`, `DiagnosePackage(dir string) diag.List` (per document the TGV/TGL of `validate.DiagnoseInPackage`, then the package rules TGV-027…032, TGL-005), `TanglImports(doc *ast.Document) (map[string]string, error)`, `ReadDocument(path string) (*ast.Document, diag.List)` (one `.md`/`.geul` document, or its TGP / TGV-032 diagnostics), `PackageDirs(root string) []string` (every directory under root, root included, holding TANGL documents — `tangl check <dir>`) |
 | `tango` | single entry point of the direct translation path `.md → .go` (not via `.geul`; the long-term canonical path is `.md → .geul → .go`) | `Translate(dirs []string, opts Options) (files []File, diags diag.List, err error)` — per package directory `registry.CheckPackage`, then `gen.CheckFuncs` and `gen.GeneratePackage` with `registry.TanglImports`; files `<doc>.go` beside each document plus `tangl_helpers.go` per package, returned not written |
 | `materialize` | eagerly snapshots file-backed Definitions | `DefinitionLoaderRegistry`, `DefinitionLoadRequest`, `DefinitionSnapshot`, `Lists` |
 | `types` | base field types for `Definitions` | `Valid(typeName string, v any) bool` — text/number/integer/boolean/date/time/currency/quantity/email/url |
@@ -175,21 +175,24 @@ Legacy Case-local `using`/`with`/`grounded on` remains readable only when no sam
 
 ### TANGEUL — the binary stream the CLI operates on
 
-Since Phase 007 the `tangl` CLI is **`.geul`-only**: it no longer parses
-`.md` directly. `tangl encode <file.md>` absorbs an authored markdown surface
+Since Phase 007 the executing `tangl` commands are **`.geul`-only**: they no
+longer parse `.md` directly. `tangl encode <file.md>` absorbs an authored markdown surface
 into a `.geul` file (the `tangeul` package — AST + verbatim prose
 spans, locale-independent, the single source of truth; the file is exactly one
 GEUL t002 DOC whose records follow the TOULMIN codec, see
-`pkg/tangeul/README.md` §Binary format), and every other
-subcommand (`check`/`ast`/`effects`/`gen`) loads that `.geul`. The authoring
+`pkg/tangeul/README.md` §Binary format), and `ast`/`effects`/`gen` load that
+`.geul`. The long-term path stays `.md → .geul`; `check` alone also takes a
+`.md` (or a directory of them) as input, so a document is checked where it is
+authored (§Commands). The authoring
 locale (en or ko) is auto-detected from the first `## tangl:` section header's
 keyword (English `Subject`/`Cases`/… vs Korean `주제`/`사안`/…) and resolved to
 the matching registered `doc.Codec`; the whole document is one locale. `tangl
 decode` renders a stream back to text — byte-identically (mode 1) or
 regenerated into a target locale (mode 2, `--locale en|ko`), so an EN-authored
 `.geul` can be rendered as a Korean audit surface and vice versa. Because the
-stream does not store authored line numbers, `check`-stage diagnostics
-normalize their `path:line` prefix to `<file>.geul:0`. Errors caught during
+stream does not store authored line numbers, `check` diagnostics of a `.geul`
+normalize their `path:line:col` prefix to `<file>.geul:0:0` (`check` on the
+`.md` gives the authored line and column). Errors caught during
 `encode` carry the original `.md` line, and `encode` writes no `.geul` when it
 finds any: a section-structure error (section order, a duplicate or malformed
 `## tangl:` header) stops at once, while statement errors and undefined
@@ -249,12 +252,44 @@ $ tangl gen transfer.geul | grep -n 'bank\.Withdraw'
 ```bash
 tangl encode <file.md> [-o out.geul]       # absorb a .md surface into a .geul stream (locale auto-detected)
 tangl decode <file.geul> [--locale en|ko]  # render a stream back to text (default: mode-1 byte-identical; --locale: mode-2)
-tangl check <file.geul>                     # validate + lint; prints "ok" or errors, lint warnings go to stderr
+tangl check <file.md|file.geul>             # check one document: validate + lint + Funcs; prints "ok" or diagnostics
+tangl check <dir>                           # package-check every TANGL package under <dir>, recursively
 tangl ast <file.geul>                       # load and print the AST as indented JSON
 tangl effects <file.geul> <endpoint>        # print the static effect summary of <endpoint>
 tangl effects <subject>.<endpoint> --dir DIR  # same, resolving <subject> by scanning DIR for a matching .geul (default DIR ".")
 tangl gen <file.geul> [-o out.go]           # generate Go source for <file.geul> (stdout, or -o/--out path)
 ```
+
+`tangl check <path>` on a file checks only that file, as a package of one
+document (the single-document rules: `validate.Diagnose`): a `.md` is parsed in
+the language (Korean or English) of its `## tangl:` section headers, a `.geul`
+is read with its tiling verified (`registry.ReadDocument`); any other extension
+is an error. On a directory it walks everything under it (`registry.PackageDirs`,
+symbolic links not followed): every directory holding TANGL documents (a `.md`
+with a `## tangl:` section header, or a `.geul`; a `.geul` beside its `.md`
+source is read once) is one TANGL package and gets the package check
+(`registry.CheckPackage`: the per-document rules run knowing the package, plus
+the package rules TGV-025/027…032 and TGL-005). Directories without TANGL
+documents and non-TANGL files are skipped. A document (single file) or package
+(directory) without errors then gets the Funcs check (`gen.CheckFuncs`).
+
+Every `check` diagnostic, error or warning, is one line on stderr:
+
+```
+path:line:col: CODE severity: message
+orders/b.md:7:3: TGV-030 error: case "paid" is also declared by orders/a.md of the same package
+billing/pay.md:0:0: TGL-005 warning: package "pay" differs from its directory name "billing"
+```
+
+`CODE` is `TGP-NNN`, `TGV-NNN` or `TGL-NNN` (`DIAGNOSTICS.ko.md`); severity is
+`error` or `warning`; line and column are 1-based, `0` when unknown (a column is
+filled from the source with `diag.List.Locate`: the statement start). It is
+`diag.Diagnostic.Error()` (`path:line: message`) with the column, code and
+severity added. Lines are sorted by path, then line, then column; an identical
+repeated line is printed once. Funcs check errors carry no code yet and follow
+the diagnostics as `path:line: message`. Warnings share stderr with errors so
+the report is one sorted stream; stdout carries only `ok`, printed when there
+is no error (exit `0`, warnings alone succeed). Any error exits `1`.
 
 Each error is printed once, to stderr; the usage text is shown only for a
 usage error. Exit status: `0` success (warnings only), `1` document validation

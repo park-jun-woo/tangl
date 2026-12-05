@@ -3,9 +3,11 @@
 TANGEUL is the **binary single source of truth (SSOT)** for the `tangl`
 toolchain. An authored markdown surface (`.md`) is *absorbed* into a compact,
 locale-independent `.geul` file — exactly one GEUL DOC (GEUL t002) whose records
-follow the TOULMIN codec ([grammar](https://geul.org/grammar/toulmin/)); `check`/`ast`/`effects`/`gen` all run on
+follow the TOULMIN codec ([grammar](https://geul.org/grammar/toulmin/)); `ast`/`effects`/`gen` all run on
 that stream, and a decoder renders it back to text. Direct execution of `.md`
 is gone — the surface is reachable only through an encoder/decoder codec.
+`check` takes the stream too, and also a `.md` (or a directory of documents) so
+a document can be checked where it is authored (MANUAL.md §Commands).
 
 ```
  EN .md ──[EN codec]──┐                        ┌──[mode 1]── authored text verbatim (byte-identical)
