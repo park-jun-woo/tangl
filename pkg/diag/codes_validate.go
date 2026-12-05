@@ -1,0 +1,35 @@
+//ff:type feature=tangl type=model
+//ff:what validate codes — TGV-NNN, the diagnostic codes of validate.Validate (DIAGNOSTICS.ko.md §검증 규칙서)
+package diag
+
+// Validate diagnostic codes (TGV-NNN). DIAGNOSTICS.ko.md states each rule's
+// condition, exceptions and grammar basis.
+const (
+	CodeNameProblem        = "TGV-001" // a backtick name with a bad form
+	CodeDuplicateName      = "TGV-002" // the same name declared twice in one namespace
+	CodeDefinitionFields   = "TGV-003" // definition fields that do not fit its kind
+	CodeRelativeFilePath   = "TGV-004" // relative file path with no Document.Path
+	CodeRuleForm           = "TGV-005" // rule with both or neither of a condition and a host function
+	CodeCheckingVsRule     = "TGV-006" // checking node that also has a same-name rule declaration
+	CodeNodeRepeatsRule    = "TGV-007" // case node repeating predicate properties of its rule declaration
+	CodeEdgeNode           = "TGV-008" // attack/supersede edge end that is not a node of the case
+	CodeMissingCase        = "TGV-009" // referenced case that does not exist
+	CodeUndeclaredAlias    = "TGV-010" // package alias not declared in tangl:See
+	CodeAliasIdent         = "TGV-011" // See alias that cannot be a Go import name
+	CodeInterval           = "TGV-012" // every interval that is not a positive duration
+	CodeUndefinedTerm      = "TGV-013" // with term not defined in tangl:Definitions
+	CodeTermNotSpec        = "TGV-014" // with term whose definition cannot produce a Spec
+	CodeBinder             = "TGV-015" // empty or shadowing exists binder
+	CodeUnitRange          = "TGV-016" // weight or force outside [0, 1] or too precise
+	CodeCaseExec           = "TGV-017" // execution statement inside a case (and its legacy follow-ups)
+	CodeBodyLegacy         = "TGV-018" // run/check or a non-do statement in a body
+	CodeDoCondition        = "TGV-019" // unless/gate on an unconditional do, gate on unless
+	CodeArgument           = "TGV-020" // malformed do or rule argument block
+	CodeOutput             = "TGV-021" // malformed do output block
+	CodeRuleArgPlace       = "TGV-022" // rule arguments on a checking node or an expression rule
+	CodeSubjectPackage     = "TGV-023" // subject that becomes Go package main or a keyword
+	CodeNamelessIdentifier = "TGV-024" // name that leaves no Go identifier
+	CodeIdentCollision     = "TGV-025" // two names that become the same Go identifier
+	CodeNodeShadow         = "TGV-026" // node variable shadowing a later identifier in the case builder
+	CodeCycle              = "TGV-027" // checking, attack or supersede cycle
+)
