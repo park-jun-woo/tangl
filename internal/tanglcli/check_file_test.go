@@ -41,6 +41,12 @@ func TestCheckFile(t *testing.T) {
 		t.Errorf("en.md: %v, %v", diags, err)
 	}
 
+	reserved := filepath.Join(dir, "pay_test.md")
+	writeCheckFile(t, reserved, "# 결제\n\n## tangl:주제\n- 이 문서는 `shop` 의 `pay` 이다\n\n## tangl:사안\n- `paid` 의 경우에\n  1. `카드` 는 일반 규칙이다\n")
+	if diags, err := checkFile(reserved); err != nil || len(diags) != 1 || diags[0].Code != "TGV-038" {
+		t.Errorf("pay_test.md: %v, %v", diags, err)
+	}
+
 	geul := filepath.Join(dir, "bad.geul")
 	saveTangeul(t, geul, buildLintErrorDoc())
 	diags, err = checkFile(geul)

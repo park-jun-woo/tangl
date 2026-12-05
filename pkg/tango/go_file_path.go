@@ -9,7 +9,8 @@ import (
 
 // goFilePath names the Go file generated from the document at docPath: the
 // same directory and base name, the extension (.md) replaced by .go — so
-// `shop/order.md` gives `shop/order.go`.
+// `shop/order.md` gives `shop/order.go`. validate.goFileName mirrors it for
+// the reserved-file-name check (TGV-038).
 func goFilePath(docPath string) string {
 	return strings.TrimSuffix(docPath, filepath.Ext(docPath)) + ".go"
 }

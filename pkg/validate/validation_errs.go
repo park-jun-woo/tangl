@@ -8,6 +8,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // every violation, in check order (pattern=error-collection).
 func validationErrs(doc *ast.Document, pkgCases map[string]bool) []error {
 	errs := checkNameForms(doc)
+	errs = append(errs, checkReservedFileName(doc)...)
 	errs = append(errs, checkDuplicateCaseNames(doc)...)
 	errs = append(errs, checkDuplicateNodeNames(doc)...)
 	errs = append(errs, checkDuplicateSeeAlias(doc)...)

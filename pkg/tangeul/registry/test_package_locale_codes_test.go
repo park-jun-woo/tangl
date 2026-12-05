@@ -12,7 +12,8 @@ import (
 // English — package name mismatch (TGV-029), a case declared twice across
 // documents (TGV-030), a document name declared twice (TGV-031), a do
 // condition or checking node naming a case another TANGL package lacks
-// (TGV-009), a case judged through a Go-package alias (TGV-028) — and checks
+// (TGV-009), a case judged through a Go-package alias (TGV-028), document
+// files whose Go file names are reserved (TGV-038) — and checks
 // that both locales draw the same non-empty codes from DiagnosePackage; a
 // clean pair (a same-package case used by name, a do conditioned on another
 // package's case) draws none in either.
@@ -53,6 +54,7 @@ func TestPackageLocaleCodes(t *testing.T) {
 		{"do condition case missing in package", with(map[string]string{"pkg/a.md": koDoc("pkg", "a", koSee+koDo("`adm`.`없음`"))}), with(map[string]string{"pkg/a.md": enDoc("pkg", "a", enSee+enDo("`adm`.`없음`"))}), false},
 		{"do condition through a Go alias", with(map[string]string{"pkg/a.md": koDoc("pkg", "a", koSee+koDo("`f`.`ok`"))}), with(map[string]string{"pkg/a.md": enDoc("pkg", "a", enSee+enDo("`f`.`ok`"))}), false},
 		{"checking a missing case", with(map[string]string{"pkg/a.md": koDoc("pkg", "a", koSee+"## tangl:사안\n- `x` 의 경우에\n  1. `k` 는 `adm`.`없음` 판정 쓰는 일반 규칙이다\n")}), with(map[string]string{"pkg/a.md": enDoc("pkg", "a", enSee+"## tangl:Cases\n- in case of `x`\n  1. `k` is a general rule checking `adm`.`없음`\n")}), false},
+		{"reserved file name", with(map[string]string{"pkg/tangl_helpers.md": koDoc("pkg", "a", koSee+koCase("x")), "pkg/b_linux.md": koDoc("pkg", "b", "## tangl:업무\n- `e` 를 한다면\n  1. `f`.`G` 한다\n")}), with(map[string]string{"pkg/tangl_helpers.md": enDoc("pkg", "a", enSee+enCase("x")), "pkg/b_linux.md": enDoc("pkg", "b", "## tangl:Provides\n- provides `e`\n  1. do `f`.`G`\n")}), false},
 		{"clean", with(map[string]string{"pkg/a.md": koDoc("pkg", "a", koSee+koCase("x")), "pkg/b.md": koDoc("pkg", "b", "## tangl:참조\n- `f` 는 `app/f` 에서 참조한다\n- `adm` 은 `../adm` 에서 참조한다\n\n"+koDo("`x`")+"  2. `adm`.`ok` 이 아니면 `f`.`H` 한다\n")}), with(map[string]string{"pkg/a.md": enDoc("pkg", "a", enSee+enCase("x")), "pkg/b.md": enDoc("pkg", "b", "## tangl:See\n- see `f` from `app/f`\n- see `adm` from `../adm`\n\n"+enDo("`x`")+"  2. do `f`.`H` unless `adm`.`ok`\n")}), true},
 	}
 	var diffs []string
