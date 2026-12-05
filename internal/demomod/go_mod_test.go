@@ -1,0 +1,38 @@
+//ff:func feature=tangl type=util control=sequence
+//ff:what TestGoMod — GoMod pins toulmin's version, replaces tangl with the checkout and carries a local toulmin replace
+package demomod
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestGoMod checks the rendered go.mod with and without a local toulmin
+// replace in the checkout, and the errors for a missing go.mod and a go.mod
+// that does not require toulmin.
+func TestGoMod(t *testing.T) {
+	root := t.TempDir()
+	if _, err := GoMod("m", root); err == nil {
+		t.Fatal("missing go.mod: expected error")
+	}
+	write := func(s string) {
+		if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("module x\n")
+	if _, err := GoMod("m", root); err == nil {
+		t.Fatal("no toulmin require: expected error")
+	}
+	write("module x\n\nrequire " + toulminModule + " v0.9.1\n")
+	got, err := GoMod("m", root)
+	if err != nil || !strings.Contains(got, toulminModule+" v0.9.1") || !strings.Contains(got, "replace "+tanglModule+" => "+root) || strings.Contains(got, "replace "+toulminModule) {
+		t.Fatalf("plain = %q, %v", got, err)
+	}
+	write("module x\n\nrequire " + toulminModule + " v0.9.1\n\nreplace " + toulminModule + " => /abs/t\n")
+	if got, err := GoMod("m", root); err != nil || !strings.HasSuffix(got, "replace "+toulminModule+" => /abs/t\n") {
+		t.Fatalf("with replace = %q, %v", got, err)
+	}
+}
