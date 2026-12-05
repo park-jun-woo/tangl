@@ -31,6 +31,12 @@ func TestParseNodeModifiersKo(t *testing.T) {
 		}
 	})
 
+	t.Run("WithArgsBlockError", func(t *testing.T) {
+		if _, err := parseNodeModifiersKo(&ast.Node{}, "{a: 1} 그리고 {b: 2} 을 기준으로 하는", 1, "t.md"); err == nil {
+			t.Fatal("two {…} blocks: expected error")
+		}
+	})
+
 	t.Run("QualifiedOnly", func(t *testing.T) {
 		n := &ast.Node{}
 		rest, err := parseNodeModifiersKo(n, "가중치 0.7 의 `가격`.`Cap` 쓰는", 1, "t.md")
