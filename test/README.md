@@ -260,7 +260,7 @@ already succeeded"). 즉 실제 무장 시점은 "**그 do 직후**"가 아니�
 
 ```
 ## tangl:Subject
-- this document is `repro`
+- this document is `repro` of `test`
 
 ## tangl:See
 - see `ext` from `repro/ext`
