@@ -10,9 +10,9 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // and a node without either followed by the optional with/grounded clauses
 // (parseNodeMods) — onto n and returns the unconsumed remainder for the
 // qualifier/level clauses.
-func applyNodeSource(n *ast.Node, rest string, line int, path string) (string, error) {
+func applyNodeSource(n *ast.Node, rest string, at textAt, path string) (string, error) {
 	if using, ok := takeKeyword(rest, "using"); ok {
-		ref, with, args, qual, grounds, tail, err := parseUsingClause(using, path, line)
+		ref, with, args, qual, grounds, tail, err := parseUsingClause(using, path, at)
 		if err != nil {
 			return "", err
 		}
@@ -20,13 +20,13 @@ func applyNodeSource(n *ast.Node, rest string, line int, path string) (string, e
 		return tail, nil
 	}
 	if checking, ok := takeKeyword(rest, "checking"); ok {
-		ref, tail, err := parseCheckingClause(checking, path, line)
+		ref, tail, err := parseCheckingClause(checking, path, at)
 		if err != nil {
 			return "", err
 		}
 		n.Checking, rest = &ref, tail
 	}
-	with, args, grounds, tail, err := parseNodeMods(rest, path, line)
+	with, args, grounds, tail, err := parseNodeMods(rest, path, at)
 	if err != nil {
 		return "", err
 	}

@@ -5,12 +5,14 @@ package validate
 import (
 	"strings"
 	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 func TestDetectNameCycles(t *testing.T) {
 	t.Run("EmptyEdges", func(t *testing.T) {
 		edges := map[string][]string{}
-		err := newMultiError(detectNameCycles("doc.md", "run", nil, edges, func(string) int { return 0 }))
+		err := newMultiError(detectNameCycles("doc.md", "run", nil, edges, func(string) ast.Span { return ast.Span{} }))
 		if err != nil {
 			t.Fatalf("expected no error, got %v", err)
 		}
@@ -22,7 +24,7 @@ func TestDetectNameCycles(t *testing.T) {
 			"b": {"c"},
 			"c": {},
 		}
-		err := newMultiError(detectNameCycles("doc.md", "run", nil, edges, func(string) int { return 0 }))
+		err := newMultiError(detectNameCycles("doc.md", "run", nil, edges, func(string) ast.Span { return ast.Span{} }))
 		if err != nil {
 			t.Fatalf("expected no error, got %v", err)
 		}
@@ -37,7 +39,7 @@ func TestDetectNameCycles(t *testing.T) {
 			"c": {"d"},
 			"d": {},
 		}
-		err := newMultiError(detectNameCycles("doc.md", "run", nil, edges, func(string) int { return 0 }))
+		err := newMultiError(detectNameCycles("doc.md", "run", nil, edges, func(string) ast.Span { return ast.Span{} }))
 		if err != nil {
 			t.Fatalf("expected no error, got %v", err)
 		}
@@ -48,8 +50,8 @@ func TestDetectNameCycles(t *testing.T) {
 			"a": {"b"},
 			"b": {"a"},
 		}
-		lines := map[string]int{"a": 1, "b": 2}
-		err := newMultiError(detectNameCycles("doc.md", "run", nil, edges, func(name string) int { return lines[name] }))
+		lines := map[string]ast.Span{"a": {Line: 1}, "b": {Line: 2}}
+		err := newMultiError(detectNameCycles("doc.md", "run", nil, edges, func(name string) ast.Span { return lines[name] }))
 		if err == nil {
 			t.Fatal("expected cycle error, got nil")
 		}
@@ -59,7 +61,7 @@ func TestDetectNameCycles(t *testing.T) {
 	})
 	t.Run("DuplicateEdgeReportsOnce", func(t *testing.T) {
 		edges := map[string][]string{"a": {"b", "b"}, "b": {"a"}}
-		errs := detectNameCycles("doc.md", "run", []string{"a", "b"}, edges, func(string) int { return 3 })
+		errs := detectNameCycles("doc.md", "run", []string{"a", "b"}, edges, func(string) ast.Span { return ast.Span{Line: 3} })
 		if len(errs) != 1 || errs[0].Error() != `doc.md:3: run cycle detected at "a": "a" -> "b" -> "a"` {
 			t.Fatalf("errs = %v", errs)
 		}
@@ -67,7 +69,7 @@ func TestDetectNameCycles(t *testing.T) {
 
 	t.Run("SelfLoopAndUndeclaredRootSorted", func(t *testing.T) {
 		edges := map[string][]string{"z": {"z"}, "y": {"y"}}
-		errs := detectNameCycles("doc.md", "don't", nil, edges, func(string) int { return 0 })
+		errs := detectNameCycles("doc.md", "don't", nil, edges, func(string) ast.Span { return ast.Span{} })
 		got := newMultiError(errs).Error()
 		want := "doc.md:0: don't cycle detected at \"y\": \"y\" -> \"y\"\ndoc.md:0: don't cycle detected at \"z\": \"z\" -> \"z\""
 		if got != want {
@@ -77,7 +79,7 @@ func TestDetectNameCycles(t *testing.T) {
 
 	t.Run("CycleBehindPrefixPath", func(t *testing.T) {
 		edges := map[string][]string{"a": {"b"}, "b": {"c"}, "c": {"b"}}
-		errs := detectNameCycles("doc.md", "run", []string{"a", "b", "c"}, edges, func(string) int { return 0 })
+		errs := detectNameCycles("doc.md", "run", []string{"a", "b", "c"}, edges, func(string) ast.Span { return ast.Span{} })
 		if len(errs) != 1 || !strings.Contains(errs[0].Error(), `at "b": "b" -> "c" -> "b"`) {
 			t.Fatalf("errs = %v", errs)
 		}

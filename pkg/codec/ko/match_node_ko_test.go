@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
@@ -20,7 +21,7 @@ func TestMatchNodeKo(t *testing.T) {
 	}
 	for _, c := range cases {
 		toks, _ := tokenizeKo(c.in)
-		n, err := matchNodeKo(toks, 1, "t.md")
+		n, err := matchNodeKo(toks, scan.Item{No: 1}, "t.md")
 		if got := fmt.Sprintf("%s %d", n.Name, n.Role); got != c.want || codeOfKo(err) != c.code {
 			t.Errorf("matchNodeKo(%q) = %q, %v; want %q, code %q", c.in, got, err, c.want, c.code)
 		}

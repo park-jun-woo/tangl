@@ -9,10 +9,10 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func ruleNamedItems(rules []ast.InlineRule) []namedItem {
 	var out []namedItem
 	for _, r := range rules {
-		out = append(out, namedItem{"Rules entry", r.Name, r.Line})
-		out = append(out, refNamedItems("function reference", r.Using, r.Line)...)
-		out = append(out, termsNamedItems("with term", r.With, r.Line)...)
-		out = append(out, termsNamedItems("grounds name", r.Grounds, r.Line)...)
+		out = append(out, namedItem{"Rules entry", r.Name, orStmt(r.NameSpan, ruleAt(r))})
+		out = append(out, refNamedItems("function reference", r.Using, ruleAt(r))...)
+		out = append(out, termsNamedItems("with term", r.With, ruleAt(r))...)
+		out = append(out, termsNamedItems("grounds name", r.Grounds, ruleAt(r))...)
 	}
 	return out
 }

@@ -19,7 +19,7 @@ func bodyItemKo(it scan.Item, owner, path string) (ast.Exec, error) {
 	}
 	switch execFinalKo[lastWordKo(toks)] {
 	case "do":
-		return matchDoKo(toks, it.No, path)
+		return matchDoKo(toks, it, path)
 	case "run", "check":
 		return ast.Exec{}, errAtKo(path, it.No, diag.CodeRemovedForm, "%s: 진행한다·판정한다는 본문에서 받지 않는다 — do 문장의 조건에 사안 이름을 쓴다", owner)
 	case "undo":

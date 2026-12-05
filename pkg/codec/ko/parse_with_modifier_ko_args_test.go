@@ -29,6 +29,7 @@ func TestParseWithModifierKoArgs(t *testing.T) {
 	}
 	for _, c := range cases {
 		terms, args, rest, ok, err := parseWithModifierKo(c.in, 1, "t.md")
+		zeroPosKo(&args)
 		if err != nil || !ok || !reflect.DeepEqual(terms, c.terms) || !reflect.DeepEqual(args, pw) || rest != " `auth`.`F` 쓰는" {
 			t.Errorf("%q = %v, %v, %q, %v, %v", c.in, terms, args, rest, ok, err)
 		}

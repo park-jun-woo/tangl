@@ -5,6 +5,8 @@ package validate
 import (
 	"errors"
 	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 func TestErrLine(t *testing.T) {
@@ -12,11 +14,11 @@ func TestErrLine(t *testing.T) {
 		err  error
 		want int
 	}{
-		{errAt("a.md", 12, "TGV-000", "x"), 12},
+		{errAt("a.md", ast.Span{Line: 12}, "TGV-000", "x"), 12},
 		{errors.New("b.md:3: other file"), 0},
 		{errors.New("a.md:x: not a number"), 0},
 		{errors.New("a.md:7"), 0},
-		{errAt("b.md", 4, "TGV-000", "other path"), 0},
+		{errAt("b.md", ast.Span{Line: 4}, "TGV-000", "other path"), 0},
 	}
 	for _, c := range cases {
 		if got := errLine("a.md", c.err); got != c.want {

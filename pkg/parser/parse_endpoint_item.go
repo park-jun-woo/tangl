@@ -16,7 +16,7 @@ func parseEndpointItem(it item, path string) (ast.Endpoint, error) {
 	if !ok {
 		return ast.Endpoint{}, errAt(path, it.Line, diag.CodeUnknownStatement, "expected 'provides `name`', got %q", it.Text)
 	}
-	name, rest, ok := takeBacktick(rest)
+	name, rest, nameSpan, ok := takeBacktickAt(rest, it.at())
 	if !ok {
 		return ast.Endpoint{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted endpoint name")
 	}
@@ -26,7 +26,8 @@ func parseEndpointItem(it item, path string) (ast.Endpoint, error) {
 	if len(it.Children) == 0 {
 		return ast.Endpoint{}, errAt(path, it.Line, diag.CodeNestedItemsNeeded, "provides `%s` needs at least one nested item (`name` is required, or a do statement)", name)
 	}
-	ep := ast.Endpoint{Name: name, Line: it.Line}
+	ep := ast.Endpoint{Name: name, Line: it.Line, NameSpan: nameSpan}
+	ep.Col, ep.EndLine, ep.EndCol = stmtPos(it)
 	var errs []error
 	for _, child := range it.Children {
 		errs = appendError(errs, requireOrderedBody(child, "provides", path))

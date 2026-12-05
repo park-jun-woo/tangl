@@ -5,6 +5,7 @@ package ko
 import (
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
@@ -21,7 +22,7 @@ func TestMatchChainKo(t *testing.T) {
 	}
 	for _, c := range cases {
 		toks, _ := tokenizeKo(c.in)
-		edges, err := matchChainKo(toks, 1, "t.md")
+		edges, err := matchChainKo(toks, scan.Item{No: 1}, "t.md")
 		if len(edges) != c.edges || codeOfKo(err) != c.code {
 			t.Errorf("matchChainKo(%q) = %d edges, %v; want %d, code %q", c.in, len(edges), err, c.edges, c.code)
 		}

@@ -8,7 +8,7 @@ import (
 
 func TestDiagnosePackageMessages(t *testing.T) {
 	cases := map[string]string{
-		"mismatch":  `testdata/mismatch/b.md:0: package "other" differs from package "mismatch" declared by testdata/mismatch/a.md in the same directory`,
+		"mismatch":  `testdata/mismatch/b.md:2: package "other" differs from package "mismatch" declared by testdata/mismatch/a.md in the same directory`,
 		"dupes":     `testdata/dupes/b.md:5: definition "limit" is also declared by testdata/dupes/a.md of the same package`,
 		"sibcycle":  `testdata/sibcycle/b.md:7: checking cycle detected at "p": "p" -> "q" -> "p"`,
 		"cyc_a":     `testdata/cyc_a/a.md:8: checking cycle across documents at "testdata/cyc_a/a.md#x": "testdata/cyc_a/a.md#x" -> "testdata/cyc_b/b.md#y" -> "testdata/cyc_a/a.md#x"`,
@@ -24,11 +24,11 @@ func TestDiagnosePackageMessages(t *testing.T) {
 		t.Errorf("load cycle:\n got %s\nwant %s", got, want)
 	}
 	list = DiagnosePackage("testdata/mismatch")
-	if got, want := list[1].Error(), `testdata/mismatch/b.md:0: warning: package "other" differs from its directory name "mismatch"`; got != want {
+	if got, want := list[1].Error(), `testdata/mismatch/b.md:2: warning: package "other" differs from its directory name "mismatch"`; got != want {
 		t.Errorf("dir name:\n got %s\nwant %s", got, want)
 	}
 	list = DiagnosePackage("testdata/dupes")
-	if got, want := list[3].Error(), `testdata/dupes/b.md:0: document name "a" is also declared by testdata/dupes/a.md of the same package`; got != want {
+	if got, want := list[3].Error(), `testdata/dupes/b.md:2: document name "a" is also declared by testdata/dupes/a.md of the same package`; got != want {
 		t.Errorf("document name:\n got %s\nwant %s", got, want)
 	}
 }

@@ -20,9 +20,9 @@ func caseIdentEntries(doc *ast.Document) []goIdentEntry {
 		owner := fmt.Sprintf("case %q", c.Name)
 		exp := goIdentExported(c.Name)
 		out = append(out,
-			goIdentEntry{Ident: "new" + exp + "Graph", Owner: owner, Line: c.Line},
-			goIdentEntry{Ident: goIdent(c.Name) + "Graph", Owner: owner, Line: c.Line},
-			goIdentEntry{Ident: "Checking" + exp, Owner: owner, Line: c.Line})
+			goIdentEntry{Ident: "new" + exp + "Graph", Owner: owner, At: orStmt(c.NameSpan, caseAt(c))},
+			goIdentEntry{Ident: goIdent(c.Name) + "Graph", Owner: owner, At: orStmt(c.NameSpan, caseAt(c))},
+			goIdentEntry{Ident: "Checking" + exp, Owner: owner, At: orStmt(c.NameSpan, caseAt(c))})
 	}
 	return out
 }

@@ -1,4 +1,4 @@
-//ff:func feature=tangl type=parser control=selection
+//ff:func feature=tangl type=parser control=sequence
 //ff:what parseDoArgValueKo — parse an argument value: 맥락["키"]["키"], {이름: 값, …}, [값, …], or a JSON scalar (encoding/json)
 package ko
 
@@ -14,20 +14,14 @@ import (
 // any JSON scalar — string, number, true/false, null — decoded by encoding/json
 // (takeJSONScalarKo). Objects and arrays nest to any depth and may be empty here;
 // depth limits are validate's job. It returns the argument
-// without its Name, and the rest.
-func parseDoArgValueKo(s string, line int, path string) (ast.DoArg, string, error) {
+// without its Name, with the span of the value as written (end positions it
+// as in parseArgObjectKo), and the rest.
+func parseDoArgValueKo(s string, line, end int, path string) (ast.DoArg, string, error) {
 	s = strings.TrimLeft(s, " \t")
-	switch {
-	case strings.HasPrefix(s, "맥락["):
-		key, sub, rest, err := parseCtxRefKo(s, line, path)
-		return ast.DoArg{Kind: ast.CtxArg, Value: key, Sub: sub}, rest, err
-	case strings.HasPrefix(s, "{"):
-		items, rest, err := parseArgObjectKo(s, line, path)
-		return ast.DoArg{Kind: ast.ObjectArg, Items: items}, rest, err
-	case strings.HasPrefix(s, "["):
-		items, rest, err := parseArgArrayKo(s, line, path)
-		return ast.DoArg{Kind: ast.ArrayArg, Items: items}, rest, err
-	default:
-		return takeJSONScalarKo(s, line, path)
+	a, rest, err := doArgValueKo(s, line, end, path)
+	if err != nil {
+		return ast.DoArg{}, "", err
 	}
+	a.ValueSpan = spanKo(line, end-len(s), end-len(rest))
+	return a, rest, nil
 }

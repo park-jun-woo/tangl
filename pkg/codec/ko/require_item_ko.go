@@ -15,6 +15,6 @@ func requireItemKo(it scan.Item, path string) (ast.Require, bool, error) {
 	if err != nil || !hasWordKo(toks, "필수다") {
 		return ast.Require{}, false, nil
 	}
-	req, err := matchRequireKo(toks, it.No, path)
+	req, err := matchRequireKo(toks, it, path)
 	return req, true, err
 }

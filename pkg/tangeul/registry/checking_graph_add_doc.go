@@ -8,7 +8,7 @@ package registry
 func (g *checkingGraph) addDoc(p *tanglPackage, d *packageDoc, root bool) {
 	for _, c := range d.AST.Cases {
 		key := caseKey(p, d, c.Name)
-		g.Vertices[key] = caseVertex{Label: d.Path + "#" + c.Name, Path: d.Path, Line: c.Line, Doc: d, Root: root}
+		g.Vertices[key] = caseVertex{Label: d.Path + "#" + c.Name, Path: d.Path, At: caseNameAt(c), Doc: d, Root: root}
 		for _, n := range c.Nodes {
 			if dst := checkingTarget(p, d, n); dst != "" {
 				g.Edges[key] = append(g.Edges[key], dst)

@@ -12,4 +12,8 @@ type Case struct {
 	Supersedes []Supersede `json:"supersedes,omitempty"`
 	Execs      []Exec      `json:"execs,omitempty"` // document declaration order (deterministic execution)
 	Line       int         `json:"line"`
+	Col        int         `json:"col,omitempty"`     // byte column of the statement start (1-based; 0 = unknown)
+	EndLine    int         `json:"endLine,omitempty"` // line where the statement ends
+	EndCol     int         `json:"endCol,omitempty"`  // byte column just past the statement end (exclusive)
+	NameSpan   Span        `json:"nameSpan,omitzero"`
 }

@@ -13,13 +13,14 @@ import (
 // path that resolves (against the document's directory) to one of excluded,
 // the package directories .tgignore left out of the walk (walkPackages): the
 // generated code would import a package `tangl gen <dir>` does not generate.
-// A See naming a Go package never resolves to one of them.
+// A See naming a Go package never resolves to one of them. Each points at
+// the See's package path (seePathErr).
 func ignoredSeeDiags(docs []*ast.Document, excluded map[string]bool) diag.List {
 	var diags diag.List
 	for _, d := range docs {
 		for _, s := range d.Sees {
 			if target := filepath.Join(filepath.Dir(d.Path), s.Package); excluded[target] {
-				diags = append(diags, diag.Errorf(diag.CodeIgnoredPackage, d.Path, s.Line,
+				diags = append(diags, seePathErr(d.Path, s, diag.CodeIgnoredPackage,
 					"see %q names TANGL package %s, which .tgignore leaves out; tangl gen would not generate the package its code imports", s.Alias, target))
 			}
 		}

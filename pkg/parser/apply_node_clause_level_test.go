@@ -12,7 +12,7 @@ import (
 func TestApplyNodeClause_Level(t *testing.T) {
 	t.Run("UsingLevelFail", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "using `fn`, level fail", 8, "test.md")
+		err := applyNodeClause(n, "using `fn`, level fail", textAt{line: 8}, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -26,7 +26,7 @@ func TestApplyNodeClause_Level(t *testing.T) {
 
 	t.Run("UsingLevelReview", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "using `fn`, level review", 9, "test.md")
+		err := applyNodeClause(n, "using `fn`, level review", textAt{line: 9}, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -37,7 +37,7 @@ func TestApplyNodeClause_Level(t *testing.T) {
 
 	t.Run("CheckingLevelFail", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "checking `otherCase`, level fail", 10, "test.md")
+		err := applyNodeClause(n, "checking `otherCase`, level fail", textAt{line: 10}, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -48,7 +48,7 @@ func TestApplyNodeClause_Level(t *testing.T) {
 
 	t.Run("BadLevelToken", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "using `fn`, level foo", 11, "test.md")
+		err := applyNodeClause(n, "using `fn`, level foo", textAt{line: 11}, "test.md")
 		if err == nil || !strings.Contains(err.Error(), "expected 'fail' or 'review'") {
 			t.Fatalf("expected bad-level-token error, got %v", err)
 		}
@@ -56,7 +56,7 @@ func TestApplyNodeClause_Level(t *testing.T) {
 
 	t.Run("NoLevelUnaffected", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "using `fn`", 12, "test.md")
+		err := applyNodeClause(n, "using `fn`", textAt{line: 12}, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}

@@ -10,7 +10,7 @@ import (
 func TestParseSubjectSection(t *testing.T) {
 	t.Run("ParseItemsError", func(t *testing.T) {
 		sec := section{Lines: []string{"1. this document is `t`", "3. extra"}, LineOffset: 1}
-		_, _, err := parseSubjectSection(sec, "test.md")
+		_, err := parseSubjectSection(sec, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for misnumbered ordered list items")
 		}
@@ -18,7 +18,7 @@ func TestParseSubjectSection(t *testing.T) {
 
 	t.Run("NoItems", func(t *testing.T) {
 		sec := section{Lines: nil, LineOffset: 1, HeaderLine: 1}
-		_, _, err := parseSubjectSection(sec, "test.md")
+		_, err := parseSubjectSection(sec, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for an empty section")
 		}
@@ -29,7 +29,7 @@ func TestParseSubjectSection(t *testing.T) {
 
 	t.Run("NoKeyword", func(t *testing.T) {
 		sec := section{Lines: []string{"- this thing is `t`"}, LineOffset: 1}
-		_, _, err := parseSubjectSection(sec, "test.md")
+		_, err := parseSubjectSection(sec, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for missing keyword")
 		}
@@ -40,7 +40,7 @@ func TestParseSubjectSection(t *testing.T) {
 
 	t.Run("NoBacktick", func(t *testing.T) {
 		sec := section{Lines: []string{"- this document is t"}, LineOffset: 1}
-		_, _, err := parseSubjectSection(sec, "test.md")
+		_, err := parseSubjectSection(sec, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for missing backtick-quoted name")
 		}
@@ -51,7 +51,7 @@ func TestParseSubjectSection(t *testing.T) {
 
 	t.Run("TrailingText", func(t *testing.T) {
 		sec := section{Lines: []string{"- this document is `t` of `p` extra"}, LineOffset: 1}
-		_, _, err := parseSubjectSection(sec, "test.md")
+		_, err := parseSubjectSection(sec, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for trailing text")
 		}
@@ -62,12 +62,12 @@ func TestParseSubjectSection(t *testing.T) {
 
 	t.Run("Success", func(t *testing.T) {
 		sec := section{Lines: []string{"- this document is `t` of `p`"}, LineOffset: 1}
-		name, pkg, err := parseSubjectSection(sec, "test.md")
+		d, err := parseSubjectSection(sec, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if name != "t" || pkg != "p" {
-			t.Errorf("expected t of p, got %q of %q", name, pkg)
+		if d.Subject != "t" || d.Package != "p" || d.SubjectSpan.Line != 1 || d.SubjectSpan.Col != 3 {
+			t.Errorf("expected t of p at 1:3, got %q of %q at %+v", d.Subject, d.Package, d.SubjectSpan)
 		}
 	})
 }

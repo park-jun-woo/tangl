@@ -15,7 +15,7 @@ func TestDoOutputOverlapErrs(t *testing.T) {
 		{Key: "n", Name: "f"}, {Key: "n", Name: "g"}, // equal paths: doOutputErrs' rule
 		{Key: "", Name: "h"}, {Key: "", Sub: "s", Name: "i"}, // empty keys are not compared
 	}
-	errs := overlapTexts(doOutputOverlapErrs("o.md", `provides "p"`, 4, outs))
+	errs := overlapTexts(doOutputOverlapErrs("o.md", `provides "p"`, ast.Span{Line: 4}, outs))
 	want := []string{
 		`o.md:4: provides "p": do outputs write ctx["k"] and ctx["k"]["s"], which overlap`,
 		`o.md:4: provides "p": do outputs write ctx["m"] and ctx["m"]["s"], which overlap`,

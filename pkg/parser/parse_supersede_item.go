@@ -13,7 +13,7 @@ import (
 // ok=false (no error) when the item is not a supersede edge, so the caller
 // can try the other case-body forms next.
 func parseSupersedeItem(it item, path string) (ast.Supersede, bool, error) {
-	superseder, rest, ok := takeBacktick(it.Text)
+	superseder, rest, supersederSpan, ok := takeBacktickAt(it.Text, it.at())
 	if !ok {
 		return ast.Supersede{}, false, nil
 	}
@@ -21,12 +21,14 @@ func parseSupersedeItem(it item, path string) (ast.Supersede, bool, error) {
 	if !ok {
 		return ast.Supersede{}, false, nil
 	}
-	superseded, rest, ok := takeBacktick(rest)
+	superseded, rest, supersededSpan, ok := takeBacktickAt(rest, it.at())
 	if !ok {
 		return ast.Supersede{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted target after 'supersedes'")
 	}
 	if strings.TrimSpace(rest) != "" {
 		return ast.Supersede{}, true, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
-	return ast.Supersede{Superseder: superseder, Superseded: superseded, Line: it.Line}, true, nil
+	s := ast.Supersede{Superseder: superseder, Superseded: superseded, Line: it.Line, SupersederSpan: supersederSpan, SupersededSpan: supersededSpan}
+	s.Col, s.EndLine, s.EndCol = stmtPos(it)
+	return s, true, nil
 }

@@ -37,6 +37,7 @@ func TestRenderNodeReencodeKo(t *testing.T) {
 			continue
 		}
 		got.Line = 0
+		zeroPosKo(&got)
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("re-encode %q:\n got %+v\nwant %+v", surface, got, want)
 		}

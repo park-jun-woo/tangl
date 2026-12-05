@@ -33,6 +33,7 @@ func TestCaseItemKo(t *testing.T) {
 	for _, c := range ok {
 		var cs ast.Case
 		slot, err := caseItemKo(&cs, scan.Item{Text: c.in, No: 1}, "t.md")
+		zeroPosKo(&cs)
 		js, _ := json.Marshal(cs)
 		if err != nil || slot != c.slot || !strings.Contains(string(js), c.want) {
 			t.Errorf("%q: slot %d %s err=%v, want %d %s", c.in, slot, js, err, c.slot, c.want)

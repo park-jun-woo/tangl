@@ -20,15 +20,15 @@ func checkRuleArgs(doc *ast.Document) []error {
 		for _, n := range c.Nodes {
 			owner := fmt.Sprintf("case %q node %q", c.Name, n.Name)
 			if n.Checking != nil && len(n.Args) > 0 {
-				errs = append(errs, errAt(doc.Path, n.Line, diag.CodeRuleArgPlace, "%s: a checking node takes no rule arguments; only a rule with a host function does", owner))
+				errs = append(errs, errAt(doc.Path, nodeAt(n), diag.CodeRuleArgPlace, "%s: a checking node takes no rule arguments; only a rule with a host function does", owner))
 			}
-			s := argSite{Path: doc.Path, Line: n.Line, Owner: owner, What: "rule argument"}
+			s := argSite{Path: doc.Path, At: nodeAt(n), Owner: owner, What: "rule argument"}
 			errs = append(errs, argEntriesErrs(s, "", ast.ObjectArg, 1, n.Args)...)
 		}
 	}
 	for _, r := range doc.Rules {
 		owner := fmt.Sprintf("rule %q", r.Name)
-		s := argSite{Path: doc.Path, Line: r.Line, Owner: owner, What: "rule argument"}
+		s := argSite{Path: doc.Path, At: ruleAt(r), Owner: owner, What: "rule argument"}
 		errs = append(errs, argEntriesErrs(s, "", ast.ObjectArg, 1, r.Args)...)
 	}
 	return errs

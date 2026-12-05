@@ -32,6 +32,6 @@ func fileDefItemKo(it scan.Item, toks []tokKo, tokErr error, path string) (ast.D
 	case len(it.Children) != 0:
 		return ast.Definition{}, errAtKo(path, it.No, diag.CodeNoNestedItems, "file definition cannot have child fields")
 	default:
-		return ast.Definition{Name: caps["name"][0].Parts[0], Kind: ast.FileSpecDef, LoadType: caps["loader"][0].Parts[0], FilePath: file, Line: it.No}, nil
+		return defPosKo(ast.Definition{Name: caps["name"][0].Parts[0], Kind: ast.FileSpecDef, LoadType: caps["loader"][0].Parts[0], FilePath: file}, it, caps["name"][0]), nil
 	}
 }

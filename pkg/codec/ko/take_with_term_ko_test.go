@@ -19,6 +19,7 @@ func TestTakeWithTermKo(t *testing.T) {
 		t.Errorf("term: %q %v %q %v %v", term, args, tail, ok, err)
 	}
 	term, args, tail, ok, err = takeWithTermKo(" {a: 1}을", false, 1, "t.md")
+	zeroPosKo(&args)
 	if term != "" || !reflect.DeepEqual(args, []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "1"}}) || tail != "을" || !ok || err != nil {
 		t.Errorf("block: %q %v %q %v %v", term, args, tail, ok, err)
 	}

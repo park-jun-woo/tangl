@@ -18,7 +18,7 @@ func checkRunCaseRefs(doc *ast.Document) []error {
 				continue
 			}
 			if !cases[e.Case] {
-				errs = append(errs, errAt(doc.Path, e.Line, diag.CodeCaseExec, "case %q: run target case %q does not exist", c.Name, e.Case))
+				errs = append(errs, errAt(doc.Path, execAt(e), diag.CodeCaseExec, "case %q: run target case %q does not exist", c.Name, e.Case))
 			}
 		}
 	}

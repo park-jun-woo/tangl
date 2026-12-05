@@ -11,7 +11,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func checkDuplicateRuleNames(doc *ast.Document) []error {
 	locs := make([]nameLoc, len(doc.Rules))
 	for i, r := range doc.Rules {
-		locs[i] = nameLoc{Name: r.Name, Line: r.Line}
+		locs[i] = nameLoc{Name: r.Name, At: orStmt(r.NameSpan, ruleAt(r))}
 	}
 	return checkDuplicates(doc.Path, "", "Rules entry", locs)
 }

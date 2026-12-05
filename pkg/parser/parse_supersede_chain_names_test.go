@@ -6,12 +6,19 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 func TestParseSupersedeChainNames(t *testing.T) {
-	got, err := parseSupersedeChainNames(" `A` > `B`>`C` ", "t.md", 2)
+	in := " `A` > `B`>`C`"
+	got, spans, err := parseSupersedeChainNames(in, "t.md", textAt{line: 2, col: 10, n: len(in)})
 	if err != nil || !reflect.DeepEqual(got, []string{"A", "B", "C"}) {
 		t.Fatalf("valid = %v, %v", got, err)
+	}
+	wantSpans := []ast.Span{{Line: 2, Col: 11, EndLine: 2, EndCol: 14}, {Line: 2, Col: 17, EndLine: 2, EndCol: 20}, {Line: 2, Col: 21, EndLine: 2, EndCol: 24}}
+	if !reflect.DeepEqual(spans, wantSpans) {
+		t.Errorf("spans = %+v, want %+v", spans, wantSpans)
 	}
 	for _, c := range []struct{ in, want string }{
 		{"A > B > C", "expected backtick-quoted name"},
@@ -20,7 +27,7 @@ func TestParseSupersedeChainNames(t *testing.T) {
 		{"`A` > `B` > `A`", "duplicate name"},
 		{"`A` > `B`", "at least 3 names"},
 	} {
-		if _, err := parseSupersedeChainNames(c.in, "t.md", 2); err == nil || !strings.Contains(err.Error(), c.want) {
+		if _, _, err := parseSupersedeChainNames(c.in, "t.md", textAt{line: 2}); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%q: err=%v, want %q", c.in, err, c.want)
 		}
 	}

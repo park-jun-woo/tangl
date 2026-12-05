@@ -12,7 +12,7 @@ import (
 func TestApplyNodeClauseQualified(t *testing.T) {
 	t.Run("QualifiedOnlyWithLevel", func(t *testing.T) {
 		n := &ast.Node{}
-		if err := applyNodeClause(n, "qualified 0.8, level fail", 8, "test.md"); err != nil {
+		if err := applyNodeClause(n, "qualified 0.8, level fail", textAt{line: 8}, "test.md"); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if n.Qualified == nil || *n.Qualified != 0.8 || n.Level != ast.LevelFail || n.Using != nil || n.Checking != nil {
@@ -22,7 +22,7 @@ func TestApplyNodeClauseQualified(t *testing.T) {
 
 	t.Run("CheckingQualified", func(t *testing.T) {
 		n := &ast.Node{}
-		if err := applyNodeClause(n, "checking `inner` qualified 0.5", 9, "test.md"); err != nil {
+		if err := applyNodeClause(n, "checking `inner` qualified 0.5", textAt{line: 9}, "test.md"); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if n.Checking == nil || n.Checking.Name != "inner" || n.Qualified == nil || *n.Qualified != 0.5 {
@@ -32,7 +32,7 @@ func TestApplyNodeClauseQualified(t *testing.T) {
 
 	t.Run("QualifiedOutOfRange", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "qualified 1.5", 10, "test.md")
+		err := applyNodeClause(n, "qualified 1.5", textAt{line: 10}, "test.md")
 		if err == nil || !strings.Contains(err.Error(), "out of range") {
 			t.Fatalf("expected an out-of-range error, got %v", err)
 		}
@@ -40,7 +40,7 @@ func TestApplyNodeClauseQualified(t *testing.T) {
 
 	t.Run("SecondQualifiedIsTrailing", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "using `fn` qualified 0.5 qualified 0.7", 11, "test.md")
+		err := applyNodeClause(n, "using `fn` qualified 0.5 qualified 0.7", textAt{line: 11}, "test.md")
 		if err == nil || !strings.Contains(err.Error(), "unexpected trailing text") {
 			t.Fatalf("expected a trailing-text error, got %v", err)
 		}
@@ -48,7 +48,7 @@ func TestApplyNodeClauseQualified(t *testing.T) {
 
 	t.Run("BadLevel", func(t *testing.T) {
 		n := &ast.Node{}
-		if err := applyNodeClause(n, "qualified 0.5, level loud", 12, "test.md"); err == nil {
+		if err := applyNodeClause(n, "qualified 0.5, level loud", textAt{line: 12}, "test.md"); err == nil {
 			t.Fatal("expected an error for an unknown level")
 		}
 	})

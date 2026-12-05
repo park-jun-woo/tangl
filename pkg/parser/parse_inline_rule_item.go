@@ -14,7 +14,7 @@ import (
 // (TGP-020): an atomic judgment is a rule function, so a comparison is written
 // as a host rule using an expression function.
 func parseInlineRuleItem(it item, path string) (ast.InlineRule, error) {
-	name, rest, ok := takeBacktick(it.Text)
+	name, rest, nameSpan, ok := takeBacktickAt(it.Text, it.at())
 	if !ok {
 		return ast.InlineRule{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted rule name, got %q", it.Text)
 	}
@@ -25,7 +25,7 @@ func parseInlineRuleItem(it item, path string) (ast.InlineRule, error) {
 	if !host {
 		return ast.InlineRule{}, errAt(path, it.Line, diag.CodeSyntax, "expected 'uses' after rule name")
 	}
-	ref, with, args, qual, grounds, tail, err := parseUsingClause(using, path, it.Line)
+	ref, with, args, qual, grounds, tail, err := parseUsingClause(using, path, it.at())
 	if err != nil {
 		return ast.InlineRule{}, err
 	}
@@ -38,5 +38,7 @@ func parseInlineRuleItem(it item, path string) (ast.InlineRule, error) {
 	if err := rejectChildren(it, path); err != nil {
 		return ast.InlineRule{}, err
 	}
-	return ast.InlineRule{Name: name, Using: &ref, With: with, Args: args, Grounds: grounds, Line: it.Line}, nil
+	r := ast.InlineRule{Name: name, Using: &ref, With: with, Args: args, Grounds: grounds, Line: it.Line, NameSpan: nameSpan}
+	r.Col, r.EndLine, r.EndCol = stmtPos(it)
+	return r, nil
 }

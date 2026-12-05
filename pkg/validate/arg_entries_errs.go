@@ -22,7 +22,7 @@ func argEntriesErrs(s argSite, at string, kind ast.DoArgKind, depth int, items [
 		if kind == ast.ObjectArg {
 			p = joinArgPath(at, a.Name)
 		}
-		if err := argNameErr(s, at, p, kind, a.Name, seen); err != nil {
+		if err := argNameErr(s, at, p, kind, a, seen); err != nil {
 			errs = append(errs, err)
 			continue
 		}

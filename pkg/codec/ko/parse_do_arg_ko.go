@@ -13,9 +13,11 @@ import (
 // parseDoArgKo parses one named argument (a do or rule argument, or a nested
 // object field) at the start of s: an unquoted name
 // (takeNameWordKo), ':', and a value (parseDoArgValueKo). It returns the
-// argument and the text after its value.
-func parseDoArgKo(s string, line int, path string) (ast.DoArg, string, error) {
+// argument, with the span of its name (end positions it as in
+// parseArgObjectKo), and the text after its value.
+func parseDoArgKo(s string, line, end int, path string) (ast.DoArg, string, error) {
 	name, rest, ok := takeNameWordKo(s)
+	nameEnd := end - len(rest)
 	if !ok {
 		return ast.DoArg{}, "", errAtKo(path, line, diag.CodeArgBlock, "expected argument name in arguments: %q", s)
 	}
@@ -23,10 +25,10 @@ func parseDoArgKo(s string, line int, path string) (ast.DoArg, string, error) {
 	if !ok {
 		return ast.DoArg{}, "", errAtKo(path, line, diag.CodeArgBlock, "expected ':' after argument name %q", name)
 	}
-	a, rest, err := parseDoArgValueKo(rest, line, path)
+	a, rest, err := parseDoArgValueKo(rest, line, end, path)
 	if err != nil {
 		return ast.DoArg{}, "", err
 	}
-	a.Name = name
+	a.Name, a.NameSpan = name, spanKo(line, nameEnd-len(name), nameEnd)
 	return a, rest, nil
 }

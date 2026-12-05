@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
@@ -23,7 +24,7 @@ func TestMatchDoKo(t *testing.T) {
 	}
 	for _, c := range cases {
 		toks, _ := tokenizeKo(c.in)
-		ex, err := matchDoKo(toks, 1, "t.md")
+		ex, err := matchDoKo(toks, scan.Item{No: 1}, "t.md")
 		got := ""
 		if ex.Func != nil {
 			got = fmt.Sprintf("%s%s %s once=%v unless=%v cert=%v args=%d outs=%d", map[bool]string{true: ex.NodeAlias + ".", false: ""}[ex.NodeAlias != ""], ex.Node, ex.Func.Name, ex.Once, ex.Unless, ex.Certainty != nil, len(ex.Args), len(ex.Outputs))

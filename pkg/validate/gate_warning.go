@@ -17,10 +17,10 @@ func gateWarning(path, owner string, e ast.Exec) (diag.Diagnostic, bool) {
 	never, always := certaintyGateReach(*e.Certainty)
 	switch {
 	case never:
-		return diag.Warnf(diag.CodeGateNeverPasses, path, e.Line, "%s gate 'if %s %d%% certain' never passes: a handler fires only above 50%% certain",
+		return warnAt(path, execAt(e), diag.CodeGateNeverPasses, "%s gate 'if %s %d%% certain' never passes: a handler fires only above 50%% certain",
 			owner, e.Certainty.Op, e.Certainty.Percent), true
 	case always:
-		return diag.Warnf(diag.CodeGateAlwaysPasses, path, e.Line, "%s gate 'if %s %d%% certain' always passes: a handler fires only above 50%% certain",
+		return warnAt(path, execAt(e), diag.CodeGateAlwaysPasses, "%s gate 'if %s %d%% certain' always passes: a handler fires only above 50%% certain",
 			owner, e.Certainty.Op, e.Certainty.Percent), true
 	default:
 		return diag.Diagnostic{}, false

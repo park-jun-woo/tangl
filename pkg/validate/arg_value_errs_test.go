@@ -15,7 +15,7 @@ import (
 // allowed container has its entries checked, and a container too deep is
 // rejected once (its contents are not visited).
 func TestArgValueErrs(t *testing.T) {
-	s := argSite{Path: "d.md", Line: 3, Owner: `rule "r"`, What: "rule argument"}
+	s := argSite{Path: "d.md", At: ast.Span{Line: 3}, Owner: `rule "r"`, What: "rule argument"}
 	cases := []struct {
 		name   string
 		parent ast.DoArgKind

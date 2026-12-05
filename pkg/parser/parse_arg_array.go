@@ -15,14 +15,14 @@ import (
 // elements in source order (Name "", nil for an empty array) and the text after
 // ']'. A missing ',' or ']' and a trailing comma are errors; the nesting depth
 // is checked by validate.
-func parseArgArray(s string, line int, path string) ([]ast.DoArg, string, error) {
+func parseArgArray(s string, at textAt, path string) ([]ast.DoArg, string, error) {
 	if r, ok := strings.CutPrefix(trimStart(s), "]"); ok {
 		return nil, r, nil
 	}
 	var items []ast.DoArg
 	r := s
 	for {
-		a, r2, err := parseDoArgValue(r, line, path)
+		a, r2, err := parseDoArgValue(r, at, path)
 		if err != nil {
 			return nil, "", err
 		}
@@ -32,7 +32,7 @@ func parseArgArray(s string, line int, path string) ([]ast.DoArg, string, error)
 			return items, r[1:], nil
 		}
 		if !strings.HasPrefix(r, ",") {
-			return nil, "", errAt(path, line, diag.CodeArgBlock, "expected ',' or ']' in array value, got %q", r)
+			return nil, "", errAt(path, at.line, diag.CodeArgBlock, "expected ',' or ']' in array value, got %q", r)
 		}
 		r = r[1:]
 	}

@@ -6,14 +6,14 @@ import "github.com/park-jun-woo/tangl/pkg/diag"
 
 // duplicateDocDiags reports every document of p whose document name (the
 // subject's document part) an earlier document of p already declared
-// (TGV-031). The subject line is not in the AST, so the position carries the
-// document path only.
+// (TGV-031). It points at the document name in the subject statement
+// (Document.SubjectNameSpan; the path alone without a position).
 func duplicateDocDiags(p *tanglPackage) diag.List {
 	first := make(map[string]string)
 	var out diag.List
 	for _, d := range p.Docs {
 		if owner, ok := first[d.AST.Subject]; ok {
-			out = append(out, diag.Errorf(diag.CodeDocumentDuplicate, d.Path, 0, "document name %q is also declared by %s of the same package", d.AST.Subject, owner))
+			out = append(out, located(diag.Errorf(diag.CodeDocumentDuplicate, d.Path, 0, "document name %q is also declared by %s of the same package", d.AST.Subject, owner), d.AST.SubjectNameSpan, d.AST.SubjectSpan))
 			continue
 		}
 		first[d.AST.Subject] = d.Path

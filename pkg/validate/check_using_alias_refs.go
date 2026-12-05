@@ -14,7 +14,7 @@ func checkUsingAliasRefs(doc *ast.Document) []error {
 	var errs []error
 	for _, rule := range doc.Rules {
 		if rule.Using != nil && rule.Using.Alias != "" && !aliases[rule.Using.Alias] {
-			errs = append(errs, errAt(doc.Path, rule.Line, diag.CodeUndeclaredAlias, "rule %q uses undeclared package alias %q", rule.Name, rule.Using.Alias))
+			errs = append(errs, errAt(doc.Path, orStmt(rule.Using.Span, ruleAt(rule)), diag.CodeUndeclaredAlias, "rule %q uses undeclared package alias %q", rule.Name, rule.Using.Alias))
 		}
 	}
 	for _, c := range doc.Cases {
@@ -23,7 +23,7 @@ func checkUsingAliasRefs(doc *ast.Document) []error {
 				continue
 			}
 			if !aliases[n.Using.Alias] {
-				errs = append(errs, errAt(doc.Path, n.Line, diag.CodeUndeclaredAlias, "case %q: node %q uses undeclared package alias %q", c.Name, n.Name, n.Using.Alias))
+				errs = append(errs, errAt(doc.Path, orStmt(n.Using.Span, nodeAt(n)), diag.CodeUndeclaredAlias, "case %q: node %q uses undeclared package alias %q", c.Name, n.Name, n.Using.Alias))
 			}
 		}
 	}

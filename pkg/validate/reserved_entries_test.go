@@ -5,10 +5,12 @@ package validate
 import (
 	"reflect"
 	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 func TestReservedEntries(t *testing.T) {
-	want := []goIdentEntry{{"g", `generated name "g"`, 0}}
+	want := []goIdentEntry{{"g", `generated name "g"`, ast.Span{Line: 0}}}
 	if got := reservedEntries("generated name", []string{"g"}); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v", got)
 	}

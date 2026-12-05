@@ -20,8 +20,8 @@ func TestDiagnosePackage(t *testing.T) {
 		{"admin", nil},
 		{"geulonly", nil},
 		{"nodocs", nil},
-		{"mismatch", []string{"TGV-029 testdata/mismatch/b.md:0", "TGL-005 testdata/mismatch/b.md:0"}},
-		{"dupes", []string{"TGV-030 testdata/dupes/b.md:5", "TGV-030 testdata/dupes/b.md:8", "TGV-030 testdata/dupes/b.md:11", "TGV-031 testdata/dupes/b.md:0"}},
+		{"mismatch", []string{"TGV-029 testdata/mismatch/b.md:2", "TGL-005 testdata/mismatch/b.md:2"}},
+		{"dupes", []string{"TGV-030 testdata/dupes/b.md:5", "TGV-030 testdata/dupes/b.md:8", "TGV-030 testdata/dupes/b.md:11", "TGV-031 testdata/dupes/b.md:2"}},
 		{"badref", []string{"TGV-009 testdata/badref/a.md:10", "TGV-028 testdata/badref/a.md:11", "TGV-028 testdata/badref/a.md:12"}},
 		// The p/q cycle inside b.md is the single-document rule's; x/y spans a.md and b.md.
 		{"sibcycle", []string{"TGV-027 testdata/sibcycle/b.md:7", "TGV-027 testdata/sibcycle/a.md:5"}},

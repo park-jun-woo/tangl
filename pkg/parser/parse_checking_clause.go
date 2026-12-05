@@ -11,10 +11,10 @@ import (
 // qualified `alias`.`case` reference or a bare local `case` reference.
 // It reuses parseRef (the same grammar as FUNC_REF) since CASE_REF and
 // FUNC_REF are structurally identical.
-func parseCheckingClause(s string, path string, line int) (ast.Ref, string, error) {
-	ref, rest, ok := parseRef(s)
+func parseCheckingClause(s string, path string, at textAt) (ast.Ref, string, error) {
+	ref, rest, ok := parseRefAt(s, at)
 	if !ok {
-		return ast.Ref{}, "", errAt(path, line, diag.CodeSyntax, "expected backtick-quoted case name after 'checking'")
+		return ast.Ref{}, "", errAt(path, at.line, diag.CodeSyntax, "expected backtick-quoted case name after 'checking'")
 	}
 	return ref, rest, nil
 }

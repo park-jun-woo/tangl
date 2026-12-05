@@ -28,4 +28,8 @@ type Exec struct {
 	Once      bool       `json:"once,omitempty"`
 	Certainty *Certainty `json:"certainty,omitempty"`
 	Line      int        `json:"line"`
+	Col       int        `json:"col,omitempty"`     // byte column of the statement start (1-based; 0 = unknown)
+	EndLine   int        `json:"endLine,omitempty"` // line where the statement ends
+	EndCol    int        `json:"endCol,omitempty"`  // byte column just past the statement end (exclusive)
+	CondSpan  Span       `json:"condSpan,omitzero"` // the condition case reference (`case` or `alias`.`case`)
 }

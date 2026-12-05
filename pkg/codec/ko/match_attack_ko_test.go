@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
@@ -20,7 +21,7 @@ func TestMatchAttackKo(t *testing.T) {
 	}
 	for _, c := range cases {
 		toks, _ := tokenizeKo(c.in)
-		a, err := matchAttackKo(toks, 1, "t.md")
+		a, err := matchAttackKo(toks, scan.Item{No: 1}, "t.md")
 		got := a.Attacker + ">" + a.Target
 		if a.Force != nil {
 			got += fmt.Sprintf(" %g", *a.Force)

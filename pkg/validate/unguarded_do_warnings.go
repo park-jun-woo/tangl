@@ -18,7 +18,7 @@ func unguardedDoWarnings(doc *ast.Document) diag.List {
 			if e.Kind != ast.DoExec || e.Once {
 				continue
 			}
-			warnings = append(warnings, diag.Warnf(diag.CodeUnguardedInternalDo, doc.Path, e.Line,
+			warnings = append(warnings, warnAt(doc.Path, execAt(e), diag.CodeUnguardedInternalDo,
 				"%s: do %s has no once guard and runs on every tangl:Internal trigger",
 				internalOwner(in), refString(e.Func)))
 		}

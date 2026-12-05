@@ -30,6 +30,7 @@ func TestParseDoInputsKo(t *testing.T) {
 	}
 	for _, c := range ok {
 		got, rest, err := parseDoInputsKo(c.in, 1, "t.md")
+		zeroPosKo(&got)
 		if err != nil || !reflect.DeepEqual(got, c.want) || rest != c.rest {
 			t.Errorf("%q = %+v, %q, %v", c.in, got, rest, err)
 		}

@@ -8,7 +8,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func checkDuplicateSeeAlias(doc *ast.Document) []error {
 	locs := make([]nameLoc, len(doc.Sees))
 	for i, s := range doc.Sees {
-		locs[i] = nameLoc{Name: s.Alias, Line: s.Line}
+		locs[i] = nameLoc{Name: s.Alias, At: orStmt(s.AliasSpan, seeAt(s))}
 	}
 	return checkDuplicates(doc.Path, "", "See alias", locs)
 }

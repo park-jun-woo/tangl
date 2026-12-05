@@ -13,9 +13,11 @@ package ast
 // Arguments are named, so their order carries no meaning; Args keep source
 // order only so rendering is stable.
 type DoArg struct {
-	Name  string    `json:"name"`
-	Kind  DoArgKind `json:"kind"`
-	Value string    `json:"value"`
-	Sub   string    `json:"sub,omitempty"`
-	Items []DoArg   `json:"items,omitempty"` // ObjectArg fields / ArrayArg elements
+	Name      string    `json:"name"`
+	Kind      DoArgKind `json:"kind"`
+	Value     string    `json:"value"`
+	Sub       string    `json:"sub,omitempty"`
+	Items     []DoArg   `json:"items,omitempty"`    // ObjectArg fields / ArrayArg elements
+	NameSpan  Span      `json:"nameSpan,omitzero"`  // the argument name (key)
+	ValueSpan Span      `json:"valueSpan,omitzero"` // the value as written
 }

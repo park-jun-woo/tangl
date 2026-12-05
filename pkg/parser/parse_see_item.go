@@ -15,7 +15,7 @@ func parseSeeItem(it item, path string) (ast.See, error) {
 	if !ok {
 		return ast.See{}, errAt(path, it.Line, diag.CodeUnknownStatement, "expected 'see `alias` from `package`', got %q", it.Text)
 	}
-	alias, rest, ok := takeBacktick(rest)
+	alias, rest, aliasSpan, ok := takeBacktickAt(rest, it.at())
 	if !ok {
 		return ast.See{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted alias after 'see'")
 	}
@@ -23,7 +23,7 @@ func parseSeeItem(it item, path string) (ast.See, error) {
 	if !ok {
 		return ast.See{}, errAt(path, it.Line, diag.CodeSyntax, "expected 'from' after alias")
 	}
-	pkg, rest, ok := takeBacktick(rest)
+	pkg, rest, pkgSpan, ok := takeBacktickAt(rest, it.at())
 	if !ok {
 		return ast.See{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted package path after 'from'")
 	}
@@ -33,5 +33,7 @@ func parseSeeItem(it item, path string) (ast.See, error) {
 	if err := rejectChildren(it, path); err != nil {
 		return ast.See{}, err
 	}
-	return ast.See{Alias: alias, Package: pkg, Line: it.Line}, nil
+	s := ast.See{Alias: alias, Package: pkg, Line: it.Line, AliasSpan: aliasSpan, PackageSpan: pkgSpan}
+	s.Col, s.EndLine, s.EndCol = stmtPos(it)
+	return s, nil
 }

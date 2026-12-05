@@ -5,13 +5,14 @@ package validate
 import (
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 func TestPackageIdentIndexReport(t *testing.T) {
 	x := newPackageIdentIndex()
-	prev := packageIdent{Entry: goIdentEntry{Ident: "cGraph", Owner: `case "c"`, Line: 2}, Path: "a.md"}
-	e := goIdentEntry{Ident: "cGraph", Owner: `definition "c graph"`, Line: 7}
+	prev := packageIdent{Entry: goIdentEntry{Ident: "cGraph", Owner: `case "c"`, At: ast.Span{Line: 2}}, Path: "a.md"}
+	e := goIdentEntry{Ident: "cGraph", Owner: `definition "c graph"`, At: ast.Span{Line: 7}}
 	err := x.report("b.md", e, prev)
 	d, ok := err.(diag.Diagnostic)
 	if !ok || d.Code != diag.CodeIdentCollision || d.Path != "b.md" || d.Pos.Line != 7 ||

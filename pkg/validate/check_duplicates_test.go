@@ -5,6 +5,8 @@ package validate
 import (
 	"strings"
 	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 func TestCheckDuplicates(t *testing.T) {
@@ -17,8 +19,8 @@ func TestCheckDuplicates(t *testing.T) {
 
 	t.Run("AllUnique", func(t *testing.T) {
 		locs := []nameLoc{
-			{Name: "a", Line: 1},
-			{Name: "b", Line: 2},
+			{Name: "a", At: ast.Span{Line: 1}},
+			{Name: "b", At: ast.Span{Line: 2}},
 		}
 		errs := checkDuplicates("test.md", "", "thing", locs)
 		if len(errs) != 0 {
@@ -28,8 +30,8 @@ func TestCheckDuplicates(t *testing.T) {
 
 	t.Run("SecondOccurrenceReports", func(t *testing.T) {
 		locs := []nameLoc{
-			{Name: "a", Line: 1},
-			{Name: "a", Line: 3},
+			{Name: "a", At: ast.Span{Line: 1}},
+			{Name: "a", At: ast.Span{Line: 3}},
 		}
 		errs := checkDuplicates("test.md", "", "thing", locs)
 		if len(errs) != 1 {
@@ -42,9 +44,9 @@ func TestCheckDuplicates(t *testing.T) {
 
 	t.Run("ThirdOccurrenceSkipsAlreadyReported", func(t *testing.T) {
 		locs := []nameLoc{
-			{Name: "a", Line: 1},
-			{Name: "a", Line: 3},
-			{Name: "a", Line: 5},
+			{Name: "a", At: ast.Span{Line: 1}},
+			{Name: "a", At: ast.Span{Line: 3}},
+			{Name: "a", At: ast.Span{Line: 5}},
 		}
 		errs := checkDuplicates("test.md", "", "thing", locs)
 		if len(errs) != 1 {

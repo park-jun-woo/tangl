@@ -31,18 +31,18 @@ func defItemKo(it scan.Item, path string) (ast.Definition, error) {
 			return ast.Definition{}, errAtKo(path, it.No, diag.CodeTrailingText, "unexpected trailing text after '다음을 뜻한다': %q", tokensTextKo(tail))
 		}
 		fields, err := defFieldsKo(it.Children, path)
-		return ast.Definition{Name: name, Kind: ast.StructDef, Fields: fields, Line: it.No}, err
+		return defPosKo(ast.Definition{Name: name, Kind: ast.StructDef, Fields: fields}, it, caps["name"][0]), err
 	case v[0].Kind == tkListKo:
 		if len(tail) > 0 {
 			return ast.Definition{}, errAtKo(path, it.No, diag.CodeDefinitionValue, "unexpected value after JSON string array: %q", tokensTextKo(tail))
 		}
 		def, _, err := parseStringListDefinitionKo(name, stripAttachedParticleKo(head, "을", "를", false), path, it.No)
-		return def, err
+		return defPosKo(def, it, caps["name"][0]), err
 	}
-	spec, err := defSpecKo(tail, it.No, path)
+	spec, err := defSpecKo(tail, it, path)
 	if err != nil {
 		return ast.Definition{}, err
 	}
 	value, _, err := parseConstValueKo(head, "", it.No, path)
-	return ast.Definition{Name: name, Kind: ast.ConstDef, Value: value, SpecRef: spec, Line: it.No}, err
+	return defPosKo(ast.Definition{Name: name, Kind: ast.ConstDef, Value: value, SpecRef: spec}, it, caps["name"][0]), err
 }

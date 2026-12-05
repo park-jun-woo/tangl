@@ -9,9 +9,9 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // fields, endpoints) and function / term references (using, checking, do /
 // undo, `as` SpecRefs, with, grounds) — in section order.
 func collectNamedItems(doc *ast.Document) []namedItem {
-	items := []namedItem{{Kind: "Subject", Name: doc.Subject}}
+	items := []namedItem{{Kind: "Subject", Name: doc.Subject, At: orStmt(doc.SubjectNameSpan, doc.SubjectSpan)}}
 	for _, s := range doc.Sees {
-		items = append(items, namedItem{"See alias", s.Alias, s.Line}, namedItem{"See package", s.Package, s.Line})
+		items = append(items, namedItem{"See alias", s.Alias, orStmt(s.AliasSpan, seeAt(s))}, namedItem{"See package", s.Package, orStmt(s.PackageSpan, seeAt(s))})
 	}
 	items = append(items, defNamedItems(doc.Defs)...)
 	items = append(items, ruleNamedItems(doc.Rules)...)
@@ -19,7 +19,7 @@ func collectNamedItems(doc *ast.Document) []namedItem {
 		items = append(items, caseNamedItems(c)...)
 	}
 	for _, ep := range doc.Provides {
-		items = append(items, namedItem{"Endpoint name", ep.Name, ep.Line})
+		items = append(items, namedItem{"Endpoint name", ep.Name, orStmt(ep.NameSpan, endpointAt(ep))})
 		items = append(items, requireNamedItems(ep.Requires)...)
 	}
 	return items

@@ -4,18 +4,20 @@ package ko
 
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // nodeArgsKo reads the rule argument block captured in a 기준 clause
 // (parseArgObjectKo). A clause takes at most one block, and an empty
 // top-level {} is an error; no block yields no arguments.
-func nodeArgsKo(blocks []tokKo, line int, path string) ([]ast.DoArg, error) {
+func nodeArgsKo(blocks []tokKo, it scan.Item, path string) ([]ast.DoArg, error) {
+	line := it.No
 	switch len(blocks) {
 	case 0:
 		return nil, nil
 	case 1:
-		args, _, err := parseArgObjectKo(blocks[0].Text, line, path)
+		args, _, err := parseArgObjectKo(blocks[0].Text, line, it.Col+blocks[0].End, path)
 		if err == nil && len(args) == 0 {
 			err = errAtKo(path, line, diag.CodeArgBlock, "empty rule argument block {} (omit the block instead)")
 		}

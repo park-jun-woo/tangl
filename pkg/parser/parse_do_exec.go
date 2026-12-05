@@ -13,23 +13,23 @@ import (
 // unless negates the condition and takes no gate. once
 // comes right after the function ref; the with clause carries named arguments
 // (parseDoWith) and the into clause the outputs (parseDoInto).
-func parseDoExec(rest string, line int, path string) (ast.Exec, bool, error) {
-	ref, rest, ok := parseRef(rest)
+func parseDoExec(rest string, at textAt, path string) (ast.Exec, bool, error) {
+	ref, rest, ok := parseRefAt(rest, at)
 	if !ok {
-		return ast.Exec{}, true, errAt(path, line, diag.CodeSyntax, "expected function reference after 'do'")
+		return ast.Exec{}, true, errAt(path, at.line, diag.CodeSyntax, "expected function reference after 'do'")
 	}
 	rest, once := takeKeyword(rest, "once")
-	args, rest, err := parseDoWith(rest, line, path)
+	args, rest, err := parseDoWith(rest, at, path)
 	if err != nil {
 		return ast.Exec{}, true, err
 	}
-	outs, rest, err := parseDoInto(rest, line, path)
+	outs, rest, err := parseDoInto(rest, at, path)
 	if err != nil {
 		return ast.Exec{}, true, err
 	}
-	cond, unless, cert, err := parseDoCond(rest, line, path)
+	cond, unless, cert, err := parseDoCond(rest, at, path)
 	if err != nil {
 		return ast.Exec{}, true, err
 	}
-	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Outputs: outs, Node: cond.Name, NodeAlias: cond.Alias, Unless: unless, Once: once, Certainty: cert, Line: line}, true, nil
+	return ast.Exec{Kind: ast.DoExec, Func: &ref, Args: args, Outputs: outs, Node: cond.Name, NodeAlias: cond.Alias, Unless: unless, Once: once, Certainty: cert, Line: at.line, CondSpan: cond.Span}, true, nil
 }

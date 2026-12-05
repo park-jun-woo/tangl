@@ -5,6 +5,7 @@ package ko
 import (
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
@@ -30,7 +31,7 @@ func TestDoBlocksKo(t *testing.T) {
 		if c.out != "" {
 			caps["out"] = block(c.out)
 		}
-		args, outs, err := doBlocksKo(caps, 1, "t.md")
+		args, outs, err := doBlocksKo(caps, scan.Item{No: 1}, "t.md")
 		if codeOfKo(err) != c.code || len(args) != c.nargs || len(outs) != c.nouts {
 			t.Errorf("%s: doBlocksKo = %d args, %d outs, %v; want %d, %d, code %q", c.name, len(args), len(outs), err, c.nargs, c.nouts, c.code)
 		}

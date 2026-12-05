@@ -45,6 +45,7 @@ func TestRenderDoStmtKo(t *testing.T) {
 			verb = "쓴다"
 		}
 		back, err := parseDoExecKo(strings.TrimSuffix(got, verb), len(c.e.Outputs) > 0, 1, "t.md")
+		zeroPosKo(&back)
 		if err != nil || !reflect.DeepEqual(back, c.e) {
 			t.Errorf("%q parses back to %+v, %v; want %+v", got, back, err, c.e)
 		}

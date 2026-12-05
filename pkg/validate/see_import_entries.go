@@ -15,7 +15,7 @@ import (
 func seeImportEntries(doc *ast.Document) []goIdentEntry {
 	out := make([]goIdentEntry, len(doc.Sees))
 	for i, s := range doc.Sees {
-		out[i] = goIdentEntry{Ident: importName(s.Alias), Owner: fmt.Sprintf("See alias %q", s.Alias), Line: s.Line}
+		out[i] = goIdentEntry{Ident: importName(s.Alias), Owner: fmt.Sprintf("See alias %q", s.Alias), At: orStmt(s.AliasSpan, seeAt(s))}
 	}
 	return out
 }

@@ -1,5 +1,5 @@
-//ff:func feature=tangl type=parser control=sequence
-//ff:what TestLeafItem — tests leafItem for unordered, ordered, and strikethrough markers, and span/no/indent passthrough
+//ff:func feature=tangl type=parser control=iteration dimension=1
+//ff:what TestLeafItem — tests leafItem for unordered, ordered, and strikethrough markers, span/no/indent passthrough and the text column
 package scan
 
 import "testing"
@@ -33,5 +33,16 @@ func TestLeafItem(t *testing.T) {
 	padded := leafItem(Line{Span: Span{Off: 0, Len: 6}, Text: "  - x  ", No: 9}, 2)
 	if padded.Text != "x" || padded.Ordered {
 		t.Errorf("padded = %+v", padded)
+	}
+
+	// Col is the byte column of Text in the raw line: after indentation, the
+	// marker (and its spaces) and an opening ~~.
+	for _, c := range []struct {
+		it   Item
+		want int
+	}{{unordered, 3}, {ordered, 4}, {struck, 5}, {padded, 5}, {leafItem(Line{Text: "\t1.  한글", No: 1}, 4), 6}} {
+		if c.it.Col != c.want {
+			t.Errorf("%q: Col = %d, want %d", c.it.Text, c.it.Col, c.want)
+		}
 	}
 }

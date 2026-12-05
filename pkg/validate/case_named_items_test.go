@@ -16,8 +16,8 @@ func TestCaseNamedItems(t *testing.T) {
 		Nodes:    []ast.Node{{Name: "n", Line: 3, Using: &ast.Ref{Name: "u"}, Checking: &ast.Ref{Name: "k"}, With: []string{"w"}, Grounds: []string{"g"}}},
 		Execs:    []ast.Exec{{Kind: ast.DoExec, Func: &ast.Ref{Name: "act"}, Line: 4}, {Kind: ast.RunExec, Case: "d", Line: 5}},
 	}
-	want := []namedItem{{"case name", "c", 1}, {"required field", "f", 2}, {"node name", "n", 3}, {"function reference", "u", 3},
-		{"checking reference", "k", 3}, {"with term", "w", 3}, {"grounds name", "g", 3}, {"function reference", "act", 4}}
+	want := []namedItem{{"case name", "c", ast.Span{Line: 1}}, {"required field", "f", ast.Span{Line: 2}}, {"node name", "n", ast.Span{Line: 3}}, {"function reference", "u", ast.Span{Line: 3}},
+		{"checking reference", "k", ast.Span{Line: 3}}, {"with term", "w", ast.Span{Line: 3}}, {"grounds name", "g", ast.Span{Line: 3}}, {"function reference", "act", ast.Span{Line: 4}}}
 	if got := caseNamedItems(c); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v", got)
 	}

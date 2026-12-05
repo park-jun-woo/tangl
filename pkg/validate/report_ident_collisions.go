@@ -24,7 +24,7 @@ func reportIdentCollisions(path, scope string, entries []goIdentEntry) []error {
 			continue
 		}
 		reported[key] = true
-		errs = append(errs, errAt(path, e.Line, diag.CodeIdentCollision, "%s%s becomes Go identifier %q, colliding with %s", scope, e.Owner, e.Ident, prev.Owner))
+		errs = append(errs, errAt(path, e.At, diag.CodeIdentCollision, "%s%s becomes Go identifier %q, colliding with %s", scope, e.Owner, e.Ident, prev.Owner))
 	}
 	return errs
 }

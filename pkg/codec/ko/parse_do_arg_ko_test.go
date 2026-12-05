@@ -29,7 +29,8 @@ func TestParseDoArgKo(t *testing.T) {
 		{"claims-x: {id: 1} }", ast.DoArg{Name: "claims-x", Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "id", Kind: ast.NumberArg, Value: "1"}}}, " }"},
 	}
 	for _, c := range ok {
-		got, rest, err := parseDoArgKo(c.in, 1, "t.md")
+		got, rest, err := parseDoArgKo(c.in, 1, 1+len(c.in), "t.md")
+		zeroPosKo(&got)
 		if err != nil || !reflect.DeepEqual(got, c.want) || rest != c.rest {
 			t.Errorf("%q = %+v, %q, %v", c.in, got, rest, err)
 		}
@@ -37,7 +38,7 @@ func TestParseDoArgKo(t *testing.T) {
 	for _, in := range []string{
 		": 1", "2a: 1", "list 맥락[\"list\"]", "a: tru", "a: -", "a: money", "a: \"money", "a: ctx[\"list\"]",
 	} {
-		if _, _, err := parseDoArgKo(in, 1, "t.md"); err == nil {
+		if _, _, err := parseDoArgKo(in, 1, 1+len(in), "t.md"); err == nil {
 			t.Errorf("%q: expected error", in)
 		}
 	}

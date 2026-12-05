@@ -17,7 +17,7 @@ func checkStructFieldIdents(doc *ast.Document) []error {
 		var entries []goIdentEntry
 		for _, f := range d.Fields {
 			if !isNameless(f.Name) {
-				entries = append(entries, goIdentEntry{Ident: goIdentExported(f.Name), Owner: fmt.Sprintf("field %q", f.Name), Line: f.Line})
+				entries = append(entries, goIdentEntry{Ident: goIdentExported(f.Name), Owner: fmt.Sprintf("field %q", f.Name), At: orStmt(f.NameSpan, fieldAt(f))})
 			}
 		}
 		errs = append(errs, reportIdentCollisions(doc.Path, fmt.Sprintf("definition %q: ", d.Name), entries)...)

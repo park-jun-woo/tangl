@@ -9,7 +9,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func checkDuplicateCaseNames(doc *ast.Document) []error {
 	locs := make([]nameLoc, len(doc.Cases))
 	for i, c := range doc.Cases {
-		locs[i] = nameLoc{Name: c.Name, Line: c.Line}
+		locs[i] = nameLoc{Name: c.Name, At: orStmt(c.NameSpan, caseAt(c))}
 	}
 	return checkDuplicates(doc.Path, "", "case name", locs)
 }

@@ -16,7 +16,7 @@ func inlineRuleFuncErrs(doc *ast.Document, cache map[string]*funcsTable) diag.Li
 		if r.Using == nil || r.Using.Alias == "" {
 			continue
 		}
-		site := funcSite{Line: r.Line, Label: "rule", Role: "a tangl:Rules entry", Ref: r.Using, Want: funcKindRule, Args: r.Args}
+		site := funcSite{At: ast.Span{Line: r.Line, Col: r.Col, EndLine: r.EndLine, EndCol: r.EndCol}, Label: "rule", Role: "a tangl:Rules entry", Ref: r.Using, Want: funcKindRule, Args: r.Args}
 		errs = append(errs, funcSiteErrs(doc.Path, site, lookupFuncsTable(doc, r.Using.Alias, cache))...)
 	}
 	return errs

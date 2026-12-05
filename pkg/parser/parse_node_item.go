@@ -13,7 +13,7 @@ import (
 // ["using" FUNC_REF [with_clause] [qual_clause] | "checking" NAME].
 // It returns ok=false (no error) when the item is not a node declaration.
 func parseNodeItem(it item, path string) (ast.Node, bool, error) {
-	name, rest, ok := takeBacktick(it.Text)
+	name, rest, nameSpan, ok := takeBacktickAt(it.Text, it.at())
 	if !ok {
 		return ast.Node{}, false, nil
 	}
@@ -29,7 +29,8 @@ func parseNodeItem(it item, path string) (ast.Node, bool, error) {
 	if !ok {
 		return ast.Node{}, false, errAt(path, it.Line, diag.CodeSyntax, "%q: expected role (general/counter/except rule)", it.Text)
 	}
-	n := ast.Node{Name: name, Role: role, Line: it.Line}
+	n := ast.Node{Name: name, Role: role, Line: it.Line, NameSpan: nameSpan}
+	n.Col, n.EndLine, n.EndCol = stmtPos(it)
 	rest = strings.TrimSpace(rest)
 	if rest == "" {
 		return n, true, nil
@@ -45,7 +46,7 @@ func parseNodeItem(it item, path string) (ast.Node, bool, error) {
 		n.Level = lvl
 		return n, true, nil
 	}
-	if err := applyNodeClause(&n, rest, it.Line, path); err != nil {
+	if err := applyNodeClause(&n, rest, it.at(), path); err != nil {
 		return ast.Node{}, true, err
 	}
 	return n, true, nil

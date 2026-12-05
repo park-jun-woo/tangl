@@ -26,7 +26,7 @@ func TestDoOutputErrs(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			errs := doOutputErrs("d.md", `provides "p"`, 4, c.outs)
+			errs := doOutputErrs("d.md", `provides "p"`, ast.Span{Line: 4}, c.outs)
 			if c.want == "" && len(errs) != 0 || c.want != "" && (len(errs) != 1 || errs[0].Error() != c.want) {
 				t.Fatalf("got %s, want %q", fmt.Sprint(errs), c.want)
 			}

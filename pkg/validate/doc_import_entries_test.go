@@ -12,9 +12,9 @@ import (
 func TestDocImportEntries(t *testing.T) {
 	doc := &ast.Document{Sees: []ast.See{{Alias: "error", Package: "x/error", Line: 3}}}
 	want := []goIdentEntry{
-		{"tangl", `import "tangl"`, 0},
-		{"toulmin", `import "toulmin"`, 0},
-		{"errorpkg", `See alias "error"`, 3},
+		{"tangl", `import "tangl"`, ast.Span{Line: 0}},
+		{"toulmin", `import "toulmin"`, ast.Span{Line: 0}},
+		{"errorpkg", `See alias "error"`, ast.Span{Line: 3}},
 	}
 	if got := docImportEntries(doc); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v, want %v", got, want)

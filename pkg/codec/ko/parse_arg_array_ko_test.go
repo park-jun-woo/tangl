@@ -24,13 +24,14 @@ func TestParseArgArrayKo(t *testing.T) {
 		{"[[2], {a: 3}]", []ast.DoArg{{Kind: ast.ArrayArg, Items: []ast.DoArg{{Kind: ast.NumberArg, Value: "2"}}}, {Kind: ast.ObjectArg, Items: []ast.DoArg{{Name: "a", Kind: ast.NumberArg, Value: "3"}}}}, ""},
 	}
 	for _, c := range ok {
-		got, rest, err := parseArgArrayKo(c.in, 1, "t.md")
+		got, rest, err := parseArgArrayKo(c.in, 1, 1+len(c.in), "t.md")
+		zeroPosKo(&got)
 		if err != nil || !reflect.DeepEqual(got, c.want) || rest != c.rest {
 			t.Errorf("%q = %+v, %q, %v", c.in, got, rest, err)
 		}
 	}
 	for _, in := range []string{"[", "[1", "[1 2]", "[1,]", "[x]"} {
-		if _, _, err := parseArgArrayKo(in, 1, "t.md"); err == nil {
+		if _, _, err := parseArgArrayKo(in, 1, 1+len(in), "t.md"); err == nil {
 			t.Errorf("%q: expected error", in)
 		}
 	}

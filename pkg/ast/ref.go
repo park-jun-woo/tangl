@@ -8,4 +8,5 @@ package ast
 type Ref struct {
 	Alias string `json:"alias,omitempty"`
 	Name  string `json:"name"`
+	Span  Span   `json:"span,omitzero"` // the reference as written, backticks included
 }

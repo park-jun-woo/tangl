@@ -19,7 +19,7 @@ func checkEndpointCaseRefs(doc *ast.Document, pkgCases map[string]bool) []error 
 	for _, ep := range doc.Provides {
 		for _, e := range ep.Execs {
 			if e.Node != "" && e.NodeAlias == "" && !cases[e.Node] {
-				errs = append(errs, errAt(doc.Path, e.Line, diag.CodeMissingCase, "provides %q: do condition case %q does not exist", ep.Name, e.Node))
+				errs = append(errs, errAt(doc.Path, orStmt(e.CondSpan, execAt(e)), diag.CodeMissingCase, "provides %q: do condition case %q does not exist", ep.Name, e.Node))
 			}
 		}
 	}

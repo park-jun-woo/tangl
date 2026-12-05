@@ -17,14 +17,18 @@ func parseInternalHead(it item, path string) (ast.Internal, error) {
 		if event == "" {
 			return ast.Internal{}, errAt(path, it.Line, diag.CodeSyntax, "expected event after 'on'")
 		}
-		return ast.Internal{Kind: ast.OnEvent, Event: event, Line: it.Line}, nil
+		in := ast.Internal{Kind: ast.OnEvent, Event: event, Line: it.Line}
+		in.Col, in.EndLine, in.EndCol = stmtPos(it)
+		return in, nil
 	}
 	if rest, ok := takeKeyword(it.Text, "every"); ok {
 		interval, until, err := parseEveryClause(rest, path, it.Line)
 		if err != nil {
 			return ast.Internal{}, err
 		}
-		return ast.Internal{Kind: ast.EveryTick, Interval: interval, Until: until, Line: it.Line}, nil
+		in := ast.Internal{Kind: ast.EveryTick, Interval: interval, Until: until, Line: it.Line}
+		in.Col, in.EndLine, in.EndCol = stmtPos(it)
+		return in, nil
 	}
 	return ast.Internal{}, errAt(path, it.Line, diag.CodeUnknownStatement, "expected 'on <event>' or 'every <interval>', got %q", it.Text)
 }

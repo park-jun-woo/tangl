@@ -7,20 +7,23 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
-// argNameErr checks the name of one entry of a container of kind written at
+// argNameErr checks the name of one entry a of a container of kind written at
 // the entry path at (p is the entry's own path): an array element has no name
 // to check; an object field needs a non-empty name not already in seen (the
 // names met so far in the same object). An accepted name is added to seen.
-func argNameErr(s argSite, at, p string, kind ast.DoArgKind, name string, seen map[string]bool) error {
+// A violation points at the entry's name (a.NameSpan) when the parser
+// located it, else at the statement.
+func argNameErr(s argSite, at, p string, kind ast.DoArgKind, a ast.DoArg, seen map[string]bool) error {
+	name, where := a.Name, orStmt(a.NameSpan, s.At)
 	switch {
 	case kind != ast.ObjectArg:
 		return nil
 	case name == "" && at == "":
-		return errAt(s.Path, s.Line, diag.CodeArgument, "%s: %s has an empty name", s.Owner, s.What)
+		return errAt(s.Path, where, diag.CodeArgument, "%s: %s has an empty name", s.Owner, s.What)
 	case name == "":
-		return errAt(s.Path, s.Line, diag.CodeArgument, "%s: %s %q has a field with an empty name", s.Owner, s.What, at)
+		return errAt(s.Path, where, diag.CodeArgument, "%s: %s %q has a field with an empty name", s.Owner, s.What, at)
 	case seen[name]:
-		return errAt(s.Path, s.Line, diag.CodeArgument, "%s: duplicate %s name %q", s.Owner, s.What, p)
+		return errAt(s.Path, where, diag.CodeArgument, "%s: duplicate %s name %q", s.Owner, s.What, p)
 	}
 	seen[name] = true
 	return nil

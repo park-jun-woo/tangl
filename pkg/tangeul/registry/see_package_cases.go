@@ -21,7 +21,7 @@ func seePackageCases(d *packageDoc) (map[string]map[string]bool, diag.List) {
 			continue
 		}
 		if err := packageReadErr(p); err != nil {
-			out = append(out, diag.Errorf(diag.CodePackageLoad, d.Path, s.Line, "see %q: cannot read TANGL package %q: %v", s.Alias, p.Dir, err))
+			out = append(out, located(diag.Errorf(diag.CodePackageLoad, d.Path, 0, "see %q: cannot read TANGL package %q: %v", s.Alias, p.Dir, err), s.PackageSpan, seeAt(s)))
 			cases[s.Alias] = nil
 			continue
 		}

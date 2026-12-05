@@ -15,7 +15,7 @@ func funcAliasKindErrs(doc *ast.Document, tanglCases map[string]map[string]bool)
 	var errs []error
 	for _, s := range funcAliasSites(doc) {
 		if _, isTangl := tanglCases[s.Alias]; isTangl {
-			errs = append(errs, errAt(doc.Path, s.Line, diag.CodeRefKind, "%s calls a function through %q, which names a TANGL package, not a Go package", s.Owner, s.Alias))
+			errs = append(errs, errAt(doc.Path, s.At, diag.CodeRefKind, "%s calls a function through %q, which names a TANGL package, not a Go package", s.Owner, s.Alias))
 		}
 	}
 	return errs

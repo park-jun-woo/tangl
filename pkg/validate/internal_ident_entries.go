@@ -13,7 +13,7 @@ import (
 func internalIdentEntries(doc *ast.Document) []goIdentEntry {
 	out := make([]goIdentEntry, len(doc.Internals))
 	for i, in := range doc.Internals {
-		out[i] = goIdentEntry{Ident: internalFuncName(doc.Subject, in, i), Owner: fmt.Sprintf("internal entry #%d", i+1), Line: in.Line}
+		out[i] = goIdentEntry{Ident: internalFuncName(doc.Subject, in, i), Owner: fmt.Sprintf("internal entry #%d", i+1), At: internalAt(in)}
 	}
 	return out
 }

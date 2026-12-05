@@ -5,6 +5,7 @@ package ko
 import (
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
@@ -23,7 +24,7 @@ func TestNodeArgsKo(t *testing.T) {
 		{"two", []tokKo{block("{a: 1}"), block("{b: 1}")}, 0, diag.CodeArgBlock},
 	}
 	for _, c := range cases {
-		args, err := nodeArgsKo(c.blocks, 1, "t.md")
+		args, err := nodeArgsKo(c.blocks, scan.Item{No: 1}, "t.md")
 		if len(args) != c.n || codeOfKo(err) != c.code {
 			t.Errorf("%s: nodeArgsKo = %d args, %v; want %d, code %q", c.name, len(args), err, c.n, c.code)
 		}

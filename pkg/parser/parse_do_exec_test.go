@@ -11,7 +11,7 @@ import (
 
 func TestParseDoExec(t *testing.T) {
 	t.Run("BadRef", func(t *testing.T) {
-		_, matched, err := parseDoExec("not-a-ref when `a`", 1, "test.md")
+		_, matched, err := parseDoExec("not-a-ref when `a`", textAt{line: 1}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}
@@ -24,7 +24,7 @@ func TestParseDoExec(t *testing.T) {
 	})
 
 	t.Run("NoWhen", func(t *testing.T) {
-		_, matched, err := parseDoExec("`fn` triggered", 2, "test.md")
+		_, matched, err := parseDoExec("`fn` triggered", textAt{line: 2}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}
@@ -37,7 +37,7 @@ func TestParseDoExec(t *testing.T) {
 	})
 
 	t.Run("NoNode", func(t *testing.T) {
-		_, matched, err := parseDoExec("`fn` when notbacktick", 3, "test.md")
+		_, matched, err := parseDoExec("`fn` when notbacktick", textAt{line: 3}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}
@@ -50,7 +50,7 @@ func TestParseDoExec(t *testing.T) {
 	})
 
 	t.Run("NoCertaintyNoOnce", func(t *testing.T) {
-		exec, matched, err := parseDoExec("`fn` when `a`", 4, "test.md")
+		exec, matched, err := parseDoExec("`fn` when `a`", textAt{line: 4}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}
@@ -75,7 +75,7 @@ func TestParseDoExec(t *testing.T) {
 	})
 
 	t.Run("OnceCertaintyError", func(t *testing.T) {
-		_, matched, err := parseDoExec("`fn` once when `a` bogus clause", 5, "test.md")
+		_, matched, err := parseDoExec("`fn` once when `a` bogus clause", textAt{line: 5}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}
@@ -88,7 +88,7 @@ func TestParseDoExec(t *testing.T) {
 	})
 
 	t.Run("OnceCertaintySuccess", func(t *testing.T) {
-		exec, matched, err := parseDoExec("`fn` once when `a` if at least 75% certain", 6, "test.md")
+		exec, matched, err := parseDoExec("`fn` once when `a` if at least 75% certain", textAt{line: 6}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}

@@ -18,5 +18,7 @@ func endpointHeadKo(it scan.Item, path string) (ast.Endpoint, error) {
 	if !ok {
 		return ast.Endpoint{}, formMissKo(toks, "한다면", "`X` 를 한다면", it.No, path)
 	}
-	return ast.Endpoint{Name: caps["name"][0].Parts[0], Line: it.No}, nil
+	ep := ast.Endpoint{Name: caps["name"][0].Parts[0], NameSpan: tokSpanKo(it, caps["name"][0])}
+	ep.Line, ep.Col, ep.EndLine, ep.EndCol = stmtPosKo(it)
+	return ep, nil
 }

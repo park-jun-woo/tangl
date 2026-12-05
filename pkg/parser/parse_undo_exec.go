@@ -10,21 +10,21 @@ import (
 )
 
 // parseUndoExec parses undo_edge (the "undo" keyword already consumed).
-func parseUndoExec(rest string, line int, path string) (ast.Exec, bool, error) {
-	ref, rest, ok := parseRef(rest)
+func parseUndoExec(rest string, at textAt, path string) (ast.Exec, bool, error) {
+	ref, rest, ok := parseRefAt(rest, at)
 	if !ok {
-		return ast.Exec{}, true, errAt(path, line, diag.CodeSyntax, "expected function reference after 'undo'")
+		return ast.Exec{}, true, errAt(path, at.line, diag.CodeSyntax, "expected function reference after 'undo'")
 	}
 	rest, ok = takeKeyword(rest, "when")
 	if !ok {
-		return ast.Exec{}, true, errAt(path, line, diag.CodeSyntax, "expected 'when' in undo edge")
+		return ast.Exec{}, true, errAt(path, at.line, diag.CodeSyntax, "expected 'when' in undo edge")
 	}
-	node, rest, ok := takeBacktick(rest)
+	node, rest, condSpan, ok := takeBacktickAt(rest, at)
 	if !ok {
-		return ast.Exec{}, true, errAt(path, line, diag.CodeSyntax, "expected backtick-quoted node name after 'when'")
+		return ast.Exec{}, true, errAt(path, at.line, diag.CodeSyntax, "expected backtick-quoted node name after 'when'")
 	}
 	if strings.TrimSpace(rest) != "" {
-		return ast.Exec{}, true, errAt(path, line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
+		return ast.Exec{}, true, errAt(path, at.line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
-	return ast.Exec{Kind: ast.UndoExec, Func: &ref, Node: node, Line: line}, true, nil
+	return ast.Exec{Kind: ast.UndoExec, Func: &ref, Node: node, Line: at.line, CondSpan: condSpan}, true, nil
 }

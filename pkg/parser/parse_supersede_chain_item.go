@@ -11,9 +11,9 @@ func parseSupersedeChainItem(it item, path string) ([]ast.Supersede, bool, error
 	if !ok {
 		return nil, false, nil
 	}
-	names, err := parseSupersedeChainNames(rest, path, it.Line)
+	names, spans, err := parseSupersedeChainNames(rest, path, it.at())
 	if err != nil {
 		return nil, true, err
 	}
-	return expandSupersedeChain(names, it.Line), true, nil
+	return expandSupersedeChain(names, spans, it), true, nil
 }

@@ -16,14 +16,14 @@ import (
 // missing '{', an empty block, a non-ctx value, a three-level key, and a
 // malformed block.
 func TestParseDoInto(t *testing.T) {
-	if out, rest, err := parseDoInto(" when `X`", 1, "t.md"); err != nil || out != nil || rest != " when `X`" {
+	if out, rest, err := parseDoInto(" when `X`", textAt{line: 1}, "t.md"); err != nil || out != nil || rest != " when `X`" {
 		t.Errorf("absent = %+v, %q, %v", out, rest, err)
 	}
-	if out, rest, err := parseDoInto(" into {total: ctx[\"total\"]} when", 1, "t.md"); err != nil || !reflect.DeepEqual(out, []ast.DoOutput{{Key: "total", Name: "total"}}) || rest != " when" {
+	if out, rest, err := parseDoInto(" into {total: ctx[\"total\"]} when", textAt{line: 1}, "t.md"); err != nil || !reflect.DeepEqual(out, []ast.DoOutput{{Key: "total", Name: "total"}}) || rest != " when" {
 		t.Errorf("one = %+v, %q, %v", out, rest, err)
 	}
 	want := []ast.DoOutput{{Key: "mt", Name: "token"}, {Key: "user", Sub: "token-hash", Name: "hash"}}
-	if out, _, err := parseDoInto(" into {token: ctx[\"mt\"], hash: ctx[\"user\"][\"token-hash\"]}", 1, "t.md"); err != nil || !reflect.DeepEqual(out, want) {
+	if out, _, err := parseDoInto(" into {token: ctx[\"mt\"], hash: ctx[\"user\"][\"token-hash\"]}", textAt{line: 1}, "t.md"); err != nil || !reflect.DeepEqual(out, want) {
 		t.Errorf("two = %+v, %v", out, err)
 	}
 	errs := []struct{ in, msg string }{
@@ -36,7 +36,7 @@ func TestParseDoInto(t *testing.T) {
 		{" into {total: ctx[\"a\"]", "expected ',' or '}'"},
 	}
 	for _, c := range errs {
-		if _, _, err := parseDoInto(c.in, 1, "t.md"); err == nil || !strings.Contains(err.Error(), c.msg) {
+		if _, _, err := parseDoInto(c.in, textAt{line: 1}, "t.md"); err == nil || !strings.Contains(err.Error(), c.msg) {
 			t.Errorf("%q: err = %v, want %q", c.in, err, c.msg)
 		}
 	}

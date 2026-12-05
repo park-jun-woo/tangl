@@ -1,15 +1,15 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what caseNodeLineIndex — maps each node name in one case to its declaration line
+//ff:what caseNodeLineIndex — maps each node name in one case to its declared name span
 package validate
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
-// caseNodeLineIndex maps every node name registered in c to the line where
-// it was declared.
-func caseNodeLineIndex(c ast.Case) map[string]int {
-	idx := make(map[string]int, len(c.Nodes))
+// caseNodeLineIndex maps every node name registered in c to the span of its
+// declared name (its statement when the name has none).
+func caseNodeLineIndex(c ast.Case) map[string]ast.Span {
+	idx := make(map[string]ast.Span, len(c.Nodes))
 	for _, n := range c.Nodes {
-		idx[n.Name] = n.Line
+		idx[n.Name] = orStmt(n.NameSpan, nodeAt(n))
 	}
 	return idx
 }

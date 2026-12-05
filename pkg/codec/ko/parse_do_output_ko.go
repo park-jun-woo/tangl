@@ -26,7 +26,7 @@ func parseDoOutputKo(tail string, line int, path string) ([]ast.DoOutput, error)
 	case !strings.HasPrefix(rest, "{"):
 		return nil, errAtKo(path, line, diag.CodeArgBlock, "expected an output block {이름: 맥락[\"키\"], …} after 해서, got %q", rest)
 	}
-	outs, rest, err := parseDoOutputBlockKo(rest, line, path)
+	outs, rest, err := parseDoOutputBlockKo(rest, line, 1+len(rest), path)
 	if err != nil {
 		return nil, err
 	}

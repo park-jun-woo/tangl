@@ -9,9 +9,10 @@ import (
 )
 
 // EqualIgnoringLine reports whether two ASTs are structurally identical when the
-// `Line` source-position field on every node is disregarded. A .geul stream
-// does not store authored line numbers (Phase 006: the reader leaves Line = 0),
-// so the retargeting contract only requires equality up to Line. The comparison
+// source positions on every node — Line, Col, EndLine, EndCol and every ast.Span
+// — are disregarded. A .geul stream
+// does not store authored positions (Phase 006: the reader leaves them 0),
+// so the retargeting contract only requires equality up to positions. The comparison
 // treats a nil and an empty slice as equal (a representational, not semantic,
 // difference). It is exported because tangl-en and tangl-ko reuse it to check
 // their encoders against the direct text-parse path.

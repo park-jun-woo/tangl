@@ -16,15 +16,15 @@ func funcSiteErrs(path string, site funcSite, t *funcsTable) diag.List {
 	}
 	where := site.Label + " `" + site.Ref.Alias + "`.`" + site.Ref.Name + "`"
 	if !t.Declared {
-		return diag.List{diag.Errorf(diag.CodeFuncsMissing, path, site.Line, "%s: package %q has no Funcs; TANGL can call only functions listed in Funcs", where, t.ImportPath)}
+		return diag.List{locatedErr(diag.CodeFuncsMissing, path, site.Ref.Span, site.At, "%s: package %q has no Funcs; TANGL can call only functions listed in Funcs", where, t.ImportPath)}
 	}
 	e, ok := t.Entries[site.Ref.Name]
 	if !ok {
-		return diag.List{diag.Errorf(diag.CodeFuncUnlisted, path, site.Line, "%s: %q is not listed in Funcs of package %q (listed: %s)", where, site.Ref.Name, t.ImportPath, allowedNames(sortedEntryNames(t.Entries)))}
+		return diag.List{locatedErr(diag.CodeFuncUnlisted, path, site.Ref.Span, site.At, "%s: %q is not listed in Funcs of package %q (listed: %s)", where, site.Ref.Name, t.ImportPath, allowedNames(sortedEntryNames(t.Entries)))}
 	}
 	var errs diag.List
 	if e.Kind != funcKindUnknown && e.Kind != site.Want {
-		errs = append(errs, diag.Errorf(diag.CodeFuncKind, path, site.Line, "%s: %q in Funcs of package %q is %s; %s needs %s", where, site.Ref.Name, t.ImportPath, kindPhrase(e.Kind), site.Role, kindPhrase(site.Want)))
+		errs = append(errs, locatedErr(diag.CodeFuncKind, path, site.Ref.Span, site.At, "%s: %q in Funcs of package %q is %s; %s needs %s", where, site.Ref.Name, t.ImportPath, kindPhrase(e.Kind), site.Role, kindPhrase(site.Want)))
 	}
 	if e.UsageKnown {
 		errs = append(errs, usageNameErrs(path, where, site, e)...)

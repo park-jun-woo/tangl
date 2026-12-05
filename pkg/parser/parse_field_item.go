@@ -15,7 +15,7 @@ func parseFieldItem(it item, path string) (ast.Field, error) {
 	if !ok {
 		return ast.Field{}, errAt(path, it.Line, diag.CodeUnknownStatement, "expected 'has `field` as Type', got %q", it.Text)
 	}
-	name, rest, ok := takeBacktick(rest)
+	name, rest, nameSpan, ok := takeBacktickAt(rest, it.at())
 	if !ok {
 		return ast.Field{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted field name after 'has'")
 	}
@@ -33,5 +33,7 @@ func parseFieldItem(it item, path string) (ast.Field, error) {
 	if err := rejectChildren(it, path); err != nil {
 		return ast.Field{}, err
 	}
-	return ast.Field{Name: name, Type: typ, Line: it.Line}, nil
+	f := ast.Field{Name: name, Type: typ, Line: it.Line, NameSpan: nameSpan}
+	f.Col, f.EndLine, f.EndCol = stmtPos(it)
+	return f, nil
 }

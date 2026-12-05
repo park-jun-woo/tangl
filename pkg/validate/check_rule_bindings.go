@@ -13,17 +13,17 @@ func checkRuleBindings(doc *ast.Document) []error {
 	for _, rule := range doc.Rules {
 		rules[rule.Name] = rule
 		if rule.Using == nil {
-			errs = append(errs, errAt(doc.Path, rule.Line, diag.CodeRuleForm, "rule %q must declare a host function", rule.Name))
+			errs = append(errs, errAt(doc.Path, ruleAt(rule), diag.CodeRuleForm, "rule %q must declare a host function", rule.Name))
 		}
 	}
 	for _, c := range doc.Cases {
 		for _, node := range c.Nodes {
 			_, declared := rules[node.Name]
 			if node.Checking != nil && declared {
-				errs = append(errs, errAt(doc.Path, node.Line, diag.CodeCheckingVsRule, "case %q: checking node %q conflicts with a rule declaration", c.Name, node.Name))
+				errs = append(errs, errAt(doc.Path, orStmt(node.NameSpan, nodeAt(node)), diag.CodeCheckingVsRule, "case %q: checking node %q conflicts with a rule declaration", c.Name, node.Name))
 			}
 			if violates(bindingGraph(), bindingFact{Node: node, Declared: declared}) {
-				errs = append(errs, errAt(doc.Path, node.Line, diag.CodeNodeRepeatsRule, "case %q: node %q repeats predicate properties owned by its rule declaration", c.Name, node.Name))
+				errs = append(errs, errAt(doc.Path, orStmt(node.NameSpan, nodeAt(node)), diag.CodeNodeRepeatsRule, "case %q: node %q repeats predicate properties owned by its rule declaration", c.Name, node.Name))
 			}
 		}
 	}

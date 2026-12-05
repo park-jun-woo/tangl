@@ -25,13 +25,13 @@ func TestParseDoWith(t *testing.T) {
 		{" with { n : 1 , n: 1 }into", []ast.DoArg{one, one}, "into"},
 	}
 	for _, c := range ok {
-		args, rest, err := parseDoWith(c.in, 1, "t.md")
+		args, rest, err := parseDoWith(c.in, textAt{line: 1}, "t.md")
 		if err != nil || !reflect.DeepEqual(args, c.args) || rest != c.rest {
 			t.Errorf("%q = %+v, %q, %v", c.in, args, rest, err)
 		}
 	}
 	for _, in := range []string{" with n: 1", " with {}", " with {n: 1 m: 2}", " with {n: 1,}", " with {n: 1", " with {n: tru}"} {
-		if _, _, err := parseDoWith(in, 1, "t.md"); err == nil {
+		if _, _, err := parseDoWith(in, textAt{line: 1}, "t.md"); err == nil {
 			t.Errorf("%q: expected error", in)
 		}
 	}

@@ -22,7 +22,7 @@ func takeWithTermKo(s string, hasBlock bool, line int, path string) (term string
 	case strings.HasPrefix(t, "{") && hasBlock:
 		return "", nil, s, false, errAtKo(path, line, diag.CodeArgBlock, "a 기준 clause takes at most one {…} rule argument block")
 	case strings.HasPrefix(t, "{"):
-		args, tail, err = parseArgObjectKo(t, line, path)
+		args, tail, err = parseArgObjectKo(t, line, 1+len(t), path)
 		if err == nil && len(args) == 0 {
 			err = errAtKo(path, line, diag.CodeArgBlock, "empty rule argument block {} (omit the block instead)")
 		}

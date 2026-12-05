@@ -12,7 +12,7 @@ func TestPackageReservedEntries(t *testing.T) {
 	got := packageReservedEntries(&ast.Document{Sees: []ast.See{{Alias: "arm"}}})
 	owners := map[string]bool{}
 	for _, e := range got {
-		owners[e.Owner] = e.Line == 0
+		owners[e.Owner] = e.At.Line == 0
 	}
 	for _, o := range []string{`Go keyword "type"`, `predeclared identifier "error"`, `import "toulmin"`, `generated helper "tanglCaseVerdict"`} {
 		if !owners[o] {

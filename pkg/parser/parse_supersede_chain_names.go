@@ -5,37 +5,41 @@ package parser
 import (
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // parseSupersedeChainNames reads backtick-quoted names separated by '>' until
 // the text is exhausted. A missing name, a duplicate name, a separator other
-// than '>', or fewer than 3 names is an error at line.
-func parseSupersedeChainNames(s, path string, line int) ([]string, error) {
+// than '>', or fewer than 3 names is an error at at's line. spans holds the
+// span of each name, backticks included.
+func parseSupersedeChainNames(s, path string, at textAt) ([]string, []ast.Span, error) {
 	var names []string
+	var spans []ast.Span
 	seen := map[string]bool{}
 	rest := strings.TrimSpace(s)
 	for {
-		name, tail, ok := takeBacktick(rest)
+		name, tail, span, ok := takeBacktickAt(rest, at)
 		if !ok {
-			return nil, errAt(path, line, diag.CodeSyntax, "expected backtick-quoted name in supersede chain")
+			return nil, nil, errAt(path, at.line, diag.CodeSyntax, "expected backtick-quoted name in supersede chain")
 		}
 		if seen[name] {
-			return nil, errAt(path, line, diag.CodeSupersedeChain, "duplicate name %q in supersede chain", name)
+			return nil, nil, errAt(path, at.line, diag.CodeSupersedeChain, "duplicate name %q in supersede chain", name)
 		}
 		seen[name] = true
 		names = append(names, name)
+		spans = append(spans, span)
 		rest = strings.TrimSpace(tail)
 		if rest == "" {
 			break
 		}
 		if !strings.HasPrefix(rest, ">") {
-			return nil, errAt(path, line, diag.CodeSyntax, "expected '>' in supersede chain, got %q", rest)
+			return nil, nil, errAt(path, at.line, diag.CodeSyntax, "expected '>' in supersede chain, got %q", rest)
 		}
 		rest = strings.TrimSpace(rest[1:])
 	}
 	if len(names) < 3 {
-		return nil, errAt(path, line, diag.CodeSupersedeChain, "supersede chain requires at least 3 names")
+		return nil, nil, errAt(path, at.line, diag.CodeSupersedeChain, "supersede chain requires at least 3 names")
 	}
-	return names, nil
+	return names, spans, nil
 }

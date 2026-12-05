@@ -18,8 +18,8 @@ func TestCollectNamedItems(t *testing.T) {
 		Cases:    []ast.Case{{Name: "c", Line: 4}},
 		Provides: []ast.Endpoint{{Name: "e", Line: 5, Requires: []ast.Require{{Field: "f", Line: 6}}}},
 	}
-	want := []namedItem{{"Subject", "s", 0}, {"See alias", "m", 1}, {"See package", "x/m", 1}, {"Definitions term", "d", 2},
-		{"Rules entry", "r", 3}, {"case name", "c", 4}, {"Endpoint name", "e", 5}, {"required field", "f", 6}}
+	want := []namedItem{{"Subject", "s", ast.Span{Line: 0}}, {"See alias", "m", ast.Span{Line: 1}}, {"See package", "x/m", ast.Span{Line: 1}}, {"Definitions term", "d", ast.Span{Line: 2}},
+		{"Rules entry", "r", ast.Span{Line: 3}}, {"case name", "c", ast.Span{Line: 4}}, {"Endpoint name", "e", ast.Span{Line: 5}}, {"required field", "f", ast.Span{Line: 6}}}
 	if got := collectNamedItems(doc); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v", got)
 	}

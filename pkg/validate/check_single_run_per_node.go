@@ -20,7 +20,7 @@ func checkSingleRunPerNode(doc *ast.Document) []error {
 				continue
 			}
 			if prev, seen := first[e.Node]; seen {
-				errs = append(errs, errAt(doc.Path, e.Line, diag.CodeCaseExec, "case %q: node %q already runs case %q; a node can run at most one case (split the trigger node to also run %q)", c.Name, e.Node, prev, e.Case))
+				errs = append(errs, errAt(doc.Path, execAt(e), diag.CodeCaseExec, "case %q: node %q already runs case %q; a node can run at most one case (split the trigger node to also run %q)", c.Name, e.Node, prev, e.Case))
 				continue
 			}
 			first[e.Node] = e.Case

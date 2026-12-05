@@ -16,14 +16,14 @@ func checkDuplicates(path, scope, kind string, locs []nameLoc) []error {
 	for _, loc := range locs {
 		line, ok := first[loc.Name]
 		if !ok {
-			first[loc.Name] = loc.Line
+			first[loc.Name] = loc.At.Line
 			continue
 		}
 		if reported[loc.Name] {
 			continue
 		}
 		reported[loc.Name] = true
-		errs = append(errs, errAt(path, loc.Line, diag.CodeDuplicateName, "%sduplicate %s %q%s", scope, kind, loc.Name, firstDeclaredTail(line)))
+		errs = append(errs, errAt(path, loc.At, diag.CodeDuplicateName, "%sduplicate %s %q%s", scope, kind, loc.Name, firstDeclaredTail(line)))
 	}
 	return errs
 }

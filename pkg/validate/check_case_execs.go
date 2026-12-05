@@ -15,7 +15,7 @@ func checkCaseExecs(doc *ast.Document) []error {
 	var errs []error
 	for _, c := range doc.Cases {
 		for _, e := range c.Execs {
-			errs = append(errs, errAt(doc.Path, e.Line, diag.CodeCaseExec, "case %q: a case only judges; %s statements are not allowed in a case (write do in a provides body)", c.Name, execWord(e.Kind)))
+			errs = append(errs, errAt(doc.Path, execAt(e), diag.CodeCaseExec, "case %q: a case only judges; %s statements are not allowed in a case (write do in a provides body)", c.Name, execWord(e.Kind)))
 		}
 	}
 	return errs

@@ -18,7 +18,7 @@ func caseNodeFuncErrs(doc *ast.Document, cache map[string]*funcsTable) diag.List
 			if n.Using == nil || n.Using.Alias == "" || n.Checking != nil {
 				continue
 			}
-			site := funcSite{Line: n.Line, Label: "rule", Role: "a case node", Ref: n.Using, Want: funcKindRule, Args: n.Args}
+			site := funcSite{At: ast.Span{Line: n.Line, Col: n.Col, EndLine: n.EndLine, EndCol: n.EndCol}, Label: "rule", Role: "a case node", Ref: n.Using, Want: funcKindRule, Args: n.Args}
 			errs = append(errs, funcSiteErrs(doc.Path, site, lookupFuncsTable(doc, n.Using.Alias, cache))...)
 		}
 	}

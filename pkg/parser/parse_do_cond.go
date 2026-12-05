@@ -14,24 +14,24 @@ import (
 // with an optional certainty clause, or "unless `C`" (a negated condition,
 // which takes no certainty clause). The case is a same-package `C` or
 // `alias`.`C` of another TANGL package (parseRef).
-func parseDoCond(rest string, line int, path string) (cond ast.Ref, unless bool, cert *ast.Certainty, err error) {
+func parseDoCond(rest string, at textAt, path string) (cond ast.Ref, unless bool, cert *ast.Certainty, err error) {
 	if strings.TrimSpace(rest) == "" {
 		return ast.Ref{}, false, nil, nil
 	}
-	rest, unless, err = takeDoCondKeyword(rest, line, path)
+	rest, unless, err = takeDoCondKeyword(rest, at.line, path)
 	if err != nil {
 		return ast.Ref{}, false, nil, err
 	}
-	cond, rest, ok := parseRef(rest)
+	cond, rest, ok := parseRefAt(rest, at)
 	if !ok {
-		return ast.Ref{}, false, nil, errAt(path, line, diag.CodeSyntax, "expected backtick-quoted case after 'when'/'unless'")
+		return ast.Ref{}, false, nil, errAt(path, at.line, diag.CodeSyntax, "expected backtick-quoted case after 'when'/'unless'")
 	}
 	if rest = strings.TrimSpace(rest); rest == "" {
 		return cond, unless, nil, nil
 	}
 	if unless {
-		return ast.Ref{}, false, nil, errAt(path, line, diag.CodeGatePlace, "a certainty clause cannot follow 'unless'")
+		return ast.Ref{}, false, nil, errAt(path, at.line, diag.CodeGatePlace, "a certainty clause cannot follow 'unless'")
 	}
-	cert, err = parseCertaintyClause(rest, path, line)
+	cert, err = parseCertaintyClause(rest, path, at.line)
 	return cond, false, cert, err
 }

@@ -22,6 +22,7 @@ func TestRenderInlineRuleKoHost(t *testing.T) {
 		t.Fatalf("full = %q, %v", got, err)
 	}
 	back, err := ruleItemKo(scan.Item{Text: got, No: 3}, "t.md")
+	zeroPosKo(&back)
 	if err != nil || !reflect.DeepEqual(back, full) {
 		t.Fatalf("round trip = %+v, %v", back, err)
 	}
@@ -30,7 +31,9 @@ func TestRenderInlineRuleKoHost(t *testing.T) {
 	if err != nil || got != "`차단` 은 `차단 목록` 그리고 {ip: 맥락[\"request\"][\"ip\"], ports: [80]} 을 기준으로 하는 `정책`.`Blocked` 쓰는 규칙이다" {
 		t.Fatalf("withArgs = %q, %v", got, err)
 	}
-	if back, err = ruleItemKo(scan.Item{Text: got, No: 4}, "t.md"); err != nil || !reflect.DeepEqual(back, withArgs) {
+	back, err = ruleItemKo(scan.Item{Text: got, No: 4}, "t.md")
+	zeroPosKo(&back)
+	if err != nil || !reflect.DeepEqual(back, withArgs) {
 		t.Fatalf("args round trip = %+v, %v", back, err)
 	}
 	if _, err := renderInlineRuleKo(ast.InlineRule{Name: "x", Using: &ast.Ref{Name: "f"}, Args: []ast.DoArg{{Name: "a", Kind: ast.ArrayArg, Items: []ast.DoArg{{Name: "named", Kind: ast.NumberArg, Value: "1"}}}}}); err == nil {

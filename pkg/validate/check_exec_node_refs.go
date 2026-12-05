@@ -15,7 +15,7 @@ func checkExecNodeRefs(doc *ast.Document) []error {
 		nodes := caseNodeSet(c)
 		for _, e := range c.Execs {
 			if !nodes[e.Node] {
-				errs = append(errs, errAt(doc.Path, e.Line, diag.CodeCaseExec, "case %q: exec 'when' node %q is not a registered node", c.Name, e.Node))
+				errs = append(errs, errAt(doc.Path, execAt(e), diag.CodeCaseExec, "case %q: exec 'when' node %q is not a registered node", c.Name, e.Node))
 			}
 		}
 	}

@@ -11,7 +11,7 @@ import (
 
 func TestRequireNamedItems(t *testing.T) {
 	got := requireNamedItems([]ast.Require{{Field: "amount", Line: 4}})
-	if !reflect.DeepEqual(got, []namedItem{{"required field", "amount", 4}}) {
+	if !reflect.DeepEqual(got, []namedItem{{"required field", "amount", ast.Span{Line: 4}}}) {
 		t.Fatalf("got %v", got)
 	}
 }

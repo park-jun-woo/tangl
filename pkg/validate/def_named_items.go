@@ -9,10 +9,10 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func defNamedItems(defs []ast.Definition) []namedItem {
 	var out []namedItem
 	for _, d := range defs {
-		out = append(out, namedItem{"Definitions term", d.Name, d.Line})
-		out = append(out, refNamedItems("spec reference", d.SpecRef, d.Line)...)
+		out = append(out, namedItem{"Definitions term", d.Name, orStmt(d.NameSpan, defAt(d))})
+		out = append(out, refNamedItems("spec reference", d.SpecRef, defAt(d))...)
 		for _, f := range d.Fields {
-			out = append(out, namedItem{"field name", f.Name, f.Line})
+			out = append(out, namedItem{"field name", f.Name, orStmt(f.NameSpan, fieldAt(f))})
 		}
 	}
 	return out

@@ -19,23 +19,23 @@ func caseItemKo(c *ast.Case, it scan.Item, path string) (int, error) {
 	}
 	switch caseFormKo(toks) {
 	case "require":
-		r, err := matchRequireKo(toks, it.No, path)
+		r, err := matchRequireKo(toks, it, path)
 		c.Requires = append(c.Requires, r)
 		return 0, err
 	case "node":
-		n, err := matchNodeKo(toks, it.No, path)
+		n, err := matchNodeKo(toks, it, path)
 		c.Nodes = append(c.Nodes, n)
 		return 1, err
 	case "attack", "force":
-		a, err := matchAttackKo(toks, it.No, path)
+		a, err := matchAttackKo(toks, it, path)
 		c.Attacks = append(c.Attacks, a)
 		return 2, err
 	case "chain":
-		edges, err := matchChainKo(toks, it.No, path)
+		edges, err := matchChainKo(toks, it, path)
 		c.Supersedes = append(c.Supersedes, edges...)
 		return 4, err
 	case "supersede":
-		s, err := matchSupersedeKo(toks, it.No, path)
+		s, err := matchSupersedeKo(toks, it, path)
 		c.Supersedes = append(c.Supersedes, s)
 		return 4, err
 	case "exec":

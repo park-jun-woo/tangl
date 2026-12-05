@@ -12,7 +12,7 @@ import (
 // TestArgNameErr checks every branch of argNameErr, and that an accepted name
 // is recorded so its repetition is reported.
 func TestArgNameErr(t *testing.T) {
-	s := argSite{Path: "d.md", Line: 2, Owner: `rule "r"`, What: "rule argument"}
+	s := argSite{Path: "d.md", At: ast.Span{Line: 2}, Owner: `rule "r"`, What: "rule argument"}
 	seen := map[string]bool{}
 	cases := []struct {
 		at, p string
@@ -27,7 +27,7 @@ func TestArgNameErr(t *testing.T) {
 		{"o", "o.a", ast.ObjectArg, "a", `d.md:2: rule "r": duplicate rule argument name "o.a"`},
 	}
 	for _, c := range cases {
-		if got := fmt.Sprint(argNameErr(s, c.at, c.p, c.kind, c.name, seen)); got != c.want {
+		if got := fmt.Sprint(argNameErr(s, c.at, c.p, c.kind, ast.DoArg{Name: c.name}, seen)); got != c.want {
 			t.Errorf("argNameErr(%q, %q, %s, %q) = %s, want %s", c.at, c.p, c.kind, c.name, got, c.want)
 		}
 	}

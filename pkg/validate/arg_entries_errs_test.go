@@ -14,7 +14,7 @@ import (
 // pass; empty names (top-level and nested), duplicate keys (top-level and in a
 // nested object) and too-deep nesting are reported with the path of the entry.
 func TestArgEntriesErrs(t *testing.T) {
-	s := argSite{Path: "d.md", Line: 7, Owner: `provides "p"`, What: "do argument"}
+	s := argSite{Path: "d.md", At: ast.Span{Line: 7}, Owner: `provides "p"`, What: "do argument"}
 	ctx := func(n, k string) ast.DoArg { return ast.DoArg{Name: n, Kind: ast.CtxArg, Value: k} }
 	obj := func(n string, items ...ast.DoArg) ast.DoArg {
 		return ast.DoArg{Name: n, Kind: ast.ObjectArg, Items: items}

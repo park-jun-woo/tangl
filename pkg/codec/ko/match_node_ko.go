@@ -4,18 +4,19 @@ package ko
 
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // matchNodeKo matches a case node registration against nodePatKo:
 // `X` 는 [기준·근거·가중치·보고 관형절] [FUNC 쓰는 | `Y` 판정 쓰는] (일반|반박|예외) 규칙이다.
 // The captured clauses are read by nodeFromCapsKo.
-func matchNodeKo(toks []tokKo, line int, path string) (ast.Node, error) {
+func matchNodeKo(toks []tokKo, it scan.Item, path string) (ast.Node, error) {
 	caps, ok := matchPatternKo(nodePatKo, toks)
 	if !ok {
-		return ast.Node{}, errAtKo(path, line, diag.CodeSyntax, "expected '`이름` 은 [관형절, …] [`함수` 쓰는 | `사안` 판정 쓰는] (일반|반박|예외) 규칙이다', got %q", tokensTextKo(toks))
+		return ast.Node{}, errAtKo(path, it.No, diag.CodeSyntax, "expected '`이름` 은 [관형절, …] [`함수` 쓰는 | `사안` 판정 쓰는] (일반|반박|예외) 규칙이다', got %q", tokensTextKo(toks))
 	}
-	n, err := nodeFromCapsKo(caps, line, path)
+	n, err := nodeFromCapsKo(caps, it, path)
 	n.Role, _ = parseRoleKo(caps["role"][0].Text)
 	return n, err
 }

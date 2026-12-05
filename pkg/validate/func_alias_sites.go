@@ -16,29 +16,29 @@ func funcAliasSites(doc *ast.Document) []aliasSite {
 	var sites []aliasSite
 	for _, d := range doc.Defs {
 		if d.SpecRef != nil && d.SpecRef.Alias != "" {
-			sites = append(sites, aliasSite{Alias: d.SpecRef.Alias, Line: d.Line, Owner: fmt.Sprintf("definition %q", d.Name)})
+			sites = append(sites, aliasSite{Alias: d.SpecRef.Alias, At: orStmt(d.SpecRef.Span, defAt(d)), Owner: fmt.Sprintf("definition %q", d.Name)})
 		}
 	}
 	for _, r := range doc.Rules {
 		for _, a := range ruleCallAliases(r) {
-			sites = append(sites, aliasSite{Alias: a, Line: r.Line, Owner: fmt.Sprintf("rule %q", r.Name)})
+			sites = append(sites, aliasSite{Alias: a, At: ruleAt(r), Owner: fmt.Sprintf("rule %q", r.Name)})
 		}
 	}
 	for _, c := range doc.Cases {
 		for _, n := range c.Nodes {
 			if n.Using != nil && n.Using.Alias != "" {
-				sites = append(sites, aliasSite{Alias: n.Using.Alias, Line: n.Line, Owner: fmt.Sprintf("case %q: node %q", c.Name, n.Name)})
+				sites = append(sites, aliasSite{Alias: n.Using.Alias, At: orStmt(n.Using.Span, nodeAt(n)), Owner: fmt.Sprintf("case %q: node %q", c.Name, n.Name)})
 			}
 		}
 		for _, e := range c.Execs {
 			if e.Func != nil && e.Func.Alias != "" {
-				sites = append(sites, aliasSite{Alias: e.Func.Alias, Line: e.Line, Owner: fmt.Sprintf("case %q: exec", c.Name)})
+				sites = append(sites, aliasSite{Alias: e.Func.Alias, At: orStmt(e.Func.Span, execAt(e)), Owner: fmt.Sprintf("case %q: exec", c.Name)})
 			}
 		}
 	}
 	for _, o := range bodyExecs(doc) {
 		if f := o.Exec.Func; f != nil && f.Alias != "" {
-			sites = append(sites, aliasSite{Alias: f.Alias, Line: o.Exec.Line, Owner: o.Owner})
+			sites = append(sites, aliasSite{Alias: f.Alias, At: orStmt(f.Span, execAt(o.Exec)), Owner: o.Owner})
 		}
 	}
 	return sites

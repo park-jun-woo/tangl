@@ -5,6 +5,7 @@ package ko
 import (
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
@@ -14,8 +15,9 @@ func TestHeadItemsKo(t *testing.T) {
 	if err != nil || see.Alias != "p" || see.Package != "app/p" || see.Line != 3 {
 		t.Errorf("see: %+v %v", see, err)
 	}
-	if pkg, name, err := subjectItemKo(scan.Item{Text: "이 문서는 `p`의 `x`이다"}, "t.md"); err != nil || pkg != "p" || name != "x" {
-		t.Errorf("subject: %q %q %v", pkg, name, err)
+	var a ast.Document
+	if err := subjectItemKo(&a, scan.Item{Text: "이 문서는 `p`의 `x`이다"}, "t.md"); err != nil || a.Package != "p" || a.Subject != "x" {
+		t.Errorf("subject: %q %q %v", a.Package, a.Subject, err)
 	}
 	if c, err := caseHeadKo(scan.Item{Text: "`C` 의 경우에"}, "t.md"); err != nil || c.Name != "C" {
 		t.Errorf("case: %+v %v", c, err)
@@ -32,10 +34,10 @@ func TestHeadItemsKo(t *testing.T) {
 		{func(it scan.Item, p string) error { _, err := seeItemKo(it, p); return err }, "`p` 를 `app/p` 에서 참조한다", diag.CodeSyntax},
 		{func(it scan.Item, p string) error { _, err := seeItemKo(it, p); return err }, "`p` 는 `app/p` 에서 가져온다", diag.CodeUnknownStatement},
 		{func(it scan.Item, p string) error { _, err := seeItemKo(it, p); return err }, "`p 참조한다", diag.CodeSyntax},
-		{func(it scan.Item, p string) error { _, _, err := subjectItemKo(it, p); return err }, "이 문서는 `x` `y` 이다", diag.CodeSyntax},
-		{func(it scan.Item, p string) error { _, _, err := subjectItemKo(it, p); return err }, "이 문서는 `x` 이다", diag.CodeRemovedForm},
-		{func(it scan.Item, p string) error { _, _, err := subjectItemKo(it, p); return err }, "이 문서는 `p` 의 `x` 다", diag.CodeUnknownStatement},
-		{func(it scan.Item, p string) error { _, _, err := subjectItemKo(it, p); return err }, "\"x", diag.CodeSyntax},
+		{func(it scan.Item, p string) error { return subjectItemKo(&ast.Document{}, it, p) }, "이 문서는 `x` `y` 이다", diag.CodeSyntax},
+		{func(it scan.Item, p string) error { return subjectItemKo(&ast.Document{}, it, p) }, "이 문서는 `x` 이다", diag.CodeRemovedForm},
+		{func(it scan.Item, p string) error { return subjectItemKo(&ast.Document{}, it, p) }, "이 문서는 `p` 의 `x` 다", diag.CodeUnknownStatement},
+		{func(it scan.Item, p string) error { return subjectItemKo(&ast.Document{}, it, p) }, "\"x", diag.CodeSyntax},
 		{func(it scan.Item, p string) error { _, err := caseHeadKo(it, p); return err }, "`C` 를 경우에", diag.CodeSyntax},
 		{func(it scan.Item, p string) error { _, err := caseHeadKo(it, p); return err }, "{", diag.CodeSyntax},
 		{func(it scan.Item, p string) error { _, err := endpointHeadKo(it, p); return err }, "`E` 는 한다면", diag.CodeSyntax},

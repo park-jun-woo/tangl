@@ -26,9 +26,9 @@ func checkWithRefs(doc *ast.Document) []error {
 			}
 			seen[term] = true
 			if violates(undefinedTermGraph(), termFact{Defined: defs[term]}) {
-				errs = append(errs, errAt(doc.Path, rule.Line, diag.CodeUndefinedTerm, "rule %q references undefined definition %q", rule.Name, term))
+				errs = append(errs, errAt(doc.Path, ruleAt(rule), diag.CodeUndefinedTerm, "rule %q references undefined definition %q", rule.Name, term))
 			} else if defs[term] && !specCapable(defByName[term]) {
-				errs = append(errs, errAt(doc.Path, rule.Line, diag.CodeTermNotSpec, "rule %q references definition %q that cannot produce a Spec", rule.Name, term))
+				errs = append(errs, errAt(doc.Path, ruleAt(rule), diag.CodeTermNotSpec, "rule %q references definition %q that cannot produce a Spec", rule.Name, term))
 			}
 		}
 	}
@@ -36,7 +36,7 @@ func checkWithRefs(doc *ast.Document) []error {
 		for _, n := range c.Nodes {
 			for _, term := range n.With {
 				if violates(undefinedTermGraph(), termFact{Defined: defs[term]}) {
-					errs = append(errs, errAt(doc.Path, n.Line, diag.CodeUndefinedTerm, "case %q: node %q references undefined term %q", c.Name, n.Name, term))
+					errs = append(errs, errAt(doc.Path, nodeAt(n), diag.CodeUndefinedTerm, "case %q: node %q references undefined term %q", c.Name, n.Name, term))
 				}
 			}
 		}

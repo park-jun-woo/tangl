@@ -18,5 +18,7 @@ func caseHeadKo(it scan.Item, path string) (ast.Case, error) {
 	if !ok {
 		return ast.Case{}, formMissKo(toks, "경우에", "`X` 의 경우에", it.No, path)
 	}
-	return ast.Case{Name: caps["name"][0].Parts[0], Line: it.No}, nil
+	c := ast.Case{Name: caps["name"][0].Parts[0], NameSpan: tokSpanKo(it, caps["name"][0])}
+	c.Line, c.Col, c.EndLine, c.EndCol = stmtPosKo(it)
+	return c, nil
 }

@@ -17,7 +17,7 @@ func checkReservedFileName(doc *ast.Document) []error {
 	}
 	file := goFileName(doc.Path)
 	if why := reservedFileProblem(file); why != "" {
-		return []error{errAt(doc.Path, 0, diag.CodeReservedFileName, "document file generates Go file %q, which %s; rename the document file", file, why)}
+		return []error{errAt(doc.Path, doc.SubjectSpan, diag.CodeReservedFileName, "document file generates Go file %q, which %s; rename the document file", file, why)}
 	}
 	return nil
 }

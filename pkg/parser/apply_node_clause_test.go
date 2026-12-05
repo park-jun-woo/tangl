@@ -12,7 +12,7 @@ import (
 func TestApplyNodeClause(t *testing.T) {
 	t.Run("UsingSuccess", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "using `fn`", 1, "test.md")
+		err := applyNodeClause(n, "using `fn`", textAt{line: 1}, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -23,7 +23,7 @@ func TestApplyNodeClause(t *testing.T) {
 
 	t.Run("UsingGroundedAndLevel", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "using `fn` grounded on `source-body` and `mx`, level fail", 1, "test.md")
+		err := applyNodeClause(n, "using `fn` grounded on `source-body` and `mx`, level fail", textAt{line: 1}, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -40,7 +40,7 @@ func TestApplyNodeClause(t *testing.T) {
 
 	t.Run("UsingError", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "using notabacktick", 2, "test.md")
+		err := applyNodeClause(n, "using notabacktick", textAt{line: 2}, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for a missing function reference")
 		}
@@ -51,7 +51,7 @@ func TestApplyNodeClause(t *testing.T) {
 
 	t.Run("UsingTrailingText", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "using `fn` extra", 3, "test.md")
+		err := applyNodeClause(n, "using `fn` extra", textAt{line: 3}, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for trailing text after using clause")
 		}
@@ -62,7 +62,7 @@ func TestApplyNodeClause(t *testing.T) {
 
 	t.Run("CheckingSuccess", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "checking `otherCase`", 4, "test.md")
+		err := applyNodeClause(n, "checking `otherCase`", textAt{line: 4}, "test.md")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -73,7 +73,7 @@ func TestApplyNodeClause(t *testing.T) {
 
 	t.Run("CheckingError", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "checking notabacktick", 5, "test.md")
+		err := applyNodeClause(n, "checking notabacktick", textAt{line: 5}, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for a missing case name")
 		}
@@ -84,7 +84,7 @@ func TestApplyNodeClause(t *testing.T) {
 
 	t.Run("CheckingTrailingText", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "checking `otherCase` extra", 6, "test.md")
+		err := applyNodeClause(n, "checking `otherCase` extra", textAt{line: 6}, "test.md")
 		if err == nil {
 			t.Fatal("expected an error for trailing text after checking clause")
 		}
@@ -95,7 +95,7 @@ func TestApplyNodeClause(t *testing.T) {
 
 	t.Run("NeitherClause", func(t *testing.T) {
 		n := &ast.Node{}
-		err := applyNodeClause(n, "something else", 7, "test.md")
+		err := applyNodeClause(n, "something else", textAt{line: 7}, "test.md")
 		if err == nil {
 			t.Fatal("expected an error when neither using nor checking is present")
 		}

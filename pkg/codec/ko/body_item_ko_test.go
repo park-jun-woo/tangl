@@ -27,6 +27,7 @@ func TestBodyItemKo(t *testing.T) {
 	}
 	for _, c := range ok {
 		ex, err := bodyItemKo(scan.Item{Text: c.in, No: 1}, "업무", "t.md")
+		zeroPosKo(&ex)
 		js, _ := json.Marshal(ex)
 		if err != nil || !strings.Contains(string(js), c.want) {
 			t.Errorf("%q: %s err=%v, want %s", c.in, js, err, c.want)

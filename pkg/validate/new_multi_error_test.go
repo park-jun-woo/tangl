@@ -5,6 +5,7 @@ package validate
 import (
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
@@ -19,7 +20,7 @@ func TestNewMultiError(t *testing.T) {
 	})
 
 	t.Run("NonEmpty", func(t *testing.T) {
-		errs := []error{errAt("a.md", 1, "TGV-000", "boom")}
+		errs := []error{errAt("a.md", ast.Span{Line: 1}, "TGV-000", "boom")}
 		err := newMultiError(errs)
 		if err == nil {
 			t.Fatal("expected non-nil error")

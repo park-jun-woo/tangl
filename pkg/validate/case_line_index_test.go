@@ -26,7 +26,7 @@ func TestCaseLineIndex(t *testing.T) {
 			},
 		}
 		idx := caseLineIndex(doc)
-		want := map[string]int{"x": 3, "y": 7}
+		want := map[string]ast.Span{"x": {Line: 3}, "y": {Line: 7}}
 		if !reflect.DeepEqual(idx, want) {
 			t.Fatalf("expected idx=%v, got %v", want, idx)
 		}

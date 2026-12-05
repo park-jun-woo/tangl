@@ -19,10 +19,10 @@ func checkingAliasErr(path, caseName string, n ast.Node, declared map[string]boo
 	}
 	cases, isTangl := tanglCases[n.Checking.Alias]
 	if !isTangl {
-		return errAt(path, n.Line, diag.CodeRefKind, "case %q: node %q checks case %q through %q, which names a Go package, not a TANGL package", caseName, n.Name, n.Checking.Name, n.Checking.Alias)
+		return errAt(path, orStmt(n.Checking.Span, nodeAt(n)), diag.CodeRefKind, "case %q: node %q checks case %q through %q, which names a Go package, not a TANGL package", caseName, n.Name, n.Checking.Name, n.Checking.Alias)
 	}
 	if cases == nil || cases[n.Checking.Name] {
 		return nil
 	}
-	return errAt(path, n.Line, diag.CodeMissingCase, "case %q: node %q checking target case %q does not exist in TANGL package %q", caseName, n.Name, n.Checking.Name, n.Checking.Alias)
+	return errAt(path, orStmt(n.Checking.Span, nodeAt(n)), diag.CodeMissingCase, "case %q: node %q checking target case %q does not exist in TANGL package %q", caseName, n.Name, n.Checking.Name, n.Checking.Alias)
 }

@@ -1,14 +1,15 @@
 //ff:func feature=tangl type=validator control=iteration dimension=1
-//ff:what caseLineIndex — maps each case name to its declaration line
+//ff:what caseLineIndex — maps each case name to its declared name span
 package validate
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
-// caseLineIndex maps every case name in doc to the line where it was declared.
-func caseLineIndex(doc *ast.Document) map[string]int {
-	idx := make(map[string]int, len(doc.Cases))
+// caseLineIndex maps every case name in doc to the span of its declared name (its
+// head statement when the name has none).
+func caseLineIndex(doc *ast.Document) map[string]ast.Span {
+	idx := make(map[string]ast.Span, len(doc.Cases))
 	for _, c := range doc.Cases {
-		idx[c.Name] = c.Line
+		idx[c.Name] = orStmt(c.NameSpan, caseAt(c))
 	}
 	return idx
 }

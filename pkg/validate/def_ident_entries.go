@@ -18,9 +18,9 @@ func defIdentEntries(doc *ast.Document) []goIdentEntry {
 			continue
 		}
 		owner := fmt.Sprintf("definition %q", d.Name)
-		out = append(out, goIdentEntry{Ident: defIdent(d), Owner: owner, Line: d.Line})
+		out = append(out, goIdentEntry{Ident: defIdent(d), Owner: owner, At: orStmt(d.NameSpan, defAt(d))})
 		if d.Kind == ast.ConstDef && d.SpecRef != nil {
-			out = append(out, goIdentEntry{Ident: goIdent(d.Name), Owner: owner, Line: d.Line})
+			out = append(out, goIdentEntry{Ident: goIdent(d.Name), Owner: owner, At: orStmt(d.NameSpan, defAt(d))})
 		}
 	}
 	return out

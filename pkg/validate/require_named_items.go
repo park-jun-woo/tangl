@@ -8,7 +8,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func requireNamedItems(reqs []ast.Require) []namedItem {
 	out := make([]namedItem, len(reqs))
 	for i, r := range reqs {
-		out[i] = namedItem{"required field", r.Field, r.Line}
+		out[i] = namedItem{"required field", r.Field, orStmt(r.FieldSpan, requireAt(r))}
 	}
 	return out
 }

@@ -18,7 +18,7 @@ func nodeShadowErrs(path string, c ast.Case, idx identIndex) []error {
 	for i := len(c.Nodes) - 1; i >= 0; i-- {
 		n := c.Nodes[i]
 		if v := goIdent(n.Name); later[v] && !builderOwnIdent(v) {
-			err := errAt(path, n.Line, diag.CodeNodeShadow, "case %q: node %q becomes Go variable %q, which shadows identifier %q used later in the generated case builder", c.Name, n.Name, v, v)
+			err := errAt(path, orStmt(n.NameSpan, nodeAt(n)), diag.CodeNodeShadow, "case %q: node %q becomes Go variable %q, which shadows identifier %q used later in the generated case builder", c.Name, n.Name, v, v)
 			errs = append([]error{err}, errs...)
 		}
 		for _, r := range nodeRegRefs(n, idx) {

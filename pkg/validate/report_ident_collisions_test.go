@@ -2,17 +2,21 @@
 //ff:what TestReportIdentCollisions — later owner reported against the first; same owner and repeated pairs skipped
 package validate
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
+)
 
 func TestReportIdentCollisions(t *testing.T) {
 	entries := []goIdentEntry{
-		{"x", "rule \"x\"", 1},
-		{"x", "rule \"x\"", 2},
-		{"xGraph", "case \"x\"", 3},
-		{"x", "rule \"X\"", 4},
-		{"X", "rule \"X\"", 4},
-		{"xGraph", "case \"x graph\"", 5},
-		{"xGraph", "case \"x graph\"", 5},
+		{"x", "rule \"x\"", ast.Span{Line: 1}},
+		{"x", "rule \"x\"", ast.Span{Line: 2}},
+		{"xGraph", "case \"x\"", ast.Span{Line: 3}},
+		{"x", "rule \"X\"", ast.Span{Line: 4}},
+		{"X", "rule \"X\"", ast.Span{Line: 4}},
+		{"xGraph", "case \"x graph\"", ast.Span{Line: 5}},
+		{"xGraph", "case \"x graph\"", ast.Span{Line: 5}},
 	}
 	errs := reportIdentCollisions("p", "s: ", entries)
 	want := []string{

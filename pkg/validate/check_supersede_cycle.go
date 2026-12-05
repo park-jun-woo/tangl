@@ -16,7 +16,7 @@ func checkSupersedeCycle(doc *ast.Document) []error {
 		edges := caseSupersedeEdges(c)
 		lines := caseNodeLineIndex(c)
 		label := fmt.Sprintf("case %q: supersedes", c.Name)
-		errs = append(errs, detectNameCycles(doc.Path, label, caseNodeNames(c), edges, func(name string) int { return lines[name] })...)
+		errs = append(errs, detectNameCycles(doc.Path, label, caseNodeNames(c), edges, func(name string) ast.Span { return lines[name] })...)
 	}
 	return errs
 }

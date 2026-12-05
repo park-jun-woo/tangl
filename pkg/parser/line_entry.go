@@ -8,4 +8,5 @@ type lineEntry struct {
 	Indent int
 	Text   string
 	Line   int
+	Col    int // 1-based byte column of Text (the trimmed line) in the raw line
 }

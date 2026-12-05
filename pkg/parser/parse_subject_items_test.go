@@ -7,13 +7,24 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 func TestParseSubjectItems(t *testing.T) {
 	sec := section{Name: "Subject", HeaderLine: 1}
-	if name, pkg, err := parseSubjectItems([]item{{Text: "this document is `t` of `p`", Line: 2}}, sec, "f.md"); err != nil || name != "t" || pkg != "p" {
-		t.Fatalf("expected t of p, got %q %q %v", name, pkg, err)
+	d, err := parseSubjectItems([]item{{Text: "this document is `t` of `p`", Line: 2, Col: 3}}, sec, "f.md")
+	if err != nil || d.Subject != "t" || d.Package != "p" {
+		t.Fatalf("expected t of p, got %q %q %v", d.Subject, d.Package, err)
+	}
+	if want := (ast.Span{Line: 2, Col: 3, EndLine: 2, EndCol: 30}); d.SubjectSpan != want {
+		t.Errorf("SubjectSpan = %+v, want %+v", d.SubjectSpan, want)
+	}
+	if want := (ast.Span{Line: 2, Col: 20, EndLine: 2, EndCol: 23}); d.SubjectNameSpan != want {
+		t.Errorf("SubjectNameSpan = %+v, want %+v", d.SubjectNameSpan, want)
+	}
+	if want := (ast.Span{Line: 2, Col: 27, EndLine: 2, EndCol: 30}); d.PackageSpan != want {
+		t.Errorf("PackageSpan = %+v, want %+v", d.PackageSpan, want)
 	}
 	for _, tc := range []struct {
 		items []item
@@ -30,7 +41,7 @@ func TestParseSubjectItems(t *testing.T) {
 		{[]item{{Text: "this document is `t` of p", Line: 2}}, "f.md:2: expected backtick-quoted package name after 'of'", diag.CodeSyntax},
 		{[]item{{Text: "this document is `t` of `p` x", Line: 2}}, "f.md:2: unexpected trailing text", diag.CodeTrailingText},
 	} {
-		_, _, err := parseSubjectItems(tc.items, sec, "f.md")
+		_, err := parseSubjectItems(tc.items, sec, "f.md")
 		if err == nil || !strings.HasPrefix(err.Error(), tc.want) {
 			t.Errorf("expected %q, got %v", tc.want, err)
 			continue

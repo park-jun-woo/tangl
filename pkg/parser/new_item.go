@@ -3,9 +3,14 @@
 package parser
 
 // newItem splits e's list marker and strikethrough wrapper off its text and
-// returns the childless item for it.
+// returns the childless item for it, with the byte column of its text (after
+// the marker, its spaces and an opening ~~).
 func newItem(e lineEntry) item {
 	content, ordered, number, _ := parseItemLine(e.Text)
 	text, struck := stripStrike(content)
-	return item{Text: text, Ordered: ordered, Number: number, Line: e.Line, Struck: struck}
+	col := e.Col + len(e.Text) - len(content)
+	if struck {
+		col += 2
+	}
+	return item{Text: text, Ordered: ordered, Number: number, Line: e.Line, Col: col, Struck: struck}
 }

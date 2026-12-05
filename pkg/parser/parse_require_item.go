@@ -13,7 +13,7 @@ import (
 // ok=false (no error) when the item does not start this way, so the caller
 // can try the next statement form (e.g. a node registration).
 func parseRequireItem(it item, path string) (ast.Require, bool, error) {
-	field, rest, ok := takeBacktick(it.Text)
+	field, rest, fieldSpan, ok := takeBacktickAt(it.Text, it.at())
 	if !ok {
 		return ast.Require{}, false, nil
 	}
@@ -25,7 +25,8 @@ func parseRequireItem(it item, path string) (ast.Require, bool, error) {
 	if !ok {
 		return ast.Require{}, false, nil
 	}
-	req := ast.Require{Field: field, Line: it.Line}
+	req := ast.Require{Field: field, Line: it.Line, FieldSpan: fieldSpan}
+	req.Col, req.EndLine, req.EndCol = stmtPos(it)
 	rest = strings.TrimSpace(rest)
 	if rest == "" {
 		return req, true, nil

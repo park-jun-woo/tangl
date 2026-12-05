@@ -19,7 +19,7 @@ func checkSeeAliasIdents(doc *ast.Document) []error {
 	for _, s := range doc.Sees {
 		name := importName(s.Alias)
 		if s.Alias != "" && (!token.IsIdentifier(name) || name == "_") {
-			errs = append(errs, errAt(doc.Path, s.Line, diag.CodeAliasIdent,
+			errs = append(errs, errAt(doc.Path, orStmt(s.AliasSpan, seeAt(s)), diag.CodeAliasIdent,
 				"See alias %q cannot be a Go import name: an alias is a Go identifier (letters, digits and _, not starting with a digit; no spaces or punctuation)", s.Alias))
 		}
 	}

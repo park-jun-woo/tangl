@@ -9,7 +9,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func checkDuplicateEndpointNames(doc *ast.Document) []error {
 	locs := make([]nameLoc, len(doc.Provides))
 	for i, ep := range doc.Provides {
-		locs[i] = nameLoc{Name: ep.Name, Line: ep.Line}
+		locs[i] = nameLoc{Name: ep.Name, At: orStmt(ep.NameSpan, endpointAt(ep))}
 	}
 	return checkDuplicates(doc.Path, "", "Endpoint name", locs)
 }

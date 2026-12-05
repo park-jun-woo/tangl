@@ -8,9 +8,9 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // Want funcKindDo, with its arguments and outputs) or a rule's using function
 // — a case node or a tangl:Rules entry (Label "rule", Want funcKindRule, with
 // its `{…}` arguments, no outputs). Role names the call
-// site in the kind-mismatch message.
+// site in the kind-mismatch message; At is the statement's span.
 type funcSite struct {
-	Line    int
+	At      ast.Span // the statement
 	Label   string
 	Role    string
 	Ref     *ast.Ref

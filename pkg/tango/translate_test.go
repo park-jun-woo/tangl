@@ -32,7 +32,7 @@ func TestTranslate(t *testing.T) {
 		line int
 	}{
 		{"parse error", []string{dir("shop"), dir("parseerr")}, diag.CodeRequiredSection, 1},
-		{"package rule", []string{dir("mismatch")}, diag.CodePackageMismatch, 0},
+		{"package rule", []string{dir("mismatch")}, diag.CodePackageMismatch, 2},
 		{"unresolvable reference", []string{dir("badref")}, diag.CodeMissingCase, 9},
 	} {
 		files, diags, err := Translate(tt.dirs, Options{})

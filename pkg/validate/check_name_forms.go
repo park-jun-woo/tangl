@@ -15,7 +15,7 @@ func checkNameForms(doc *ast.Document) []error {
 	var errs []error
 	for _, it := range collectNamedItems(doc) {
 		if p := nameFormProblem(it.Name); p != "" {
-			errs = append(errs, errAt(doc.Path, it.Line, diag.CodeNameProblem, "%s %q %s", it.Kind, it.Name, p))
+			errs = append(errs, errAt(doc.Path, it.At, diag.CodeNameProblem, "%s %q %s", it.Kind, it.Name, p))
 		}
 	}
 	return errs

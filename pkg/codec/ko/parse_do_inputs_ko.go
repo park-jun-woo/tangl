@@ -18,7 +18,7 @@ import (
 // are errors; the closing 로/으로 cannot be omitted because it separates the
 // arguments from the ref. Duplicate names are left to validate.
 func parseDoInputsKo(s string, line int, path string) ([]ast.DoArg, string, error) {
-	args, rest, err := parseArgObjectKo(s, line, path)
+	args, rest, err := parseArgObjectKo(s, line, 1+len(s), path)
 	if err != nil {
 		return nil, "", err
 	}

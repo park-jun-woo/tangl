@@ -27,7 +27,7 @@ func parseAttackItem(it item, path string) (ast.Attack, bool, error) {
 		}
 		rest = r3
 	}
-	target, rest, ok := takeBacktick(rest)
+	target, rest, targetSpan, ok := takeBacktickAt(rest, it.at())
 	if !ok {
 		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted target after don't/do not")
 	}
@@ -35,12 +35,14 @@ func parseAttackItem(it item, path string) (ast.Attack, bool, error) {
 	if !ok {
 		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected 'when' in don't edge")
 	}
-	attacker, rest, ok := takeBacktick(rest)
+	attacker, rest, attackerSpan, ok := takeBacktickAt(rest, it.at())
 	if !ok {
 		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted attacker after 'when'")
 	}
 	if strings.TrimSpace(rest) != "" {
 		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
-	return ast.Attack{Target: target, Attacker: attacker, Line: it.Line}, true, nil
+	a := ast.Attack{Target: target, Attacker: attacker, Line: it.Line, TargetSpan: targetSpan, AttackerSpan: attackerSpan}
+	a.Col, a.EndLine, a.EndCol = stmtPos(it)
+	return a, true, nil
 }

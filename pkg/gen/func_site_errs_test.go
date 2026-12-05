@@ -10,7 +10,7 @@ import (
 )
 
 func TestFuncSiteErrs(t *testing.T) {
-	site := funcSite{Line: 7, Label: "do", Role: "a do statement", Ref: &ast.Ref{Alias: "a", Name: "F"}, Want: funcKindDo,
+	site := funcSite{At: ast.Span{Line: 7}, Label: "do", Role: "a do statement", Ref: &ast.Ref{Alias: "a", Name: "F"}, Want: funcKindDo,
 		Args: []ast.DoArg{{Name: "x"}}}
 	const where = "doc.md:7: do `a`.`F`"
 	if errs := funcSiteErrs("doc.md", site, nil); errs != nil {

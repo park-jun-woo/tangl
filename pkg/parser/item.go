@@ -9,6 +9,7 @@ type item struct {
 	Ordered  bool
 	Number   int
 	Line     int
+	Col      int // 1-based byte column of Text in its raw line; 0 = unknown
 	Struck   bool
 	Children []item
 }

@@ -1,24 +1,15 @@
 //ff:func feature=tangl type=parser control=sequence
-//ff:what parseExecItem — dispatch a case-body item to do/undo/run edge parsing
+//ff:what parseExecItem — parse an exec statement (parseExecForm) and give it the statement position of its item
 package parser
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
-// parseExecItem dispatches exec_decl to do_edge, undo_edge, or run_edge. A
-// "do" immediately followed by "not" is a don't-edge, not a do-edge, and is
-// left for parseAttackItem to handle (ok=false here).
+// parseExecItem parses exec_decl (parseExecForm) and, for a parsed statement,
+// sets its Col, EndLine and EndCol from the item (stmtPos).
 func parseExecItem(it item, path string) (ast.Exec, bool, error) {
-	if rest, ok := takeKeyword(it.Text, "do"); ok {
-		if _, isNot := takeKeyword(rest, "not"); isNot {
-			return ast.Exec{}, false, nil
-		}
-		return parseDoExec(rest, it.Line, path)
+	exec, ok, err := parseExecForm(it, path)
+	if ok && err == nil {
+		exec.Col, exec.EndLine, exec.EndCol = stmtPos(it)
 	}
-	if rest, ok := takeKeyword(it.Text, "undo"); ok {
-		return parseUndoExec(rest, it.Line, path)
-	}
-	if rest, ok := takeKeyword(it.Text, "run"); ok {
-		return parseRunExec(rest, it.Line, path)
-	}
-	return ast.Exec{}, false, nil
+	return exec, ok, err
 }

@@ -13,8 +13,8 @@ import (
 func TestSeeImportEntries(t *testing.T) {
 	doc := &ast.Document{Sees: []ast.See{{Alias: "bank", Line: 3}, {Alias: "error", Line: 4}}}
 	want := []goIdentEntry{
-		{Ident: "bank", Owner: `See alias "bank"`, Line: 3},
-		{Ident: "errorpkg", Owner: `See alias "error"`, Line: 4},
+		{Ident: "bank", Owner: `See alias "bank"`, At: ast.Span{Line: 3}},
+		{Ident: "errorpkg", Owner: `See alias "error"`, At: ast.Span{Line: 4}},
 	}
 	if got := seeImportEntries(doc); !reflect.DeepEqual(got, want) {
 		t.Errorf("seeImportEntries = %+v, want %+v", got, want)

@@ -9,7 +9,7 @@ import (
 
 func TestParseUsingClause(t *testing.T) {
 	t.Run("BadRef", func(t *testing.T) {
-		_, _, _, _, _, _, err := parseUsingClause("not-a-ref", "test.md", 1)
+		_, _, _, _, _, _, err := parseUsingClause("not-a-ref", "test.md", textAt{line: 1})
 		if err == nil {
 			t.Fatal("expected an error for a missing function reference")
 		}
@@ -19,7 +19,7 @@ func TestParseUsingClause(t *testing.T) {
 	})
 
 	t.Run("Bare", func(t *testing.T) {
-		ref, with, _, qual, grounds, rest, err := parseUsingClause("`fn`", "test.md", 2)
+		ref, with, _, qual, grounds, rest, err := parseUsingClause("`fn`", "test.md", textAt{line: 2})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -41,7 +41,7 @@ func TestParseUsingClause(t *testing.T) {
 	})
 
 	t.Run("WithError", func(t *testing.T) {
-		_, _, _, _, _, _, err := parseUsingClause("`fn` with notbacktick", "test.md", 3)
+		_, _, _, _, _, _, err := parseUsingClause("`fn` with notbacktick", "test.md", textAt{line: 3})
 		if err == nil {
 			t.Fatal("expected an error from parseWithClause")
 		}
@@ -51,7 +51,7 @@ func TestParseUsingClause(t *testing.T) {
 	})
 
 	t.Run("WithSuccess", func(t *testing.T) {
-		ref, with, _, qual, grounds, rest, err := parseUsingClause("`fn` with `term1`", "test.md", 4)
+		ref, with, _, qual, grounds, rest, err := parseUsingClause("`fn` with `term1`", "test.md", textAt{line: 4})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}

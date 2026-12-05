@@ -14,4 +14,8 @@ type Node struct {
 	Grounds   []string `json:"grounds,omitempty"` // ground fact names (evaluation-time external facts); distinct axis from With (declaration-time spec)
 	Level     Level    `json:"level,omitempty"`
 	Line      int      `json:"line"`
+	Col       int      `json:"col,omitempty"`     // byte column of the statement start (1-based; 0 = unknown)
+	EndLine   int      `json:"endLine,omitempty"` // line where the statement ends
+	EndCol    int      `json:"endCol,omitempty"`  // byte column just past the statement end (exclusive)
+	NameSpan  Span     `json:"nameSpan,omitzero"`
 }

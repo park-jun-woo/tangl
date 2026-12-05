@@ -9,7 +9,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func checkDuplicateDefNames(doc *ast.Document) []error {
 	locs := make([]nameLoc, len(doc.Defs))
 	for i, d := range doc.Defs {
-		locs[i] = nameLoc{Name: d.Name, Line: d.Line}
+		locs[i] = nameLoc{Name: d.Name, At: orStmt(d.NameSpan, defAt(d))}
 	}
 	return checkDuplicates(doc.Path, "", "Definitions term", locs)
 }

@@ -22,7 +22,7 @@ func hostRuleItemKo(it scan.Item, path string) (ast.InlineRule, bool, error) {
 	if !ok {
 		return ast.InlineRule{}, true, errAtKo(path, it.No, diag.CodeSyntax, "expected '`이름` 은 [기준·근거 관형절] `별칭`.`함수` 쓰는 규칙이다', got %q", tokensTextKo(toks))
 	}
-	n, err := nodeFromCapsKo(caps, it.No, path)
+	n, err := nodeFromCapsKo(caps, it, path)
 	switch {
 	case err != nil:
 	case n.Using == nil:
@@ -35,5 +35,6 @@ func hostRuleItemKo(it scan.Item, path string) (ast.InlineRule, bool, error) {
 	if err != nil {
 		return ast.InlineRule{}, true, err
 	}
-	return ast.InlineRule{Name: n.Name, Using: n.Using, With: n.With, Args: n.Args, Grounds: n.Grounds, Line: it.No}, true, nil
+	return ast.InlineRule{Name: n.Name, Using: n.Using, With: n.With, Args: n.Args, Grounds: n.Grounds,
+		Line: n.Line, Col: n.Col, EndLine: n.EndLine, EndCol: n.EndCol, NameSpan: n.NameSpan}, true, nil
 }

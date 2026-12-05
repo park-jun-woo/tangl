@@ -4,13 +4,15 @@ package ko
 
 import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // matchChainKo matches a supersede priority chain against chainPatKo and
 // desugars it (chainEdgesKo). The chain needs three or more names and may
 // not repeat one.
-func matchChainKo(toks []tokKo, line int, path string) ([]ast.Supersede, error) {
+func matchChainKo(toks []tokKo, it scan.Item, path string) ([]ast.Supersede, error) {
+	line := it.No
 	caps, ok := matchPatternKo(chainPatKo, toks)
 	if !ok {
 		return nil, errAtKo(path, line, diag.CodeSyntax, "expected '`A` > `B` > `C` 순서로 배제한다', got %q", tokensTextKo(toks))
@@ -27,5 +29,5 @@ func matchChainKo(toks []tokKo, line int, path string) ([]ast.Supersede, error) 
 	if len(names) < 3 {
 		return nil, errAtKo(path, line, diag.CodeSupersedeChain, "supersede chain requires at least 3 names")
 	}
-	return chainEdgesKo(names, line), nil
+	return chainEdgesKo(caps["name"], it), nil
 }

@@ -21,7 +21,7 @@ func checkCaseLocalIdents(doc *ast.Document, pkgCases map[string]bool) []error {
 		entries = append(entries, reservedEntries("generated name", []string{"g", "toulmin", "tangl"})...)
 		for _, n := range c.Nodes {
 			if !isNameless(n.Name) {
-				entries = append(entries, goIdentEntry{Ident: goIdent(n.Name), Owner: fmt.Sprintf("node %q", n.Name), Line: n.Line})
+				entries = append(entries, goIdentEntry{Ident: goIdent(n.Name), Owner: fmt.Sprintf("node %q", n.Name), At: orStmt(n.NameSpan, nodeAt(n))})
 			}
 		}
 		errs = append(errs, reportIdentCollisions(doc.Path, fmt.Sprintf("case %q: ", c.Name), entries)...)

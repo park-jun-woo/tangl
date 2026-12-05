@@ -15,7 +15,7 @@ import (
 // F_FORCE on), even when it is 1. It returns ok=false (no error) when the item
 // does not start with a backtick name followed by "attacks".
 func parseForceAttackItem(it item, path string) (ast.Attack, bool, error) {
-	attacker, rest, ok := takeBacktick(it.Text)
+	attacker, rest, attackerSpan, ok := takeBacktickAt(it.Text, it.at())
 	if !ok {
 		return ast.Attack{}, false, nil
 	}
@@ -23,7 +23,7 @@ func parseForceAttackItem(it item, path string) (ast.Attack, bool, error) {
 	if !ok {
 		return ast.Attack{}, false, nil
 	}
-	target, rest, ok := takeBacktick(rest)
+	target, rest, targetSpan, ok := takeBacktickAt(rest, it.at())
 	if !ok {
 		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted target after 'attacks'")
 	}
@@ -38,5 +38,7 @@ func parseForceAttackItem(it item, path string) (ast.Attack, bool, error) {
 	if strings.TrimSpace(rest) != "" {
 		return ast.Attack{}, true, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
-	return ast.Attack{Target: target, Attacker: attacker, Force: &force, Line: it.Line}, true, nil
+	a := ast.Attack{Target: target, Attacker: attacker, Force: &force, Line: it.Line, TargetSpan: targetSpan, AttackerSpan: attackerSpan}
+	a.Col, a.EndLine, a.EndCol = stmtPos(it)
+	return a, true, nil
 }

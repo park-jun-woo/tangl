@@ -15,7 +15,7 @@ func clockScheduleWarnings(doc *ast.Document) diag.List {
 	var warnings diag.List
 	for _, in := range doc.Internals {
 		if in.Kind == ast.EveryTick && isClockTime(in.Interval) {
-			warnings = append(warnings, diag.Warnf(diag.CodeClockSchedule, doc.Path, in.Line,
+			warnings = append(warnings, warnAt(doc.Path, internalAt(in), diag.CodeClockSchedule,
 				"every %s: time-of-day schedule is not supported by gen (only durations such as 30s or 1hour)",
 				in.Interval))
 		}

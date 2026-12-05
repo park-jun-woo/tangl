@@ -13,6 +13,7 @@ import (
 
 func TestRuleItemKo(t *testing.T) {
 	r, err := ruleItemKo(scan.Item{Text: "`n` 은 {value: 맥락[\"x\"]} 을 기준으로 하는 `expression`.`IsNotEmpty` 쓰는 규칙이다"}, "t.md")
+	zeroPosKo(&r)
 	js, _ := json.Marshal(r)
 	if err != nil || !strings.Contains(string(js), `"using":{"alias":"expression","name":"IsNotEmpty"}`) {
 		t.Fatalf("host rule: %s err=%v", js, err)

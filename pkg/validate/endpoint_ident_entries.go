@@ -16,7 +16,7 @@ func endpointIdentEntries(doc *ast.Document) []goIdentEntry {
 		if isNameless(ep.Name) {
 			continue
 		}
-		out = append(out, goIdentEntry{Ident: goIdentExported(ep.Name), Owner: fmt.Sprintf("endpoint %q", ep.Name), Line: ep.Line})
+		out = append(out, goIdentEntry{Ident: goIdentExported(ep.Name), Owner: fmt.Sprintf("endpoint %q", ep.Name), At: orStmt(ep.NameSpan, endpointAt(ep))})
 	}
 	return out
 }

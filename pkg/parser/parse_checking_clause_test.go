@@ -9,14 +9,14 @@ import (
 
 func TestParseCheckingClause(t *testing.T) {
 	t.Run("Error", func(t *testing.T) {
-		_, _, err := parseCheckingClause("notabacktick", "test.md", 1)
+		_, _, err := parseCheckingClause("notabacktick", "test.md", textAt{line: 1})
 		if err == nil || !strings.Contains(err.Error(), "expected backtick-quoted case name after 'checking'") {
 			t.Fatalf("expected error, got %v", err)
 		}
 	})
 
 	t.Run("Success", func(t *testing.T) {
-		ref, rest, err := parseCheckingClause("`otherCase` extra", "test.md", 2)
+		ref, rest, err := parseCheckingClause("`otherCase` extra", "test.md", textAt{line: 2})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -29,7 +29,7 @@ func TestParseCheckingClause(t *testing.T) {
 	})
 
 	t.Run("QualifiedAlias", func(t *testing.T) {
-		ref, rest, err := parseCheckingClause("`gate`.`can pass` extra", "test.md", 3)
+		ref, rest, err := parseCheckingClause("`gate`.`can pass` extra", "test.md", textAt{line: 3})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}

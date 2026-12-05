@@ -15,10 +15,10 @@ func checkAttackRefs(doc *ast.Document) []error {
 		nodes := caseNodeSet(c)
 		for _, a := range c.Attacks {
 			if !nodes[a.Target] {
-				errs = append(errs, errAt(doc.Path, a.Line, diag.CodeEdgeNode, "case %q: don't target %q is not a registered node", c.Name, a.Target))
+				errs = append(errs, errAt(doc.Path, orStmt(a.TargetSpan, attackAt(a)), diag.CodeEdgeNode, "case %q: don't target %q is not a registered node", c.Name, a.Target))
 			}
 			if !nodes[a.Attacker] {
-				errs = append(errs, errAt(doc.Path, a.Line, diag.CodeEdgeNode, "case %q: don't attacker %q is not a registered node", c.Name, a.Attacker))
+				errs = append(errs, errAt(doc.Path, orStmt(a.AttackerSpan, attackAt(a)), diag.CodeEdgeNode, "case %q: don't attacker %q is not a registered node", c.Name, a.Attacker))
 			}
 		}
 	}

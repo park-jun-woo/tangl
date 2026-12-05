@@ -8,7 +8,9 @@ package ast
 // the optional second-level key (맥락["user"]["token"], ctx["user"]["token"]);
 // "" means a top-level key.
 type DoOutput struct {
-	Key  string `json:"key"`
-	Sub  string `json:"sub,omitempty"`
-	Name string `json:"name"`
+	Key      string `json:"key"`
+	Sub      string `json:"sub,omitempty"`
+	Name     string `json:"name"`
+	NameSpan Span   `json:"nameSpan,omitzero"` // the output name (key)
+	KeySpan  Span   `json:"keySpan,omitzero"`  // the ctx reference written to
 }

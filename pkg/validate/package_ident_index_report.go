@@ -14,5 +14,5 @@ func (x *packageIdentIndex) report(path string, e goIdentEntry, prev packageIden
 		return nil
 	}
 	x.reported[key] = true
-	return errAt(path, e.Line, diag.CodeIdentCollision, "%s becomes Go identifier %q, colliding with %s of %s", e.Owner, e.Ident, prev.Entry.Owner, prev.Path)
+	return errAt(path, e.At, diag.CodeIdentCollision, "%s becomes Go identifier %q, colliding with %s of %s", e.Owner, e.Ident, prev.Entry.Owner, prev.Path)
 }

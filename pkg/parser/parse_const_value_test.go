@@ -9,7 +9,7 @@ import (
 
 func TestParseConstValue(t *testing.T) {
 	t.Run("NoAs", func(t *testing.T) {
-		value, ref, err := parseConstValue("  650  ", "test.md", 1)
+		value, ref, err := parseConstValue("  650  ", "test.md", textAt{line: 1})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -22,28 +22,28 @@ func TestParseConstValue(t *testing.T) {
 	})
 
 	t.Run("QuotedString", func(t *testing.T) {
-		value, ref, err := parseConstValue(`  "go build ./..."  `, "test.md", 1)
+		value, ref, err := parseConstValue(`  "go build ./..."  `, "test.md", textAt{line: 1})
 		if err != nil || ref != nil || value != "go build ./..." {
 			t.Fatalf("got value=%q ref=%v err=%v", value, ref, err)
 		}
 	})
 
 	t.Run("QuotedStringWithRef", func(t *testing.T) {
-		value, ref, err := parseConstValue("\"./work\" as `config`.`Path`", "test.md", 1)
+		value, ref, err := parseConstValue("\"./work\" as `config`.`Path`", "test.md", textAt{line: 1})
 		if err != nil || value != "./work" || ref == nil {
 			t.Fatalf("got value=%q ref=%v err=%v", value, ref, err)
 		}
 	})
 
 	t.Run("UnmatchedQuoteIsLiteral", func(t *testing.T) {
-		value, _, err := parseConstValue(`"unfinished`, "test.md", 1)
+		value, _, err := parseConstValue(`"unfinished`, "test.md", textAt{line: 1})
 		if err != nil || value != `"unfinished` {
 			t.Fatalf("got value=%q err=%v", value, err)
 		}
 	})
 
 	t.Run("BadRef", func(t *testing.T) {
-		_, ref, err := parseConstValue("650 as `credit", "test.md", 2)
+		_, ref, err := parseConstValue("650 as `credit", "test.md", textAt{line: 2})
 		if err == nil {
 			t.Fatal("expected an error for an unterminated ref")
 		}
@@ -56,7 +56,7 @@ func TestParseConstValue(t *testing.T) {
 	})
 
 	t.Run("TrailingText", func(t *testing.T) {
-		_, ref, err := parseConstValue("650 as `credit`.`Threshold` extra", "test.md", 3)
+		_, ref, err := parseConstValue("650 as `credit`.`Threshold` extra", "test.md", textAt{line: 3})
 		if err == nil {
 			t.Fatal("expected an error for trailing text")
 		}
@@ -69,7 +69,7 @@ func TestParseConstValue(t *testing.T) {
 	})
 
 	t.Run("Success", func(t *testing.T) {
-		value, ref, err := parseConstValue("650 as `credit`.`Threshold`", "test.md", 4)
+		value, ref, err := parseConstValue("650 as `credit`.`Threshold`", "test.md", textAt{line: 4})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}

@@ -5,14 +5,16 @@ package validate
 import (
 	"errors"
 	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 func TestSortErrsByLine(t *testing.T) {
 	errs := []error{
-		errAt("a.md", 10, "TGV-000", "ten"),
-		errAt("a.md", 7, "TGV-000", "seven-first"),
+		errAt("a.md", ast.Span{Line: 10}, "TGV-000", "ten"),
+		errAt("a.md", ast.Span{Line: 7}, "TGV-000", "seven-first"),
 		errors.New("no line"),
-		errAt("a.md", 7, "TGV-000", "seven-second"),
+		errAt("a.md", ast.Span{Line: 7}, "TGV-000", "seven-second"),
 	}
 	got := sortErrsByLine("a.md", errs)
 	want := []string{"no line", "a.md:7: seven-first", "a.md:7: seven-second", "a.md:10: ten"}

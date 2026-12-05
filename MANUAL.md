@@ -134,7 +134,7 @@ Provides and Internal bodies.
 | Package | Role | Key API |
 |---|---|---|
 | `pkg/tangl` | runtime used by generated code: saga compensation + once guards | `Required(ctx, fields...) error`, `ErrRequired`, `InitCompensation(ctx)`, `PushCompensation(ctx, fn)`, `Compensate(ctx) error`, `CommitCompensation(ctx)`, `OnceDone(ctx, key) bool`, `OnceMark(ctx, key)`, `Review(ctx, cause, comp) error`, `ReviewError{Cause, Compensate}` |
-| `ast` | locale-independent AST types | `Document`, `Case`, `Node`, `InlineRule`, `Exec`, `Endpoint`, `Definition`, `Ref`, `Role` |
+| `ast` | locale-independent AST types | `Document`, `Case`, `Node`, `InlineRule`, `Exec`, `Endpoint`, `Definition`, `Ref`, `Role`, `Span`. Source positions, filled alike by the English and Korean parsers, in 1-based **byte** columns with exclusive ends: every statement has `Line`, `Col`, `EndLine`, `EndCol` (the statement text after indentation and list marker, on its one line); `Document.SubjectSpan` is the subject statement; sub-elements carry an `ast.Span` covering the token as written — `Ref.Span`, `NameSpan` (definition, field, rule, case, node, endpoint), `See.AliasSpan`/`PackageSpan`, `Require.FieldSpan`, `Attack.TargetSpan`/`AttackerSpan`, `Supersede.SupersederSpan`/`SupersededSpan`, `Exec.CondSpan`, `DoArg.NameSpan`/`ValueSpan` (nested items too), `DoOutput.NameSpan`/`KeySpan`, `Document.PackageSpan`/`SubjectNameSpan`. Not located: `with`/`grounded on` term lists, internal event/interval/`until`, certainty gates, field types, definition values. A `.geul` stream carries no positions (zero) |
 | `parser` | English markdown → AST | `Parse(path string) (*ast.Document, error)`, `ParseSource(src, path string) (*ast.Document, error)` — a parse error is a `diag.List` of TGP diagnostics with statement spans |
 | `tangeul` | binary SSOT stream: `.geul` load/save + AST/prose tiling | `Load`, `Save`, `EqualIgnoringLine`; en/ko surface codecs implement `doc.Codec` (see `TANGEUL.en.md`, `TANGEUL.ko.md`) |
 | `validate` | structural checks + advisories, as coded diagnostics (`DIAGNOSTICS.ko.md`) | `Diagnose(doc *ast.Document) diag.List` (every TGV error, then every TGL warning, in one list), `Validate(doc *ast.Document) error` (the TGV errors as a `diag.List`, nil when none: malformed/duplicate names, See aliases that are not Go identifiers, dangling references, definition/rule/node binding conflicts, invalid `every` intervals, with terms, do/rule argument and output blocks, weights/forces outside `[0, 1]`, Go identifiers gen cannot emit, checking/don't/supersede cycles — and execution statements in a case, which only a `.geul` stream or a hand-built AST can still carry), `ValidateReferences(doc *ast.Document) error` (only the dangling-reference rules, in line order; `tangl encode` runs it on the parsed `.md` so every reference error carries its `.md` line), `Lint(doc *ast.Document) []string` (the TGL warnings as text: a `do` without `once` in a `tangl:Internal` body, certainty gates outside `(50%, 100%]`, time-of-day `every` schedules, which `gen` does not support) |
@@ -336,8 +336,13 @@ billing/pay.md:0:0: TGL-005 warning: package "pay" differs from its directory na
 ```
 
 `CODE` is `TGP-NNN`, `TGV-NNN` or `TGL-NNN` (`DIAGNOSTICS.ko.md`); severity is
-`error` or `warning`; line and column are 1-based, `0` when unknown (a column is
-filled from the source with `diag.List.Locate`: the statement start). It is
+`error` or `warning`; line and column are 1-based, `0` when unknown. The column
+counts **bytes** from the start of the line (as `diag.Pos` and go/token do — a
+Hangul syllable is 3 bytes). A diagnostic about a `.md` points at the part of the
+statement it is about (a name, reference, argument key or value, output, See
+path — the AST positions both parsers fill), else at the statement; one that
+carries only a line gets the statement start from the source
+(`diag.List.Locate`). It is
 `diag.Diagnostic.Error()` (`path:line: message`) with the column, code and
 severity added. Lines are sorted by path, then line, then column; an identical
 repeated line is printed once. Warnings share stderr with errors so

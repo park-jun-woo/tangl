@@ -16,13 +16,13 @@ import (
 func checkSubjectPackage(doc *ast.Document) []error {
 	pkg := doc.Package
 	if token.IsKeyword(pkg) {
-		return []error{errAt(doc.Path, 0, diag.CodeSubjectPackage, "package name %q is a Go keyword", pkg)}
+		return []error{errAt(doc.Path, orStmt(doc.PackageSpan, doc.SubjectSpan), diag.CodeSubjectPackage, "package name %q is a Go keyword", pkg)}
 	}
 	if !token.IsIdentifier(pkg) {
-		return []error{errAt(doc.Path, 0, diag.CodeSubjectPackage, "package name %q is not a Go identifier", pkg)}
+		return []error{errAt(doc.Path, orStmt(doc.PackageSpan, doc.SubjectSpan), diag.CodeSubjectPackage, "package name %q is not a Go identifier", pkg)}
 	}
 	if pkg == "_" || pkg == "main" {
-		return []error{errAt(doc.Path, 0, diag.CodeSubjectPackage, "package name %q cannot be a generated package: gen writes no func main and needs a named package", pkg)}
+		return []error{errAt(doc.Path, orStmt(doc.PackageSpan, doc.SubjectSpan), diag.CodeSubjectPackage, "package name %q cannot be a generated package: gen writes no func main and needs a named package", pkg)}
 	}
 	return nil
 }

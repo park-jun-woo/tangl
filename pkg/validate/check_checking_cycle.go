@@ -9,5 +9,5 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 func checkCheckingCycle(doc *ast.Document) []error {
 	edges := buildCheckingEdges(doc)
 	lines := caseLineIndex(doc)
-	return detectNameCycles(doc.Path, "checking", caseNames(doc), edges, func(name string) int { return lines[name] })
+	return detectNameCycles(doc.Path, "checking", caseNames(doc), edges, func(name string) ast.Span { return lines[name] })
 }

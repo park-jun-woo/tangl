@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
@@ -30,5 +31,5 @@ func cycleDiag(g *checkingGraph, cyc []string) (diag.Diagnostic, bool) {
 	if !spans || at == nil {
 		return diag.Diagnostic{}, false
 	}
-	return diag.Errorf(diag.CodeCycle, at.Path, at.Line, "checking cycle across documents at %q: %s", at.Label, strings.Join(labels, " -> ")), true
+	return located(diag.Errorf(diag.CodeCycle, at.Path, 0, "checking cycle across documents at %q: %s", at.Label, strings.Join(labels, " -> ")), at.At, ast.Span{}), true
 }

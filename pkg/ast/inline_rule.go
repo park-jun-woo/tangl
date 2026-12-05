@@ -7,10 +7,14 @@ package ast
 // with clause injects Specs (definition terms and `{…}` rule arguments) and
 // the grounded clause names evaluation-time external facts.
 type InlineRule struct {
-	Name    string   `json:"name"`
-	Using   *Ref     `json:"using,omitempty"`
-	With    []string `json:"with,omitempty"`
-	Args    []DoArg  `json:"args,omitempty"` // `{…}` rule arguments of the with clause (InSpecs), in source order
-	Grounds []string `json:"grounds,omitempty"`
-	Line    int      `json:"line"`
+	Name     string   `json:"name"`
+	Using    *Ref     `json:"using,omitempty"`
+	With     []string `json:"with,omitempty"`
+	Args     []DoArg  `json:"args,omitempty"` // `{…}` rule arguments of the with clause (InSpecs), in source order
+	Grounds  []string `json:"grounds,omitempty"`
+	Line     int      `json:"line"`
+	Col      int      `json:"col,omitempty"`     // byte column of the statement start (1-based; 0 = unknown)
+	EndLine  int      `json:"endLine,omitempty"` // line where the statement ends
+	EndCol   int      `json:"endCol,omitempty"`  // byte column just past the statement end (exclusive)
+	NameSpan Span     `json:"nameSpan,omitzero"`
 }

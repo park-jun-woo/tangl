@@ -18,14 +18,15 @@ func parseCaseItem(it item, path string) (ast.Case, error) {
 	if !ok {
 		return ast.Case{}, errAt(path, it.Line, diag.CodeUnknownStatement, "expected 'in case of `name`', got %q", it.Text)
 	}
-	name, rest, ok := takeBacktick(rest)
+	name, rest, nameSpan, ok := takeBacktickAt(rest, it.at())
 	if !ok {
 		return ast.Case{}, errAt(path, it.Line, diag.CodeSyntax, "expected backtick-quoted case name")
 	}
 	if strings.TrimSpace(rest) != "" {
 		return ast.Case{}, errAt(path, it.Line, diag.CodeTrailingText, "unexpected trailing text: %q", rest)
 	}
-	c := ast.Case{Name: name, Line: it.Line}
+	c := ast.Case{Name: name, Line: it.Line, NameSpan: nameSpan}
+	c.Col, c.EndLine, c.EndCol = stmtPos(it)
 	var errs []error
 	for _, child := range it.Children {
 		errs = appendError(errs, requireOrderedBody(child, "case", path))

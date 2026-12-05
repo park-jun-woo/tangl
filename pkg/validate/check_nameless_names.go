@@ -17,7 +17,7 @@ func checkNamelessNames(doc *ast.Document) []error {
 		if it.Name == "" || !namelessKind(it.Kind) || !isNameless(it.Name) {
 			continue
 		}
-		errs = append(errs, errAt(doc.Path, it.Line, diag.CodeNamelessIdentifier, "%s %q has no Go identifier: gen keeps only ASCII letters/digits and Hangul syllables, leaving %q", it.Kind, it.Name, goIdent(it.Name)))
+		errs = append(errs, errAt(doc.Path, it.At, diag.CodeNamelessIdentifier, "%s %q has no Go identifier: gen keeps only ASCII letters/digits and Hangul syllables, leaving %q", it.Kind, it.Name, goIdent(it.Name)))
 	}
 	return errs
 }

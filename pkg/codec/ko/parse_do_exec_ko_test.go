@@ -53,6 +53,7 @@ func TestParseDoExecKo(t *testing.T) {
 	}
 	for _, c := range uncond {
 		got, err := parseDoExecKo(c.body, c.write, 4, "t.md")
+		zeroPosKo(&got)
 		if err != nil {
 			t.Errorf("%q: %v", c.body, err)
 			continue
@@ -64,6 +65,7 @@ func TestParseDoExecKo(t *testing.T) {
 	}
 	for _, c := range ok {
 		got, err := parseDoExecKo(c.body, c.write, 4, "t.md")
+		zeroPosKo(&got)
 		if err != nil {
 			t.Errorf("%q: %v", c.body, err)
 			continue

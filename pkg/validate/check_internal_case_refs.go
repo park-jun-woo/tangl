@@ -19,11 +19,11 @@ func checkInternalCaseRefs(doc *ast.Document, pkgCases map[string]bool) []error 
 	var errs []error
 	for _, in := range doc.Internals {
 		if in.Until != "" && !cases[in.Until] {
-			errs = append(errs, errAt(doc.Path, in.Line, diag.CodeMissingCase, "tangl:Internal: until case %q does not exist", in.Until))
+			errs = append(errs, errAt(doc.Path, internalAt(in), diag.CodeMissingCase, "tangl:Internal: until case %q does not exist", in.Until))
 		}
 		for _, e := range in.Execs {
 			if e.Node != "" && e.NodeAlias == "" && !cases[e.Node] {
-				errs = append(errs, errAt(doc.Path, e.Line, diag.CodeMissingCase, "%s: do condition case %q does not exist", internalOwner(in), e.Node))
+				errs = append(errs, errAt(doc.Path, orStmt(e.CondSpan, execAt(e)), diag.CodeMissingCase, "%s: do condition case %q does not exist", internalOwner(in), e.Node))
 			}
 		}
 	}

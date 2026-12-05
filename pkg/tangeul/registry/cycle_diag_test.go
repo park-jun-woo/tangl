@@ -6,16 +6,17 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 func TestCycleDiag(t *testing.T) {
 	a, b := &packageDoc{Path: "lib/a.md"}, &packageDoc{Path: "app/b.md"}
 	g := &checkingGraph{Vertices: map[string]caseVertex{
-		"a1": {Label: "lib/a.md#a1", Path: "lib/a.md", Line: 1, Doc: a},
-		"a2": {Label: "lib/a.md#a2", Path: "lib/a.md", Line: 2, Doc: a},
-		"b1": {Label: "app/b.md#b1", Path: "app/b.md", Line: 5, Doc: b, Root: true},
-		"b2": {Label: "app/b.md#b2", Path: "app/b.md", Line: 6, Doc: b, Root: true},
+		"a1": {Label: "lib/a.md#a1", Path: "lib/a.md", At: ast.Span{Line: 1}, Doc: a},
+		"a2": {Label: "lib/a.md#a2", Path: "lib/a.md", At: ast.Span{Line: 2}, Doc: a},
+		"b1": {Label: "app/b.md#b1", Path: "app/b.md", At: ast.Span{Line: 5}, Doc: b, Root: true},
+		"b2": {Label: "app/b.md#b2", Path: "app/b.md", At: ast.Span{Line: 6}, Doc: b, Root: true},
 	}}
 	d, ok := cycleDiag(g, []string{"a1", "b1", "b2", "a1"})
 	if !ok || d.Code != diag.CodeCycle || d.Path != "app/b.md" || d.Pos.Line != 5 || !strings.Contains(d.Message, `"lib/a.md#a1" -> "app/b.md#b1"`) {

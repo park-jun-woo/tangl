@@ -20,5 +20,5 @@ func loadCycleDiag(chain []*tanglPackage, d *packageDoc, s ast.See) diag.Diagnos
 		parts = append(parts, strconv.Quote(p.Dir))
 	}
 	parts = append(parts, strconv.Quote(chain[0].Dir))
-	return diag.Errorf(diag.CodePackageLoad, d.Path, s.Line, "see %q: TANGL package load cycle: %s", s.Alias, strings.Join(parts, " -> "))
+	return located(diag.Errorf(diag.CodePackageLoad, d.Path, 0, "see %q: TANGL package load cycle: %s", s.Alias, strings.Join(parts, " -> ")), s.PackageSpan, seeAt(s))
 }

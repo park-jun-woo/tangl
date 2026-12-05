@@ -11,7 +11,7 @@ import (
 
 func TestParseUndoExec(t *testing.T) {
 	t.Run("BadRef", func(t *testing.T) {
-		_, matched, err := parseUndoExec("not-a-ref when `a`", 1, "test.md")
+		_, matched, err := parseUndoExec("not-a-ref when `a`", textAt{line: 1}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}
@@ -24,7 +24,7 @@ func TestParseUndoExec(t *testing.T) {
 	})
 
 	t.Run("NoWhen", func(t *testing.T) {
-		_, matched, err := parseUndoExec("`fn` triggered", 2, "test.md")
+		_, matched, err := parseUndoExec("`fn` triggered", textAt{line: 2}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}
@@ -37,7 +37,7 @@ func TestParseUndoExec(t *testing.T) {
 	})
 
 	t.Run("NoNode", func(t *testing.T) {
-		_, matched, err := parseUndoExec("`fn` when notbacktick", 3, "test.md")
+		_, matched, err := parseUndoExec("`fn` when notbacktick", textAt{line: 3}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}
@@ -50,7 +50,7 @@ func TestParseUndoExec(t *testing.T) {
 	})
 
 	t.Run("TrailingText", func(t *testing.T) {
-		_, matched, err := parseUndoExec("`fn` when `a` extra", 4, "test.md")
+		_, matched, err := parseUndoExec("`fn` when `a` extra", textAt{line: 4}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}
@@ -63,7 +63,7 @@ func TestParseUndoExec(t *testing.T) {
 	})
 
 	t.Run("Success", func(t *testing.T) {
-		exec, matched, err := parseUndoExec("`fn` when `a`", 5, "test.md")
+		exec, matched, err := parseUndoExec("`fn` when `a`", textAt{line: 5}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}

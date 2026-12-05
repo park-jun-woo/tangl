@@ -44,7 +44,7 @@ func TestCheckCmdPaths(t *testing.T) {
 	pkg := filepath.Join(t.TempDir(), "elsewhere")
 	writeCheckFile(t, filepath.Join(pkg, "pay.md"), "# Pay\n\n## tangl:Subject\n- this document is `pay` of `billing`\n\n## tangl:Cases\n- in case of `can pay`\n  1. `has card` is a general rule\n")
 	code, out, errOut = run(pkg)
-	if want := filepath.Join(pkg, "pay.md") + `:0:0: TGL-005 warning: package "billing" differs from its directory name "elsewhere"` + "\n"; code != 0 || out != "ok\n" || errOut != want {
+	if want := filepath.Join(pkg, "pay.md") + `:4:29: TGL-005 warning: package "billing" differs from its directory name "elsewhere"` + "\n"; code != 0 || out != "ok\n" || errOut != want {
 		t.Errorf("warning only: exit %d, stdout %q, stderr %q, want %q", code, out, errOut, want)
 	}
 }

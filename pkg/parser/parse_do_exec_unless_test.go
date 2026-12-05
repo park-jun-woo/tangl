@@ -9,7 +9,7 @@ import (
 
 func TestParseDoExec_Unless(t *testing.T) {
 	t.Run("UnlessSuccess", func(t *testing.T) {
-		exec, matched, err := parseDoExec("`fn` once unless `a`", 7, "test.md")
+		exec, matched, err := parseDoExec("`fn` once unless `a`", textAt{line: 7}, "test.md")
 		if !matched || err != nil {
 			t.Fatalf("expected matched without error, got matched=%v err=%v", matched, err)
 		}
@@ -19,14 +19,14 @@ func TestParseDoExec_Unless(t *testing.T) {
 	})
 
 	t.Run("WhenIsNotUnless", func(t *testing.T) {
-		exec, _, err := parseDoExec("`fn` when `a`", 8, "test.md")
+		exec, _, err := parseDoExec("`fn` when `a`", textAt{line: 8}, "test.md")
 		if err != nil || exec.Unless {
 			t.Fatalf("expected Unless=false without error, got %+v %v", exec, err)
 		}
 	})
 
 	t.Run("UnlessCertaintyError", func(t *testing.T) {
-		_, matched, err := parseDoExec("`fn` unless `a` if at least 75% certain", 9, "test.md")
+		_, matched, err := parseDoExec("`fn` unless `a` if at least 75% certain", textAt{line: 9}, "test.md")
 		if !matched {
 			t.Fatal("expected matched=true")
 		}

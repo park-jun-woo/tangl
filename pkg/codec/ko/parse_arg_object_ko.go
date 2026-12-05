@@ -15,8 +15,10 @@ import (
 // (parseDoArgKo — the name follows takeNameWordKo, kebab-case allowed) joined by
 // commas, then '}'. It returns the fields in source order (nil for '{}') and the
 // text after '}'. A missing ',' or '}' is an error; duplicate names and depth
-// limits are left to validate.
-func parseArgObjectKo(s string, line int, path string) ([]ast.DoArg, string, error) {
+// limits are left to validate. end is the source column just past the text s
+// is a suffix of, so a suffix r of it starts at column end-len(r): the
+// arguments get their spans from it.
+func parseArgObjectKo(s string, line, end int, path string) ([]ast.DoArg, string, error) {
 	rest := strings.TrimLeft(strings.TrimPrefix(strings.TrimLeft(s, " \t"), "{"), " \t")
 	var items []ast.DoArg
 	for !strings.HasPrefix(rest, "}") {
@@ -27,7 +29,7 @@ func parseArgObjectKo(s string, line int, path string) ([]ast.DoArg, string, err
 		if sep {
 			rest = rest[1:]
 		}
-		a, r, err := parseDoArgKo(rest, line, path)
+		a, r, err := parseDoArgKo(rest, line, end, path)
 		if err != nil {
 			return nil, "", err
 		}

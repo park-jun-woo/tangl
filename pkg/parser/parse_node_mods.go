@@ -15,16 +15,16 @@ import (
 // Whether a modifier is allowed there is Validate's call (TGV-022 for `{…}`
 // on a checking node, TGV-007 for a property a Rules entry already owns). It
 // returns the unconsumed remainder.
-func parseNodeMods(s string, path string, line int) (with []string, args []ast.DoArg, grounds []string, rest string, err error) {
+func parseNodeMods(s string, path string, at textAt) (with []string, args []ast.DoArg, grounds []string, rest string, err error) {
 	rest = strings.TrimSpace(s)
 	if r, ok := takeKeyword(rest, "with"); ok {
-		if with, args, rest, err = parseWithClause(r, path, line); err != nil {
+		if with, args, rest, err = parseWithClause(r, path, at); err != nil {
 			return nil, nil, nil, "", err
 		}
 		rest = strings.TrimSpace(rest)
 	}
 	if r, ok := takeKeyword(rest, "grounded"); ok {
-		if grounds, rest, err = parseGroundedClause(r, path, line); err != nil {
+		if grounds, rest, err = parseGroundedClause(r, path, at.line); err != nil {
 			return nil, nil, nil, "", err
 		}
 	}

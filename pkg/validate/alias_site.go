@@ -2,11 +2,13 @@
 //ff:what aliasSite — one function called through a package alias, with its statement line and owner
 package validate
 
+import "github.com/park-jun-woo/tangl/pkg/ast"
+
 // aliasSite is one place doc calls a function through a See alias: the alias,
-// the line of the statement and the statement's owner phrase for messages
+// the span of the call (or its statement) and the statement's owner phrase for messages
 // (`rule "r"`, `case "c": node "n"`, `provides "e"` ...).
 type aliasSite struct {
 	Alias string
-	Line  int
+	At    ast.Span
 	Owner string
 }

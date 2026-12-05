@@ -2,7 +2,10 @@
 //ff:what duplicateNameDiags — a case, definition, rule or endpoint name declared by two documents of one package (TGV-030)
 package registry
 
-import "github.com/park-jun-woo/tangl/pkg/diag"
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+)
 
 // duplicateNameDiags reports every case, definition, rule or endpoint name a document
 // of p declares when an earlier document of p already declared the same
@@ -16,7 +19,7 @@ func duplicateNameDiags(p *tanglPackage) diag.List {
 		for _, n := range declaredNames(d.AST) {
 			key := declaredName{Kind: n.Kind, Name: n.Name}
 			if owner, ok := first[key]; ok && owner != d {
-				out = append(out, diag.Errorf(diag.CodePackageDuplicate, d.Path, n.Line, "%s %q is also declared by %s of the same package", n.Kind, n.Name, owner.Path))
+				out = append(out, located(diag.Errorf(diag.CodePackageDuplicate, d.Path, 0, "%s %q is also declared by %s of the same package", n.Kind, n.Name, owner.Path), n.At, ast.Span{}))
 			} else if !ok {
 				first[key] = d
 			}

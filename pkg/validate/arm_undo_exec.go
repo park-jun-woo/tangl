@@ -15,7 +15,7 @@ func armUndoExec(path string, caseName string, armed map[string]bool, e ast.Exec
 		armed[e.Node] = true
 	case ast.UndoExec:
 		if !armed[e.Node] {
-			return errAt(path, e.Line, diag.CodeCaseExec, "case %q: undo when %q has no preceding do on that node", caseName, e.Node)
+			return errAt(path, execAt(e), diag.CodeCaseExec, "case %q: undo when %q has no preceding do on that node", caseName, e.Node)
 		}
 	}
 	return nil

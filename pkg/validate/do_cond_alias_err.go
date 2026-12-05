@@ -20,10 +20,10 @@ func doCondAliasErr(path string, o ownedExec, declared map[string]bool, tanglCas
 	}
 	cases, isTangl := tanglCases[e.NodeAlias]
 	if !isTangl {
-		return errAt(path, e.Line, diag.CodeRefKind, "%s: do condition case %q is judged through %q, which names a Go package, not a TANGL package", o.Owner, e.Node, e.NodeAlias)
+		return errAt(path, orStmt(e.CondSpan, execAt(e)), diag.CodeRefKind, "%s: do condition case %q is judged through %q, which names a Go package, not a TANGL package", o.Owner, e.Node, e.NodeAlias)
 	}
 	if cases == nil || cases[e.Node] {
 		return nil
 	}
-	return errAt(path, e.Line, diag.CodeMissingCase, "%s: do condition case %q does not exist in TANGL package %q", o.Owner, e.Node, e.NodeAlias)
+	return errAt(path, orStmt(e.CondSpan, execAt(e)), diag.CodeMissingCase, "%s: do condition case %q does not exist in TANGL package %q", o.Owner, e.Node, e.NodeAlias)
 }

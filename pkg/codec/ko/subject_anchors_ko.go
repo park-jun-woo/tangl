@@ -31,12 +31,11 @@ func subjectAnchorsKo(a *ast.Document, items []scan.Item, path string) ([]doc.Bl
 			continue
 		}
 		seen = true
-		pkg, name, err := subjectItemKo(it, path)
+		err := subjectItemKo(a, it, path)
 		errs = append(errs, err, noChildrenKo(it, path))
 		if err != nil {
 			continue
 		}
-		a.Package, a.Subject = pkg, name
 		anchors = append(anchors, doc.Block{Kind: doc.StmtBlock, Span: it.Span.Doc(), Ref: doc.StmtRef{Sec: toulmin.SectionSubject}})
 	}
 	return anchors, errors.Join(errs...)

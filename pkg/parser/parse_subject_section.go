@@ -2,11 +2,13 @@
 //ff:what parseSubjectSection — parse the tangl:Subject section's document and package names
 package parser
 
+import "github.com/park-jun-woo/tangl/pkg/ast"
+
 // parseSubjectSection parses "this document is `<document>` of `<package>`":
-// exactly one item, without nested items, returning the document name and the
-// package name. Line-level errors and the item check are reported together.
-func parseSubjectSection(sec section, path string) (string, string, error) {
+// exactly one item, without nested items, returning a Document holding the
+// document name, the package name and their spans (parseSubjectItems). Line-level errors and the item check are reported together.
+func parseSubjectSection(sec section, path string) (ast.Document, error) {
 	items, err := parseItems(sec.Lines, sec.LineOffset, path)
-	name, pkg, itemErr := parseSubjectItems(items, sec, path)
-	return name, pkg, joinErrors(appendError(appendError(nil, err), itemErr))
+	subject, itemErr := parseSubjectItems(items, sec, path)
+	return subject, joinErrors(appendError(appendError(nil, err), itemErr))
 }

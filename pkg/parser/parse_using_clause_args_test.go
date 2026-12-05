@@ -13,7 +13,7 @@ import (
 // {…} block returns the terms and the block's arguments, and the qualified
 // clause after it still parses.
 func TestParseUsingClause_Args(t *testing.T) {
-	_, with, args, qual, _, rest, err := parseUsingClause("`auth`.`VerifyPassword` with `blocklist` and {password: ctx[\"request\"][\"password\"]} qualified 0.5", "test.md", 1)
+	_, with, args, qual, _, rest, err := parseUsingClause("`auth`.`VerifyPassword` with `blocklist` and {password: ctx[\"request\"][\"password\"]} qualified 0.5", "test.md", textAt{line: 1})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

@@ -12,12 +12,12 @@ import (
 // clause (parseWithTerm per term): the referenced Definitions term names in
 // source order, and the arguments of the one optional {…} rule argument block,
 // which may stand at any position among the terms.
-func parseWithClause(s string, path string, line int) ([]string, []ast.DoArg, string, error) {
+func parseWithClause(s string, path string, at textAt) ([]string, []ast.DoArg, string, error) {
 	var terms []string
 	var args []ast.DoArg
 	rest := s
 	for {
-		name, a, tail, err := parseWithTerm(rest, args != nil, path, line)
+		name, a, tail, err := parseWithTerm(rest, args != nil, path, at)
 		if err != nil {
 			return nil, nil, "", err
 		}

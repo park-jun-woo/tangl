@@ -15,7 +15,7 @@ func checkInternalIntervals(doc *ast.Document) []error {
 	var errs []error
 	for _, in := range doc.Internals {
 		if p := intervalProblem(in.Interval); in.Kind == ast.EveryTick && p != "" {
-			errs = append(errs, errAt(doc.Path, in.Line, diag.CodeInterval, "tangl:Internal: every interval %q %s", in.Interval, p))
+			errs = append(errs, errAt(doc.Path, internalAt(in), diag.CodeInterval, "tangl:Internal: every interval %q %s", in.Interval, p))
 		}
 	}
 	return errs

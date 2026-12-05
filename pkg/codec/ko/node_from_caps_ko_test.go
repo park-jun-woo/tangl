@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
@@ -22,7 +23,7 @@ func TestNodeFromCapsKo(t *testing.T) {
 	for _, c := range cases {
 		toks, _ := tokenizeKo(c.in)
 		caps, _ := matchPatternKo(nodePatKo, toks)
-		n, err := nodeFromCapsKo(caps, 1, "t.md")
+		n, err := nodeFromCapsKo(caps, scan.Item{No: 1}, "t.md")
 		got := fmt.Sprintf("%s %v %v %d using=%v checking=%v args=%d q=%v", n.Name, n.With, n.Grounds, n.Level, n.Using != nil, n.Checking != nil, len(n.Args), n.Qualified != nil)
 		if got != c.want || codeOfKo(err) != c.code {
 			t.Errorf("nodeFromCapsKo(%q) = %q, %v; want %q, code %q", c.in, got, err, c.want, c.code)

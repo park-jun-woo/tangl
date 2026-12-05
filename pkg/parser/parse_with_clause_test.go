@@ -9,7 +9,7 @@ import (
 
 func TestParseWithClause(t *testing.T) {
 	t.Run("InitialError", func(t *testing.T) {
-		_, _, _, err := parseWithClause("notbacktick", "test.md", 1)
+		_, _, _, err := parseWithClause("notbacktick", "test.md", textAt{line: 1})
 		if err == nil {
 			t.Fatal("expected an error for a missing backtick-quoted term")
 		}
@@ -19,7 +19,7 @@ func TestParseWithClause(t *testing.T) {
 	})
 
 	t.Run("SingleTerm", func(t *testing.T) {
-		terms, _, rest, err := parseWithClause("`term1` extra", "test.md", 2)
+		terms, _, rest, err := parseWithClause("`term1` extra", "test.md", textAt{line: 2})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -32,7 +32,7 @@ func TestParseWithClause(t *testing.T) {
 	})
 
 	t.Run("AndChain", func(t *testing.T) {
-		terms, _, rest, err := parseWithClause("`term1` and `term2` and `term3` extra", "test.md", 3)
+		terms, _, rest, err := parseWithClause("`term1` and `term2` and `term3` extra", "test.md", textAt{line: 3})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -45,7 +45,7 @@ func TestParseWithClause(t *testing.T) {
 	})
 
 	t.Run("MidChainError", func(t *testing.T) {
-		_, _, _, err := parseWithClause("`term1` and notbacktick", "test.md", 4)
+		_, _, _, err := parseWithClause("`term1` and notbacktick", "test.md", textAt{line: 4})
 		if err == nil {
 			t.Fatal("expected an error for a missing backtick-quoted term after 'and'")
 		}

@@ -27,13 +27,13 @@ func TestParseDoArg(t *testing.T) {
 		{"a: 1.5}", ast.DoArg{Name: "a", Kind: ast.NumberArg, Value: "1.5"}, "}"},
 	}
 	for _, c := range ok {
-		got, rest, err := parseDoArg(c.in, 1, "t.md")
+		got, rest, err := parseDoArg(c.in, textAt{line: 1}, "t.md")
 		if err != nil || !reflect.DeepEqual(got, c.want) || rest != c.rest {
 			t.Errorf("%q = %+v, %q, %v", c.in, got, rest, err)
 		}
 	}
 	for _, in := range []string{": 1", "2a: 1", "a 1", "a: tru", "a: -", "a: money", "a: \"money"} {
-		if _, _, err := parseDoArg(in, 1, "t.md"); err == nil {
+		if _, _, err := parseDoArg(in, textAt{line: 1}, "t.md"); err == nil {
 			t.Errorf("%q: expected error", in)
 		}
 	}

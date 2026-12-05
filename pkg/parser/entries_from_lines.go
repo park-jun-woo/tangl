@@ -4,12 +4,14 @@ package parser
 
 import (
 	"strings"
+	"unicode"
 
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
 // entriesFromLines drops blank lines and records each list-item line's indent
-// width, trimmed text, and 1-based file line number. Any other non-blank line
+// width, trimmed text, 1-based file line number and the byte column of the
+// trimmed text. Any other non-blank line
 // is unreadable input inside a tangl section and is reported at its line.
 func entriesFromLines(lines []string, lineOffset int, path string) ([]lineEntry, []error) {
 	var entries []lineEntry
@@ -23,7 +25,8 @@ func entriesFromLines(lines []string, lineOffset int, path string) ([]lineEntry,
 			errs = append(errs, errAt(path, lineOffset+i, diag.CodeUnreadableLine, "unreadable line in tangl section: %s: %q", nonItemLineReason(trimmed), trimmed))
 			continue
 		}
-		entries = append(entries, lineEntry{Indent: lineIndent(raw), Text: trimmed, Line: lineOffset + i})
+		col := len(raw) - len(strings.TrimLeftFunc(raw, unicode.IsSpace)) + 1
+		entries = append(entries, lineEntry{Indent: lineIndent(raw), Text: trimmed, Line: lineOffset + i, Col: col})
 	}
 	return entries, errs
 }

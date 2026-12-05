@@ -25,7 +25,7 @@ func TestCheckingGraphAddDoc(t *testing.T) {
 		t.Fatalf("edges = %v, want %v", g.Edges, want)
 	}
 	v := g.Vertices["/x/app/a.md#two"]
-	if len(g.Vertices) != 2 || v.Label != "app/a.md#two" || v.Line != 7 || v.Doc != d || !v.Root {
+	if len(g.Vertices) != 2 || v.Label != "app/a.md#two" || v.At.Line != 7 || v.Doc != d || !v.Root {
 		t.Fatalf("vertices = %+v", g.Vertices)
 	}
 }

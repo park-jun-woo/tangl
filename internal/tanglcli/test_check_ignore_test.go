@@ -16,7 +16,7 @@ import (
 // read: checking billing alone, with its own .tgignore empty, still fails.
 // Naming the ignored document checks it regardless. Ignoring bank in
 // writeGenTree, which shop sees from `../bank`, gives TGV-039 at order.md's
-// See line.
+// See package path `../bank` (line 7, byte column 19).
 func TestCheckIgnore(t *testing.T) {
 	root := writeCheckTree(t)
 	run := func(args ...string) (int, string) {
@@ -40,7 +40,7 @@ func TestCheckIgnore(t *testing.T) {
 	genGoEnv(t)
 	tree := writeGenTree(t, true)
 	writeCheckFile(t, filepath.Join(tree, ".tgignore"), "/bank\n")
-	want := filepath.Join(tree, "shop", "order.md") + ":7:3: TGV-039 error: see \"bank\" names TANGL package " + filepath.Join(tree, "bank")
+	want := filepath.Join(tree, "shop", "order.md") + ":7:19: TGV-039 error: see \"bank\" names TANGL package " + filepath.Join(tree, "bank")
 	if code, out := run("check", tree); code != 1 || !strings.Contains(out, want) {
 		t.Errorf("see of an ignored package: exit %d, %q; want %q", code, out, want)
 	}

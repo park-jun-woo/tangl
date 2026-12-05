@@ -16,14 +16,14 @@ import (
 // after '}'. A missing ',' or '}' and a trailing comma are errors; whether an
 // empty object, a duplicate name, or the nesting depth is allowed is decided by
 // the caller (top-level blocks) or validate.
-func parseArgObject(s string, line int, path string) ([]ast.DoArg, string, error) {
+func parseArgObject(s string, at textAt, path string) ([]ast.DoArg, string, error) {
 	if r, ok := strings.CutPrefix(trimStart(s), "}"); ok {
 		return nil, r, nil
 	}
 	var args []ast.DoArg
 	r := s
 	for {
-		a, r2, err := parseDoArg(r, line, path)
+		a, r2, err := parseDoArg(r, at, path)
 		if err != nil {
 			return nil, "", err
 		}
@@ -33,7 +33,7 @@ func parseArgObject(s string, line int, path string) ([]ast.DoArg, string, error
 			return args, r[1:], nil
 		}
 		if !strings.HasPrefix(r, ",") {
-			return nil, "", errAt(path, line, diag.CodeArgBlock, "expected ',' or '}' in arguments, got %q", r)
+			return nil, "", errAt(path, at.line, diag.CodeArgBlock, "expected ',' or '}' in arguments, got %q", r)
 		}
 		r = r[1:]
 	}

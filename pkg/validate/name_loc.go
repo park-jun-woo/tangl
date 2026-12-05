@@ -1,10 +1,12 @@
 //ff:type feature=tangl type=model
-//ff:what nameLoc — a declared name paired with its source line, for duplicate checks
+//ff:what nameLoc — a declared name paired with its source span, for duplicate checks
 package validate
 
-// nameLoc pairs a declared name with its source line for duplicate-name
+import "github.com/park-jun-woo/tangl/pkg/ast"
+
+// nameLoc pairs a declared name with its source span for duplicate-name
 // and cycle-message reporting.
 type nameLoc struct {
 	Name string
-	Line int
+	At   ast.Span
 }

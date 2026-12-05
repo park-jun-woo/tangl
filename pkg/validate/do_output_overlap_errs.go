@@ -11,8 +11,9 @@ import (
 // overlaps an earlier output's: a whole key ctx["k"] together with a
 // second-level path ctx["k"]["s"] under it, in either order — the writes
 // would overwrite each other. Equal paths are doOutputErrs' (written twice);
-// an empty key is not compared.
-func doOutputOverlapErrs(path, owner string, line int, outs []ast.DoOutput) []error {
+// an empty key is not compared. Each points at the later output's ctx
+// reference when the parser located it, else at the statement stmt.
+func doOutputOverlapErrs(path, owner string, stmt ast.Span, outs []ast.DoOutput) []error {
 	var errs []error
 	whole := make(map[string]bool)
 	sub := make(map[string]string)
@@ -20,9 +21,9 @@ func doOutputOverlapErrs(path, owner string, line int, outs []ast.DoOutput) []er
 		switch {
 		case o.Key == "":
 		case o.Sub == "" && sub[o.Key] != "":
-			errs = append(errs, errAt(path, line, diag.CodeOutput, "%s: do outputs write ctx[%q] and ctx[%q][%q], which overlap", owner, o.Key, o.Key, sub[o.Key]))
+			errs = append(errs, errAt(path, orStmt(o.KeySpan, stmt), diag.CodeOutput, "%s: do outputs write ctx[%q] and ctx[%q][%q], which overlap", owner, o.Key, o.Key, sub[o.Key]))
 		case o.Sub != "" && whole[o.Key]:
-			errs = append(errs, errAt(path, line, diag.CodeOutput, "%s: do outputs write ctx[%q] and ctx[%q][%q], which overlap", owner, o.Key, o.Key, o.Sub))
+			errs = append(errs, errAt(path, orStmt(o.KeySpan, stmt), diag.CodeOutput, "%s: do outputs write ctx[%q] and ctx[%q][%q], which overlap", owner, o.Key, o.Key, o.Sub))
 		}
 		if o.Sub == "" {
 			whole[o.Key] = true

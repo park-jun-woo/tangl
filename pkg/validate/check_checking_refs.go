@@ -21,7 +21,7 @@ func checkCheckingRefs(doc *ast.Document, pkgCases map[string]bool) []error {
 				continue // cross-document target — existence check deferred to Phase015's loader
 			}
 			if !cases[n.Checking.Name] {
-				errs = append(errs, errAt(doc.Path, n.Line, diag.CodeMissingCase, "case %q: node %q checking target case %q does not exist", c.Name, n.Name, n.Checking.Name))
+				errs = append(errs, errAt(doc.Path, orStmt(n.Checking.Span, nodeAt(n)), diag.CodeMissingCase, "case %q: node %q checking target case %q does not exist", c.Name, n.Name, n.Checking.Name))
 			}
 		}
 	}

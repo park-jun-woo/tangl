@@ -15,10 +15,10 @@ func checkSupersedeRefs(doc *ast.Document) []error {
 		nodes := caseNodeSet(c)
 		for _, s := range c.Supersedes {
 			if !nodes[s.Superseder] {
-				errs = append(errs, errAt(doc.Path, s.Line, diag.CodeEdgeNode, "case %q: supersedes superseder %q is not a registered node", c.Name, s.Superseder))
+				errs = append(errs, errAt(doc.Path, orStmt(s.SupersederSpan, supersedeAt(s)), diag.CodeEdgeNode, "case %q: supersedes superseder %q is not a registered node", c.Name, s.Superseder))
 			}
 			if !nodes[s.Superseded] {
-				errs = append(errs, errAt(doc.Path, s.Line, diag.CodeEdgeNode, "case %q: supersedes target %q is not a registered node", c.Name, s.Superseded))
+				errs = append(errs, errAt(doc.Path, orStmt(s.SupersededSpan, supersedeAt(s)), diag.CodeEdgeNode, "case %q: supersedes target %q is not a registered node", c.Name, s.Superseded))
 			}
 		}
 	}

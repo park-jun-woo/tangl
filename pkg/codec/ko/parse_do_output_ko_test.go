@@ -22,15 +22,19 @@ func TestParseDoOutputKo(t *testing.T) {
 		"해서{total:맥락[\"total\"]}에",
 		" 해서 {total: 맥락[\"total\"]}에",
 	} {
-		if got, err := parseDoOutputKo(in, 1, "t.md"); err != nil || !reflect.DeepEqual(got, one) {
+		got, err := parseDoOutputKo(in, 1, "t.md")
+		zeroPosKo(&got)
+		if err != nil || !reflect.DeepEqual(got, one) {
 			t.Errorf("%q = %+v, %v", in, got, err)
 		}
 	}
 	want := []ast.DoOutput{{Key: "mt", Name: "token"}, {Key: "user", Sub: "mt-hash", Name: "token-hash"}}
-	if got, err := parseDoOutputKo(" 해서 {token: 맥락[\"mt\"], token-hash: 맥락[\"user\"][\"mt-hash\"]} 에", 1, "t.md"); err != nil || !reflect.DeepEqual(got, want) {
+	got, err := parseDoOutputKo(" 해서 {token: 맥락[\"mt\"], token-hash: 맥락[\"user\"][\"mt-hash\"]} 에", 1, "t.md")
+	zeroPosKo(&got)
+	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Errorf("multi-entry output = %+v, %v", got, err)
 	}
-	_, err := parseDoOutputKo(" 해서 맥락[\"total\"] 에 total 을", 1, "t.md")
+	_, err = parseDoOutputKo(" 해서 맥락[\"total\"] 에 total 을", 1, "t.md")
 	if err == nil || !strings.Contains(err.Error(), "해서 {이름: 맥락[\"키\"]} 에 쓴다") {
 		t.Errorf("retired form: %v", err)
 	}

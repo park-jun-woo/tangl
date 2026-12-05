@@ -15,7 +15,7 @@ func TestDefIdentEntries(t *testing.T) {
 		{Name: "limit", Kind: ast.ConstDef, Line: 2},
 		{Name: "中", Kind: ast.ConstDef},
 	}}
-	want := []goIdentEntry{{"maxSpec", `definition "max"`, 1}, {"max", `definition "max"`, 1}, {"limit", `definition "limit"`, 2}}
+	want := []goIdentEntry{{"maxSpec", `definition "max"`, ast.Span{Line: 1}}, {"max", `definition "max"`, ast.Span{Line: 1}}, {"limit", `definition "limit"`, ast.Span{Line: 2}}}
 	if got := defIdentEntries(doc); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v", got)
 	}

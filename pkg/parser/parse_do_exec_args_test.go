@@ -38,7 +38,7 @@ func TestParseDoExecArgs(t *testing.T) {
 				{Name: "meta", Kind: ast.ObjectArg}}}}}},
 	}
 	for _, c := range ok {
-		got, matched, err := parseDoExec(c.in, 3, "t.md")
+		got, matched, err := parseDoExec(c.in, textAt{line: 3}, "t.md")
 		if !matched || err != nil {
 			t.Errorf("%q: matched=%v err=%v", c.in, matched, err)
 			continue
@@ -62,7 +62,7 @@ func TestParseDoExecArgs(t *testing.T) {
 		"`F` with {a: [1 2]} when `X`",
 		"`F` with {a: 1} into when `X`",
 	} {
-		if _, matched, err := parseDoExec(in, 1, "t.md"); !matched || err == nil {
+		if _, matched, err := parseDoExec(in, textAt{line: 1}, "t.md"); !matched || err == nil {
 			t.Errorf("%q: expected matched error, got matched=%v err=%v", in, matched, err)
 		}
 	}

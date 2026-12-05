@@ -25,7 +25,7 @@ func TestParseWithClause_Args(t *testing.T) {
 		{"`a` and `b` and {pw: ctx[\"req\"][\"pw\"]} rest", []string{"a", "b"}},
 	}
 	for _, c := range ok {
-		terms, args, rest, err := parseWithClause(c.in, "t.md", 1)
+		terms, args, rest, err := parseWithClause(c.in, "t.md", textAt{line: 1})
 		if err != nil || !reflect.DeepEqual(terms, c.terms) || !reflect.DeepEqual(args, pw) || rest != " rest" {
 			t.Errorf("%q = %v, %+v, %q, %v", c.in, terms, args, rest, err)
 		}
@@ -36,7 +36,7 @@ func TestParseWithClause_Args(t *testing.T) {
 		"{a: 1",
 		"{a: {b: }}",
 	} {
-		if _, _, _, err := parseWithClause(in, "t.md", 1); err == nil {
+		if _, _, _, err := parseWithClause(in, "t.md", textAt{line: 1}); err == nil {
 			t.Errorf("%q: expected error", in)
 		}
 	}

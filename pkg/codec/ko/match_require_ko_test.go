@@ -5,6 +5,7 @@ package ko
 import (
 	"testing"
 
+	"github.com/park-jun-woo/tangl/pkg/codec/scan"
 	"github.com/park-jun-woo/tangl/pkg/diag"
 )
 
@@ -19,7 +20,7 @@ func TestMatchRequireKo(t *testing.T) {
 	}
 	for _, c := range cases {
 		toks, _ := tokenizeKo(c.in)
-		req, err := matchRequireKo(toks, 1, "t.md")
+		req, err := matchRequireKo(toks, scan.Item{No: 1}, "t.md")
 		if req.Field != c.field || req.Type != c.typ || codeOfKo(err) != c.code {
 			t.Errorf("matchRequireKo(%q) = %+v, %v; want %s %s, code %q", c.in, req, err, c.field, c.typ, c.code)
 		}

@@ -18,7 +18,9 @@ func parseInternalHeadKo(it scan.Item, path string) (ast.Internal, error) {
 		if !ok {
 			return ast.Internal{}, errAtKo(path, it.No, diag.CodeSyntax, "expected an event (`이름`, `별칭`.`이름`, `별칭`.name, or name) before '발생 시', got %q", body)
 		}
-		return ast.Internal{Kind: ast.OnEvent, Event: event, Line: it.No}, nil
+		in := ast.Internal{Kind: ast.OnEvent, Event: event}
+		in.Line, in.Col, in.EndLine, in.EndCol = stmtPosKo(it)
+		return in, nil
 	}
 	rest, ok := takeKeywordKo(it.Text, "매")
 	if !ok {
@@ -28,5 +30,7 @@ func parseInternalHeadKo(it scan.Item, path string) (ast.Internal, error) {
 	if err != nil {
 		return ast.Internal{}, err
 	}
-	return ast.Internal{Kind: ast.EveryTick, Interval: interval, Until: until, Line: it.No}, nil
+	in := ast.Internal{Kind: ast.EveryTick, Interval: interval, Until: until}
+	in.Line, in.Col, in.EndLine, in.EndCol = stmtPosKo(it)
+	return in, nil
 }

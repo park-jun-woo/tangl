@@ -20,11 +20,11 @@ func TestFuncAliasSites(t *testing.T) {
 		Provides: []ast.Endpoint{{Name: "e", Execs: []ast.Exec{{Func: &ast.Ref{Alias: "e", Name: "F"}, Line: 5}, {Func: &ast.Ref{Name: "F"}}, {}}}},
 	}
 	want := []aliasSite{
-		{Alias: "a", Line: 1, Owner: `definition "d"`},
-		{Alias: "b", Line: 2, Owner: `rule "r"`},
-		{Alias: "c", Line: 3, Owner: `case "c": node "n"`},
-		{Alias: "d", Line: 4, Owner: `case "c": exec`},
-		{Alias: "e", Line: 5, Owner: `provides "e"`},
+		{Alias: "a", At: ast.Span{Line: 1}, Owner: `definition "d"`},
+		{Alias: "b", At: ast.Span{Line: 2}, Owner: `rule "r"`},
+		{Alias: "c", At: ast.Span{Line: 3}, Owner: `case "c": node "n"`},
+		{Alias: "d", At: ast.Span{Line: 4}, Owner: `case "c": exec`},
+		{Alias: "e", At: ast.Span{Line: 5}, Owner: `provides "e"`},
 	}
 	if got := funcAliasSites(doc); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v", got)

@@ -27,6 +27,7 @@ func TestDefItemKo(t *testing.T) {
 	}
 	for _, c := range ok {
 		def, err := defItemKo(c.it, "t.md")
+		zeroPosKo(&def)
 		js, _ := json.Marshal(def)
 		if err != nil || !strings.Contains(string(js), c.want) {
 			t.Errorf("%q: %s err=%v, want %s", c.it.Text, js, err, c.want)

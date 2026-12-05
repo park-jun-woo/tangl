@@ -5,10 +5,12 @@ package validate
 import (
 	"reflect"
 	"testing"
+
+	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
 func TestTermsNamedItems(t *testing.T) {
-	if got := termsNamedItems("with term", []string{"a", "b"}, 3); !reflect.DeepEqual(got, []namedItem{{"with term", "a", 3}, {"with term", "b", 3}}) {
+	if got := termsNamedItems("with term", []string{"a", "b"}, ast.Span{Line: 3}); !reflect.DeepEqual(got, []namedItem{{"with term", "a", ast.Span{Line: 3}}, {"with term", "b", ast.Span{Line: 3}}}) {
 		t.Fatalf("got %v", got)
 	}
 }
