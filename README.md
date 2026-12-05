@@ -2,7 +2,7 @@
 
 [한국어](README.ko.md)
 
-TANGEUL is a markdown policy language compiled onto the [toulmin](https://github.com/park-jun-woo/toulmin) rule engine, which this module imports as a dependency (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`, v0.9.1). A `tangl:Cases` block compiles straight to a `toulmin.Graph`, with saga-style `do`/`undo` execution and a static effect summary for audit. This repository holds the TANGEUL toolchain: parser, validator, evaluator, Go code generator, EN/KO codecs, the `.geul` binary stream, and the `tangl` CLI.
+TANGEUL is a markdown policy language compiled onto the [toulmin](https://github.com/park-jun-woo/toulmin) rule engine, which this module imports as a dependency (`github.com/park-jun-woo/toulmin/go/pkg/toulmin`, v0.9.1). A `tangl:Cases` block compiles straight to a `toulmin.Graph` and only judges; execution is the ordered `do` statements of a `tangl:Provides` endpoint body, each conditioned on a case (`when`/`unless`), with a static effect summary for audit (compensation via `undo` is decision pending). This repository holds the TANGEUL toolchain: parser, validator, evaluator, Go code generator, EN/KO codecs, the `.geul` binary stream, and the `tangl` CLI.
 
 ## Install
 
@@ -15,7 +15,7 @@ go install github.com/park-jun-woo/tangl/cmd/tangl@latest
 ```bash
 tangl encode policy.md -o policy.geul   # absorb the .md surface into a .geul stream (locale auto-detected)
 tangl check policy.geul                 # validate + lint
-tangl effects policy.geul pay           # static do/undo summary reachable from endpoint "pay"
+tangl effects policy.geul pay           # static effect summary of endpoint "pay"
 tangl gen policy.geul -o pay_gen.go     # compile the document to Go source
 tangl decode policy.geul                # render the stream back to text (mode-1, byte-identical)
 tangl decode policy.geul --locale ko    # render the same stream as a Korean audit surface (mode-2)
@@ -35,6 +35,8 @@ undo bank.refund               (can withdraw / balance sufficient)
 do   bank.deposit         once (can deposit / recipient valid)
 do   log.TransferComplete      (can deposit / recipient valid)
 ```
+
+This output was produced under the previous case-attached model and is out of date; under the current spec the effect summary is the endpoint's own `do` statements (the updated output is pending).
 
 ## Packages
 

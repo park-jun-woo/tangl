@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-TANGEUL은 [toulmin](https://github.com/park-jun-woo/toulmin) 규칙 엔진 위에 컴파일되는 마크다운 정책 언어다. 이 모듈은 toulmin을 의존성으로 가져온다(`github.com/park-jun-woo/toulmin/go/pkg/toulmin`, v0.9.1). `tangl:사안` 블록이 `toulmin.Graph`로 그대로 컴파일되며, saga 방식의 `do`/`undo` 실행과 감사용 정적 effect summary를 제공한다. 이 저장소는 TANGEUL 도구 체인(파서, 검증기, 평가기, Go 코드 생성기, 한·영 코덱, `.geul` 이진 스트림, `tangl` CLI)을 담는다.
+TANGEUL은 [toulmin](https://github.com/park-jun-woo/toulmin) 규칙 엔진 위에 컴파일되는 마크다운 정책 언어다. 이 모듈은 toulmin을 의존성으로 가져온다(`github.com/park-jun-woo/toulmin/go/pkg/toulmin`, v0.9.1). `tangl:사안` 블록은 `toulmin.Graph`로 그대로 컴파일되며 판정만 한다. 실행은 `tangl:업무` 본문의 do 문장이 사안을 조건으로(`면`/`가 아니면`) 순서대로 하고, 감사용 정적 effect summary를 제공한다(`undo` 보상은 결정 대기). 이 저장소는 TANGEUL 도구 체인(파서, 검증기, 평가기, Go 코드 생성기, 한·영 코덱, `.geul` 이진 스트림, `tangl` CLI)을 담는다.
 
 ## 설치
 
@@ -15,7 +15,7 @@ go install github.com/park-jun-woo/tangl/cmd/tangl@latest
 ```bash
 tangl encode policy.md -o policy.geul   # .md 표면을 .geul 스트림으로 흡수 (로케일 자동 판별)
 tangl check policy.geul                 # 검증 + lint
-tangl effects policy.geul pay           # 엔드포인트 "pay"에서 도달 가능한 정적 do/undo 요약
+tangl effects policy.geul pay           # 엔드포인트 "pay"의 정적 effect summary
 tangl gen policy.geul -o pay_gen.go     # 문서를 Go 소스로 컴파일
 tangl decode policy.geul                # 스트림을 다시 텍스트로 렌더링 (모드 1, 바이트 항등)
 tangl decode policy.geul --locale ko    # 같은 스트림을 한국어 감사 표면으로 렌더링 (모드 2)
@@ -35,6 +35,8 @@ undo bank.refund               (can withdraw / balance sufficient)
 do   bank.deposit         once (can deposit / recipient valid)
 do   log.TransferComplete      (can deposit / recipient valid)
 ```
+
+이 출력은 예전 모델(사안에 do/undo/run을 붙인 꼴)에서 만든 것이라 지금과 맞지 않다. 지금 명세에서 effect summary는 업무 자신의 do 문장이다(갱신한 출력은 대기 중).
 
 ## 패키지
 

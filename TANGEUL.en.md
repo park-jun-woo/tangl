@@ -4,32 +4,34 @@
 
 An executable language written by AI and read by humans. A markdown file is the executable code itself.
 
-Core principle: **repetition is only safe on top of idempotency, and failure is never silent — it is compensated or escalated to a human.** In this language's domain of use (autonomous RPA handling money, e.g. tax/banking), re-firing every tick becomes a double transfer, and a half-executed process is the most dangerous state. TANGEUL blocks both of these at the language level.
+Core principle: **repetition is only safe on top of idempotency, and failure is never silent — a failing step stops the endpoint and returns its error.** In this language's domain of use (autonomous RPA handling money, e.g. tax/banking), re-firing every tick becomes a double transfer, and a half-executed process is the most dangerous state. TANGEUL blocks the first at the language level (`once`); how a half-executed endpoint is compensated is **decision pending** (§undo).
+
+**Cases only judge; endpoints execute in order.** A case (`tangl:Cases`) holds judgment only. Execution — `do` statements — lives in the body of a `tangl:Provides` endpoint, which runs top to bottom; each `do` is conditioned on a case of the same document being established (`when`) or not (`unless`).
 
 ## File format
 
 Markdown (`.md`). List items inside `## tangl:` sections are executable code; text outside those sections is documentation.
 
 - `## tangl:SectionName` — start of an executable code section. The header is exactly `## tangl:` plus a section name: `##tangl:`, `### tangl:`, `# tangl:`, `## Tangl:`, `##  tangl:` (two spaces) and an empty name are a "malformed tangl section header" error, and an unknown name is an "unknown tangl section" error. A section ends at the next ATX heading (`#` to `######` followed by a space or the end of the line). A leading UTF-8 BOM is ignored.
-- `- statement` — unordered executable code. Order-independence and parallelizability apply only to **judgment statements** (node registration, defeat edges). **The firing order of execution edges (`do`/`run`/`undo`) is deterministic by document declaration order** (see §Execution Order Determinism)
-- `1. statement` — ordered executable code. Executes sequentially in numeric order. A non-contiguous number is a parser error. **Execution sequences where order carries meaning are recommended to be expressed as an ordered list**
-- `  - ` / `  1. ` — nested list. Only statements that open a block take nested items (`in case of`, `provides`, `on`/`every`, a struct `means`, a multi-line Rules head and its `either`/`not`/`any of` groups). A nested item under any other statement — the Subject, a See, a constant Definition, a node, `do`/`undo`/`run`, an endpoint's `run`/`check`, a one-line Rules head, a `uses` rule — is an error
+- `- statement` — unordered executable code: top-level items of every section (including the `in case of`, `provides` and `on`/`every` heads themselves) and the nested items of Subject, See, Definitions and Rules (a Rules `1. ` multi-line head included)
+- `1. statement` — ordered executable code. Numbers start at 1 and run without gaps; a non-contiguous number is a parser error
+- **Ordered bodies use numbered items only.** The bodies of `tangl:Cases`, `tangl:Provides` and `tangl:Internal` — the nested items under an `in case of` head, a `provides` head, and an `on`/`every` head — are ordered top to bottom, so `1. `, `2. `, … is their only form; a `- ` item in such a body is an error. An endpoint body executes in that order (§Provides, §Execution order determinism)
+- `  - ` / `  1. ` — nested list. Only statements that open a block take nested items (`in case of`, `provides`, `on`/`every`, a struct `means`, a multi-line Rules head and its `either`/`not`/`any of` groups). A nested item under any other statement — the Subject, a See, a constant Definition, a node, an endpoint's `do`/`run`/`check`, a one-line Rules head, a `uses` rule — is an error
 - `- ~~statement~~` — strikethrough is a comment. Ignored by the parser. An edge referencing a struck-through node without strikethrough is an error
 - **Inside a `## tangl:` section only blank lines and `- ` / `N. ` list items are allowed.** Any other non-blank line is a `file.md:N: unreadable line in tangl section` error: another list marker (`* `, `+ `, `1) `), a `-` not followed by a space (`-x`, `-<TAB>`), a line with no list marker (prose), a `#…` line that is not a heading, or a fenced code block (```` ``` ````/`~~~`). An item indented less than its first sibling is also an error. Prose belongs outside the sections
 - `## General Heading` / other text outside `## tangl:` sections — documentation (ignored by the parser). Headers and list items inside a fenced code block there are not parsed
 
 ## Naming rules
 
-All user-defined names **must be backtick-quoted**. Only keywords (`is`, `a`, `rule`, `don't`, `do`, `run`, `undo`, `once`, `when`, etc.) are used without backticks.
+All user-defined names **must be backtick-quoted**. Only keywords (`is`, `a`, `rule`, `don't`, `do`, `run`, `once`, `when`, `unless`, etc.) are used without backticks.
 
 Double quotes and backticks have one uniform meaning in every syntactic position: a matching outer pair of double quotes denotes a string value and is syntax (the quotes are not part of the value), while backticks always denote a name, variable, or path component. This applies equally to definition values, comparison literals, and `is in` items. Unquoted literals retain their existing meaning.
 
 ```
 `authenticate` is a general rule
 don't `authenticate` when `block ip`
-do `arm`.`placeCup` once when `order received`
-undo `bank`.`refund` when `balance sufficient`
-run `can pour water` when `order received`
+do `arm`.`placeCup` once when `can place cup`
+do `error`.`response` with {code: 403, message: "exam_close"} unless `can take exam`
 ```
 
 Backticks visually separate variables from keywords. Backticked = user-defined name; un-backticked = keyword or literal.
@@ -46,29 +48,30 @@ An unquoted literal on a comparison's right side may not contain a backtick or `
 | `tangl:See` | Reference declaration | optional | `see ... from` |
 | `tangl:Definitions` | Term and Spec definitions | optional | `means ... as`, JSON string arrays, `reads ... from`, `has ... as` |
 | `tangl:Rules` | Predicate declarations | optional | `` `name` when ``, `` `name` uses ``, `and`, `or`, `not`, `either` |
-| `tangl:Cases` | Judgment + execution | required | `in case of`, `is required`, `is a .../counter/except rule`, `checking`, `qualified`, `don't ... when`, `attacks ... with force`, `supersedes`, `do ... when`, **`do ... once when`**, **`undo ... when`**, `run ... when` |
-| `tangl:Provides` | Endpoints | optional | `provides`, `is required`, `run`, `check` |
+| `tangl:Cases` | Judgment | required | `in case of`, `is required`, `is a .../counter/except rule`, `checking`, `qualified`, `don't ... when`, `attacks ... with force`, `supersedes` |
+| `tangl:Provides` | Endpoints — executed in order | optional | `provides`, `is required`, `run`, `check`, `do ... when`, **`do ... once when`**, **`do ... unless`**, `with {…}`, `into ctx["k"] as` |
 | `tangl:Internal` | Internal work (ticks/events) | optional | `on`, `every`, `until`, `run`, `check` |
 
-Order: Subject → See → Definitions → Rules → Cases → Provides → Internal. Each statement type belongs only to its designated section.
+Order: Subject → See → Definitions → Rules → Cases → Provides → Internal. Each statement type belongs only to its designated section — in particular, an execution statement (`do`, `do … once`, a certainty-gated `do`, `run C when X`, `undo`) inside a case is an error.
 
 Each section appears at most once; a repeated section is an error that names the line of the first declaration. `tangl:Subject` holds exactly one item. A `provides` endpoint and an `on`/`every` trigger need at least one nested item, and a struct `means` at least one `has` field (the `+` in §Parsing grammar).
 
-## Separation of judgment and execution — the Evaluate / Run duality
+## Separation of judgment and execution — cases judge, endpoints execute in order
 
-The same case graph runs in **two modes**:
+Judgment and execution live in **different sections**:
 
-| Mode | Meaning | `do`/`run` fires? | Used for |
-|---|---|---|---|
-| **Evaluate** | Pure judgment. Produces only a verdict | ❌ no | `checking` (judgment composition), read-only endpoints (`check`), tests |
-| **Run** | Judge-first → execute-after | ✅ prevailing nodes' `do`/`run` fire | Executing endpoints (`run`), Internal ticks |
+| Section | Holds | Side effects |
+|---|---|---|
+| **`tangl:Cases`** | Pure judgment: required inputs, node registration, defeat and supersede edges. Produces only a verdict | ❌ never — an execution statement in a case is an error |
+| **`tangl:Provides`** (endpoint body) | Numbered steps executed top to bottom: required inputs, `run`/`check`, and `do` statements conditioned on cases | ✅ only the endpoint's own `do` statements |
 
-This duality is **why it is safe to put execution inside Cases**:
+- A case is pure wherever it is used: **referenced as a rule** (`checking`), **queried** (`check`), used as a `do` condition, or used as an `until` condition — judging it has **zero side effects**. Judgment is purely reused and tested.
+- Everything done after a judgment, and everything done to obtain information a judgment needs (e.g. a model lookup), is a `do` statement in an endpoint body. A step that writes its output to ctx is followed by a later numbered step whose condition case judges with that ctx.
+- An endpoint body is a sequence: each numbered step sees the world changed by the steps before it (§Step temporal semantics).
 
-- If a case is **referenced as a rule** (`checking`) or its verdict is merely **queried**, that is Evaluate → **zero side effects**. Judgment is purely reused and tested.
-- If an endpoint **`run`s** a case, that is Run → the execution of the nodes that **prevail** (§Judgment terms) fires.
+> **Prohibition**: side effects must never leak from judgment. `checking` must never fire execution — otherwise you get the footgun of "I only referenced a judgment, and a robot moved." Keeping every `do` out of Cases makes this hold by construction.
 
-> **Prohibition**: side effects must never leak from the read path (Evaluate). `checking` must never fire execution — otherwise you get the footgun of "I only referenced a judgment, and a robot moved."
+> **Decision pending**: how `run C`, `check C` and `is required` in an endpoint map to the new code structure (one case = one rule func `func(toulmin.Context, toulmin.Specs) (float64, any)`, one endpoint = one do func `func(toulmin.Context, toulmin.Specs) error`). Since cases only judge, `run` and `check` currently run the same judgment.
 
 ## Subject (tangl:Subject)
 
@@ -158,13 +161,13 @@ Beyond a plain `` `field` ``, either side of a comparison may be an **operand**:
 
 - **Data path** — a backtick name chain joined by dots (`` `author`.`trustScore` ``) walks struct fields and map keys of the judgment context. A **bare backtick dot-chain is always a data path**; it is never a function call. Host calls must carry an explicit marker (`result of` or `holds`), so an operand can be classified locally without a symbol table.
 - **Spec reference** — `` spec `<term>` `` (optionally path-extended, `` spec `discount`.`min price` ``) reads an argument injected by a node's `with` clause.
-- **Host value call (deprecated)** — `` result of `<func>` `` calls a host function and uses its return value as the operand (either side of a comparison). Deprecated: judgment belongs to rules, and computing a value belongs to a `do` that writes it into ctx (`` do `f` into ctx["k"] as value when `X` ``). It still parses, evaluates and generates as before; only the marking is new.
+- **Host value call (deprecated)** — `` result of `<func>` `` calls a host function and uses its return value as the operand (either side of a comparison). Deprecated: judgment belongs to rules, and computing a value belongs to a `do` statement in an endpoint body that writes it into ctx (`` do `f` into ctx["k"] as value when `C` ``). It still parses, evaluates and generates as before; only the marking is new.
 - **Host predicate call** — `` `<func>` holds `` is a condition term that is true when the host predicate returns true.
 - **Existential quantifier** — `` any of `<source>` as `<binder>` satisfies <condition> `` holds when at least one element of the source collection satisfies the condition. The binder (`` as `c` ``) names the current element and is referenced as the first step of a data path inside the body (`` `c`.`minPrice` ``); it lexically shadows a context key of the same name (the binder wins). A binder must not reuse the name of an enclosing binder in a nested `any of` (load error). When the text after `satisfies` is empty, the body is the item's nested `and`/`or`/`either` condition list; otherwise it is a one-line comparison. An `any of` head may also stand alone as a rule head (`` `has coupon` when any of ... ``).
 - **Right side** — a comparison right side that begins with a backtick, `spec`, or `result` is parsed as an operand; anything else (`650`, `"VIP"`, `a, b, c`) stays a literal value. One matching pair of surrounding double quotes is syntax and is removed (`"VIP"` becomes `VIP`); for a legacy literal `is in`, this normalization is applied to each comma-separated item (`"VIP", "GOLD"` becomes `VIP, GOLD`). A structured list Spec does not split its items, so `"a,b"` remains one member. Consequently a **backtick right side denotes a data path**, not a literal — writing a name in backticks to mean a literal string is not supported.
 - **Reserved quantifiers** — `all of ...`, `count of ...`, and `sum of ...` are reserved words; the parser rejects them with a clear "reserved" error until a later version implements them.
 - **Two-stage name lookup** — a bare `` `name` `` reference resolves **document-local `tangl:Rules` first, then externally** (a Go symbol or a consumer registry). The code generator detects a document/host name collision as a Go duplicate-identifier compile error; a runtime loader follows the same document-local-first rule and may additionally escalate a collision to an error.
-- **Scope of application** — the condition grammar is **predicate-only**: it produces a boolean judgment and has no execution/action statements. Effects live in `tangl:Cases` (`do`/`run`/`undo`), never inside a rule condition.
+- **Scope of application** — the condition grammar is **predicate-only**: it produces a boolean judgment and has no execution/action statements. Effects live only in `do` statements of `tangl:Provides` endpoint bodies, never inside a rule condition or a case.
 - **Determinism** — the expression grammar itself has no clock, randomness, or I/O. A clock-dependent predicate is kept pure by injecting the current time as a context key (`now`); a host call is the deliberate escape hatch whose determinism the host owns.
 
 #### Execution binding
@@ -210,28 +213,34 @@ For example, a lone-body `any of` stays one line while a nested body expands:
   - and `p`.`discount` is at least 10
 ```
 
-## Cases (tangl:Cases) — judgment + execution
+## Cases (tangl:Cases) — judgment
+
+**Cases only judge.** A case body holds only required inputs, node registration, and defeat/supersede edges. Execution statements — `do` (with or without arguments/output), `do … once`, a certainty-gated `do`, `run C when X`, and `undo` (compensation) — are an error inside a case. Whatever is done after a judgment, and whatever is done to obtain information a judgment needs, is written as a `do` statement in a `tangl:Provides` endpoint body (§Provides).
+
+A case body (the items under `in case of`) is written with numbered items (`1. `, `2. `, …) only; a `- ` item there is an error.
 
 ### Case declaration
 
 ```
 - in case of `<name>`
-  - `<field>` is required
+  1. `<field>` is required
 ```
 Case names conventionally follow the `can ...` question form. `is required` declares required context fields (parser error if absent).
 
 ### Node registration
 
+Each line below is one item of a case body:
+
 ```
-- `<name>` is a general rule
-- `<name>` is a counter rule qualified <float>
-- `<name>` is a counter rule qualified <float>, level fail
-- `<name>` is an except rule, level review
-- `<name>` is a general rule checking <other-case>
-- `<name>` is a general rule checking <other-case> qualified <float>
-- `<name>` is a general rule checking `<alias>`.`<other-case>`
-- `<name>` is a general rule using <func>
-- `<name>` is a counter rule using <func> with <Spec> qualified <float> grounded on <ground>
+1. `<name>` is a general rule
+2. `<name>` is a counter rule qualified <float>
+3. `<name>` is a counter rule qualified <float>, level fail
+4. `<name>` is an except rule, level review
+5. `<name>` is a general rule checking <other-case>
+6. `<name>` is a general rule checking <other-case> qualified <float>
+7. `<name>` is a general rule checking `<alias>`.`<other-case>`
+8. `<name>` is a general rule using <func>
+9. `<name>` is a counter rule using <func> with <Spec> qualified <float> grounded on <ground>
 ```
 
 The `using`/`with`/`grounded on` node forms (the last two lines) are legacy input
@@ -285,7 +294,7 @@ evaluation time.
 
 `checking <case>` is **judgment composition** — using another case's verdict as a rule. It **compiles to Evaluate** and fires no side effects. Circular references are forbidden. The target is a `CASE_REF` (the same grammar as `FUNC_REF`): a bare local `` `case` `` names a case in the same document, and an alias-qualified `` `alias`.`case` `` names a case reached through a See-declared local alias (cross-document). A cross-document reference **compiles to a Go cross-package call fixed at `gen` time**: `gen` emits `` `alias`.`Checking<Case>` `` — a call into the exported wrapper the referenced document's own `gen` output publishes for that case — and adds an import of the referenced document's generated package (its import path derived from the sibling `.geul`'s location; see §References). Every case is externally addressable, so a document exports a `Checking<Case>` wrapper for **each** of its cases, whether or not it checks them itself. Cross-document cycles (A's case checks B's case checks A's case) are rejected by the multi-document loader before `gen` runs. (The `.geul` stream cannot yet carry a cross-document reference — see the note under §Node registration.)
 
-> **Implementation note (case composition rule)**: a case may have multiple warrants (`general rule`). The "case's judgment" that `checking` references is composed by the following rule — among a case's Evaluate results, **if one or more warrants prevail (verdict > 0), the case is established**. `until` (§Internal) uses the same rule. A `checking` node is a bool rule: established → `+1`, otherwise `−1`. If evaluating the checked case fails (a rule panics or returns an out-of-range verdict), the generated wrapper does not fold the failure into `−1`; it re-raises it, and the calling graph's `Evaluate`/`Run` returns that error.
+> **Implementation note (case composition rule)**: a case may have multiple warrants (`general rule`). The "case's judgment" that `checking` references is composed by the following rule — among a case's Evaluate results, **if one or more warrants prevail (verdict > 0), the case is established**. `until` (§Internal) and the condition of an endpoint `do` statement (§Provides) use the same rule. A `checking` node is a bool rule: established → `+1`, otherwise `−1`. If evaluating the checked case fails (a rule panics or returns an out-of-range verdict), the generated wrapper does not fold the failure into `−1`; it re-raises it, and the calling graph's `Evaluate`/`Run` returns that error.
 
 ### Judgment terms — applies, prevails, a_eff
 
@@ -294,7 +303,7 @@ Three distinct conditions are used below; the word "Active" alone is not used fo
 | Term | Condition | Engine | Used for |
 |---|---|---|---|
 | **applies** | the rule's own verdict `v > −1` | `TraceEntry.Activated` | an attacker contributes only while it applies; a node that does not apply is `−1` and its attackers are not evaluated |
-| **prevails** | applies **and** final verdict `> 0` (certainty above 50%) | `Activated && Verdict > 0` | firing `do`/`run`; a case is established (`checking`, `until`) when one of its warrants prevails |
+| **prevails** | applies **and** final verdict `> 0` (certainty above 50%) | `Activated && Verdict > 0` | a case is established (`checking`, `until`, the condition of an endpoint `do` statement) when one of its warrants prevails |
 | **effective applicability `a_eff`** | `a_eff = (v+1)/2 · Π_except (1 − F·(v_j+1)/2)` | `EvalResult.Applicability` | a superseder excludes while its `a_eff > 0` |
 
 The verdict of a node with own verdict `v`, qualifier `q`, rebuttals `j ∈ R` and exceptions `k ∈ E` (each with attack force `F`, default 1, and each counted only while it applies) is
@@ -311,8 +320,8 @@ A `strict` node ignores its attackers. Whether an attacker is a rebuttal or an e
 ### Defeat edges (don't / do not / attacks ... with force)
 
 ```
-- don't `<target>` when `<attacker>`
-- `<attacker>` attacks `<target>` with force <F>
+1. don't `<target>` when `<attacker>`
+2. `<attacker>` attacks `<target>` with force <F>
 ```
 While the attacker applies, it attacks the target. `do not` is equivalent to `don't`.
 
@@ -329,8 +338,8 @@ While the attacker applies, it attacks the target. `do not` is equivalent to `do
 ### Supersede edges (supersedes)
 
 ```
-- `<superseder>` supersedes `<superseded>`
-- supersede in order: `<highest>` > `<next>` > `<lowest>`
+1. `<superseder>` supersedes `<superseded>`
+2. supersede in order: `<highest>` > `<next>` > `<lowest>`
 ```
 While the superseder's effective applicability `a_eff > 0` (§Judgment terms — its
 own applicability after its exceptions; rebuttals against it do not count), the
@@ -354,110 +363,11 @@ expanded pairs.
 Like defeat edges, supersede edges must reference nodes registered in the same
 case and must not form a cycle (validated independently of the Attacks graph).
 
-### Execution edges (do / run)
+> **Acyclicity constraint**: Cases must always be an **acyclic DAG** (enforced by the engine's `detectCycle`). `checking` composition must not form a cycle, and **repetition does not belong in Cases** — it is expressed via Internal's tick loop. `tangl check` reports every independent cycle, in document declaration order, with its path; a `don't` or `supersedes` cycle is prefixed with its case (`case "c": supersedes cycle detected at "z": "z" -> "w" -> "z"`).
 
-Execution is attached with **the node prevailing as the trigger** (§Judgment terms). It is the execution counterpart of the defeat edge (`don't ... when`).
+## Provides (tangl:Provides) — endpoints, executed in order
 
-```
-- do `<func>` when `<node>`
-- do `<func>` once when `<node>`
-- do `<func>` once when `<node>` if at least <N>% certain
-- do `<func>` [once] [with {<name>: <value>, ...}] [into ctx["<key>"] as <output name>] when `<node>` [certainty clause]
-- run `<case>` when `<node>`
-```
-
-| Syntax | Engine | Meaning |
-|---|---|---|
-| `do <func> when <node>` | `node.RunOn(...)` | If the node prevails, executes a **leaf action** (func) |
-| `do <func> once when <node>` | `node.RunOn(...)` + ctx guard | Same as above, but **at most once per ctx lifetime** (§once) |
-| `do <func> with {…} into ctx["k"] as name when <node>` | `node.RunOn(...)` | Same as `do`, with named arguments and an output (function output `name` written to ctx key `k`) — §do arguments and output |
-| `run <case> when <node>` | `node.Run(<case graph>)` | If the node prevails, **Runs a sub-case** (execution composition, cascade + Trace) |
-
-- **`do` = leaf** (calls another subject's func/`provides`). **`run` = composite** (Runs a sub-case graph, whose `do`/`run` fire in turn).
-- `<node>` is a node name within the same case. Fires only when the node prevails (`Activated && verdict > 0`).
-- Certainty gate: `if at least/above/less than/at most <N>% certain` → the handler branches on `self.Verdict`. `N` is an integer from 0 to 100; a larger value is a parser error. Because a handler fires only above 50% (verdict > 0), the meaningful range is `(50%, 100%]`: `at most N%` / `less than N%` with `N ≤ 50` never pass, and `at least N%` / `above N%` with `N ≤ 50` always pass. `tangl check` (`validate.Lint`) warns about both.
-
-> **Implementation note (function signature)**: functions referenced by `do`/`undo` follow the Go signature `func(ctx toulmin.Context, specs toulmin.Specs) error` — values come through ctx, criteria and addresses (the input/output ctx keys) through Specs. A `do` without `from`/`into`, and every `undo`, is called with empty specs (`fn(t.Ctx(), nil)`). The returned error is the signal that triggers Run abortion and compensation (undo).
-
-> **do arguments and output**: a do edge may carry semi-JSON named arguments and one output — `` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into ctx["total"] as total when `X` ``. Order: function ref, `once`, `with {…}`, `into ctx["key"] as <output name>`, `when`, certainty clause; either clause may stand alone. The output writes the function output named `total` to ctx key `"total"`; the output name is required (same rule as an argument name). An argument is `name: value` (the name unquoted: letters, digits, `_`, not starting with a digit; named, so order carries no meaning; a repeated name is a `tangl check` error; `{}` is not accepted). A value is a ctx reference `ctx["key"]` (read at run time; one or two levels — `ctx["user"]` or `ctx["user"]["id"]`; a third level such as `ctx["a"]["b"]["c"]` and an empty key at either level are errors, for an argument and for the output key alike, e.g. `into ctx["user"]["token"] as token`), a string literal `"money"` (no escapes), or bare decimal digits (sign, decimal point, booleans and null are errors for now). The `with` keyword here is unrelated to Spec injection (`uses … with term`), which appears only in rule declarations. The AST carries `Exec.Args []DoArg` (Name, Kind `ctx`/`string`/`number`, Value, Sub = second-level key) and `Exec.Output *DoOutput` (Key, Sub, Name). Both surfaces name the output (KO `` 해서 맥락["total"] 에 total 를 쓴다 ``), so a do with arguments/output round-trips between EN and KO; `tangl check` rejects an empty output name. `tangl gen` stops with an explicit error on a do that has arguments or an output (how they reach the host function is not decided), and the `.geul` stream has no slot for them, so `tangl encode` rejects them.
-
-> **Acyclicity constraint**: Cases must always be an **acyclic DAG** (enforced by the engine's `detectCycle`/`detectRunCycle`). Case→case cascading via `run` is allowed, but **cycles are forbidden**. **Repetition does not belong in Cases** — it is expressed via Internal's tick loop. `tangl check` reports every independent cycle, in document declaration order, with its path — `run cycle detected at "can start a": "can start a" -> "can start b" -> "can start a"`; a `don't` or `supersedes` cycle is prefixed with its case (`case "c": supersedes cycle detected at "z": "z" -> "w" -> "z"`).
-
-> **Implementation note (current engine constraint)**: a node has one RunOn handler and one RunGraph. If a `<node>` has multiple `do`s, they compose into **sequential execution in document order** within a single handler. If a `<node>` has multiple `run`s, a composite subgraph is needed (engine extension or wrapper), so `tangl check` rejects a second `run` on the same node ("a node can run at most one case"). If fan-out is needed, split the trigger node.
-
-### The once modifier — tick idempotency
-
-```
-- do `<func>` once when `<node>`
-- do `<func>` once when `<node>` if at least 75% certain
-```
-
-**Fires at most once per ctx lifetime.** Since the Internal tick loop shares ctx across ticks, `once` means "once per loop lifetime (until `until` terminates)." For one-shot endpoints (Provides `run`), ctx is created fresh per request, so it is once per request.
-
-- **When it's consumed**: the `once` guard is consumed **only after the firing succeeds**. If the handler errors or is blocked by the certainty gate, it is not consumed — it will be retried on the next tick.
-- **Composable with the certainty clause**: `once` comes first, the certainty clause after. Consumption occurs only after passing the gate and firing/succeeding.
-- **Implementation (no engine changes needed)**: the codegen inserts a ctx guard inside the generated RunOn handler. The key convention is `once:<subject>.<case>.<node>#<n>` (the n-th `do` of the same node, 0-based). `ctx.Set` after a successful fire. Since ctx flows into cascaded subgraphs, the guard is consistent across the entire cascade.
-
-Why `once` is needed: `every 30s` **re-Runs** a case wholesale every tick. `do arm.placeCup when order received` would **place a cup every tick** while the order stays active. In a coffee robot, sensors naturally update the world so the next stage's guard catches it, but in transfers or filings there is no such sensor — every tick becomes a duplicate transfer or duplicate filing. `once` blocks this accident with a single grammar word.
-
-### The undo edge — partial failure and compensation
-
-```
-- undo `<func>` when `<node>`
-```
-
-After the node's `do` **fires successfully**, if a handler error occurs at a later point within the **same top-level Run pass** (including the whole cascade), the undos of already-fired nodes are executed in **reverse firing order (LIFO)**. This is the compensation pattern of sagas.
-
-| Rule | Content |
-|---|---|
-| Arming point | Compensation is armed immediately after the node's `do` completes successfully. `undo` on a node with no `do` is a parser error |
-| Trigger condition | A handler error occurring at a **later point** in the same top-level Run pass (the engine aborts the Run immediately on handler error — the wrapper then runs compensation afterward) |
-| Execution order | Reverse arming order (LIFO). If a node has multiple `undo`s, they are armed in document order → executed in reverse |
-| Scope | **Once per top-level Run pass.** The compensation stack is initialized at pass start, discarded (committed) on pass success, and executed in reverse on failure. In Internal, each tick is a new pass — note that its scope differs from the `once` guard (ctx lifetime) |
-| Pass owner | **Two**: the Provides `run` wrapper (per request) and Internal's generated tick runner (per tick). The tick runner also initializes the compensation stack at the start of each tick → commits on tick success → LIFO compensation on tick failure → escalates to REVIEW on compensation failure, following the same contract as the wrapper |
-| Compensation failure | If the undo itself errors, **the remaining compensations are aborted and the whole thing is escalated to REVIEW (a human gate)** (MUST). Compensation failure is never silently papered over. Logging is mandatory, silence is forbidden |
-
-- **Implementation (no engine changes needed)**: at the codegen level. Each `do` handler pushes a compensation closure onto **the compensation stack inside ctx** after success, and the Provides wrapper (`run` endpoint) executes the stack in reverse when `g.Run(ctx)` errors. Since ctx flows into subgraphs, **the entire cascade shares one stack** — a parent's withdrawal and a child's deposit form a single compensation unit.
-
-> **Distinction**: `do <func> when <counter-node>` and `undo` are different things. The former is an action for **when a judgment is rejected** (e.g. a deny node prevails → `Deny`), while the latter is compensation for **when execution dies partway through**. Judgment rejection is one branch of the normal path; execution failure is an abnormal termination.
-
-### Execution order determinism
-
-The rule that "`- ` unordered = order-independent, runtime may parallelize" holds only for **judgment statements** (node registration, `don't` edges). Since judgment is pure, the verdict is the same regardless of evaluation order.
-
-Execution is different:
-
-- **Execution firing order is deterministic by the node's document declaration (registration) order.** If two nodes prevail in the same pass, their `do`s fire in document order (engine: handlers fire in rule registration order).
-- **Parallelizing execution is forbidden.** If the order of side effects becomes nondeterministic, claims of determinism and auditability break — for reproducibility and auditability to hold, the same document and the same world must always produce the same execution sequence.
-- Multiple `do`s on the same node compose into sequential execution within a single handler, in document order.
-- **Execution sequences where order carries meaning are recommended to be made explicit via `1.` ordered lists** — this reveals to the reader that meaning is carried by declaration order.
-
-## Cascade temporal semantics — judge-first-execute-after is per level
-
-"Judge-first, execute-after" is true **per level (graph)**, not globally. The actual temporal order of a `run <case> when <node>` cascade:
-
-```
-parent judge → parent execute → child judge → child execute → (grandchild judge → grandchild execute → …)
-```
-
-The child's judgment **sees the ctx/world as mutated by the parent's handler.** The coffee example depends exactly on this interleaving — the timeline within one tick (one top-level Run pass):
-
-```
-T1  can place cup judged     → order received prevails (no cup yet)
-T2  placeCup executes        → world changes: cup is placed
-T3  can pour water judged    → cupIsPlaced sensor sees T2's result → cup placed prevails
-T4  pourWater executes
-T5  can brew espresso judged → waterIsPoured is true
-T6  extractShot executes
-T7  can serve coffee judged
-T8  serve executes
-```
-
-T3's judgment comes **after** T2's execution. Auditors must not read this as "all judgments precede all executions" — within each graph, all of that graph's judgments precede all of that graph's executions, and cascades interleave judgment and execution level by level. This is not a bug but a design: children must be able to judge based on the results of the parent's execution for a staged process to be expressed in a single pass. (If a sensor update is slow and T3 is still false, that tick simply stops there, and the next tick picks up where it left off — which is why the Internal tick loop and `once` are a pair.)
-
-## Provides (tangl:Provides) — endpoints
-
-The **entry points** this Subject exposes externally. Judgment and execution live in Cases; Provides declares only **which case is triggered through which interface**. The document's location determines the mode of provision:
+The **entry points** this Subject exposes externally. Judgment lives in Cases; execution lives in the endpoint body. **An endpoint body runs top to bottom, in order**, so it is written with numbered items (`1. `, `2. `, …) only — a `- ` item there is an error. Execution statements (`do`) are written only in an endpoint body. The document's location determines the mode of provision:
 
 | Location | Provision mode | Go translation |
 |---|---|---|
@@ -469,91 +379,177 @@ The **entry points** this Subject exposes externally. Judgment and execution liv
 
 ```
 - provides `<name>`
-  - `<field>` is required
-  - `<field>` is required as <Type>
-  - run `<case>`
-  - check `<case>`
-```
-
-| Syntax | Mode | Meaning |
-|---|---|---|
-| `` provides `<name>` `` | — | Endpoint declaration. Called externally as `` subject.`name` `` |
-| `` `<field>` is required `` | — | Required input. Rejected if absent (`tangl.ErrRequired`) |
-| `` run `<case>` `` | **Run** | Judges then executes the case. Cases' `do`/`run` fire |
-| `` check `<case>` `` | **Evaluate** | Judges the case only. Returns a verdict, **no side effects** (for queries/inquiries) |
-
-`run` and `check` surface the Evaluate/Run duality on the endpoint face — an auditor can immediately read "does this endpoint execute, or only query?"
-
-### Go code generation — compensation wrapper
-
-The `run` endpoint wrapper is the owner of the compensation stack: it initializes at pass start, runs the stack in reverse on `g.Run(ctx)` error, and discards it on success. Internal's generated tick runner performs the same cycle per tick (Init → Run → Compensate/Commit → Review on compensation failure) — even in tick-driven processes that never pass through an endpoint, there is still an owner for triggering `undo`.
-
-```go
-// provides `transfer` in documents/transfer/transfer.md (Subject: "transfer")
-func Transfer(ctx tangl.Context) error {
-    tangl.InitCompensation(ctx)              // initialize compensation stack (pass-scoped)
-    _, trace, err := canWithdrawGraph.Run(ctx) // judge-first, execute-after (including cascade)
-    if err != nil {
-        if cerr := tangl.Compensate(ctx); cerr != nil { // LIFO reverse compensation
-            return tangl.Review(ctx, err, cerr)          // compensation failure → escalate to REVIEW
-        }
-        return err                            // compensation completed — report original error
-    }
-    tangl.CommitCompensation(ctx)             // success — discard compensation
-    return nil
-}
-
-// services/ → wrapped as an HTTP handler, commands/ → wrapped as a Cobra subcommand
-```
-
-## Internal work (tangl:Internal) — ticks / events (loop layer)
-
-Work that self-triggers without an external request. **Repetition and infinity live here** (since Cases must be acyclic). Translated into Go unexported funcs.
-
-```
-- on <event>
-  - run `<case>`
-- every <interval>
-  - run `<case>`
-- every <interval> until `<case>`
-  - run `<case>`
+  1. `<field>` is required
+  2. `<field>` is required as <Type>
+  3. run `<case>`
+  4. check `<case>`
+  5. do `<func>` when `<case>`
+  6. do `<func>` once when `<case>`
+  7. do `<func>` once when `<case>` if at least <N>% certain
+  8. do `<func>` unless `<case>`
+  9. do `<func>` [once] [with {<name>: <value>, ...}] [into ctx["<key>"] as <output name>] (when `<case>` [certainty clause] | unless `<case>`)
 ```
 
 | Syntax | Meaning |
 |---|---|
+| `` provides `<name>` `` | Endpoint declaration. Called externally as `` subject.`name` ``. Opens the block "if this endpoint is performed, [carry out its body in order]" — the same family as a case's `in case of` |
+| `` `<field>` is required `` | Required input. Rejected if absent (`tangl.ErrRequired`) |
+| `` run `<case>` `` | Judges the case. Cases only judge, so `run` and `check` currently run the same judgment (mapping to the new code structure: decision pending) |
+| `` check `<case>` `` | Judges the case only. Returns a verdict, **no side effects** (for queries/inquiries) |
+| `` do `<func>` when `<case>` `` | If the case is established, executes a **leaf action** (func) |
+| `` do `<func>` once when `<case>` `` | Same as above, but **at most once per ctx lifetime** (§once) |
+| `` do `<func>` once when `<case>` if at least 75% certain `` | Same as above, gated by the certainty of the case's verdict |
+| `` do `<func>` unless `<case>` `` | If the case is **not** established, executes the func — the rejection form |
+| `` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into ctx["total"] as total when `<case>` `` | `do` with named arguments and an output (function output `total` written to ctx key `total`) — §do arguments and output |
+
+- **The condition is a case.** The condition `` `C` `` of a `do` statement is the name of a case in the same document (an unknown case is a `tangl check` error). `` when `C` `` fires the `do` if case `C` is established (§Judgment terms). There is no unconditional `do` statement.
+- **Negated condition.** `` unless `C` `` fires the `do` if case `C` is not established. There is no separate rejection statement — **rejection = negated condition + `do`**. A negated `do` may carry `once`, arguments and an output, but **not** a certainty clause (error). The exact semantics of the negation (whether it is the negation of verdict `> 0`) is **decision pending**.
+- **Stopping.** If a `do` returns an error, the endpoint stops right there and returns that error — later items are not executed. A `do` that itself fails behaves the same. Rejection example: `` do `error`.`response` with {code: 403, message: "exam_close"} unless `can take exam` `` — `error`.`response` is a host function; it returns an error and so stops the endpoint.
+- **Information a judgment needs** (e.g. a model lookup) is also obtained by a `do` statement in the endpoint body: it writes its output to ctx, and a later numbered step judges with that ctx. Because every `do` statement needs a condition case, the form of an unconditional lookup done before judgment is **decision pending**.
+- **`undo` (compensation)** is not accepted in a case, and since its form and meaning in an endpoint are not decided, it is not accepted in an endpoint either (error, **decision pending**) — §undo.
+- **`run`, `check`, `is required`.** How these three map to the new code structure (one case = one rule func, one endpoint = one do func) is **decision pending**.
+
+```
+## tangl:Provides
+- provides `take exam`
+  1. `examinee` is required
+  2. do `error`.`response` with {code: 403, message: "exam_close"} unless `can take exam`
+  3. do `exam`.`Start` once with {exam: ctx["exam"]} into ctx["session"] as session when `can take exam`
+```
+
+Read by an auditor: "To take an exam — the examinee is required. If the exam cannot be taken, reject with exam_close and stop. If it can be taken, start the exam **once** and write the session to ctx."
+
+### do arguments and output
+
+A `do` statement has one form: `` do <func> [once] [with {<name>: <value>, …}] [into ctx["<key>"] as <output name>] (when `C` [certainty clause] | unless `C`) ``. Order: function ref, `once`, `with {…}`, `into ctx["key"] as <output name>`, `when`/`unless`, certainty clause; either of `with`/`into` may stand alone.
+
+```
+1. do `math`.`Sum` once with {list: ctx["list"], key: "money"} into ctx["total"] as total when `C`
+2. do `math`.`Sum` with {list: ctx["list"]} when `C`
+3. do `Time`.`Now` into ctx["now"] as now when `C`
+4. do `F` when `C`
+5. do `F` once when `C` if at least 75% certain
+6. do `error`.`response` with {code: 403, message: "exam_close"} unless `C`
+```
+
+- **Arguments** are semi-JSON named arguments `{name: value, …}`. The name is unquoted (letters, digits, `_`, not starting with a digit). They are named, so order carries no meaning (rendering alone follows source order). A repeated name is a `tangl check` error; `{}` is not accepted. **This is the only argument form** — there is no single-literal positional argument.
+- A **value** is one of three: a ctx reference `ctx["key"]` or `ctx["key"]["key"]` (read at run time; one or two levels — a third level such as `ctx["a"]["b"]["c"]` and an empty key `ctx[""]` at either level are errors), a string literal `"money"` (a constant, no escapes — it cannot contain `"`), or bare decimal digits (sign, decimal point, booleans and null are errors for now).
+- The **output** is one: `into ctx["total"] as total` writes the function output named `total` to ctx key `"total"`. The output key follows the same rule — one or two levels (`into ctx["user"]["token"] as token`); a third level and an empty key are errors. The output name is required (an empty name is a `tangl check` error).
+- The `with` keyword here is unrelated to Spec injection (`uses … with term`), which appears only in rule declarations.
+- **AST**: an endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec` (source order). `Exec.Node` is the condition case name and `Exec.Unless` the negated condition. Arguments are `Exec.Args []DoArg` (Name, Kind `ctx`/`string`/`number`, Value, Sub = second-level key), the output is `Exec.Output *DoOutput` (Key, Sub, Name), and `once` is `Exec.Once`. The order among an endpoint body's `is required`, `run`, `check` and `do` items is carried by line numbers (`Line`) and the document block order (`doc.Doc.Blocks`).
+- **Round trips.** The KO surface writes the same statement as `` `C` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 맥락["total"] 에 total 를 쓴다 `` and the negated condition as `` `C` 가 아니면 … ``. Since both surfaces name the output, a `do` with arguments, an output or a negated condition round-trips between EN and KO.
+
+> **Implementation note (function signature)**: functions referenced by `do` follow the Go signature `func(ctx toulmin.Context, specs toulmin.Specs) error`. The structure that lowers an endpoint's `do` statements to Go (one endpoint = one do func `func(toulmin.Context, toulmin.Specs) error`) is **decision pending**, so `tangl gen` stops with an explicit error on an endpoint that has `do` statements. How arguments and the output reach the host function is not decided either.
+
+> **Not yet available**: the `.geul` stream has no slot for an endpoint `do` statement, so `tangl encode` rejects it with an explicit error. Host value calls (`result of`) and rule predicates have no argument/output syntax.
+
+### Certainty clause
+
+`if at least/above/less than/at most <N>% certain` gates a `when` condition on the certainty of the condition case's verdict (§verdict → percent conversion). `N` is an integer from 0 to 100; a larger value is a parser error. The definition of a case's verdict (one case = one rule func's `float64`) is **decision pending**. Because a `do` fires only when its case is established (above 50%, verdict > 0), the meaningful range is `(50%, 100%]`: `at most N%` / `less than N%` with `N ≤ 50` never pass, and `at least N%` / `above N%` with `N ≤ 50` always pass. `tangl check` (`validate.Lint`) warns about both. A certainty clause combined with `unless` is an error.
+
+### The once modifier
+
+```
+1. do `<func>` once when `<case>`
+2. do `<func>` once when `<case>` if at least 75% certain
+3. do `<func>` once unless `<case>`
+```
+
+**Fires at most once per ctx lifetime.** The guard belongs to the `do` statement of its endpoint. An endpoint called once per request gets a fresh ctx per request, so `once` there means once per request; when the same ctx is reused across calls, `once` means once for that ctx's lifetime.
+
+- **When it's consumed**: the `once` guard is consumed **only after the firing succeeds**. If the function errors or the certainty gate blocks it, it is not consumed — a later call with the same ctx retries it.
+- **Composable with the certainty clause**: `once` comes first, the certainty clause after. Consumption occurs only after passing the gate and firing/succeeding.
+- **Guard key — decision pending**: the previous case-attached form used the ctx key `once:<subject>.<case>.<node>#<n>` (the n-th `do` of the same node, 0-based). The key convention for the endpoint form is **decision pending**.
+
+Why `once` is needed: whenever an endpoint runs again with the same ctx (for example from a tick loop — how Internal calls an endpoint is decision pending), a `do` whose condition case is still established fires again. In a coffee robot, sensors naturally update the world so the next step's condition catches it, but in transfers or filings there is no such sensor — every re-run becomes a duplicate transfer or duplicate filing. `once` blocks this accident with a single grammar word.
+
+### undo — not accepted (decision pending)
+
+`undo` (compensation) is recognized by the parser but rejected everywhere: inside a case (Cases only judge) and inside an endpoint (its form and meaning there are **decision pending**). Until it is decided, a `do` that fails after earlier steps have executed leaves those earlier effects in place — the endpoint stops and returns the error, and nothing is compensated automatically. A rejection (`unless`) and compensation are different things: the former is one branch of the normal path; the latter would answer an abnormal termination partway through execution.
+
+### Execution order determinism
+
+Judgment is pure: the items of a case body are numbered, but the verdict is the same regardless of evaluation order.
+
+Execution is different:
+
+- **An endpoint body executes in its numbered order, top to bottom.** Each step runs only after the previous step has finished.
+- A `do` whose condition does not hold is **skipped**, and execution moves on to the next step (not holding is not an error, so it does not stop).
+- A `do` that returns an error (or fails) **stops** the endpoint, which returns that error; later steps do not run.
+- **Parallelizing execution is forbidden.** If the order of side effects becomes nondeterministic, claims of determinism and auditability break — for reproducibility and auditability to hold, the same document and the same world must always produce the same execution sequence.
+
+### Step temporal semantics — each step sees the world left by earlier steps
+
+The judgment in each numbered step **sees the ctx/world as changed by the steps before it.** The coffee example depends exactly on this — the timeline of one `make coffee` call:
+
+```
+1  can place cup judged      → order received prevails (no cup yet) → placeCup executes → world changes: cup is placed
+2  can pour water judged     → cupIsPlaced sensor sees step 1's result → pourWater executes
+3  can brew espresso judged  → waterIsPoured is true → extractShot executes
+4  can serve coffee judged   → serve executes
+5  log.CoffeeStatus executes (condition: can serve coffee)
+```
+
+Step 2's judgment comes **after** step 1's execution. Auditors must not read this as "all judgments precede all executions" — judgment and execution interleave step by step. This is not a bug but a design: a later step must be able to judge based on the results of earlier execution for a staged process to be expressed in one endpoint. A step whose condition does not hold (e.g. a slow sensor update) is skipped and the next step follows.
+
+> **Decision pending**: whether a case that appears as the condition of several steps (steps 4 and 5 above) is judged again at each step or judged once and reused.
+
+### Go code generation — decision pending
+
+The new code structure is one case = one rule func `func(toulmin.Context, toulmin.Specs) (float64, any)` and one endpoint = one do func `func(toulmin.Context, toulmin.Specs) error` that executes the endpoint body in order. How `run`/`check`/`is required` and the `do` statements lower into that structure is **decision pending**; `tangl gen` stops with an explicit error on an endpoint that has `do` statements. `services/` endpoints are wrapped as HTTP handlers and `commands/` endpoints as Cobra subcommands, as before.
+
+## Internal work (tangl:Internal) — ticks / events (loop layer)
+
+Work that self-triggers without an external request. **Repetition and infinity live here** (since Cases must be acyclic). Translated into Go unexported funcs. An Internal body (the items under `on`/`every`) is written with numbered items (`1. `, `2. `, …) only; a `- ` item there is an error.
+
+```
+- on <event>
+  1. run `<case>`
+- every <interval>
+  1. run `<case>`
+- every <interval> until `<case>`
+  1. run `<case>`
+```
+
+> **Note**: since Cases only judge, an Internal `run` has **no side effects** — it judges the case. How Internal calls an endpoint (and so reaches execution) is **decision pending**.
+
+| Syntax | Meaning |
+|---|---|
 | `on <event>` | Runs once upon receiving the event |
-| `every <interval>` | Repeats Run at the interval (`30s`, `1hour`, `7:00` — see the note below) |
-| `` every <interval> until `<case>` `` | Runs every tick until the termination condition is satisfied. **ctx is shared across ticks** — the lifetime of the `once` guard is exactly this loop. The termination condition uses the same case composition rule as §Node registration — terminates if one or more of `<case>`'s warrants prevail (verdict > 0) |
+| `every <interval>` | Repeats the body at the interval (`30s`, `1hour`, `7:00` — see the note below) |
+| `` every <interval> until `<case>` `` | Runs every tick until the termination condition is satisfied. **ctx is shared across ticks** (how this relates to the `once` guard of an endpoint called from a tick is decision pending). The termination condition uses the same case composition rule as §Node registration — terminates if one or more of `<case>`'s warrants prevail (verdict > 0) |
 
 Event sources: referenced packages (`` `sensor`.`buttonPress` ``), completion of other work (`` `access`.complete ``), the system (`start`).
 
 > **Implementation note (`every`'s time-of-day notation)**: a clock-of-day schedule such as `7:00` is valid at the language level, but the current reference implementation (codegen) supports **only positive duration intervals** — `time.ParseDuration` syntax (`30s`, `1h30m`) extended with `hour`/`minute`/`second` units (`1hour`, `5minutes`). A time-of-day schedule parses, `tangl check` warns about it (Lint), and `tangl gen` rejects it with an error (it is not silently turned into a 24h interval) — a cron-style scheduler requires a separate implementation extension. An interval that is neither a duration nor a time of day, or a duration of zero or less, is a `tangl check` error.
 
-**Infinite state machine**: every tick is one Run pass of a finite, acyclic case (bounded latency, auditable via Trace). Infinity lives in the `every`/`on`/`until` loop, state lives in ctx, and judgment lives in a finite DAG — this separation simultaneously preserves real-time behavior, safety certifiability, and auditability.
+**Infinite state machine**: every tick is one pass over a finite, acyclic case (bounded latency, auditable via Trace). Infinity lives in the `every`/`on`/`until` loop, state lives in ctx, and judgment lives in a finite DAG — this separation simultaneously preserves real-time behavior, safety certifiability, and auditability.
 
 ### Tick idempotency requirement (MUST)
 
-**Every `do` of a case reachable from Internal** (either a direct `run` target or belonging to its cascade closure) **must be one of the following:**
+> **Decision pending**: Cases no longer hold `do`, so today Internal reaches no `do` statement and this requirement has nothing to check. It applies once Internal can call an endpoint (how is decision pending), to every `do` statement of an endpoint reachable from a tick.
+
+**Every `do` reachable from Internal must be one of the following:**
 
 - **(a) Idempotent** — the world is the same no matter how many times it executes (e.g., overwriting state, log-like recording)
 - **(b) `once`** — guarded to once per ctx lifetime
-- **(c) Protected by a counter/sensor guard reflecting completion state** — structured so that the trigger node no longer prevails once execution has finished in the resulting world
+- **(c) Protected by a counter/sensor guard reflecting completion state** — structured so that its condition case is no longer established once execution has finished in the resulting world
 
-Rationale: the tick loop re-Runs a case wholesale every tick. A node whose condition is still true will have its `do` fire again every tick. In a coffee robot, (c) naturally holds — the trigger for `pourWater` is `cup placed`, and pouring water causes the next stage's sensor to update the world. But in domains where **the world does not reflect completion of execution**, such as transfers, filings, or dispatches, neither (a) nor (c) applies — you must use (b) `once` or design a completion counter.
+Rationale: a tick loop re-runs its work wholesale every tick. A `do` whose condition case is still established fires again every tick. In a coffee robot, (c) naturally holds — the condition for `pourWater` is `can pour water`, and pouring water causes the next step's sensor to update the world. But in domains where **the world does not reflect completion of execution**, such as transfers, filings, or dispatches, neither (a) nor (c) applies — you must use (b) `once` or design a completion counter.
 
-> **Lint**: `tangl check` (`validate.Lint`) warns about every `do` without `once` on a case reachable from Internal. The language has no marker for (a) idempotent or (c) completion-guarded actions, so such a warning on a deliberately idempotent `do` (e.g. a log write) is expected and is resolved by review, not by syntax.
+> **Lint**: the warning `tangl check` (`validate.Lint`) gave for every `do` without `once` on a case reachable from Internal follows the old case-attached form; its endpoint form is **decision pending**. The language has no marker for (a) idempotent or (c) completion-guarded actions, so such a warning on a deliberately idempotent `do` (e.g. a log write) is expected and is resolved by review, not by syntax.
 
 ### verdict → percent conversion
 
-`% = (verdict + 1) × 50` — `+1.0` = 100%, `0.0` = 50%, `-1.0` = 0%. Used in the certainty gate (`if at least N% certain`). A firing handler always sees more than 50% (§Execution edges).
+`% = (verdict + 1) × 50` — `+1.0` = 100%, `0.0` = 50%, `-1.0` = 0%. Used in the certainty gate (`if at least N% certain`), read from the condition case's verdict (its definition is decision pending — §Certainty clause). A `do` with `when` fires only when its case is established, so it always sees more than 50%.
 
 ## Example: robotic action control
 
 ```markdown
 # Americano preparation
 
-When a customer orders, place a cup, pour water, extract, and serve. If a sensor update
-is slow, the next tick picks it up — the arm motions are protected from tick re-execution by once.
+When a customer orders, place a cup, pour water, extract, and serve. The cases only
+judge whether each step is possible; the endpoint moves the arm step by step on those judgments.
 
 ## tangl:Subject
 - this document is `americano`
@@ -576,39 +572,33 @@ is slow, the next tick picks it up — the arm motions are protected from tick r
 
 ## tangl:Cases
 - in case of `can place cup`
-  - `order received` is a general rule
-  - `no cup` is a counter rule
-  - don't `order received` when `no cup`
-  - do `arm`.`placeCup` once when `order received`
-  - run `can pour water` when `order received`
+  1. `order received` is a general rule
+  2. `no cup` is a counter rule
+  3. don't `order received` when `no cup`
 
 - in case of `can pour water`
-  - `cup placed` is a general rule
-  - do `arm`.`pourWater` once when `cup placed`
-  - run `can brew espresso` when `cup placed`
+  1. `cup placed` is a general rule
 
 - in case of `can brew espresso`
-  - `water poured` is a general rule
-  - do `arm`.`extractShot` once when `water poured`
-  - run `can serve coffee` when `water poured`
+  1. `water poured` is a general rule
 
 - in case of `can serve coffee`
-  - `brewing complete` is a general rule
-  - `low temperature` is an except rule
-  - don't `brewing complete` when `low temperature`
-  - do `arm`.`serve` once when `brewing complete`
-  - do `log`.`CoffeeStatus` when `brewing complete`
+  1. `brewing complete` is a general rule
+  2. `low temperature` is an except rule
+  3. don't `brewing complete` when `low temperature`
 
 ## tangl:Provides
 - provides `make coffee`
-  - run `can place cup`
-
-## tangl:Internal
-- every 1s until `can serve coffee`
-  - run `can place cup`
+  1. do `arm`.`placeCup` once when `can place cup`
+  2. do `arm`.`pourWater` once when `can pour water`
+  3. do `arm`.`extractShot` once when `can brew espresso`
+  4. do `arm`.`serve` once when `can serve coffee`
+  5. do `log`.`CoffeeStatus` when `can serve coffee`
 ```
 
-Read by an auditor: "Once the order is received — place a cup **once**, then move on to pouring water. If there's no cup, the reception is void. … If the temperature is low, don't accept brewing as complete. Retry every second until serving is done." `order received` is Active every tick while the order stays active, so without `once` a cup would be placed every tick. `log`.`CoffeeStatus` falls under idempotency requirement (a) — since it's log-like, it is left unguarded.
+Read by an auditor: "To make coffee — if a cup can be placed, place a cup **once**; if water can be poured, pour it once; if espresso can be brewed, extract it once; if coffee can be served, serve it once and record the status. If there's no cup, the order reception is void. If the temperature is low, don't accept brewing as complete."
+
+Each step's judgment sees the world changed by the steps before it — step 2's `can pour water` is judged after step 1 has placed the cup. A step whose judgment is not established is skipped and the next step follows (it is not an error, so the endpoint does not stop). `log`.`CoffeeStatus` falls under idempotency requirement (a) — since it's log-like, it is left unguarded.
 
 ## Example: access control
 
@@ -629,41 +619,41 @@ Read by an auditor: "Once the order is received — place a cup **once**, then m
 
 ## tangl:Cases
 - in case of `can access`
-  - `user` is required
-  - `authenticate` is a general rule
-  - `block ip` is a counter rule
-  - `exempt internal ip` is an except rule
-  - don't `authenticate` when `block ip`
-  - don't `block ip` when `exempt internal ip`
-  - do `policy`.`Allow` when `authenticate`
-  - do `log`.`AccessResult` when `authenticate`
-  - do `policy`.`Deny` when `block ip`
+  1. `user` is required
+  2. `authenticate` is a general rule
+  3. `block ip` is a counter rule
+  4. `exempt internal ip` is an except rule
+  5. don't `authenticate` when `block ip`
+  6. don't `block ip` when `exempt internal ip`
 
 ## tangl:Provides
 - provides `access`
-  - `user` is required
-  - run `can access`
+  1. `user` is required
+  2. do `policy`.`Allow` when `can access`
+  3. do `log`.`AccessResult` when `can access`
+  4. do `policy`.`Deny` unless `can access`
 ```
+
+Read by an auditor: "In case of can access — the user is required. If the IP is blocked, authentication is void. If the internal-IP exception holds, the block is void. To provide access — if access is possible, allow it and record the result. If access is not possible, deny it."
 
 How the verdicts come out (every predicate here is bool, so each rule's own verdict is `+1` or `−1`):
 
-| `block ip` | `exempt internal ip` | `block ip` verdict | `authenticate` verdict | fires |
-|---|---|---|---|---|
-| false | — | −1 (does not apply) | +1 | Allow, AccessResult |
-| true | false | +1 | 0 — one full rebuttal: `2·1/(1+1) − 1` | Deny |
-| true | true | −1 — the exception gates its applicability to 0 | +1 — the gated rebuttal contributes 0 | Allow, AccessResult |
+| `block ip` | `exempt internal ip` | `block ip` verdict | `authenticate` verdict | `can access` | fires |
+|---|---|---|---|---|---|
+| false | — | −1 (does not apply) | +1 | established | Allow, AccessResult |
+| true | false | +1 | 0 — one full rebuttal: `2·1/(1+1) − 1` | not established | Deny |
+| true | true | −1 — the exception gates its applicability to 0 | +1 — the gated rebuttal contributes 0 | established | Allow, AccessResult |
 
 The exception does not attack `authenticate`; it removes `block ip` (a gate on the rebuttal), so the internal IP restores full authentication rather than a compromise value. To make blocking only partial, write `` `block ip` attacks `authenticate` with force 0.5 `` — then a blocked external IP leaves `authenticate` at `2·1/(1+0.5) − 1 ≈ 0.33`, which still prevails.
 
-`` do `policy`.`Deny` when `block ip` `` is **an action taken on judgment rejection** (attached to a counter node) — it is not an `undo`. Since ctx is freshly created per request and Allow/Deny are idempotent, `once` is also unnecessary here.
+`` do `policy`.`Deny` unless `can access` `` is **an action taken on judgment rejection** — a negated condition + `do`. Rejection is one branch of the normal path. If `policy`.`Deny` returns an error, the endpoint stops there and returns that error.
 
-## Example: bank transfer (compensation)
+## Example: bank transfer
 
 ```markdown
 # Bank transfer
 
-Withdraw, then deposit. If the deposit fails, refund the withdrawal.
-No matter at which point failure occurs, the total across accounts is preserved, or escalated to human review.
+Withdraw, then deposit. If a withdrawal or deposit is not possible, reject.
 
 ## tangl:Subject
 - this document is `transfer`
@@ -671,6 +661,7 @@ No matter at which point failure occurs, the total across accounts is preserved,
 ## tangl:See
 - see `bank` from `bank/core`
 - see `log` from `app/log`
+- see `error` from `app/error`
 
 ## tangl:Rules
 - `balance sufficient` uses `bank`.`hasBalance`
@@ -679,65 +670,54 @@ No matter at which point failure occurs, the total across accounts is preserved,
 
 ## tangl:Cases
 - in case of `can withdraw`
-  - `from account` is required
-  - `amount` is required
-  - `balance sufficient` is a general rule
-  - `account frozen` is a counter rule
-  - don't `balance sufficient` when `account frozen`
-  - do `bank`.`withdraw` once when `balance sufficient`
-  - undo `bank`.`refund` when `balance sufficient`
-  - run `can deposit` when `balance sufficient`
+  1. `from account` is required
+  2. `amount` is required
+  3. `balance sufficient` is a general rule
+  4. `account frozen` is a counter rule
+  5. don't `balance sufficient` when `account frozen`
 
 - in case of `can deposit`
-  - `to account` is required
-  - `recipient valid` is a general rule
-  - do `bank`.`deposit` once when `recipient valid`
-  - do `log`.`TransferComplete` when `recipient valid`
+  1. `to account` is required
+  2. `recipient valid` is a general rule
 
 ## tangl:Provides
 - provides `transfer`
-  - `from account` is required
-  - `to account` is required
-  - `amount` is required
-  - run `can withdraw`
+  1. `from account` is required
+  2. `to account` is required
+  3. `amount` is required
+  4. do `error`.`response` with {code: 409, message: "withdraw_denied"} unless `can withdraw`
+  5. do `error`.`response` with {code: 409, message: "deposit_denied"} unless `can deposit`
+  6. do `bank`.`withdraw` once when `can withdraw`
+  7. do `bank`.`deposit` once when `can deposit`
+  8. do `log`.`TransferComplete` when `can deposit`
 ```
 
-Read by an auditor: "If the balance is sufficient — execute the withdrawal **once**, and if it fails, roll it back via refund, then move on to depositing. If the account is frozen, the balance judgment is void. The deposit executes **once** if the recipient account is valid, and records completion."
+Read by an auditor: "To transfer — the from account, the to account and the amount are required. If a withdrawal is not possible, reject with withdraw_denied; if a deposit is not possible, reject with deposit_denied, and stop. Execute the withdrawal **once**, execute the deposit once, and record completion. If the account is frozen, the balance judgment is void."
 
-Temporal order of the failure scenario:
-
-```
-1. can withdraw judged        → balance sufficient prevails
-2. withdraw executes, succeeds → refund compensation armed (stack: [refund])
-3. can deposit judged          → recipient valid prevails
-4. deposit executes, errors    → Run aborts immediately
-5. wrapper runs compensation stack in reverse → refund fires (the money comes back)
-6. original error reported — the transfer failed, and the world is as it was before the transfer
-```
-
-If even `refund` fails (an error at step 5): the remaining compensations are aborted and the whole thing is escalated to **REVIEW** — a half-executed transfer is not a state that can be automatically papered over. A human looks at the ledger and decides. Both errors (the original error and the compensation error) are logged.
+If step 7's `deposit` returns an error, the endpoint stops there and returns that error — step 6's withdrawal has already executed. `undo`, which used to compensate this half-executed state, has been removed from Cases; how compensation is written in an endpoint is **decision pending**.
 
 ## Audit tooling — effect summary (MUST)
 
-Because of `run` cascades, "what can this endpoint execute" cannot be answered from a single document — you must follow `run` to read the **transitive closure**. What's more dangerous is silent expansion: if a `do` is added to a case that was being referenced via `checking`, the checker side remains pure (as intended by design), but **the execution surface of every upstream process that `run`s that case silently widens.**
+"What can this endpoint execute" is answered by the endpoint body alone: since Cases only judge, an endpoint's execution surface is exactly **its own `do` statements, in order**. A `do` cannot be added to a case (it is an error), so referencing a case via `checking`, `run` or `check` can never silently widen an endpoint's execution surface.
 
-**Implementer requirement (MUST)**: `tangl effects <subject>.<endpoint>` — prints the **static transitive closure** (effect summary) of every `do`/`undo` reachable from the endpoint.
+**Implementer requirement (MUST)**: `tangl effects <subject>.<endpoint>` — prints the effect summary of the endpoint: its own `do` statements, in source order.
 
-- The closure starts at the endpoint's `run <case>` and follows Cases' `run <case> when <node>` edges.
-- **`checking` references are not included in the closure** — they compile to Evaluate and are pure.
-- The effect summary of a `check <case>` endpoint is always the **empty set** — otherwise it is an implementation bug.
+- Each entry shows the function, `once`, and the condition (`when` or `unless` and the case name).
+- **Cases contribute nothing** — `run`, `check` and `checking` only judge and are pure.
+- The effect summary of an endpoint without `do` statements (e.g. one that only `check`s a case) is always the **empty set** — otherwise it is an implementation bug.
 
 ```
 $ tangl effects transfer.`transfer`
-do   bank.withdraw   once   (can withdraw / balance sufficient)
-undo bank.refund            (can withdraw / balance sufficient)
-do   bank.deposit    once   (can deposit / recipient valid)
-do   log.TransferComplete   (can deposit / recipient valid)
+do   error.response          (unless can withdraw)
+do   error.response          (unless can deposit)
+do   bank.withdraw     once  (when can withdraw)
+do   bank.deposit      once  (when can deposit)
+do   log.TransferComplete    (when can deposit)
 ```
 
 > **Recommendation**: automatically insert a per-endpoint effect table when rendering documents. When an auditor opens the document, "everything in the world this entry point can touch" should be visible in a single table. Using the diff of the effect summary as a review gate in CI is also recommended — so that expansion of the execution surface cannot pass through silently.
 
-> **Implementation note (output alignment)**: the output example above is hand-aligned. The normative element is the **content and order of the 4 columns** (kind / func / once / (case / node)), not character spacing — an implementation satisfies the spec by printing the same 4 columns with column-wise tab alignment (e.g., `text/tabwriter`).
+> **Implementation note (output alignment)**: the output example above is hand-aligned. The normative element is the **content and order of the 4 columns** (kind / func / once / condition), not character spacing — an implementation satisfies the spec by printing the same 4 columns with column-wise tab alignment (e.g., `text/tabwriter`). The exact rendering of the condition column for the endpoint form is **decision pending** (the previous form printed `(case / node)`).
 
 ## Parsing grammar
 
@@ -763,8 +743,8 @@ path       = NAME ("." NAME)*
 COMPARE_OP = "is" "empty" | "is" "not" "empty" | "equals" | "is" "in"
            | "is" "greater" "than" | "is" "less" "than" | "is" "at" "most" | "is" "at" "least"
 
-cases_stmt = case_decl | required_decl | node_decl | edge_decl | exec_decl
-case_decl  = "in" "case" "of" NAME
+cases_stmt = case_decl | required_decl | node_decl | edge_decl   # no execution statement in a case
+case_decl  = "in" "case" "of" NAME                          # its body items are "N. " ordered items
 node_decl  = NAME "is" ("a"|"an") ROLE_EXPR [using_clause | "checking" CASE_REF] [qual_clause] [level_clause]
 using_clause = "using" FUNC_REF [with_clause] [qual_clause] [grounded_clause]   # legacy migration input
 level_clause = "," "level" ("fail" | "review")             # crisp reporting level
@@ -772,14 +752,6 @@ edge_decl  = DONT NAME "when" NAME                          # defeat edge, force
            | NAME "attacks" NAME "with" "force" WEIGHT      # defeat edge, explicit force
            | NAME "supersedes" NAME                         # supersede edge
            | "supersede" "in" "order" ":" NAME (">" NAME){2,} # desugared priority chain
-exec_decl  = do_edge | run_edge | undo_edge
-do_edge    = "do" FUNC_REF ["once"] ["with" do_args] ["into" CTX_REF "as" ARG_NAME] "when" NAME [certainty_clause]
-do_args    = "{" do_arg ("," do_arg)* "}"
-do_arg     = ARG_NAME ":" (CTX_REF | QUOTED_STRING | DIGITS)
-CTX_REF    = "ctx[" QUOTED_STRING "]" ["[" QUOTED_STRING "]"]   # one or two levels, non-empty keys
-undo_edge  = "undo" FUNC_REF "when" NAME                   # compensation edge
-run_edge   = "run" NAME "when" NAME                        # run <case> when <node>
-certainty_clause = "if" THRESHOLD_OP INT "%" "certain"     # INT in 0..100
 with_clause = "with" with_arg [("and") with_arg]*
 grounded_clause = "grounded" "on" with_arg [("and") with_arg]*
 qual_clause = "qualified" WEIGHT
@@ -788,13 +760,19 @@ ROLE_EXPR  = "general" "rule" | "counter" "rule" | "except" "rule"
 DONT       = "don't" | "do" "not"
 
 provides_stmt = provides_decl
-provides_decl = "provides" NAME NEWLINE INDENT provides_body+
-provides_body = required_decl | endpoint_decl
+provides_decl = "provides" NAME NEWLINE INDENT provides_body+   # body items are "N. " ordered items, run top to bottom
+provides_body = required_decl | endpoint_decl | do_stmt
 required_decl = NAME "is" "required" ["as" TYPE_REF]
-endpoint_decl = ("run" | "check") NAME                     # run=Run, check=Evaluate
+endpoint_decl = ("run" | "check") NAME                     # both judge only (mapping decision pending)
+do_stmt    = "do" FUNC_REF ["once"] ["with" do_args] ["into" CTX_REF "as" ARG_NAME]
+             ("when" NAME [certainty_clause] | "unless" NAME)   # NAME = a case of the same document
+do_args    = "{" do_arg ("," do_arg)* "}"
+do_arg     = ARG_NAME ":" (CTX_REF | QUOTED_STRING | DIGITS)
+CTX_REF    = "ctx[" QUOTED_STRING "]" ["[" QUOTED_STRING "]"]   # one or two levels, non-empty keys
+certainty_clause = "if" THRESHOLD_OP INT "%" "certain"     # INT in 0..100; not with "unless"
 
 internal_stmt = on_decl | every_decl
-on_decl    = "on" EVENT NEWLINE INDENT internal_body+
+on_decl    = "on" EVENT NEWLINE INDENT internal_body+      # body items are "N. " ordered items
 every_decl = "every" INTERVAL ["until" NAME] NEWLINE INDENT internal_body+
 internal_body = ("run" | "check") NAME
 
@@ -804,8 +782,9 @@ FUNC_REF = NAME | NAME "." NAME
 CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local case, or `alias`.`case`
 ```
 
-- The NAME node of an `undo_edge` must be preceded by at least one `do_edge` within the same case (parser-validated).
-- Keywords: `this`, `document`, `see`, `means`, **`reads`**, `as`, `is`, `a`, `an`, `from`, `general`, `rule`, `counter`, `except`, `case`, `using`, **`uses`**, `checking`, `with`, `qualified`, **`attacks`**, **`force`**, `provides`, `required`, `run`, `check`, `do`, `don't`, `not`, `when`, **`once`**, **`undo`**, **`supersedes`**, **`level`**, **`fail`**, **`review`**, **`grounded`**, `on`, `every`, `until`, `has`, `if`, `at`, `least`, `above`, `less`, `than`, `most`, `certain`, `and`, `or`, `either`, `empty`, `equals`, `in`, `greater`, **`any`**, **`of`**, **`satisfies`**, **`holds`**, **`result`**, **`spec`**. Reserved (parsed but not yet implemented): **`all`**, **`count`**, **`sum`**.
+- A `do`, `run … when`, or `undo` item inside a case is an error. `undo` is recognized as a keyword but rejected in a case and in an endpoint (decision pending — §undo).
+- A `- ` item in the body of `in case of`, `provides`, or `on`/`every` is an error; the body is numbered `1. `, `2. `, … without gaps.
+- Keywords: `this`, `document`, `see`, `means`, **`reads`**, `as`, `is`, `a`, `an`, `from`, `general`, `rule`, `counter`, `except`, `case`, `using`, **`uses`**, `checking`, `with`, `qualified`, **`attacks`**, **`force`**, `provides`, `required`, `run`, `check`, `do`, `don't`, `not`, `when`, **`unless`**, **`once`**, **`undo`** (rejected — decision pending), `into`, **`supersedes`**, **`level`**, **`fail`**, **`review`**, **`grounded`**, `on`, `every`, `until`, `has`, `if`, `at`, `least`, `above`, `less`, `than`, `most`, `certain`, `and`, `or`, `either`, `empty`, `equals`, `in`, `greater`, **`any`**, **`of`**, **`satisfies`**, **`holds`**, **`result`**, **`spec`**. Reserved (parsed but not yet implemented): **`all`**, **`count`**, **`sum`**.
 
 ## Go API correspondence table
 
@@ -832,31 +811,30 @@ CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local ca
 | `` `x` supersedes `y` `` | `x.Supersedes(y)` |
 | `` supersede in order: `A` > `B` > `C` `` | `A.Supersedes(B)`, `A.Supersedes(C)`, `B.Supersedes(C)` |
 | `` , level fail `` / `` , level review `` | `.Level(toulmin.Fail)` / `.Level(toulmin.Review)` |
-| `` do `fn` when `n` `` | `n.RunOn(func(self, t){ ...fn(t.Ctx(), nil)... })` — host signature `func fn(toulmin.Context, toulmin.Specs) error` (also for `undo`) |
-| `` `p`.`fn` `` (a host function reached through a See alias, in `uses`/`do`/`undo`/`holds`/`result of`) | `p.Fn` — the first letter is upper-cased so the Go symbol is exported (`` `bank`.`withdraw` `` → `bank.Withdraw`); a bare same-package name, a name that already starts upper-case, or one that starts with Hangul is kept as written |
-| `` do `fn` when `n` if at least 75% certain `` | `n.RunOn(func(self,t){ if self.Verdict >= 0.5 { fn } })` |
-| **`` do `fn` once when `n` ``** | **codegen ctx-guard handler — `n.RunOn(func(self,t){ if _,ok := t.Ctx().Get("once:subj.case.n#0"); !ok { if err := fn(); err != nil { return err }; t.Ctx().Set("once:subj.case.n#0", true) } })`** |
-| **`` undo `fn` when `n` ``** | **`n`'s do handler pushes a compensation closure (`fn`) onto the ctx compensation stack after success; the Provides `run` wrapper runs the stack in LIFO reverse when `g.Run(ctx)` errors, escalating to REVIEW on undo error** |
-| `` run `c` when `n` `` | `n.Run(cGraph)` (RunGraph execution composition, ctx shared downward, verdict isolated) |
-| **`` provides `x` `` + `` run `c` ``** | **`func X(ctx){ InitCompensation(ctx); _, tr, err := cGraph.Run(ctx); if err != nil { Compensate(ctx) ... } }`** |
-| `` provides `x` `` + `` check `c` `` | `func X(ctx){ r, err := cGraph.Evaluate(ctx); ... }` (no side effects) |
+| `` do `fn` when `c` `` / `` do `fn` unless `c` `` (endpoint body) | **decision pending** — one endpoint = one do func `func(toulmin.Context, toulmin.Specs) error` that runs the body in order; host signature `func fn(toulmin.Context, toulmin.Specs) error`. `tangl gen` stops with an explicit error on an endpoint that has `do` statements |
+| `` `p`.`fn` `` (a host function reached through a See alias, in `uses`/`do`/`holds`/`result of`) | `p.Fn` — the first letter is upper-cased so the Go symbol is exported (`` `bank`.`withdraw` `` → `bank.Withdraw`); a bare same-package name, a name that already starts upper-case, or one that starts with Hangul is kept as written |
+| `` do `fn` when `c` if at least 75% certain `` | **decision pending** — gated on the verdict of case `c` (`>= 0.5`); the definition of a case's verdict is decision pending |
+| **`` do `fn` once when `c` ``** | **ctx guard — consumed after a successful fire; the key convention for the endpoint form is decision pending** (the previous case form used `once:<subject>.<case>.<node>#<n>`) |
+| `` undo `fn` when `n` `` | not accepted — error in a case and in an endpoint (**decision pending**) |
+| `` run `c` when `n` `` (in a case) | not accepted — error (Cases only judge) |
+| `` provides `x` `` + `` run `c` `` / `` check `c` `` | judges `c` without side effects — the mapping under the new structure (one case = one rule func `func(toulmin.Context, toulmin.Specs) (float64, any)`, one endpoint = one do func) is **decision pending** |
 | `` `f` is required `` | `ctx.Get("f")` + nil check, `tangl.ErrRequired` on failure |
 | `on event` | event handler registration |
-| `every 30s` | `time.NewTicker` + goroutine, `cGraph.Run(ctx)` every tick — **ctx shared across ticks (the once guard's lifetime), per-tick Init/Compensate/Commit/Review compensation cycle** |
+| `every 30s` | `time.NewTicker` + goroutine, judges the `run` case every tick — ctx shared across ticks; a tick has no side effects (how Internal calls an endpoint is **decision pending**) |
 | `` every 30s until `c` `` | ticker + Evaluate `c` every tick, terminates on pass |
 
 ## Design principles
 
 1. **Markdown is the code itself** — documentation and policy in one file. GitHub renders it, the parser executes it.
 2. **Strict section structure** — each statement type belongs only to its designated section.
-3. **Separation of judgment and execution via call mode** — Cases hold both the judgment graph and node-attached execution together, gating side effects via the Evaluate (pure)/Run (execution) duality. `checking` is pure; only endpoint `run` arms execution.
-4. **Three-way split of declaration, connection, and execution** — node registration (`is a ... rule`), defeat edges (`don't ... when`), and execution edges (`do`/`undo`/`run ... when`) are separated. Execution attaches with node Active as the trigger (1:1 with engine RunOn/RunGraph).
-5. **Endpoints stay thin** — Provides is only the provision surface (CLI/HTTP/func) + required inputs + `run`/`check`. Policy lives in Cases, interface lives in Provides. Ownership of the compensation stack also belongs to the wrapper (endpoint).
-6. **Infinity lives at the outer tick** — Cases is an acyclic finite DAG. Repetition and infinite loops live in Internal (`every`/`on`/`until`). Every tick is one bounded, traceable Run pass.
+3. **Separation of judgment and execution by section** — Cases only judge; an endpoint body executes its `do` statements in order, each conditioned on a case. Judgment is pure wherever it is used (`checking`, `run`, `check`, `until`, a `do` condition).
+4. **Three-way split of declaration, connection, and execution** — node registration (`is a ... rule`) and defeat edges (`don't ... when`) live in Cases; execution (`do … when`/`do … unless`) lives in Provides endpoint bodies, triggered by a case being established or not.
+5. **Policy in Cases, sequence in Provides** — Cases hold the judgment policy; Provides holds the provision surface (CLI/HTTP/func), required inputs, and the ordered steps the endpoint executes.
+6. **Infinity lives at the outer tick** — Cases is an acyclic finite DAG. Repetition and infinite loops live in Internal (`every`/`on`/`until`). Every tick is one bounded, traceable pass.
 7. **Continuous-valued verdict** — a counter rule lowers its target through the denominator (one full rebuttal → 0), an except rule gates its applicability (one full exception → −1), and an attack force scales either. Graded execution via the certainty gate (`if N% certain`).
 8. **No concealment** — all policy is open to the auditor.
-9. **1:1 Go API correspondence** — `run→Run`, `do→RunOn`, `run case→r.Run(subgraph)`, `checking→Evaluate`, `once→ctx guard`, `undo→compensation stack`. No ambiguity.
+9. **1:1 Go API correspondence** — `checking→Evaluate`, `once→ctx guard`; one case = one rule func, one endpoint = one do func. The rest of the mapping (`run`, `check`, `is required`, `do`) is decision pending.
 10. **Written by AI, read by humans** — readability is maximized.
 11. **Repetition is only safe on top of idempotency** — every `do` reachable from Internal is either idempotent, `once`, or protected by a completion guard. The tick loop runs only on top of this contract.
-12. **Failure is never silent** — partial execution is compensated via `undo` or escalated to a human via REVIEW. Compensation failure is never automatically papered over. Logging always remains.
-13. **The execution surface must be statically enumerable** — the complete set of `do`/`undo` reachable from an endpoint (effect summary) can be listed without executing anything. Execution order is also deterministic by document order — same document, same world, same sequence.
+12. **Failure is never silent** — a `do` that returns an error (or fails) stops the endpoint, which returns that error. How a half-executed endpoint is compensated (`undo`) is decision pending.
+13. **The execution surface must be statically enumerable** — an endpoint's effect summary is its own `do` statements, listed without executing anything. Execution order is the endpoint body's numbered order — same document, same world, same sequence.

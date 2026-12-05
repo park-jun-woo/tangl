@@ -24,11 +24,11 @@ Module: `github.com/park-jun-woo/tangl`. Install the CLI: `go install github.com
 ## TANGEUL — Markdown Policy Language
 
 TANGEUL compiles a markdown document straight into a `toulmin` defeats
-graph plus saga-style execution. The old prototype parser/validate has been fully
+graph plus ordered endpoint execution. The old prototype parser/validate has been fully
 replaced by the pipeline below (the root package `tangl` is the runtime;
 parsing/validation/codegen live in dedicated subpackages). For the
 full English-language grammar reference — the `do`/`undo`/`once`/`when`/`is`/
-`a`/`rule`/`don't`/`run` keyword surface, cascade timing, and effect
+`a`/`rule`/`don't`/`run`/`unless` keyword surface, step timing, and effect
 summaries — see [TANGEUL.en.md](./TANGEUL.en.md).
 
 ### Document Shape (7 sections, in order)
@@ -39,23 +39,28 @@ summaries — see [TANGEUL.en.md](./TANGEUL.en.md).
 | `tangl:See` | imports (`see \`alias\` from \`pkg/path\``) |
 | `tangl:Definitions` | constants, struct types, inline JSON string-list Specs, and registry-loaded file Specs |
 | `tangl:Rules` | named expression or host predicates; owns `with` criteria and `grounded on` fact contracts |
-| `tangl:Cases` | binds named Rules to general/counter/except graph roles and case-specific qualifier/level; also owns attacks, supersedes, checking, and `do`/`undo`/`run` edges |
-| `tangl:Provides` | external entry points (endpoints) that `run` or `check` cases |
+| `tangl:Cases` | binds named Rules to general/counter/except graph roles and case-specific qualifier/level; also owns attacks, supersedes, and checking. Cases only judge — a `do`/`undo`/`run` edge in a case is an error |
+| `tangl:Provides` | external entry points (endpoints); the numbered body runs in order — required inputs, `run`/`check` of cases, and `do` statements conditioned on a case (`when`/`unless`) |
 | `tangl:Internal` | event/tick-driven triggers with no external caller |
 
-### Evaluate/Run Duality
+### Judgment and Execution
 
-A `Provides` or `Internal` entry either `check`s a case — compiles to
-`Graph.Evaluate` (pure judgment, no side effects) — or `run`s a case —
-compiles to `Graph.Run` (judgment + `RunOn`-driven execution). A `do` edge
-fires when its node prevails (`Activated && verdict > 0`); `once` guards it (`tangl.OnceDone` /
-`tangl.OnceMark`) so a retried tick or request does not repeat the action.
-Its paired `undo` is pushed onto a saga compensation stack
-(`tangl.PushCompensation`) at the moment the `do` succeeds, and is replayed
-LIFO (`tangl.Compensate`) only if a later step in the same pass fails. A
-fully successful pass calls `tangl.CommitCompensation` to discard the stack;
-an unrecoverable failure escalates cause + compensation error together via
-`tangl.Review` as a `*tangl.ReviewError`.
+Cases only judge. A `Provides` endpoint body is a numbered list (`1. `, `2. `, …)
+that runs top to bottom: required inputs, `run`/`check` of a case (both judge
+only, no side effects), and `do` statements. A `do` statement's condition is a
+case of the same document — `` do `F` when `C` `` fires if case `C` is
+established, `` do `F` unless `C` `` fires if it is not (rejection = negated
+condition + `do`). A `do` that returns an error stops the endpoint, which
+returns that error. `once` guards a `do` (`tangl.OnceDone` / `tangl.OnceMark`)
+so a retried call with the same ctx does not repeat the action. `undo` is no
+longer accepted in a case or an endpoint, so the runtime's saga compensation
+helpers (`tangl.PushCompensation`, `tangl.Compensate`,
+`tangl.CommitCompensation`, `tangl.Review`) have no source form for now —
+compensation is decision pending. How `run`/`check`/`is required` and `do`
+lower to Go (one case = one rule func, one endpoint = one do func) is decision
+pending; `tangl gen` stops with an explicit error on an endpoint that has `do`
+statements. An Internal `run` judges only; how Internal calls an endpoint is
+decision pending.
 
 ### Host function signatures
 
@@ -63,13 +68,14 @@ an unrecoverable failure escalates cause + compensation error together via
 |---|---|
 | rule (`uses`) | `func(toulmin.Context, toulmin.Specs) (float64, any)` or the older `(bool, any)` (the toulmin engine accepts both) |
 | predicate call (`holds` / `참이면`) | `func(toulmin.Context, toulmin.Specs) (bool, any)` |
-| `do` / `undo` action | `func(ctx toulmin.Context, specs toulmin.Specs) error` — values through ctx, criteria and addresses through Specs |
-| value (`result of` / `의 결과`) — **deprecated** | `func(toulmin.Context, toulmin.Specs) (any, error)` — still parsed, evaluated and generated; judgment belongs to rules and computing a value to a `do` that writes it into ctx |
+| `do` action | `func(ctx toulmin.Context, specs toulmin.Specs) error` — values through ctx, criteria and addresses through Specs |
+| value (`result of` / `의 결과`) — **deprecated** | `func(toulmin.Context, toulmin.Specs) (any, error)` — still parsed, evaluated and generated; judgment belongs to rules and computing a value to a `do` statement in an endpoint body that writes it into ctx |
 
-Generated code calls a `do`/`undo` action as `fn(t.Ctx(), nil)` (empty specs).
+An endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec`
+(source order; `Exec.Node` = condition case, `Exec.Unless` = negated condition).
 A `do` may carry semi-JSON named arguments and one output — EN
-`` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into ctx["total"] as total when `X` ``,
-KO `` `X` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 맥락["total"] 에 total 를 쓴다 `` —
+`` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into ctx["total"] as total when `C` ``,
+KO `` `C` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 맥락["total"] 에 total 를 쓴다 `` —
 carried as `ast.Exec.Args []ast.DoArg` / `ast.Exec.Output *ast.DoOutput`; a ctx
 reference may go two levels deep (`ctx["user"]["id"]`, `Sub`), never three. Both
 forms name the output (`DoOutput.Name`, required), so such a `do` round-trips
@@ -79,11 +85,12 @@ which has no `.geul` slot for them) rejects such a `do` with an explicit error.
 
 ### Effect Summary
 
-`effects.Closure` statically walks an endpoint's `run` case graph
-(following `run <case> when <node>` edges in document order) and returns the
-ordered `do`/`undo` actions reachable from it — an audit trail of "what can
-this endpoint actually do" without executing anything. `checking` edges
-(Evaluate-only, no side effects) are excluded from the closure.
+Per the spec, an endpoint's effect summary is its own `do` statements, in
+source order — an audit trail of "what can this endpoint actually do" without
+executing anything. Cases contribute nothing (`run`, `check` and `checking`
+only judge). `effects.Closure` still walks the previous case-attached form
+(an endpoint's `run` cases and their `do`/`undo`/`run` edges); updating it to
+the endpoint form is pending.
 
 ### Key API by Package
 
@@ -127,7 +134,7 @@ New documents declare predicate properties in Rules:
 
 ## tangl:Cases
 - in case of `access`
-  - `blocked` is a counter rule, level fail
+  1. `blocked` is a counter rule, level fail
 ```
 
 Legacy Case-local `using`/`with`/`grounded on` remains readable only when no same-name Rules declaration exists. Repeating those properties in a same-name Case binding is an error.
@@ -173,6 +180,13 @@ do   log.TransferComplete      (can deposit / recipient valid)
 
 ```
 
+This example and the `gen` output below were produced under the previous
+case-attached model (`do`/`undo`/`run` inside cases) and are out of date. Under
+the current spec the `do` statements live in the endpoint body, `undo` is not
+accepted (decision pending), the effect summary is the endpoint's own `do`
+statements, and `tangl gen` stops with an explicit error on an endpoint that
+has `do` statements. The updated outputs are pending.
+
 The fixture keeps `` see `log` from `tangl/log` ``, which `gen` would import as
 `github.com/park-jun-woo/tangl/pkg/log` — a package this module does not ship. A
 real document points `log` at its own package:
@@ -205,7 +219,7 @@ tangl encode <file.md> [-o out.geul]       # absorb a .md surface into a .geul s
 tangl decode <file.geul> [--locale en|ko]  # render a stream back to text (default: mode-1 byte-identical; --locale: mode-2)
 tangl check <file.geul>                     # validate + lint; prints "ok" or errors, lint warnings go to stderr
 tangl ast <file.geul>                       # load and print the AST as indented JSON
-tangl effects <file.geul> <endpoint>        # print the static do/undo effect summary reachable from <endpoint>
+tangl effects <file.geul> <endpoint>        # print the static effect summary of <endpoint>
 tangl effects <subject>.<endpoint> --dir DIR  # same, resolving <subject> by scanning DIR for a matching .geul (default DIR ".")
 tangl gen <file.geul> [-o out.go]           # generate Go source for <file.geul> (stdout, or -o/--out path)
 ```
