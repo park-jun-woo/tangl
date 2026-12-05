@@ -27,7 +27,7 @@ func TestBuildAliasImports(t *testing.T) {
 			Sees: []ast.See{
 				{Alias: "known", Package: "external/pkg"},
 			},
-			Cases: []ast.Case{
+			Provides: []ast.Endpoint{
 				{
 					Execs: []ast.Exec{
 						{Func: ref},

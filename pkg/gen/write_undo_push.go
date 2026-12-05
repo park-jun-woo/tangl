@@ -17,6 +17,6 @@ import (
 // func(toulmin.Context, toulmin.Specs) error with empty specs.
 func writeUndoPush(w *strings.Builder, e ast.Exec) {
 	fmt.Fprintln(w, "\t\ttangl.PushCompensation(t.Ctx(), func() error {")
-	fmt.Fprintf(w, "\t\t\treturn %s\n", doCallExpr(e))
+	fmt.Fprintf(w, "\t\t\treturn %s\n", doCallExpr(e, "t.Ctx()"))
 	fmt.Fprintln(w, "\t\t})")
 }

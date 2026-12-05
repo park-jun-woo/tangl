@@ -22,7 +22,7 @@ func writeNodeExecs(w *strings.Builder, subject, caseName, nodeName string, exec
 	for _, e := range execs {
 		switch e.Kind {
 		case ast.DoExec:
-			key := onceKey(subject, caseName, nodeName, doIdx)
+			key := onceKey(subject, caseName+"."+nodeName, doIdx)
 			renderDoStatement(w, e, key)
 			doIdx++
 		case ast.UndoExec:

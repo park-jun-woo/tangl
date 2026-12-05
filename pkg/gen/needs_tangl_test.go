@@ -1,5 +1,5 @@
-//ff:func feature=tangl type=codegen control=iteration dimension=2
-//ff:what TestNeedsTangl — tests needsTangl for provides check-with-requires, require-only, provides-runs, internals, once-exec, undo-exec, and no-match branches
+//ff:func feature=tangl type=codegen control=iteration dimension=1
+//ff:what TestNeedsTangl — tests needsTangl for endpoint requires, provides/internal once dos, and the not-enough branches
 package gen
 
 import (
@@ -9,105 +9,24 @@ import (
 )
 
 func TestNeedsTangl(t *testing.T) {
+	once := []ast.Exec{{Kind: ast.DoExec}, {Kind: ast.DoExec, Once: true}}
+	plain := []ast.Exec{{Kind: ast.DoExec}}
 	tests := []struct {
 		name string
 		doc  *ast.Document
 		want bool
 	}{
-		{
-			name: "empty document",
-			doc:  &ast.Document{},
-			want: false,
-		},
-		{
-			name: "check endpoint with requires triggers true",
-			doc: &ast.Document{
-				Provides: []ast.Endpoint{
-					{Name: "ep1", Requires: []ast.Require{{}}, Checks: []string{"caseA"}},
-				},
-			},
-			want: true,
-		},
-		{
-			name: "check endpoint without requires is not enough",
-			doc: &ast.Document{
-				Provides: []ast.Endpoint{
-					{Name: "ep1", Checks: []string{"caseA"}},
-				},
-			},
-			want: false,
-		},
-		{
-			name: "require-only endpoint renders nothing and is not enough",
-			doc: &ast.Document{
-				Provides: []ast.Endpoint{
-					{Name: "ep1", Requires: []ast.Require{{}}},
-				},
-			},
-			want: false,
-		},
-		{
-			name: "provide with runs triggers true",
-			doc: &ast.Document{
-				Provides: []ast.Endpoint{
-					{Name: "ep1", Runs: []string{"caseA"}},
-				},
-			},
-			want: true,
-		},
-		{
-			name: "provide without requires or runs is skipped",
-			doc: &ast.Document{
-				Provides: []ast.Endpoint{
-					{Name: "ep1"},
-				},
-			},
-			want: false,
-		},
-		{
-			name: "internals present triggers true",
-			doc: &ast.Document{
-				Provides: []ast.Endpoint{{Name: "ep1"}},
-				Internals: []ast.Internal{
-					{Event: "start"},
-				},
-			},
-			want: true,
-		},
-		{
-			name: "once exec triggers true",
-			doc: &ast.Document{
-				Cases: []ast.Case{
-					{Execs: []ast.Exec{{Kind: ast.DoExec, Once: true}}},
-				},
-			},
-			want: true,
-		},
-		{
-			name: "undo exec triggers true",
-			doc: &ast.Document{
-				Cases: []ast.Case{
-					{Execs: []ast.Exec{{Kind: ast.UndoExec}}},
-				},
-			},
-			want: true,
-		},
-		{
-			name: "do exec without once is not enough",
-			doc: &ast.Document{
-				Cases: []ast.Case{
-					{Execs: []ast.Exec{{Kind: ast.DoExec}}},
-				},
-			},
-			want: false,
-		},
+		{"empty document", &ast.Document{}, false},
+		{"endpoint with requires", &ast.Document{Provides: []ast.Endpoint{{Name: "a"}, {Name: "b", Requires: []ast.Require{{Field: "x"}}}}}, true},
+		{"endpoint once do", &ast.Document{Provides: []ast.Endpoint{{Name: "a", Execs: once}}}, true},
+		{"endpoint plain do", &ast.Document{Provides: []ast.Endpoint{{Name: "a", Execs: plain}}}, false},
+		{"internal once do", &ast.Document{Internals: []ast.Internal{{Execs: plain}, {Execs: once}}}, true},
+		{"internal plain do", &ast.Document{Internals: []ast.Internal{{Execs: plain}}}, false},
+		{"case execs are not generated", &ast.Document{Cases: []ast.Case{{Execs: once}}}, false},
 	}
 	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got := needsTangl(tt.doc)
-			if got != tt.want {
-				t.Errorf("needsTangl() = %v, want %v", got, tt.want)
-			}
-		})
+		if got := needsTangl(tt.doc); got != tt.want {
+			t.Errorf("%s: needsTangl() = %v, want %v", tt.name, got, tt.want)
+		}
 	}
 }

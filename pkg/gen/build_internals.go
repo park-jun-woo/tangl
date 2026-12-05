@@ -10,14 +10,22 @@ import (
 
 // buildInternals renders every tangl:Internal entry — an "on" event
 // handler or an "every" tick runner — in document order, stopping at the
-// first "every" entry whose interval gen cannot schedule.
+// first entry that carries the legacy run/check lists
+// (checkLegacyRunsChecks), a do statement with arguments/output
+// (checkDoSpecs), or an "every" interval gen cannot schedule.
 func buildInternals(w *strings.Builder, doc *ast.Document) error {
 	for i, in := range doc.Internals {
+		if err := checkLegacyRunsChecks("internal", in.Line, in.Runs, in.Checks); err != nil {
+			return err
+		}
+		if err := checkDoSpecs("internal", in.Execs); err != nil {
+			return err
+		}
 		if in.Kind != ast.EveryTick {
-			renderInternalOn(w, in, i)
+			renderInternalOn(w, doc.Subject, in, i)
 			continue
 		}
-		if err := renderInternalEvery(w, in, i); err != nil {
+		if err := renderInternalEvery(w, doc.Subject, in, i); err != nil {
 			return err
 		}
 	}

@@ -43,14 +43,10 @@ func TestCollectUsedAliases(t *testing.T) {
 
 	t.Run("nodes using nil and empty alias", func(t *testing.T) {
 		doc := &ast.Document{
-			Cases: []ast.Case{
-				{
-					Nodes: []ast.Node{
-						{Name: "n1"}, // Using == nil
-						{Name: "n2", Using: &ast.Ref{Name: "localFn"}}, // Using != nil, Alias == ""
-					},
-				},
-			},
+			Cases: []ast.Case{{Nodes: []ast.Node{
+				{Name: "n1"}, // Using == nil
+				{Name: "n2", Using: &ast.Ref{Name: "localFn"}}, // Using != nil, Alias == ""
+			}}},
 		}
 		used := collectUsedAliases(doc)
 		if len(used) != 0 {
@@ -76,14 +72,16 @@ func TestCollectUsedAliases(t *testing.T) {
 
 	t.Run("execs func nil and empty alias", func(t *testing.T) {
 		doc := &ast.Document{
-			Cases: []ast.Case{
-				{
-					Execs: []ast.Exec{
-						{Kind: ast.RunExec, Case: "other"},                  // Func == nil
-						{Kind: ast.DoExec, Func: &ast.Ref{Name: "localFn"}}, // Func != nil, Alias == ""
-					},
-				},
-			},
+			Provides: []ast.Endpoint{{Execs: []ast.Exec{
+				{Kind: ast.DoExec}, // Func == nil
+				{Kind: ast.DoExec, Func: &ast.Ref{Name: "localFn"}}, // Func != nil, Alias == ""
+			}}},
+			Internals: []ast.Internal{{Execs: []ast.Exec{
+				{Kind: ast.DoExec}, // Func == nil
+			}}},
+			Cases: []ast.Case{{Execs: []ast.Exec{
+				{Kind: ast.DoExec, Func: &ast.Ref{Alias: "legacy", Name: "f"}}, // case execs are not generated
+			}}},
 		}
 		used := collectUsedAliases(doc)
 		if len(used) != 0 {
@@ -91,19 +89,20 @@ func TestCollectUsedAliases(t *testing.T) {
 		}
 	})
 
-	t.Run("execs func with alias", func(t *testing.T) {
+	t.Run("provides and internal do funcs with alias", func(t *testing.T) {
 		doc := &ast.Document{
-			Cases: []ast.Case{
-				{
-					Execs: []ast.Exec{
-						{Kind: ast.DoExec, Func: &ast.Ref{Alias: "bank", Name: "withdraw"}},
-					},
-				},
-			},
+			Provides: []ast.Endpoint{{Execs: []ast.Exec{
+				{Kind: ast.DoExec, Func: &ast.Ref{Alias: "bank", Name: "withdraw"}},
+				{Kind: ast.DoExec, Func: &ast.Ref{Name: "localFn"}},
+			}}},
+			Internals: []ast.Internal{{Execs: []ast.Exec{
+				{Kind: ast.DoExec, Func: &ast.Ref{Alias: "mailer", Name: "send"}},
+				{Kind: ast.DoExec, Func: &ast.Ref{Name: "localFn"}},
+			}}},
 		}
 		used := collectUsedAliases(doc)
-		if !used["bank"] || len(used) != 1 {
-			t.Errorf("expected {bank: true}, got %+v", used)
+		if !used["bank"] || !used["mailer"] || len(used) != 2 {
+			t.Errorf("expected {bank, mailer}, got %+v", used)
 		}
 	})
 }

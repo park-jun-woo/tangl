@@ -2,17 +2,25 @@
 //ff:what buildProvides — renders every tangl:Provides entry in document order
 package gen
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
-// buildProvides renders every tangl:Provides entry as an exported
-// endpoint function, in document order. An endpoint with do statements is
-// an error (checkEndpointDos).
+// buildProvides renders every tangl:Provides entry as an exported do func
+// (renderEndpoint), in document order, stopping at the first endpoint that
+// carries the legacy run/check lists (checkLegacyRunsChecks) or a do statement
+// with arguments/output (checkDoSpecs).
 func buildProvides(w *strings.Builder, gc *genContext) error {
 	for _, ep := range gc.Doc.Provides {
-		if err := checkEndpointDos(ep); err != nil {
+		owner := fmt.Sprintf("provides %q", ep.Name)
+		if err := checkLegacyRunsChecks(owner, ep.Line, ep.Runs, ep.Checks); err != nil {
 			return err
 		}
-		renderEndpoint(w, ep)
+		if err := checkDoSpecs(owner, ep.Execs); err != nil {
+			return err
+		}
+		renderEndpoint(w, gc.Doc.Subject, ep)
 	}
 	return nil
 }

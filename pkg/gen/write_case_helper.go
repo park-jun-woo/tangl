@@ -1,21 +1,28 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what writeCaseHelper — writes the shared tanglCaseActive helper
+//ff:what writeCaseHelper — writes the shared tanglCaseVerdict helper
 package gen
 
 import "strings"
 
-// writeCaseHelper writes the shared tanglCaseActive helper used by
-// "checking" wrappers and Internal "every ... until" clauses to compose a
-// case's Evaluate results (one per active warrant node) into a single
-// active/inactive verdict: active if any warrant result is active.
+// writeCaseHelper writes the shared tanglCaseVerdict helper: it Evaluates a
+// case graph and folds its general-rule (warrant) results into one verdict —
+// the maximum Verdict, or −1 when there are no results — returning the
+// results and any Evaluate error alongside. The case rule funcs
+// (renderCheckingWrapper), the endpoint/internal do bodies (writeCaseJudgment)
+// and the Internal "every ... until" check all judge a case through it.
 func writeCaseHelper(w *strings.Builder) {
-	w.WriteString(`func tanglCaseActive(results []toulmin.EvalResult) bool {
+	w.WriteString(`func tanglCaseVerdict(g *toulmin.Graph, ctx toulmin.Context) (float64, []toulmin.EvalResult, error) {
+	results, err := g.Evaluate(ctx)
+	if err != nil {
+		return 0, nil, err
+	}
+	v := -1.0
 	for _, r := range results {
-		if r.Verdict > 0 {
-			return true
+		if r.Verdict > v {
+			v = r.Verdict
 		}
 	}
-	return false
+	return v, results, nil
 }
 
 `)

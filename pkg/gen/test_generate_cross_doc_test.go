@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestGenerateCrossDoc — two documents where one alias-checks the other's case actually go build together
+//ff:what TestGenerateCrossDoc — two documents where one alias-checks the other's case and calls its endpoint do func (keyword alias renamed) actually go build together
 package gen
 
 import (
@@ -47,16 +47,24 @@ func TestGenerateCrossDoc(t *testing.T) {
 		"## tangl:Rules\n- `qualifies` when `score` is at least 5\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `can pass`\n" +
-		"  1. `qualifies` is a general rule\n"
+		"  1. `qualifies` is a general rule\n\n" +
+		"## tangl:Provides\n" +
+		"- provides `release`\n" +
+		"  1. `score` is required\n"
 
 	// turn alias-checks gate's case through a See whose package path points at
-	// the sibling gate document directory.
+	// the sibling gate document directory, and calls gate's endpoint do func
+	// from its own endpoint. The alias is `error`, a Go predeclared identifier,
+	// so gen imports it as errorpkg and every selector through it uses that.
 	turnSrc := "" +
 		"## tangl:Subject\n- this document is `turn`\n\n" +
-		"## tangl:See\n- see `gate` from `../gate/gate`\n\n" +
+		"## tangl:See\n- see `error` from `../gate/gate`\n\n" +
 		"## tangl:Cases\n" +
 		"- in case of `submit`\n" +
-		"  1. `gate ok` is a general rule checking `gate`.`can pass`\n"
+		"  1. `gate ok` is a general rule checking `error`.`can pass`\n\n" +
+		"## tangl:Provides\n" +
+		"- provides `turn in`\n" +
+		"  1. do `error`.`release` when `submit`\n"
 
 	gatePath := filepath.Join(gateDir, "gate.md")
 	turnPath := filepath.Join(turnDir, "turn.md")
@@ -80,14 +88,14 @@ func TestGenerateCrossDoc(t *testing.T) {
 	}
 
 	// gate exports the wrapper the cross-package call needs.
-	if !strings.Contains(gateOut, "func CheckingCanPass(ctx toulmin.Context, specs toulmin.Specs) (bool, any)") {
+	if !strings.Contains(gateOut, "func CheckingCanPass(ctx toulmin.Context, specs toulmin.Specs) (float64, any)") {
 		t.Errorf("gate output missing exported CheckingCanPass wrapper:\n%s", gateOut)
 	}
 	// turn calls it cross-package and imports the derived gate package path.
-	if !strings.Contains(turnOut, "gate.CheckingCanPass") {
-		t.Errorf("turn output missing cross-package call gate.CheckingCanPass:\n%s", turnOut)
+	if !strings.Contains(turnOut, "errorpkg.CheckingCanPass") || !strings.Contains(turnOut, "errorpkg.Release(ctx, nil)") {
+		t.Errorf("turn output missing cross-package calls errorpkg.CheckingCanPass / errorpkg.Release:\n%s", turnOut)
 	}
-	if !strings.Contains(turnOut, `"reinsdemo/gate"`) {
+	if !strings.Contains(turnOut, `errorpkg "reinsdemo/gate"`) {
 		t.Errorf("turn output missing derived import of the gate package:\n%s", turnOut)
 	}
 

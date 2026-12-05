@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestBuildProvides — tests buildProvides for empty and non-empty Provides lists and the provides-do error
+//ff:what TestBuildProvides — tests buildProvides for empty and non-empty Provides lists and the legacy run/check and do-specs errors
 package gen
 
 import (
@@ -22,39 +22,43 @@ func TestBuildProvides(t *testing.T) {
 	})
 
 	t.Run("non-empty", func(t *testing.T) {
-		gc := &genContext{
-			Doc: &ast.Document{
-				Provides: []ast.Endpoint{
-					{Name: "endpoint one", Runs: []string{"case one"}},
-				},
-			},
-		}
+		gc := &genContext{Doc: &ast.Document{Subject: "s", Provides: []ast.Endpoint{
+			{Name: "endpoint one", Execs: []ast.Exec{{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Node: "case one", Once: true}}},
+		}}}
 		var w strings.Builder
 		if err := buildProvides(&w, gc); err != nil {
 			t.Fatal(err)
 		}
 		out := w.String()
-		if !strings.Contains(out, "func EndpointOne") {
+		if !strings.Contains(out, "func EndpointOne(ctx toulmin.Context, specs toulmin.Specs) error {") ||
+			!strings.Contains(out, `"once:s.endpoint one#0"`) {
 			t.Errorf("expected endpoint rendered, got:\n%s", out)
 		}
 	})
 
-	t.Run("do statements stop before the endpoint is rendered", func(t *testing.T) {
-		gc := &genContext{
-			Doc: &ast.Document{
-				Provides: []ast.Endpoint{
-					{Name: "first", Runs: []string{"case one"}},
-					{Name: "second", Execs: []ast.Exec{{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Node: "case one", Line: 12}}},
-				},
-			},
-		}
+	t.Run("legacy run/check lists stop before the endpoint is rendered", func(t *testing.T) {
+		gc := &genContext{Doc: &ast.Document{Provides: []ast.Endpoint{
+			{Name: "first"},
+			{Name: "second", Checks: []string{"case one"}, Line: 12},
+		}}}
 		var w strings.Builder
 		err := buildProvides(&w, gc)
-		if err == nil || !strings.Contains(err.Error(), `gen: provides "second" line 12: do statements in a provides body are not supported yet`) {
-			t.Fatalf("err = %v, want the provides-do error", err)
+		if err == nil || err.Error() != `gen: provides "second" line 12: run/check statements are not generated (name the case in a do statement's condition)` {
+			t.Fatalf("err = %v, want the legacy run/check error", err)
 		}
 		if out := w.String(); !strings.Contains(out, "func First") || strings.Contains(out, "func Second") {
 			t.Errorf("want only the first endpoint rendered, got:\n%s", out)
+		}
+	})
+
+	t.Run("do with arguments is refused", func(t *testing.T) {
+		gc := &genContext{Doc: &ast.Document{Provides: []ast.Endpoint{{Name: "pay", Execs: []ast.Exec{
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Output: &ast.DoOutput{Key: "k", Name: "n"}, Line: 4},
+		}}}}}
+		var w strings.Builder
+		err := buildProvides(&w, gc)
+		if err == nil || !strings.Contains(err.Error(), `gen: provides "pay" line 4: do f has arguments/output`) {
+			t.Fatalf("err = %v, want the do-specs error", err)
 		}
 	})
 }

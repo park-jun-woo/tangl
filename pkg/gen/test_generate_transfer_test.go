@@ -1,5 +1,5 @@
-//ff:func feature=tangl type=codegen control=sequence
-//ff:what TestGenerateTransfer — the bank transfer example is refused (provides do); its legacy case edges still render the compensation wrapper
+//ff:func feature=tangl type=codegen control=iteration dimension=1
+//ff:what TestGenerateTransfer — the bank transfer example's endpoint judges each case once at its first reference and guards its once dos
 package gen
 
 import (
@@ -7,35 +7,19 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/tangl/pkg/ast"
 	"github.com/park-jun-woo/tangl/pkg/parser"
 )
 
-// TestGenerateTransfer checks that the spec's "계좌 이체" example, whose
-// provides body holds do statements, is refused with the explicit provides-do
-// error; then, on the same AST with the legacy case edges attached by hand, it
-// checks the once-guard key, the PushCompensation arming for the undo edge,
-// and the full endpoint compensation wrapper.
+// TestGenerateTransfer checks the spec's "계좌 이체" example: the transfer
+// endpoint is a do func whose required checks come first, `can withdraw` and
+// `can deposit` are each judged once (the second `can deposit` do reuses the
+// verdict), the once dos carry the endpoint-owned keys #0 and #1, and no
+// compensation call is emitted (undo has no grammar).
 func TestGenerateTransfer(t *testing.T) {
 	doc, err := parser.Parse("../parser/testdata/transfer.md")
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
-	if _, err := Generate(doc); err == nil || !strings.Contains(err.Error(), `gen: provides "transfer" line `) ||
-		!strings.Contains(err.Error(), "do statements in a provides body are not supported yet") {
-		t.Fatalf("Generate(transfer.md) = %v, want the explicit provides-do error", err)
-	}
-	// gen still renders the legacy case execution edges (do once, undo, run
-	// cascade) and the run endpoint; they are attached to the parsed AST by hand.
-	bank := func(name string) *ast.Ref { return &ast.Ref{Alias: "bank", Name: name} }
-	doc.Cases[0].Execs = []ast.Exec{
-		{Kind: ast.DoExec, Func: bank("withdraw"), Node: "balance sufficient", Once: true},
-		{Kind: ast.UndoExec, Func: bank("refund"), Node: "balance sufficient"},
-		{Kind: ast.RunExec, Case: "can deposit", Node: "balance sufficient"},
-	}
-	doc.Cases[1].Execs = []ast.Exec{{Kind: ast.DoExec, Func: bank("deposit"), Node: "recipient valid", Once: true}}
-	doc.Provides[0].Execs = nil
-	doc.Provides[0].Runs = []string{"can withdraw"}
 	src, err := Generate(doc)
 	if err != nil {
 		t.Fatalf("Generate: %v", err)
@@ -43,26 +27,25 @@ func TestGenerateTransfer(t *testing.T) {
 	if _, err := format.Source([]byte(src)); err != nil {
 		t.Fatalf("re-format.Source: %v", err)
 	}
-	if !strings.Contains(src, "package transfer") {
-		t.Errorf("missing package clause; got:\n%s", src)
+	for _, want := range []string{
+		"package transfer",
+		"func Transfer(ctx toulmin.Context, specs toulmin.Specs) error {",
+		`tangl.Required(ctx, "from account")`,
+		`"once:transfer.transfer#0"`,
+		`"once:transfer.transfer#1"`,
+		"bank.Withdraw(ctx, nil)",
+		"if canDepositVerdict > 0 {\n\t\tif err := log.TransferComplete(ctx, nil); err != nil {",
+	} {
+		if !strings.Contains(src, want) {
+			t.Errorf("missing %q; got:\n%s", want, src)
+		}
 	}
-	if !strings.Contains(src, `"once:transfer.can withdraw.balance sufficient#0"`) {
-		t.Errorf("missing the once-guard key for the withdraw do edge")
+	for c, n := range map[string]int{"canWithdrawGraph, ctx)": 1, "canDepositGraph, ctx)": 1} {
+		if got := strings.Count(src, "tanglCaseVerdict("+c); got != n+1 {
+			t.Errorf("%s judged %d times (incl. the Checking rule func), want %d", c, got, n+1)
+		}
 	}
-	if !strings.Contains(src, "tangl.PushCompensation(t.Ctx(), func() error {") ||
-		!strings.Contains(src, "return bank.Refund(t.Ctx(), nil)") {
-		t.Errorf("missing the refund compensation closure armed after withdraw succeeds")
-	}
-	if !strings.Contains(src, "func Transfer(ctx toulmin.Context) error {") {
-		t.Errorf("missing the transfer endpoint function")
-	}
-	if !strings.Contains(src, "tangl.InitCompensation(ctx)") ||
-		!strings.Contains(src, "tangl.Compensate(ctx)") ||
-		!strings.Contains(src, "tangl.Review(ctx, err, cerr)") ||
-		!strings.Contains(src, "tangl.CommitCompensation(ctx)") {
-		t.Errorf("missing the full Init/Compensate/Review/Commit wrapper cycle")
-	}
-	if !strings.Contains(src, ".Run(canDepositGraph)") {
-		t.Errorf("missing the can-withdraw to can-deposit run cascade")
+	if strings.Contains(src, "Compensat") {
+		t.Errorf("unexpected compensation call; got:\n%s", src)
 	}
 }

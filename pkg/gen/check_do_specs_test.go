@@ -11,12 +11,12 @@ import (
 
 // TestCheckDoSpecs checks that checkDoSpecs accepts a node whose do edges carry
 // neither arguments nor an output (together with undo and run edges), and
-// rejects a do edge with arguments or with an output, naming the case, node,
-// and line.
+// rejects a do edge with arguments or with an output, naming the owner and
+// line.
 func TestCheckDoSpecs(t *testing.T) {
 	f := &ast.Ref{Alias: "calc", Name: "Sum"}
 	ok := []ast.Exec{{Kind: ast.DoExec, Func: f}, {Kind: ast.UndoExec, Func: f}, {Kind: ast.RunExec, Case: "c"}}
-	if err := checkDoSpecs("c", "n", ok); err != nil {
+	if err := checkDoSpecs(`provides "p"`, ok); err != nil {
 		t.Fatalf("plain execs rejected: %v", err)
 	}
 	bad := []ast.Exec{
@@ -24,8 +24,8 @@ func TestCheckDoSpecs(t *testing.T) {
 		{Kind: ast.DoExec, Func: f, Output: &ast.DoOutput{Key: "total", Name: "total"}, Line: 7},
 	}
 	for _, e := range bad {
-		err := checkDoSpecs("c", "n", []ast.Exec{{Kind: ast.DoExec, Func: f}, e})
-		if err == nil || !strings.Contains(err.Error(), `case "c" node "n" line 7: do calc.Sum`) {
+		err := checkDoSpecs(`provides "p"`, []ast.Exec{{Kind: ast.DoExec, Func: f}, e})
+		if err == nil || !strings.Contains(err.Error(), `gen: provides "p" line 7: do calc.Sum`) {
 			t.Errorf("%+v: got %v", e, err)
 		}
 	}

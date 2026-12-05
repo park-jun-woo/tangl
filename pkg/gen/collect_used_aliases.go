@@ -6,7 +6,7 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // collectUsedAliases scans the whole Document for every See alias
 // actually referenced — by a Definitions SpecRef, a case node's "using"
-// clause, a do/undo Ref, or a host Call inside a tangl:Rules condition —
+// clause, the function of a do statement in a provides or internal body, or a host Call inside a tangl:Rules condition —
 // so buildImports only imports aliases the generated code really calls.
 func collectUsedAliases(doc *ast.Document) map[string]bool {
 	used := make(map[string]bool)
@@ -27,7 +27,16 @@ func collectUsedAliases(doc *ast.Document) map[string]bool {
 				used[n.Using.Alias] = true
 			}
 		}
-		for _, e := range c.Execs {
+	}
+	for _, ep := range doc.Provides {
+		for _, e := range ep.Execs {
+			if e.Func != nil && e.Func.Alias != "" {
+				used[e.Func.Alias] = true
+			}
+		}
+	}
+	for _, in := range doc.Internals {
+		for _, e := range in.Execs {
 			if e.Func != nil && e.Func.Alias != "" {
 				used[e.Func.Alias] = true
 			}

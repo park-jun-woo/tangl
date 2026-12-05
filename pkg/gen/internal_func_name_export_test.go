@@ -9,7 +9,7 @@ import (
 )
 
 func TestInternalFuncNameExport(t *testing.T) {
-	if got := InternalFuncName(ast.Internal{Kind: ast.EveryTick, Runs: []string{"c"}}, 1); got != "tickC1" {
+	if got := InternalFuncName(ast.Internal{Kind: ast.EveryTick, Execs: []ast.Exec{{Kind: ast.DoExec, Node: "c"}}}, 1); got != "tickC1" {
 		t.Fatalf("every: %q", got)
 	}
 	if got := InternalFuncName(ast.Internal{Kind: ast.OnEvent, Event: "start"}, 0); got != "onStart0" {

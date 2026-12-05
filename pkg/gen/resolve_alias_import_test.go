@@ -70,4 +70,12 @@ func TestResolveAliasImport(t *testing.T) {
 			t.Errorf("path = %q, want %q", spec.Path, want)
 		}
 	})
+
+	t.Run("keyword alias is imported under its pkg-suffixed name", func(t *testing.T) {
+		doc := &ast.Document{Sees: []ast.See{{Alias: "error", Package: "github.com/park-jun-woo/toulmin/go/pkg/errors"}}}
+		spec, ok, err := resolveAliasImport(doc, "error", false)
+		if err != nil || !ok || spec.Alias != "errorpkg" || spec.Path != "github.com/park-jun-woo/toulmin/go/pkg/errors" {
+			t.Errorf("spec = %+v ok=%v err=%v", spec, ok, err)
+		}
+	})
 }

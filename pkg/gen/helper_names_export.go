@@ -9,6 +9,6 @@ package gen
 func HelperNames() []string {
 	return []string{
 		"tanglCompareVal", "tanglCtxVal", "tanglSpecVal", "tanglWalk", "tanglField",
-		"tanglAnd", "tanglOr", "tanglNot", "tanglAny", "tanglHolds", "tanglCaseActive",
+		"tanglAnd", "tanglOr", "tanglNot", "tanglAny", "tanglHolds", "tanglCaseVerdict",
 	}
 }

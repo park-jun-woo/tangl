@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestTickFuncName — tests tickFuncName for runs-seed, checks-seed, and default-seed branches
+//ff:what TestTickFuncName — tests tickFuncName for first-do-condition seed, unconditional first do, and no do statements
 package gen
 
 import (
@@ -15,9 +15,9 @@ func TestTickFuncName(t *testing.T) {
 		idx  int
 		want string
 	}{
-		{"runs seed used", ast.Internal{Runs: []string{"caseA"}, Checks: []string{"caseB"}}, 0, "tickCaseA0"},
-		{"checks seed used when no runs", ast.Internal{Checks: []string{"caseB"}}, 1, "tickCaseB1"},
-		{"default tick seed when neither present", ast.Internal{}, 2, "tickTick2"},
+		{"first do condition seeds", ast.Internal{Execs: []ast.Exec{{Node: "caseA"}, {Node: "caseB"}}}, 0, "tickCaseA0"},
+		{"unconditional first do falls back to tick", ast.Internal{Execs: []ast.Exec{{}, {Node: "caseB"}}}, 1, "tickTick1"},
+		{"default tick seed without do statements", ast.Internal{}, 2, "tickTick2"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

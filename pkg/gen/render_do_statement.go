@@ -16,10 +16,10 @@ import (
 // action succeeds, calling the leaf action as fn(t.Ctx(), nil) (doCallExpr)
 // and returning its error immediately on failure.
 func renderDoStatement(w *strings.Builder, e ast.Exec, key string) {
-	call := doCallExpr(e)
+	call := doCallExpr(e, "t.Ctx()")
 	indent := "\t\t"
 	if e.Certainty != nil {
-		fmt.Fprintf(w, "%sif %s {\n", indent, certaintyExpr(e.Certainty))
+		fmt.Fprintf(w, "%sif %s {\n", indent, certaintyExpr("self.Verdict", e.Certainty))
 		indent += "\t"
 	}
 	if e.Once {

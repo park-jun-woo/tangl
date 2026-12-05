@@ -9,7 +9,7 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/ast"
 )
 
-// buildCheckingWrappers renders one exported pure wrapper function per case
+// buildCheckingWrappers renders one exported rule func (renderCheckingWrapper) per case
 // (every case is externally addressable — see collectCheckingTargets),
 // returning the case name -> generated function identifier map used by node
 // registration. The wrapper name uses an ASCII "Checking" prefix so it is

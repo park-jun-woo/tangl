@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestDoCallExpr — local and qualified do/undo calls pass t.Ctx() and empty specs
+//ff:what TestDoCallExpr — local and qualified do/undo calls pass the given ctx expression and empty specs; a keyword alias uses its import name
 package gen
 
 import (
@@ -16,11 +16,12 @@ func TestDoCallExpr(t *testing.T) {
 		e    ast.Exec
 		want string
 	}{
-		{ast.Exec{Kind: ast.DoExec, Func: &ast.Ref{Name: "doWork"}}, "doWork(t.Ctx(), nil)"},
-		{ast.Exec{Kind: ast.UndoExec, Func: &ast.Ref{Alias: "math", Name: "Reset"}}, "math.Reset(t.Ctx(), nil)"},
+		{ast.Exec{Kind: ast.DoExec, Func: &ast.Ref{Name: "doWork"}}, "doWork(ctx, nil)"},
+		{ast.Exec{Kind: ast.UndoExec, Func: &ast.Ref{Alias: "math", Name: "Reset"}}, "math.Reset(ctx, nil)"},
+		{ast.Exec{Kind: ast.DoExec, Func: &ast.Ref{Alias: "error", Name: "Response"}}, "errorpkg.Response(ctx, nil)"},
 	}
 	for _, c := range cases {
-		if got := doCallExpr(c.e); got != c.want {
+		if got := doCallExpr(c.e, "ctx"); got != c.want {
 			t.Errorf("doCallExpr(%+v) = %s, want %s", c.e, got, c.want)
 		}
 	}

@@ -10,7 +10,8 @@ import "github.com/park-jun-woo/tangl/pkg/ast"
 // deriveGoImportPath); it returns ok=false when the alias has no See
 // declaration (validate rejects that upstream, so gen just skips it). A
 // "using" alias is a Go import path resolved by resolveSeePath, falling back
-// to "tangl/<alias>" when no See declares it.
+// to "tangl/<alias>" when no See declares it. Either way the import is bound
+// to the alias's Go import name (goImportName).
 func resolveAliasImport(doc *ast.Document, alias string, isChecking bool) (importSpec, bool, error) {
 	if isChecking {
 		see, ok := findSee(doc, alias)
@@ -25,11 +26,11 @@ func resolveAliasImport(doc *ast.Document, alias string, isChecking bool) (impor
 		if err != nil {
 			return importSpec{}, false, err
 		}
-		return importSpec{Alias: alias, Path: path}, true, nil
+		return importSpec{Alias: goImportName(alias), Path: path}, true, nil
 	}
 	path := "tangl/" + alias
 	if see, ok := findSee(doc, alias); ok {
 		path = see.Package
 	}
-	return importSpec{Alias: alias, Path: resolveSeePath(path)}, true, nil
+	return importSpec{Alias: goImportName(alias), Path: resolveSeePath(path)}, true, nil
 }

@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestRenderEndpoint — tests renderEndpoint for runs-present, checks-only, and no-runs-no-checks branches
+//ff:what TestRenderEndpoint — renderEndpoint writes an exported do func running requires and do statements in written order
 package gen
 
 import (
@@ -10,38 +10,39 @@ import (
 )
 
 func TestRenderEndpoint(t *testing.T) {
-	t.Run("runs present takes precedence", func(t *testing.T) {
+	t.Run("empty endpoint is a do func returning nil", func(t *testing.T) {
 		var w strings.Builder
-		ep := ast.Endpoint{Name: "myEndpoint", Runs: []string{"caseA"}, Checks: []string{"caseB"}}
-		renderEndpoint(&w, ep)
-		out := w.String()
-		if out == "" {
-			t.Fatal("expected output for runs-present endpoint")
-		}
-		if !strings.Contains(out, "MyEndpoint") {
-			t.Errorf("expected function name derived from endpoint name: %q", out)
+		renderEndpoint(&w, "s", ast.Endpoint{Name: "empty endpoint"})
+		want := "func EmptyEndpoint(ctx toulmin.Context, specs toulmin.Specs) error {\n\treturn nil\n}\n\n"
+		if got := w.String(); got != want {
+			t.Errorf("got %q, want %q", got, want)
 		}
 	})
 
-	t.Run("checks only, no runs", func(t *testing.T) {
+	t.Run("requires and dos interleave by line", func(t *testing.T) {
 		var w strings.Builder
-		ep := ast.Endpoint{Name: "myCheckEndpoint", Checks: []string{"caseB"}}
-		renderEndpoint(&w, ep)
-		out := w.String()
-		if out == "" {
-			t.Fatal("expected output for checks-only endpoint")
+		ep := ast.Endpoint{
+			Name:     "pay",
+			Requires: []ast.Require{{Field: "amount", Line: 2}, {Field: "card", Line: 4}},
+			Execs: []ast.Exec{
+				{Kind: ast.DoExec, Func: &ast.Ref{Alias: "bank", Name: "charge"}, Node: "can pay", Once: true, Line: 3},
+				{Kind: ast.DoExec, Func: &ast.Ref{Alias: "error", Name: "Response"}, Node: "can pay", Unless: true, Line: 5},
+			},
 		}
-		if !strings.Contains(out, "MyCheckEndpoint") {
-			t.Errorf("expected function name derived from endpoint name: %q", out)
-		}
-	})
-
-	t.Run("no runs no checks writes nothing", func(t *testing.T) {
-		var w strings.Builder
-		ep := ast.Endpoint{Name: "emptyEndpoint"}
-		renderEndpoint(&w, ep)
-		if w.String() != "" {
-			t.Errorf("expected empty output, got %q", w.String())
+		renderEndpoint(&w, "shop", ep)
+		want := "func Pay(ctx toulmin.Context, specs toulmin.Specs) error {\n" +
+			"\tif err := tangl.Required(ctx, \"amount\"); err != nil {\n\t\treturn err\n\t}\n" +
+			"\tcanPayVerdict, _, err := tanglCaseVerdict(canPayGraph, ctx)\n\tif err != nil {\n\t\treturn err\n\t}\n" +
+			"\tif canPayVerdict > 0 {\n" +
+			"\t\tif !tangl.OnceDone(ctx, \"once:shop.pay#0\") {\n" +
+			"\t\t\tif err := bank.Charge(ctx, nil); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n" +
+			"\t\t\ttangl.OnceMark(ctx, \"once:shop.pay#0\")\n\t\t}\n\t}\n" +
+			"\tif err := tangl.Required(ctx, \"card\"); err != nil {\n\t\treturn err\n\t}\n" +
+			"\tif canPayVerdict <= 0 {\n" +
+			"\t\tif err := errorpkg.Response(ctx, nil); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n" +
+			"\treturn nil\n}\n\n"
+		if got := w.String(); got != want {
+			t.Errorf("got:\n%s\nwant:\n%s", got, want)
 		}
 	})
 }

@@ -18,7 +18,7 @@ func renderNodeExecBlock(w *strings.Builder, subject, caseName string, ni nodeIn
 	if err != nil {
 		return err
 	}
-	if err := checkDoSpecs(caseName, ni.Node.Name, execs); err != nil {
+	if err := checkDoSpecs(fmt.Sprintf("case %q node %q", caseName, ni.Node.Name), execs); err != nil {
 		return err
 	}
 	fmt.Fprintf(w, "\t%s", ni.Var)

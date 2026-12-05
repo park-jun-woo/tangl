@@ -18,10 +18,7 @@ func TestRegisterCaseNodesRuleBinding(t *testing.T) {
 	}
 	gc := &genContext{Rules: map[string]ast.InlineRule{"fits": rule}}
 	var w strings.Builder
-	nodes, err := registerCaseNodes(&w, gc, ast.Case{Name: "c", Nodes: []ast.Node{{Name: "fits", Role: ast.GeneralRule}}})
-	if err != nil {
-		t.Fatal(err)
-	}
+	nodes := registerCaseNodes(&w, gc, ast.Case{Name: "c", Nodes: []ast.Node{{Name: "fits", Role: ast.GeneralRule}}})
 	line := w.String()
 	if !strings.Contains(line, ".With(limit).With(cap)") || !strings.Contains(line, `.Grounds(`) || !strings.Contains(line, `"usage"`) {
 		t.Fatalf("inherited bindings missing: %q", line)

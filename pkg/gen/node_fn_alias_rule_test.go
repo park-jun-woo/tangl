@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestNodeFnAliasAndRule — alias checking targets the sibling Checking wrapper; bound host rules supply the function
+//ff:what TestNodeFnAliasAndRule — alias checking targets the sibling Checking rule func (keyword alias renamed); bound host rules supply the function
 package gen
 
 import (
@@ -13,13 +13,16 @@ func TestNodeFnAliasAndRule(t *testing.T) {
 		"tries exhausted": {Name: "tries exhausted", Using: &ast.Ref{Alias: "ratchet", Name: "triesExhausted"}},
 		"expr":            {Name: "expr", Cond: ast.Compare{Field: "x", Op: "is empty"}},
 	}}
-	if got, err := nodeFn(gc, ast.Node{Name: "n", Checking: &ast.Ref{Alias: "gate", Name: "can pass"}}); err != nil || got != "gate.CheckingCanPass" {
-		t.Fatalf("alias checking = %q, %v", got, err)
+	if got := nodeFn(gc, ast.Node{Name: "n", Checking: &ast.Ref{Alias: "gate", Name: "can pass"}}); got != "gate.CheckingCanPass" {
+		t.Fatalf("alias checking = %q", got)
 	}
-	if got, err := nodeFn(gc, ast.Node{Name: "tries exhausted"}); err != nil || got != "ratchet.TriesExhausted" {
-		t.Fatalf("bound host rule = %q, %v", got, err)
+	if got := nodeFn(gc, ast.Node{Name: "n", Checking: &ast.Ref{Alias: "error", Name: "can pass"}}); got != "errorpkg.CheckingCanPass" {
+		t.Fatalf("keyword alias checking = %q", got)
 	}
-	if got, err := nodeFn(gc, ast.Node{Name: "expr"}); err != nil || got != "expr" {
-		t.Fatalf("expression rule = %q, %v", got, err)
+	if got := nodeFn(gc, ast.Node{Name: "tries exhausted"}); got != "ratchet.TriesExhausted" {
+		t.Fatalf("bound host rule = %q", got)
+	}
+	if got := nodeFn(gc, ast.Node{Name: "expr"}); got != "expr" {
+		t.Fatalf("expression rule = %q", got)
 	}
 }

@@ -10,25 +10,24 @@ import (
 )
 
 // renderCase writes one case's graph-builder function — node
-// registration, defeat edges, supersede edges, and do/undo/run execution
-// attachment, in that document order — followed by its package-level graph
-// var.
+// registration, defeat edges and supersede edges, in that document order —
+// followed by its package-level graph var. A case only judges: one carrying
+// execution statements (an AST the parsers no longer produce; validate rejects
+// it) is an error and nothing is written.
 func renderCase(w *strings.Builder, gc *genContext, c ast.Case) error {
+	if len(c.Execs) > 0 {
+		return fmt.Errorf("gen: case %q line %d: a case only judges; do/undo/run statements in a case are not generated", c.Name, c.Execs[0].Line)
+	}
 	subject := gc.Doc.Subject
 	fnName := "new" + goIdentExported(c.Name) + "Graph"
 	varName := goIdent(c.Name) + "Graph"
 	writeCaseDoc(w, c)
 	fmt.Fprintf(w, "func %s() *toulmin.Graph {\n", fnName)
 	fmt.Fprintf(w, "\tg := toulmin.NewGraph(%s)\n", quoteGraphName(subject, c.Name))
-	nodes, err := registerCaseNodes(w, gc, c)
-	if err != nil {
-		return err
-	}
+	nodes := registerCaseNodes(w, gc, c)
 	registerCaseAttacks(w, c, nodes)
 	registerCaseSupersedes(w, c, nodes)
-	if err := registerCaseExecs(w, subject, c, nodes); err != nil {
-		return err
-	}
+	fmt.Fprintln(w)
 	writeUnusedNodeGuards(w, c, nodes)
 	fmt.Fprintln(w, "\treturn g")
 	fmt.Fprintln(w, "}")

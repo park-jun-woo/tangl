@@ -5,6 +5,7 @@ package gen
 import (
 	"path"
 	"path/filepath"
+	"strings"
 )
 
 // deriveGoImportPath finds the nearest go.mod above tangeulPath's directory
@@ -23,11 +24,10 @@ func deriveGoImportPath(tangeulPath string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	rel, err := filepath.Rel(root, dir)
-	if err != nil {
-		return "", err
-	}
-	if rel == "." {
+	// root is dir or one of its ancestors (findGoModDir walks up with
+	// filepath.Dir), so the relative part is dir with root's prefix cut off.
+	rel := strings.TrimPrefix(strings.TrimPrefix(dir, root), string(filepath.Separator))
+	if rel == "" {
 		return module, nil
 	}
 	return path.Join(module, filepath.ToSlash(rel)), nil

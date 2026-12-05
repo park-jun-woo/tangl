@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestRenderInternalOn — tests renderInternalOn for runs/no-runs and checks/no-checks branch combinations
+//ff:what TestRenderInternalOn — tests renderInternalOn writes a do func for an empty and a non-empty body
 package gen
 
 import (
@@ -10,64 +10,33 @@ import (
 )
 
 func TestRenderInternalOn(t *testing.T) {
-	t.Run("no runs no checks returns error", func(t *testing.T) {
+	t.Run("empty body", func(t *testing.T) {
 		var w strings.Builder
-		in := ast.Internal{Kind: ast.OnEvent, Event: "sensor.press"}
-		renderInternalOn(&w, in, 0)
-		out := w.String()
-		if !strings.Contains(out, ") error {") {
-			t.Errorf("expected error-return signature: %q", out)
-		}
-		if strings.Contains(out, "InitCompensation") {
-			t.Errorf("unexpected compensation block: %q", out)
+		renderInternalOn(&w, "s", ast.Internal{Kind: ast.OnEvent, Event: "sensor.press"}, 0)
+		want := "// onSensorpress0 handles the \"sensor.press\" event. TODO: wire this to the event source.\n" +
+			"func onSensorpress0(ctx toulmin.Context, specs toulmin.Specs) error {\n\treturn nil\n}\n\n"
+		if got := w.String(); got != want {
+			t.Errorf("got %q, want %q", got, want)
 		}
 	})
 
-	t.Run("with runs no checks returns error", func(t *testing.T) {
+	t.Run("do statements with once keys owned by the handler name", func(t *testing.T) {
 		var w strings.Builder
-		in := ast.Internal{Kind: ast.OnEvent, Event: "sensor.press", Runs: []string{"caseA"}}
-		renderInternalOn(&w, in, 1)
+		in := ast.Internal{Kind: ast.OnEvent, Event: "start", Execs: []ast.Exec{
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "boot"}, Line: 2},
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "warm"}, Node: "ready", Once: true, Line: 3},
+		}}
+		renderInternalOn(&w, "s", in, 1)
 		out := w.String()
-		if !strings.Contains(out, ") error {") {
-			t.Errorf("expected error-return signature: %q", out)
-		}
-		if !strings.Contains(out, "tangl.InitCompensation(ctx)") {
-			t.Errorf("expected compensation block: %q", out)
-		}
-		if !strings.Contains(out, "tangl.CommitCompensation(ctx)") {
-			t.Errorf("expected commit compensation: %q", out)
-		}
-	})
-
-	t.Run("no runs with checks returns results", func(t *testing.T) {
-		var w strings.Builder
-		in := ast.Internal{Kind: ast.OnEvent, Event: "sensor.press", Checks: []string{"caseB"}}
-		renderInternalOn(&w, in, 2)
-		out := w.String()
-		if !strings.Contains(out, ") ([]toulmin.EvalResult, error) {") {
-			t.Errorf("expected results-return signature: %q", out)
-		}
-		if strings.Contains(out, "InitCompensation") {
-			t.Errorf("unexpected compensation block: %q", out)
-		}
-		if !strings.Contains(out, "caseBGraph.Evaluate(ctx)") {
-			t.Errorf("expected check evaluate call: %q", out)
-		}
-	})
-
-	t.Run("with runs and checks returns results", func(t *testing.T) {
-		var w strings.Builder
-		in := ast.Internal{Kind: ast.OnEvent, Event: "sensor.press", Runs: []string{"caseA"}, Checks: []string{"caseB"}}
-		renderInternalOn(&w, in, 3)
-		out := w.String()
-		if !strings.Contains(out, ") ([]toulmin.EvalResult, error) {") {
-			t.Errorf("expected results-return signature: %q", out)
-		}
-		if !strings.Contains(out, "tangl.InitCompensation(ctx)") {
-			t.Errorf("expected compensation block: %q", out)
-		}
-		if !strings.Contains(out, "caseBGraph.Evaluate(ctx)") {
-			t.Errorf("expected check evaluate call: %q", out)
+		for _, want := range []string{
+			"func onStart1(ctx toulmin.Context, specs toulmin.Specs) error {\n",
+			"\tif err := boot(ctx, nil); err != nil {\n",
+			"\treadyVerdict, _, err := tanglCaseVerdict(readyGraph, ctx)\n",
+			`tangl.OnceDone(ctx, "once:s.onStart1#1")`,
+		} {
+			if !strings.Contains(out, want) {
+				t.Errorf("missing %q in:\n%s", want, out)
+			}
 		}
 	})
 }

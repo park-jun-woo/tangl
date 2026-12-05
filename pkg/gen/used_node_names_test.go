@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestUsedNodeNames — tests usedNodeNames for empty case, attacks-only, and execs-only branches
+//ff:what TestUsedNodeNames — tests usedNodeNames for empty case and attacks; case execs mark nothing (a case only judges)
 package gen
 
 import (
@@ -27,22 +27,10 @@ func TestUsedNodeNames(t *testing.T) {
 		}
 	})
 
-	t.Run("execs mark node used", func(t *testing.T) {
+	t.Run("execs do not mark nodes used", func(t *testing.T) {
 		c := ast.Case{Execs: []ast.Exec{{Node: "c"}}}
-		got := usedNodeNames(c)
-		if !got["c"] {
-			t.Errorf("expected c marked used, got %v", got)
-		}
-	})
-
-	t.Run("attacks and execs combined", func(t *testing.T) {
-		c := ast.Case{
-			Attacks: []ast.Attack{{Attacker: "a", Target: "b"}},
-			Execs:   []ast.Exec{{Node: "c"}},
-		}
-		got := usedNodeNames(c)
-		if !got["a"] || !got["b"] || !got["c"] {
-			t.Errorf("expected a, b, c all marked used, got %v", got)
+		if got := usedNodeNames(c); len(got) != 0 {
+			t.Errorf("expected empty map, got %v", got)
 		}
 	})
 }

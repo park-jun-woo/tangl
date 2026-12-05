@@ -36,8 +36,8 @@ func TestWriteUnusedNodeGuards(t *testing.T) {
 				{Name: "nodeA"},
 				{Name: "nodeB"},
 			},
-			Execs: []ast.Exec{
-				{Node: "nodeA"},
+			Attacks: []ast.Attack{
+				{Target: "nodeA", Attacker: "nodeA"},
 			},
 		}
 		nodes := map[string]nodeInfo{

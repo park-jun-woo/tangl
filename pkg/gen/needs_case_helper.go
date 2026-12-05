@@ -1,14 +1,14 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what needsCaseHelper — reports whether the file needs the shared tanglCaseActive helper
+//ff:what needsCaseHelper — reports whether the file needs the shared tanglCaseVerdict helper
 package gen
 
 import "github.com/park-jun-woo/tangl/pkg/ast"
 
 // needsCaseHelper reports whether the generated file needs the shared
-// tanglCaseActive helper. Every case now emits an exported checking wrapper
-// (buildCheckingWrappers) that composes that case's Evaluate results through
-// this helper, so any document with at least one case needs it; an Internal
-// "every ... until" clause also composes results this way.
+// tanglCaseVerdict helper. Every case emits an exported rule func
+// (buildCheckingWrappers) that judges the case through this helper, so any
+// document with at least one case needs it; the do bodies' case judgments and
+// an Internal "every ... until" clause judge through it too (and name a case).
 func needsCaseHelper(doc *ast.Document) bool {
 	if len(doc.Cases) > 0 {
 		return true

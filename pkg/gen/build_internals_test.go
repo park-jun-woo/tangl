@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=sequence
-//ff:what TestBuildInternals — tests buildInternals for EveryTick and OnEvent branches, an unsupported interval error, plus empty list
+//ff:what TestBuildInternals — tests buildInternals for EveryTick and OnEvent branches, legacy run/check, do-specs and unsupported interval errors, plus empty list
 package gen
 
 import (
@@ -34,6 +34,24 @@ func TestBuildInternals(t *testing.T) {
 		}
 		if !strings.Contains(out, `handles the "start" event`) {
 			t.Errorf("expected on-event handler rendered, got:\n%s", out)
+		}
+	})
+
+	t.Run("legacy run/check lists", func(t *testing.T) {
+		doc := &ast.Document{Internals: []ast.Internal{{Kind: ast.OnEvent, Event: "start", Runs: []string{"c"}, Line: 3}}}
+		var w strings.Builder
+		if err := buildInternals(&w, doc); err == nil || err.Error() != "gen: internal line 3: run/check statements are not generated (name the case in a do statement's condition)" {
+			t.Errorf("err = %v, want the legacy run/check error", err)
+		}
+	})
+
+	t.Run("do with arguments", func(t *testing.T) {
+		doc := &ast.Document{Internals: []ast.Internal{{Kind: ast.OnEvent, Event: "start", Execs: []ast.Exec{
+			{Kind: ast.DoExec, Func: &ast.Ref{Name: "f"}, Args: []ast.DoArg{{Name: "a", Kind: ast.CtxArg, Value: "a"}}, Line: 5},
+		}}}}
+		var w strings.Builder
+		if err := buildInternals(&w, doc); err == nil || !strings.Contains(err.Error(), "gen: internal line 5: do f has arguments/output") {
+			t.Errorf("err = %v, want the do-specs error", err)
 		}
 	})
 

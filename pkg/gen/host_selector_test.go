@@ -11,6 +11,7 @@ func TestHostSelector(t *testing.T) {
 		{"nlp", "score", "nlp.Score"},
 		{"기록", "이체완료", "기록.이체완료"},
 		{"x", "", "x."},
+		{"error", "response", "errorpkg.Response"},
 	}
 	for _, c := range cases {
 		if got := hostSelector(c.alias, c.name); got != c.want {

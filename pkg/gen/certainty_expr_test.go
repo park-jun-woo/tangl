@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=codegen control=iteration dimension=1
-//ff:what TestCertaintyExpr — tests certaintyExpr for all four Op branches
+//ff:what TestCertaintyExpr — tests certaintyExpr for all four Op branches on a verdict expression
 package gen
 
 import (
@@ -14,16 +14,16 @@ func TestCertaintyExpr(t *testing.T) {
 		op   string
 		want string
 	}{
-		{"above", "above", "self.Verdict > 1"},
-		{"less than", "less than", "self.Verdict < 1"},
-		{"at most", "at most", "self.Verdict <= 1"},
-		{"at least (default)", "at least", "self.Verdict >= 1"},
-		{"unknown falls to default", "something else", "self.Verdict >= 1"},
+		{"above", "above", "v > 1"},
+		{"less than", "less than", "v < 1"},
+		{"at most", "at most", "v <= 1"},
+		{"at least (default)", "at least", "v >= 1"},
+		{"unknown falls to default", "something else", "v >= 1"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c := &ast.Certainty{Op: tt.op, Percent: 100}
-			got := certaintyExpr(c)
+			got := certaintyExpr("v", c)
 			if got != tt.want {
 				t.Errorf("certaintyExpr(%q) = %q, want %q", tt.op, got, tt.want)
 			}

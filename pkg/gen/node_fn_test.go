@@ -48,10 +48,7 @@ func TestNodeFn(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := nodeFn(tt.gc, tt.n)
-			if err != nil {
-				t.Fatalf("nodeFn() unexpected error: %v", err)
-			}
+			got := nodeFn(tt.gc, tt.n)
 			if got != tt.want {
 				t.Errorf("nodeFn() = %q, want %q", got, tt.want)
 			}

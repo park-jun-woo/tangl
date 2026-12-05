@@ -13,16 +13,12 @@ import (
 // statement per case node, in document order, chaining
 // With/Qualifier/Grounds/Level clauses, and returns the node name -> Go
 // variable map later steps use
-// to attach defeat and execution edges.
-func registerCaseNodes(w *strings.Builder, gc *genContext, c ast.Case) (map[string]nodeInfo, error) {
+// to attach defeat and supersede edges.
+func registerCaseNodes(w *strings.Builder, gc *genContext, c ast.Case) map[string]nodeInfo {
 	nodes := make(map[string]nodeInfo, len(c.Nodes))
 	for _, n := range c.Nodes {
 		v := goIdent(n.Name)
-		fn, err := nodeFn(gc, n)
-		if err != nil {
-			return nil, err
-		}
-		fmt.Fprintf(w, "\t%s := g.%s(%s)", v, roleMethod(n.Role), fn)
+		fmt.Fprintf(w, "\t%s := g.%s(%s)", v, roleMethod(n.Role), nodeFn(gc, n))
 		with := n.With
 		grounds := n.Grounds
 		if rule, ok := gc.Rules[n.Name]; ok {
@@ -45,5 +41,5 @@ func registerCaseNodes(w *strings.Builder, gc *genContext, c ast.Case) (map[stri
 		fmt.Fprintln(w)
 		nodes[n.Name] = nodeInfo{Var: v, Node: n}
 	}
-	return nodes, nil
+	return nodes
 }
