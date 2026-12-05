@@ -10,7 +10,7 @@ import (
 	"github.com/park-jun-woo/tangl/pkg/tangeul/doc"
 )
 
-// loadExecutable is the single entry point the executing commands (check, ast,
+// loadExecutable is the single entry point the executing commands (ast,
 // effects, gen) use to read their input. TANGEUL is the only executable surface
 // (README §5), so a text `.md` path is rejected up front with a message pointing
 // the user at `tangl encode`; anything else is handed to tangeul.Load, whose own

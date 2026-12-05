@@ -1,36 +1,31 @@
 //ff:func feature=cli type=command control=sequence
-//ff:what runCheck — loads, validates, and lints a .geul file, then checks its calls against Funcs
+//ff:what runCheck — checks one TANGL document file, or every TANGL package under a directory, and reports the diagnostics
 package tanglcli
 
 import (
-	"fmt"
+	"os"
 
-	"github.com/park-jun-woo/tangl/pkg/gen"
-	"github.com/park-jun-woo/tangl/pkg/validate"
+	"github.com/park-jun-woo/tangl/pkg/diag"
 	"github.com/spf13/cobra"
 )
 
-// runCheck loads the .geul at args[0] (tiling verified by Load), validates the
-// recovered Document, prints every Lint warning to stderr, and returns the
-// Validate error (if any) so the caller exits non-zero. A valid document is
-// then checked against the Funcs registries of the packages it calls
-// (gen.CheckFuncs); a violation is returned the same way. A .geul cannot carry an
-// alias-qualified (cross-document) checking clause — the stream encoder rejects
-// it — so there is no cross-document cycle to check here. On success it prints
-// a single "ok" line to stdout.
+// runCheck checks args[0] (if-else, one level): a directory with checkDir
+// (every TANGL package under it, the package check), anything else with
+// checkFile (that one document, the single-document rules). A path that does
+// not exist, or a file that is neither .md nor .geul, is returned as an error
+// at once. The diagnostics and Funcs errors are reported by reportCheck,
+// which prints "ok" or returns the error that makes the exit status 1.
 func runCheck(cmd *cobra.Command, args []string) error {
-	d, err := loadExecutable(args[0])
+	info, err := os.Stat(args[0])
 	if err != nil {
 		return err
 	}
-	verr := validate.Validate(d.AST)
-	printLintWarnings(cmd.ErrOrStderr(), validate.Lint(d.AST))
-	if verr != nil {
-		return verr
-	}
-	if err := gen.CheckFuncs(d.AST); err != nil {
+	var diags diag.List
+	var funcErrs []error
+	if info.IsDir() {
+		diags, funcErrs = checkDir(args[0])
+	} else if diags, funcErrs, err = checkFile(args[0]); err != nil {
 		return err
 	}
-	fmt.Fprintln(cmd.OutOrStdout(), "ok")
-	return nil
+	return reportCheck(cmd, diags, funcErrs)
 }

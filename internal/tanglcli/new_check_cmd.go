@@ -4,13 +4,40 @@ package tanglcli
 
 import "github.com/spf13/cobra"
 
-// NewCheckCmd returns the "check" subcommand: load and validate a .geul
-// file, printing lint warnings and reporting validation errors.
+// NewCheckCmd returns the "check" subcommand: check one TANGL document file
+// (.md or .geul) with the single-document rules, or every TANGL package under
+// a directory with the package rules, printing one coded diagnostic per line.
 func NewCheckCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "check <file.geul>",
-		Short: "Load and validate a .geul file",
-		Args:  usageArgs(cobra.ExactArgs(1)),
-		RunE:  runCheck,
+		Use:   "check <file.md|file.geul|dir>",
+		Short: "Check a TANGL document, or every TANGL package under a directory",
+		Long: `Check a TANGL document file, or every TANGL package under a directory.
+
+A file path checks only that file, as a package of one document (the
+single-document rules): a .md is parsed in the language of its "## tangl:"
+section headers (Korean or English), a .geul is read with its tiling verified.
+The file is validated, linted, and — when it has no error — its aliased calls
+are checked against the Funcs registries of the Go packages it calls.
+
+A directory path checks everything under it, recursively: every directory
+holding TANGL documents (.md with a "## tangl:" section header, or .geul; a
+.geul beside its .md source is not read twice) is one TANGL package and gets
+the package check (the single-document rules for each document, run knowing
+its package, plus the package rules). The Funcs check runs on the documents
+of every package without errors. Directories without TANGL documents and
+non-TANGL files are skipped.
+
+Every diagnostic is one line on stderr, warnings and errors alike, sorted by
+path, then line, then column:
+
+  path:line:col: CODE severity: message
+
+CODE is TGP-NNN (parse), TGV-NNN (validate) or TGL-NNN (lint, a warning);
+line and col are 1-based, 0 when unknown. Funcs check errors follow, one per
+line, as "path:line: message" (they carry no code). With no error "ok" is
+printed to stdout and the exit status is 0 (warnings alone succeed); with an
+error the exit status is 1.`,
+		Args: usageArgs(cobra.ExactArgs(1)),
+		RunE: runCheck,
 	}
 }

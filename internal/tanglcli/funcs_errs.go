@@ -1,0 +1,26 @@
+//ff:func feature=cli type=command control=iteration dimension=1
+//ff:what funcsErrs — the gen.CheckFuncs errors of documents whose diagnostics hold no error
+package tanglcli
+
+import (
+	"github.com/park-jun-woo/tangl/pkg/ast"
+	"github.com/park-jun-woo/tangl/pkg/diag"
+	"github.com/park-jun-woo/tangl/pkg/gen"
+)
+
+// funcsErrs checks every document of docs against the Funcs registries of the
+// packages it calls (gen.CheckFuncs) and returns the errors in document
+// order. Nothing is checked when diags holds an error: the Funcs check reads
+// only valid documents.
+func funcsErrs(diags diag.List, docs []*ast.Document) []error {
+	if len(diags.Filter(diag.Error)) > 0 {
+		return nil
+	}
+	var errs []error
+	for _, d := range docs {
+		if err := gen.CheckFuncs(d); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	return errs
+}

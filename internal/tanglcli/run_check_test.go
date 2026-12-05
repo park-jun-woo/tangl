@@ -1,5 +1,5 @@
 //ff:func feature=cli type=command control=sequence
-//ff:what TestRunCheck — runCheck loads, lints, and validates a .geul, printing "ok" or propagating a load/validation error
+//ff:what TestRunCheck — runCheck stats the path, checks a directory or one file, and reports "ok" or the diagnostics as an error
 package tanglcli
 
 import (
@@ -9,75 +9,48 @@ import (
 	"testing"
 )
 
-// TestRunCheck covers every branch of runCheck: a load error is propagated
-// immediately; a clean document with no lint warnings takes the zero-iteration
-// lint loop and prints "ok"; and a document with a lint warning and a validation
-// error takes the non-zero-iteration lint loop, writes each warning to stderr, and
-// returns the validation error instead of printing "ok".
+// TestRunCheck covers every branch of runCheck: a missing path and a file
+// that is neither .md nor .geul are returned at once; a directory is checked
+// package by package; a clean .geul prints "ok"; a .geul with a lint warning
+// and a validation error returns both lines as the error, "ok" not printed.
 func TestRunCheck(t *testing.T) {
-	t.Run("load error is propagated", func(t *testing.T) {
-		cmd := NewCheckCmd()
-		var out, errOut bytes.Buffer
-		cmd.SetOut(&out)
-		cmd.SetErr(&errOut)
-		if err := runCheck(cmd, []string{"does-not-exist.geul"}); err == nil {
-			t.Fatal("expected a load error, got nil")
-		}
-	})
-
-	t.Run("md input is rejected with encode guidance", func(t *testing.T) {
-		cmd := NewCheckCmd()
-		var out, errOut bytes.Buffer
-		cmd.SetOut(&out)
-		cmd.SetErr(&errOut)
-		err := runCheck(cmd, []string{"policy.md"})
-		if err == nil {
-			t.Fatal("expected a rejection error for a .md input, got nil")
-		}
-		if !strings.Contains(err.Error(), "text surface is not executable") {
-			t.Errorf("err = %v, want the 'text surface is not executable' guidance", err)
-		}
-	})
-
-	t.Run("clean document with no lint warnings prints ok", func(t *testing.T) {
-		path := filepath.Join(t.TempDir(), "transfer.geul")
-		saveTangeul(t, path, buildJudgeTransferDoc())
-
-		cmd := NewCheckCmd()
-		var out, errOut bytes.Buffer
-		cmd.SetOut(&out)
-		cmd.SetErr(&errOut)
-		if err := runCheck(cmd, []string{path}); err != nil {
-			t.Fatalf("unexpected error: %v (stderr: %s)", err, errOut.String())
-		}
-		if got := strings.TrimSpace(out.String()); got != "ok" {
-			t.Errorf("stdout = %q, want %q", got, "ok")
-		}
-		if errOut.String() != "" {
-			t.Errorf("stderr = %q, want empty (no lint warnings expected)", errOut.String())
-		}
-	})
-
-	t.Run("document with a lint warning and a validation error", func(t *testing.T) {
-		path := filepath.Join(t.TempDir(), "bad.geul")
-		saveTangeul(t, path, buildLintErrorDoc())
-
+	run := func(path string) (string, string, error) {
 		cmd := NewCheckCmd()
 		var out, errOut bytes.Buffer
 		cmd.SetOut(&out)
 		cmd.SetErr(&errOut)
 		err := runCheck(cmd, []string{path})
-		if err == nil {
-			t.Fatal("expected a validation error, got nil")
-		}
-		if !strings.Contains(err.Error(), `undo when "n2" has no preceding do`) {
-			t.Errorf("err = %v, want the undo-without-do gap", err)
-		}
-		if errOut.Len() == 0 {
-			t.Error("expected at least one lint warning on stderr")
-		}
-		if strings.TrimSpace(out.String()) == "ok" {
-			t.Error("stdout must not print \"ok\" when validation fails")
-		}
-	})
+		return out.String(), errOut.String(), err
+	}
+
+	if _, _, err := run(filepath.Join(t.TempDir(), "does-not-exist.geul")); err == nil {
+		t.Error("missing path: want an error")
+	}
+
+	txt := filepath.Join(t.TempDir(), "x.txt")
+	writeCheckFile(t, txt, "hi\n")
+	if _, _, err := run(txt); err == nil || !strings.Contains(err.Error(), "not a TANGL document file") {
+		t.Errorf("x.txt: err = %v, want the not-a-document error", err)
+	}
+
+	root := writeCheckTree(t)
+	if out, _, err := run(root); err == nil || !strings.Contains(err.Error(), "TGV-030 error") || out != "" {
+		t.Errorf("directory: out %q, err %v, want TGV-030 and no ok", out, err)
+	}
+
+	clean := filepath.Join(t.TempDir(), "transfer.geul")
+	saveTangeul(t, clean, buildJudgeTransferDoc())
+	if out, errOut, err := run(clean); err != nil || strings.TrimSpace(out) != "ok" || errOut != "" {
+		t.Errorf("clean .geul: out %q, stderr %q, err %v", out, errOut, err)
+	}
+
+	bad := filepath.Join(t.TempDir(), "bad.geul")
+	saveTangeul(t, bad, buildLintErrorDoc())
+	out, _, err := run(bad)
+	if err == nil || !strings.Contains(err.Error(), `undo when "n2" has no preceding do`) || !strings.Contains(err.Error(), " warning: ") {
+		t.Errorf("bad .geul: err = %v, want the undo error and a warning line", err)
+	}
+	if strings.TrimSpace(out) == "ok" {
+		t.Error("stdout must not print \"ok\" when validation fails")
+	}
 }

@@ -19,7 +19,7 @@ func TestNewRootCmd(t *testing.T) {
 		t.Errorf("Short = %q, want %q", got, want)
 	}
 	wantUses := map[string]bool{
-		"check <file.geul>": false,
+		"check <file.md|file.geul|dir>": false,
 		"ast <file.geul>":   false,
 		"effects <file.geul> <endpoint> | <subject>.<endpoint>": false,
 		"gen <file.geul>":    false,
