@@ -16,7 +16,7 @@ Markdown (`.md`). List items inside `## tangl:` sections are executable code; te
 - `- statement` — unordered executable code: top-level items of every section (including the `in case of`, `provides` and `on`/`every` heads themselves) and the nested items of Subject, See, Definitions and Rules (a Rules `1. ` multi-line head included)
 - `1. statement` — ordered executable code. Numbers start at 1 and run without gaps; a non-contiguous number is a parser error
 - **Ordered bodies use numbered items only.** The bodies of `tangl:Cases`, `tangl:Provides` and `tangl:Internal` — the nested items under an `in case of` head, a `provides` head, and an `on`/`every` head — are ordered top to bottom, so `1. `, `2. `, … is their only form; a `- ` item in such a body is an error. An endpoint body executes in that order (§Provides, §Execution order determinism)
-- `  - ` / `  1. ` — nested list. Only statements that open a block take nested items (`in case of`, `provides`, `on`/`every`, a struct `means`, a multi-line Rules head and its `either`/`not`/`any of` groups). A nested item under any other statement — the Subject, a See, a constant Definition, a node, an endpoint's `do`/`run`/`check`, a one-line Rules head, a `uses` rule — is an error
+- `  - ` / `  1. ` — nested list. Only statements that open a block take nested items (`in case of`, `provides`, `on`/`every`, a struct `means`, a multi-line Rules head and its `either`/`not`/`any of` groups). A nested item under any other statement — the Subject, a See, a constant Definition, a node, an endpoint's `do`, an Internal `run`/`check`, a one-line Rules head, a `uses` rule — is an error
 - `- ~~statement~~` — strikethrough is a comment. Ignored by the parser. An edge referencing a struck-through node without strikethrough is an error
 - **Inside a `## tangl:` section only blank lines and `- ` / `N. ` list items are allowed.** Any other non-blank line is a `file.md:N: unreadable line in tangl section` error: another list marker (`* `, `+ `, `1) `), a `-` not followed by a space (`-x`, `-<TAB>`), a line with no list marker (prose), a `#…` line that is not a heading, or a fenced code block (```` ``` ````/`~~~`). An item indented less than its first sibling is also an error. Prose belongs outside the sections
 - `## General Heading` / other text outside `## tangl:` sections — documentation (ignored by the parser). Headers and list items inside a fenced code block there are not parsed
@@ -49,10 +49,10 @@ An unquoted literal on a comparison's right side may not contain a backtick or `
 | `tangl:Definitions` | Term and Spec definitions | optional | `means ... as`, JSON string arrays, `reads ... from`, `has ... as` |
 | `tangl:Rules` | Predicate declarations | optional | `` `name` when ``, `` `name` uses ``, `and`, `or`, `not`, `either` |
 | `tangl:Cases` | Judgment | required | `in case of`, `is required`, `is a .../counter/except rule`, `checking`, `qualified`, `don't ... when`, `attacks ... with force`, `supersedes` |
-| `tangl:Provides` | Endpoints — executed in order | optional | `provides`, `is required`, `run`, `check`, `do ... when`, **`do ... once when`**, **`do ... unless`**, `with {…}`, `into ctx["k"] as` |
+| `tangl:Provides` | Endpoints — executed in order | optional | `provides`, `is required`, `do ... when`, **`do ... once when`**, **`do ... unless`**, `with {…}`, `into ctx["k"] as` |
 | `tangl:Internal` | Internal work (ticks/events) | optional | `on`, `every`, `until`, `run`, `check` |
 
-Order: Subject → See → Definitions → Rules → Cases → Provides → Internal. Each statement type belongs only to its designated section — in particular, an execution statement (`do`, `do … once`, a certainty-gated `do`, `run C when X`, `undo`) inside a case is an error.
+Order: Subject → See → Definitions → Rules → Cases → Provides → Internal. Each statement type belongs only to its designated section — in particular, an execution statement (`do`, `do … once`, a certainty-gated `do`, `run C when X`, `undo`) inside a case is an error, and `run`/`check` inside an endpoint body is an error.
 
 Each section appears at most once; a repeated section is an error that names the line of the first declaration. `tangl:Subject` holds exactly one item. A `provides` endpoint and an `on`/`every` trigger need at least one nested item, and a struct `means` at least one `has` field (the `+` in §Parsing grammar).
 
@@ -63,15 +63,15 @@ Judgment and execution live in **different sections**:
 | Section | Holds | Side effects |
 |---|---|---|
 | **`tangl:Cases`** | Pure judgment: required inputs, node registration, defeat and supersede edges. Produces only a verdict | ❌ never — an execution statement in a case is an error |
-| **`tangl:Provides`** (endpoint body) | Numbered steps executed top to bottom: required inputs, `run`/`check`, and `do` statements conditioned on cases | ✅ only the endpoint's own `do` statements |
+| **`tangl:Provides`** (endpoint body) | Numbered steps executed top to bottom: required inputs and `do` statements conditioned on cases. Cases are never called explicitly — naming a case in a `do` condition is the judgment | ✅ only the endpoint's own `do` statements |
 
-- A case is pure wherever it is used: **referenced as a rule** (`checking`), **queried** (`check`), used as a `do` condition, or used as an `until` condition — judging it has **zero side effects**. Judgment is purely reused and tested.
+- A case is pure wherever it is used: **referenced as a rule** (`checking`), used as a `do` condition, judged by an Internal `run`/`check`, or used as an `until` condition — judging it has **zero side effects**. Judgment is purely reused and tested.
 - Everything done after a judgment, and everything done to obtain information a judgment needs (e.g. a model lookup), is a `do` statement in an endpoint body. A step that writes its output to ctx is followed by a later numbered step whose condition case judges with that ctx.
-- An endpoint body is a sequence: each numbered step sees the world changed by the steps before it (§Step temporal semantics).
+- An endpoint body is a sequence: a case is judged when it first appears in a condition, so it sees the world changed by the steps before it, and that judgment is reused for the rest of the endpoint execution (§Step temporal semantics).
 
 > **Prohibition**: side effects must never leak from judgment. `checking` must never fire execution — otherwise you get the footgun of "I only referenced a judgment, and a robot moved." Keeping every `do` out of Cases makes this hold by construction.
 
-> **Decision pending**: how `run C`, `check C` and `is required` in an endpoint map to the new code structure (one case = one rule func `func(toulmin.Context, toulmin.Specs) (float64, any)`, one endpoint = one do func `func(toulmin.Context, toulmin.Specs) error`). Since cases only judge, `run` and `check` currently run the same judgment.
+> **Decision pending**: how `is required` in an endpoint maps to the new code structure (one case = one rule func `func(toulmin.Context, toulmin.Specs) (float64, any)`, one endpoint = one do func `func(toulmin.Context, toulmin.Specs) error`).
 
 ## Subject (tangl:Subject)
 
@@ -367,7 +367,7 @@ case and must not form a cycle (validated independently of the Attacks graph).
 
 ## Provides (tangl:Provides) — endpoints, executed in order
 
-The **entry points** this Subject exposes externally. Judgment lives in Cases; execution lives in the endpoint body. **An endpoint body runs top to bottom, in order**, so it is written with numbered items (`1. `, `2. `, …) only — a `- ` item there is an error. Execution statements (`do`) are written only in an endpoint body. The document's location determines the mode of provision:
+The **entry points** this Subject exposes externally. Judgment lives in Cases; execution lives in the endpoint body. **An endpoint body runs top to bottom, in order**, so it is written with numbered items (`1. `, `2. `, …) only — a `- ` item there is an error. Execution statements (`do`) are written only in an endpoint body. **An endpoint body holds only `is required` and `do` statements** — `` run `C` `` / `` check `C` ``, which call a case explicitly, are an error in an endpoint body. Naming a case in a `do` statement's condition is the judgment. The document's location determines the mode of provision:
 
 | Location | Provision mode | Go translation |
 |---|---|---|
@@ -381,39 +381,36 @@ The **entry points** this Subject exposes externally. Judgment lives in Cases; e
 - provides `<name>`
   1. `<field>` is required
   2. `<field>` is required as <Type>
-  3. run `<case>`
-  4. check `<case>`
-  5. do `<func>` when `<case>`
-  6. do `<func>` once when `<case>`
-  7. do `<func>` once when `<case>` if at least <N>% certain
-  8. do `<func>` unless `<case>`
-  9. do `<func>` [once] [with {<name>: <value>, ...}] [into ctx["<key>"] as <output name>] (when `<case>` [certainty clause] | unless `<case>`)
+  3. do `<func>` when `<case>`
+  4. do `<func>` once when `<case>`
+  5. do `<func>` once when `<case>` if at least <N>% certain
+  6. do `<func>` unless `<case>`
+  7. do `<func>` [once] [with {<name>: <value>, ...}] [into ctx["<key>"] as <output name>] (when `<case>` [certainty clause] | unless `<case>`)
 ```
 
 | Syntax | Meaning |
 |---|---|
 | `` provides `<name>` `` | Endpoint declaration. Called externally as `` subject.`name` ``. Opens the block "if this endpoint is performed, [carry out its body in order]" — the same family as a case's `in case of` |
 | `` `<field>` is required `` | Required input. Rejected if absent (`tangl.ErrRequired`) |
-| `` run `<case>` `` | Judges the case. Cases only judge, so `run` and `check` currently run the same judgment (mapping to the new code structure: decision pending) |
-| `` check `<case>` `` | Judges the case only. Returns a verdict, **no side effects** (for queries/inquiries) |
 | `` do `<func>` when `<case>` `` | If the case is established, executes a **leaf action** (func) |
 | `` do `<func>` once when `<case>` `` | Same as above, but **at most once per ctx lifetime** (§once) |
 | `` do `<func>` once when `<case>` if at least 75% certain `` | Same as above, gated by the certainty of the case's verdict |
 | `` do `<func>` unless `<case>` `` | If the case is **not** established, executes the func — the rejection form |
 | `` do `math`.`Sum` once with {list: ctx["list"], key: "money"} into ctx["total"] as total when `<case>` `` | `do` with named arguments and an output (function output `total` written to ctx key `total`) — §do arguments and output |
 
-- **The condition is a case.** The condition `` `C` `` of a `do` statement is the name of a case in the same document (an unknown case is a `tangl check` error). `` when `C` `` fires the `do` if case `C` is established (§Judgment terms). There is no unconditional `do` statement.
+- **The condition is a case.** The condition `` `C` `` of a `do` statement is the name of a case in the same document — not the name of a node inside a case (an unknown case is a `tangl check` error). `` when `C` `` fires the `do` if case `C` is established (§Judgment terms). There is no unconditional `do` statement.
+- **A case is judged once per endpoint execution.** A case is judged when it first appears in a condition — after the earlier steps (e.g. information-gathering `do`s) have finished — and its result (verdict and evidence) is reused until that endpoint execution ends. A later `do` that changes ctx does not cause re-judgment. Several steps conditioned on the same case (positive or negated) share the first judgment.
 - **Negated condition.** `` unless `C` `` fires the `do` if case `C` is not established. There is no separate rejection statement — **rejection = negated condition + `do`**. A negated `do` may carry `once`, arguments and an output, but **not** a certainty clause (error). The exact semantics of the negation (whether it is the negation of verdict `> 0`) is **decision pending**.
-- **Stopping.** If a `do` returns an error, the endpoint stops right there and returns that error — later items are not executed. A `do` that itself fails behaves the same. Rejection example: `` do `error`.`response` with {code: 403, message: "exam_close"} unless `can take exam` `` — `error`.`response` is a host function; it returns an error and so stops the endpoint.
+- **Stopping.** If a `do` returns an error, the endpoint stops right there and returns that error — later items are not executed. A `do` that itself fails behaves the same. Rejection example: `` do `error`.`response` with {code: 403, message: "exam_close"} unless `can take exam` `` — `error`.`response` is a host function; it returns an error and so stops the endpoint. An alias spelled `error` collides with Go's predeclared identifier `error`, which `tangl check` currently rejects (§Naming rules), so the examples below use the alias `failure`.
 - **Information a judgment needs** (e.g. a model lookup) is also obtained by a `do` statement in the endpoint body: it writes its output to ctx, and a later numbered step judges with that ctx. Because every `do` statement needs a condition case, the form of an unconditional lookup done before judgment is **decision pending**.
 - **`undo` (compensation)** is not accepted in a case, and since its form and meaning in an endpoint are not decided, it is not accepted in an endpoint either (error, **decision pending**) — §undo.
-- **`run`, `check`, `is required`.** How these three map to the new code structure (one case = one rule func, one endpoint = one do func) is **decision pending**.
+- **`is required`.** How `is required` in an endpoint body lowers to the new code structure (one case = one rule func, one endpoint = one do func) is **decision pending**.
 
 ```
 ## tangl:Provides
 - provides `take exam`
   1. `examinee` is required
-  2. do `error`.`response` with {code: 403, message: "exam_close"} unless `can take exam`
+  2. do `failure`.`response` with {code: 403, message: "exam_close"} unless `can take exam`
   3. do `exam`.`Start` once with {exam: ctx["exam"]} into ctx["session"] as session when `can take exam`
 ```
 
@@ -429,14 +426,14 @@ A `do` statement has one form: `` do <func> [once] [with {<name>: <value>, …}]
 3. do `Time`.`Now` into ctx["now"] as now when `C`
 4. do `F` when `C`
 5. do `F` once when `C` if at least 75% certain
-6. do `error`.`response` with {code: 403, message: "exam_close"} unless `C`
+6. do `failure`.`response` with {code: 403, message: "exam_close"} unless `C`
 ```
 
 - **Arguments** are semi-JSON named arguments `{name: value, …}`. The name is unquoted (letters, digits, `_`, not starting with a digit). They are named, so order carries no meaning (rendering alone follows source order). A repeated name is a `tangl check` error; `{}` is not accepted. **This is the only argument form** — there is no single-literal positional argument.
 - A **value** is one of three: a ctx reference `ctx["key"]` or `ctx["key"]["key"]` (read at run time; one or two levels — a third level such as `ctx["a"]["b"]["c"]` and an empty key `ctx[""]` at either level are errors), a string literal `"money"` (a constant, no escapes — it cannot contain `"`), or bare decimal digits (sign, decimal point, booleans and null are errors for now).
 - The **output** is one: `into ctx["total"] as total` writes the function output named `total` to ctx key `"total"`. The output key follows the same rule — one or two levels (`into ctx["user"]["token"] as token`); a third level and an empty key are errors. The output name is required (an empty name is a `tangl check` error).
 - The `with` keyword here is unrelated to Spec injection (`uses … with term`), which appears only in rule declarations.
-- **AST**: an endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec` (source order). `Exec.Node` is the condition case name and `Exec.Unless` the negated condition. Arguments are `Exec.Args []DoArg` (Name, Kind `ctx`/`string`/`number`, Value, Sub = second-level key), the output is `Exec.Output *DoOutput` (Key, Sub, Name), and `once` is `Exec.Once`. The order among an endpoint body's `is required`, `run`, `check` and `do` items is carried by line numbers (`Line`) and the document block order (`doc.Doc.Blocks`).
+- **AST**: an endpoint's `do` statements are carried in `ast.Endpoint.Execs []ast.Exec` (source order). `Exec.Node` is the condition case name and `Exec.Unless` the negated condition. Arguments are `Exec.Args []DoArg` (Name, Kind `ctx`/`string`/`number`, Value, Sub = second-level key), the output is `Exec.Output *DoOutput` (Key, Sub, Name), and `once` is `Exec.Once`. The order among an endpoint body's `is required` and `do` items is carried by line numbers (`Line`) and the document block order (`doc.Doc.Blocks`).
 - **Round trips.** The KO surface writes the same statement as `` `C` 면 한 번만 {list: 맥락["list"], key: "money"} 로 `math`.`Sum` 해서 맥락["total"] 에 total 를 쓴다 `` and the negated condition as `` `C` 가 아니면 … ``. Since both surfaces name the output, a `do` with arguments, an output or a negated condition round-trips between EN and KO.
 
 > **Implementation note (function signature)**: functions referenced by `do` follow the Go signature `func(ctx toulmin.Context, specs toulmin.Specs) error`. The structure that lowers an endpoint's `do` statements to Go (one endpoint = one do func `func(toulmin.Context, toulmin.Specs) error`) is **decision pending**, so `tangl gen` stops with an explicit error on an endpoint that has `do` statements. How arguments and the output reach the host function is not decided either.
@@ -474,29 +471,27 @@ Judgment is pure: the items of a case body are numbered, but the verdict is the 
 Execution is different:
 
 - **An endpoint body executes in its numbered order, top to bottom.** Each step runs only after the previous step has finished.
+- A case is judged when it first appears in a condition and that judgment is reused for the rest of the endpoint execution (§Provides).
 - A `do` whose condition does not hold is **skipped**, and execution moves on to the next step (not holding is not an error, so it does not stop).
 - A `do` that returns an error (or fails) **stops** the endpoint, which returns that error; later steps do not run.
 - **Parallelizing execution is forbidden.** If the order of side effects becomes nondeterministic, claims of determinism and auditability break — for reproducibility and auditability to hold, the same document and the same world must always produce the same execution sequence.
 
 ### Step temporal semantics — each step sees the world left by earlier steps
 
-The judgment in each numbered step **sees the ctx/world as changed by the steps before it.** The coffee example depends exactly on this — the timeline of one `make coffee` call:
+A case is judged **when it first appears in a condition**, so that judgment **sees the ctx/world as changed by the steps before it.** The result (verdict and evidence) is then reused until the endpoint execution ends: a later `do` that changes ctx does not cause re-judgment, and every step conditioned on the same case (with `when` or `unless`) shares the first judgment. The coffee example depends exactly on this — the timeline of one `make coffee` call:
 
 ```
 1  can place cup judged      → order received prevails (no cup yet) → placeCup executes → world changes: cup is placed
 2  can pour water judged     → cupIsPlaced sensor sees step 1's result → pourWater executes
 3  can brew espresso judged  → waterIsPoured is true → extractShot executes
 4  can serve coffee judged   → serve executes
-5  log.CoffeeStatus executes (condition: can serve coffee)
+5  can serve coffee reused (judged in step 4, not again) → log.CoffeeStatus executes
 ```
 
 Step 2's judgment comes **after** step 1's execution. Auditors must not read this as "all judgments precede all executions" — judgment and execution interleave step by step. This is not a bug but a design: a later step must be able to judge based on the results of earlier execution for a staged process to be expressed in one endpoint. A step whose condition does not hold (e.g. a slow sensor update) is skipped and the next step follows.
-
-> **Decision pending**: whether a case that appears as the condition of several steps (steps 4 and 5 above) is judged again at each step or judged once and reused.
-
 ### Go code generation — decision pending
 
-The new code structure is one case = one rule func `func(toulmin.Context, toulmin.Specs) (float64, any)` and one endpoint = one do func `func(toulmin.Context, toulmin.Specs) error` that executes the endpoint body in order. How `run`/`check`/`is required` and the `do` statements lower into that structure is **decision pending**; `tangl gen` stops with an explicit error on an endpoint that has `do` statements. `services/` endpoints are wrapped as HTTP handlers and `commands/` endpoints as Cobra subcommands, as before.
+The new code structure is one case = one rule func `func(toulmin.Context, toulmin.Specs) (float64, any)` and one endpoint = one do func `func(toulmin.Context, toulmin.Specs) error` that executes the endpoint body in order. How `is required` and the `do` statements lower into that structure is **decision pending**; `tangl gen` stops with an explicit error on an endpoint that has `do` statements. `services/` endpoints are wrapped as HTTP handlers and `commands/` endpoints as Cobra subcommands, as before.
 
 ## Internal work (tangl:Internal) — ticks / events (loop layer)
 
@@ -511,7 +506,7 @@ Work that self-triggers without an external request. **Repetition and infinity l
   1. run `<case>`
 ```
 
-> **Note**: since Cases only judge, an Internal `run` has **no side effects** — it judges the case. How Internal calls an endpoint (and so reaches execution) is **decision pending**.
+> **Note**: an Internal body keeps `run`/`check` as they are. Since Cases only judge, an Internal `run` has **no side effects** — it judges the case. Whether Internal follows the same "no explicit case call" principle as an endpoint, and how Internal calls an endpoint (and so reaches execution), are **decision pending**.
 
 | Syntax | Meaning |
 |---|---|
@@ -598,7 +593,7 @@ judge whether each step is possible; the endpoint moves the arm step by step on 
 
 Read by an auditor: "To make coffee — if a cup can be placed, place a cup **once**; if water can be poured, pour it once; if espresso can be brewed, extract it once; if coffee can be served, serve it once and record the status. If there's no cup, the order reception is void. If the temperature is low, don't accept brewing as complete."
 
-Each step's judgment sees the world changed by the steps before it — step 2's `can pour water` is judged after step 1 has placed the cup. A step whose judgment is not established is skipped and the next step follows (it is not an error, so the endpoint does not stop). `log`.`CoffeeStatus` falls under idempotency requirement (a) — since it's log-like, it is left unguarded.
+Each step's judgment sees the world changed by the steps before it — step 2's `can pour water` is judged after step 1 has placed the cup; `can serve coffee` is judged once in step 4 and reused in step 5. A step whose judgment is not established is skipped and the next step follows (it is not an error, so the endpoint does not stop). `log`.`CoffeeStatus` falls under idempotency requirement (a) — since it's log-like, it is left unguarded.
 
 ## Example: access control
 
@@ -661,7 +656,7 @@ Withdraw, then deposit. If a withdrawal or deposit is not possible, reject.
 ## tangl:See
 - see `bank` from `bank/core`
 - see `log` from `app/log`
-- see `error` from `app/error`
+- see `failure` from `app/error`
 
 ## tangl:Rules
 - `balance sufficient` uses `bank`.`hasBalance`
@@ -685,8 +680,8 @@ Withdraw, then deposit. If a withdrawal or deposit is not possible, reject.
   1. `from account` is required
   2. `to account` is required
   3. `amount` is required
-  4. do `error`.`response` with {code: 409, message: "withdraw_denied"} unless `can withdraw`
-  5. do `error`.`response` with {code: 409, message: "deposit_denied"} unless `can deposit`
+  4. do `failure`.`response` with {code: 409, message: "withdraw_denied"} unless `can withdraw`
+  5. do `failure`.`response` with {code: 409, message: "deposit_denied"} unless `can deposit`
   6. do `bank`.`withdraw` once when `can withdraw`
   7. do `bank`.`deposit` once when `can deposit`
   8. do `log`.`TransferComplete` when `can deposit`
@@ -698,13 +693,13 @@ If step 7's `deposit` returns an error, the endpoint stops there and returns tha
 
 ## Audit tooling — effect summary (MUST)
 
-"What can this endpoint execute" is answered by the endpoint body alone: since Cases only judge, an endpoint's execution surface is exactly **its own `do` statements, in order**. A `do` cannot be added to a case (it is an error), so referencing a case via `checking`, `run` or `check` can never silently widen an endpoint's execution surface.
+"What can this endpoint execute" is answered by the endpoint body alone: since Cases only judge, an endpoint's execution surface is exactly **its own `do` statements, in order**. A `do` cannot be added to a case (it is an error), so referencing a case via `checking` or a `do` condition can never silently widen an endpoint's execution surface.
 
 **Implementer requirement (MUST)**: `tangl effects <subject>.<endpoint>` — prints the effect summary of the endpoint: its own `do` statements, in source order.
 
 - Each entry shows the function, `once`, and the condition (`when` or `unless` and the case name).
-- **Cases contribute nothing** — `run`, `check` and `checking` only judge and are pure.
-- The effect summary of an endpoint without `do` statements (e.g. one that only `check`s a case) is always the **empty set** — otherwise it is an implementation bug.
+- **Cases contribute nothing** — a case named in a condition, and `checking`, only judge and are pure.
+- The effect summary of an endpoint without `do` statements (one that only declares `is required` inputs) is always the **empty set** — otherwise it is an implementation bug.
 
 ```
 $ tangl effects transfer.`transfer`
@@ -761,9 +756,8 @@ DONT       = "don't" | "do" "not"
 
 provides_stmt = provides_decl
 provides_decl = "provides" NAME NEWLINE INDENT provides_body+   # body items are "N. " ordered items, run top to bottom
-provides_body = required_decl | endpoint_decl | do_stmt
+provides_body = required_decl | do_stmt                    # run/check here is an error
 required_decl = NAME "is" "required" ["as" TYPE_REF]
-endpoint_decl = ("run" | "check") NAME                     # both judge only (mapping decision pending)
 do_stmt    = "do" FUNC_REF ["once"] ["with" do_args] ["into" CTX_REF "as" ARG_NAME]
              ("when" NAME [certainty_clause] | "unless" NAME)   # NAME = a case of the same document
 do_args    = "{" do_arg ("," do_arg)* "}"
@@ -774,7 +768,7 @@ certainty_clause = "if" THRESHOLD_OP INT "%" "certain"     # INT in 0..100; not 
 internal_stmt = on_decl | every_decl
 on_decl    = "on" EVENT NEWLINE INDENT internal_body+      # body items are "N. " ordered items
 every_decl = "every" INTERVAL ["until" NAME] NEWLINE INDENT internal_body+
-internal_body = ("run" | "check") NAME
+internal_body = ("run" | "check") NAME                     # kept as is (decision pending)
 
 THRESHOLD_OP = "at" "least" | "above" | "less" "than" | "at" "most"
 NAME = BACKTICK_STRING
@@ -782,9 +776,9 @@ FUNC_REF = NAME | NAME "." NAME
 CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local case, or `alias`.`case`
 ```
 
-- A `do`, `run … when`, or `undo` item inside a case is an error. `undo` is recognized as a keyword but rejected in a case and in an endpoint (decision pending — §undo).
+- A `do`, `run … when`, or `undo` item inside a case is an error. A `run` or `check` item inside an endpoint body is an error (they remain valid only in an Internal body). `undo` is recognized as a keyword but rejected in a case and in an endpoint (decision pending — §undo).
 - A `- ` item in the body of `in case of`, `provides`, or `on`/`every` is an error; the body is numbered `1. `, `2. `, … without gaps.
-- Keywords: `this`, `document`, `see`, `means`, **`reads`**, `as`, `is`, `a`, `an`, `from`, `general`, `rule`, `counter`, `except`, `case`, `using`, **`uses`**, `checking`, `with`, `qualified`, **`attacks`**, **`force`**, `provides`, `required`, `run`, `check`, `do`, `don't`, `not`, `when`, **`unless`**, **`once`**, **`undo`** (rejected — decision pending), `into`, **`supersedes`**, **`level`**, **`fail`**, **`review`**, **`grounded`**, `on`, `every`, `until`, `has`, `if`, `at`, `least`, `above`, `less`, `than`, `most`, `certain`, `and`, `or`, `either`, `empty`, `equals`, `in`, `greater`, **`any`**, **`of`**, **`satisfies`**, **`holds`**, **`result`**, **`spec`**. Reserved (parsed but not yet implemented): **`all`**, **`count`**, **`sum`**.
+- Keywords: `this`, `document`, `see`, `means`, **`reads`**, `as`, `is`, `a`, `an`, `from`, `general`, `rule`, `counter`, `except`, `case`, `using`, **`uses`**, `checking`, `with`, `qualified`, **`attacks`**, **`force`**, `provides`, `required`, `run`, `check` (both Internal body only), `do`, `don't`, `not`, `when`, **`unless`**, **`once`**, **`undo`** (rejected — decision pending), `into`, **`supersedes`**, **`level`**, **`fail`**, **`review`**, **`grounded`**, `on`, `every`, `until`, `has`, `if`, `at`, `least`, `above`, `less`, `than`, `most`, `certain`, `and`, `or`, `either`, `empty`, `equals`, `in`, `greater`, **`any`**, **`of`**, **`satisfies`**, **`holds`**, **`result`**, **`spec`**. Reserved (parsed but not yet implemented): **`all`**, **`count`**, **`sum`**.
 
 ## Go API correspondence table
 
@@ -817,7 +811,8 @@ CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local ca
 | **`` do `fn` once when `c` ``** | **ctx guard — consumed after a successful fire; the key convention for the endpoint form is decision pending** (the previous case form used `once:<subject>.<case>.<node>#<n>`) |
 | `` undo `fn` when `n` `` | not accepted — error in a case and in an endpoint (**decision pending**) |
 | `` run `c` when `n` `` (in a case) | not accepted — error (Cases only judge) |
-| `` provides `x` `` + `` run `c` `` / `` check `c` `` | judges `c` without side effects — the mapping under the new structure (one case = one rule func `func(toulmin.Context, toulmin.Specs) (float64, any)`, one endpoint = one do func) is **decision pending** |
+| `` provides `x` `` + `` run `c` `` / `` check `c` `` | not accepted — error (an endpoint judges a case only by naming it in a `do` condition) |
+| `` provides `x` `` + `` `f` is required `` | **decision pending** — how it lowers into the one-endpoint-one-do-func structure |
 | `` `f` is required `` | `ctx.Get("f")` + nil check, `tangl.ErrRequired` on failure |
 | `on event` | event handler registration |
 | `every 30s` | `time.NewTicker` + goroutine, judges the `run` case every tick — ctx shared across ticks; a tick has no side effects (how Internal calls an endpoint is **decision pending**) |
@@ -827,13 +822,13 @@ CASE_REF = NAME | NAME "." NAME        # same grammar as FUNC_REF: bare local ca
 
 1. **Markdown is the code itself** — documentation and policy in one file. GitHub renders it, the parser executes it.
 2. **Strict section structure** — each statement type belongs only to its designated section.
-3. **Separation of judgment and execution by section** — Cases only judge; an endpoint body executes its `do` statements in order, each conditioned on a case. Judgment is pure wherever it is used (`checking`, `run`, `check`, `until`, a `do` condition).
+3. **Separation of judgment and execution by section** — Cases only judge; an endpoint body executes its `do` statements in order, each conditioned on a case. Cases are never called explicitly from an endpoint — naming a case in a `do` condition is the judgment, made once per endpoint execution and reused. Judgment is pure wherever it is used (`checking`, a `do` condition, Internal `run`/`check`, `until`).
 4. **Three-way split of declaration, connection, and execution** — node registration (`is a ... rule`) and defeat edges (`don't ... when`) live in Cases; execution (`do … when`/`do … unless`) lives in Provides endpoint bodies, triggered by a case being established or not.
 5. **Policy in Cases, sequence in Provides** — Cases hold the judgment policy; Provides holds the provision surface (CLI/HTTP/func), required inputs, and the ordered steps the endpoint executes.
 6. **Infinity lives at the outer tick** — Cases is an acyclic finite DAG. Repetition and infinite loops live in Internal (`every`/`on`/`until`). Every tick is one bounded, traceable pass.
 7. **Continuous-valued verdict** — a counter rule lowers its target through the denominator (one full rebuttal → 0), an except rule gates its applicability (one full exception → −1), and an attack force scales either. Graded execution via the certainty gate (`if N% certain`).
 8. **No concealment** — all policy is open to the auditor.
-9. **1:1 Go API correspondence** — `checking→Evaluate`, `once→ctx guard`; one case = one rule func, one endpoint = one do func. The rest of the mapping (`run`, `check`, `is required`, `do`) is decision pending.
+9. **1:1 Go API correspondence** — `checking→Evaluate`, `once→ctx guard`; one case = one rule func, one endpoint = one do func. The rest of the mapping (endpoint `is required` and `do`) is decision pending.
 10. **Written by AI, read by humans** — readability is maximized.
 11. **Repetition is only safe on top of idempotency** — every `do` reachable from Internal is either idempotent, `once`, or protected by a completion guard. The tick loop runs only on top of this contract.
 12. **Failure is never silent** — a `do` that returns an error (or fails) stops the endpoint, which returns that error. How a half-executed endpoint is compensated (`undo`) is decision pending.

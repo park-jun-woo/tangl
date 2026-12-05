@@ -40,27 +40,31 @@ summaries — see [TANGEUL.en.md](./TANGEUL.en.md).
 | `tangl:Definitions` | constants, struct types, inline JSON string-list Specs, and registry-loaded file Specs |
 | `tangl:Rules` | named expression or host predicates; owns `with` criteria and `grounded on` fact contracts |
 | `tangl:Cases` | binds named Rules to general/counter/except graph roles and case-specific qualifier/level; also owns attacks, supersedes, and checking. Cases only judge — a `do`/`undo`/`run` edge in a case is an error |
-| `tangl:Provides` | external entry points (endpoints); the numbered body runs in order — required inputs, `run`/`check` of cases, and `do` statements conditioned on a case (`when`/`unless`) |
+| `tangl:Provides` | external entry points (endpoints); the numbered body runs in order and holds only required inputs and `do` statements conditioned on a case (`when`/`unless`); `run`/`check` there is an error |
 | `tangl:Internal` | event/tick-driven triggers with no external caller |
 
 ### Judgment and Execution
 
 Cases only judge. A `Provides` endpoint body is a numbered list (`1. `, `2. `, …)
-that runs top to bottom: required inputs, `run`/`check` of a case (both judge
-only, no side effects), and `do` statements. A `do` statement's condition is a
-case of the same document — `` do `F` when `C` `` fires if case `C` is
+that runs top to bottom and holds only required inputs and `do` statements;
+`run`/`check` in an endpoint body is an error. A `do` statement's condition is a
+case (not a node) of the same document — `` do `F` when `C` `` fires if case `C` is
 established, `` do `F` unless `C` `` fires if it is not (rejection = negated
-condition + `do`). A `do` that returns an error stops the endpoint, which
+condition + `do`). Naming a case in a condition is the judgment: a case is
+judged once per endpoint execution, when it first appears in a condition, and
+its verdict and evidence are reused until the execution ends, even if later
+`do`s change ctx. A `do` that returns an error stops the endpoint, which
 returns that error. `once` guards a `do` (`tangl.OnceDone` / `tangl.OnceMark`)
 so a retried call with the same ctx does not repeat the action. `undo` is no
 longer accepted in a case or an endpoint, so the runtime's saga compensation
 helpers (`tangl.PushCompensation`, `tangl.Compensate`,
 `tangl.CommitCompensation`, `tangl.Review`) have no source form for now —
-compensation is decision pending. How `run`/`check`/`is required` and `do`
+compensation is decision pending. How `is required` and `do`
 lower to Go (one case = one rule func, one endpoint = one do func) is decision
 pending; `tangl gen` stops with an explicit error on an endpoint that has `do`
-statements. An Internal `run` judges only; how Internal calls an endpoint is
-decision pending.
+statements. An Internal body keeps `run`/`check`, which judge only; whether
+Internal follows the same no-explicit-call principle, and how Internal calls an
+endpoint, are decision pending.
 
 ### Host function signatures
 
@@ -87,8 +91,8 @@ which has no `.geul` slot for them) rejects such a `do` with an explicit error.
 
 Per the spec, an endpoint's effect summary is its own `do` statements, in
 source order — an audit trail of "what can this endpoint actually do" without
-executing anything. Cases contribute nothing (`run`, `check` and `checking`
-only judge). `effects.Closure` still walks the previous case-attached form
+executing anything. Cases contribute nothing (a case named in a condition,
+and `checking`, only judge). `effects.Closure` still walks the previous case-attached form
 (an endpoint's `run` cases and their `do`/`undo`/`run` edges); updating it to
 the endpoint form is pending.
 
