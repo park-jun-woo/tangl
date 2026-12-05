@@ -5,6 +5,11 @@ package scan
 import "testing"
 
 func TestSectionName(t *testing.T) {
+	// Not a heading: a line indented four spaces.
+	if name, ok := sectionName("    ## tangl:Subject"); ok || name != "" {
+		t.Errorf("sectionName(indented) = (%q, %v), want (\"\", false)", name, ok)
+	}
+
 	// No "## tangl:" prefix at all.
 	if name, ok := sectionName("## Other Heading"); ok || name != "" {
 		t.Errorf("sectionName(non-tangl) = (%q, %v), want (\"\", false)", name, ok)

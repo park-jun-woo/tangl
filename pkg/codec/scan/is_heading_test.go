@@ -24,7 +24,7 @@ func TestIsHeading(t *testing.T) {
 	if isHeading("  ") {
 		t.Errorf("isHeading(%q) = true, want false", "  ")
 	}
-	for _, s := range []string{"#tag", "#2 note", "####### seven", "-#"} {
+	for _, s := range []string{"#tag", "#2 note", "####### seven", "-#", "    # four spaces"} {
 		if isHeading(s) {
 			t.Errorf("isHeading(%q) = true, want false (not an ATX heading)", s)
 		}
