@@ -1,6 +1,6 @@
 # TANGEUL 진단 — 코드표와 검증 규칙서
 
-파서(영어 `pkg/parser`, 한국어 `pkg/codec/ko`), 검증기(`validate.Validate`·`validate.ValidateReferences`), 린트(`validate.Lint`)가 내는 진단의 형식, 코드 체계, 코드마다의 규칙을 적는다. 문법은 `TANGEUL.ko.md`(표면, 한국어 먼저)와 `TANGEUL.en.md`(의미)가 정하고, 이 문서는 그 문법을 어떤 진단으로 지키는지를 적는다. 규칙을 바꿀 때는 이 문서를 먼저 고치고 코드를 맞춘다.
+파서(영어 `pkg/parser`, 한국어 `pkg/codec/ko`), 검증기(`validate.Validate`·`validate.ValidateReferences`), 린트(`validate.Lint`)가 내는 진단의 형식, 코드 체계, 코드마다의 규칙을 적는다. 문법은 정본인 `TANGEUL.ko.md`(의미와 표면)가 정하고 `TANGEUL.en.md`는 그 영어 번역이며, 이 문서는 그 문법을 어떤 진단으로 지키는지를 적는다. 규칙을 바꿀 때는 이 문서를 먼저 고치고 코드를 맞춘다.
 
 ## 진단 형식
 

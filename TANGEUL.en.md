@@ -1,6 +1,6 @@
 # TANGEUL
 
-**Toulmin Amgoud Nute Graph - General Encoding Unified Language**
+**Toulmin Amgoud Nute Graph - General Encoding Unified Language — English translation (canonical: `TANGEUL.ko.md`)**
 
 An executable language written by AI and read by humans. A markdown file is the executable code itself.
 
@@ -8,7 +8,7 @@ Core principle: **repetition is only safe on top of idempotency, and failure is 
 
 **Cases only judge; endpoints execute in order.** A case (`tangl:Cases`) holds judgment only. Execution — `do` statements — lives in the body of a `tangl:Provides` endpoint or a `tangl:Internal` trigger, which runs top to bottom; a `do` is conditioned on a case of the same package — or `` `alias`.`case` `` of a See-declared TANGL package — being established (`when`) or not (`unless`), or has no condition and always fires.
 
-The Korean surface (`TANGEUL.ko.md`) is a second surface of this language: every Korean sentence corresponds one-to-one to an English one and parses to the same AST, with the same Go generation.
+**This is the English translation.** The canonical edition of TANGEUL — semantics and surface alike — is the Korean edition (`TANGEUL.ko.md`); this document follows it and defines the English surface (keywords and word order) of the same language. Grammar work changes the Korean edition first, and this edition is brought in line with it; where the two differ, the Korean edition wins. Every English sentence corresponds one-to-one to a Korean one and parses to the same AST, with the same Go generation.
 
 ## File format
 
