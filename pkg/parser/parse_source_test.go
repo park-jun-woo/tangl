@@ -17,7 +17,7 @@ func TestParseSource(t *testing.T) {
 		{"##tangl:Subject\n", "f.md:1: malformed tangl section header"},
 		{"## tangl:Cases\n- in case of `c`\n## tangl:Subject\n- this document is `t` of `p`\n", "f.md:3: tangl:Subject appears out of order"},
 		{"## tangl:Subject\n- this document is `t` of `p`\n## tangl:Cases\n- in case of `c`\n  1. bogus\n", "f.md:5: unrecognized case statement"},
-		{"## tangl:Subject\n- this document is `t` of `p`\n", "f.md:1: tangl:Cases section is required"},
+		{"## tangl:Subject\n- this document is `t` of `p`\n", "f.md:1: at least one of tangl:Cases, tangl:Provides, tangl:Internal sections is required"},
 	} {
 		if _, err := ParseSource(tc.src, "f.md"); err == nil || !strings.HasPrefix(err.Error(), tc.want) {
 			t.Errorf("expected %q, got %v", tc.want, err)

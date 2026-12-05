@@ -10,7 +10,7 @@ const (
 	CodeUnknownSection    = "TGP-002" // unknown section name (or the other locale's)
 	CodeDuplicateSection  = "TGP-003" // section written twice
 	CodeSectionOrder      = "TGP-004" // section out of order
-	CodeRequiredSection   = "TGP-005" // missing Subject/Cases section or its required item
+	CodeRequiredSection   = "TGP-005" // missing Subject, none of Cases/Provides/Internal, or a required item
 	CodeUnreadableLine    = "TGP-006" // a line in a section that is neither blank nor a list item
 	CodeListIndent        = "TGP-007" // sibling list items indented differently
 	CodeListNumber        = "TGP-008" // numbered list not 1, 2, 3, … without gaps

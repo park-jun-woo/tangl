@@ -1,5 +1,5 @@
 //ff:func feature=tangl type=parser control=iteration dimension=1
-//ff:what TestRequiredSectionsKo — missing 주제/사안 at line 1, 사안 without a case at its header
+//ff:what TestRequiredSectionsKo — missing 주제, none of 사안/업무/내부 at line 1, 사안 without a case at its header, case-less 업무/내부 accepted
 package ko
 
 import (
@@ -12,6 +12,8 @@ import (
 func TestRequiredSectionsKo(t *testing.T) {
 	subj := scan.Section{Name: "주제", HeaderNo: 1}
 	cases := scan.Section{Name: "사안", HeaderNo: 6}
+	provides := scan.Section{Name: "업무", HeaderNo: 9}
+	internal := scan.Section{Name: "내부", HeaderNo: 12}
 	withCase := &ast.Document{Cases: []ast.Case{{Name: "c"}}}
 	tests := []struct {
 		name string
@@ -20,9 +22,11 @@ func TestRequiredSectionsKo(t *testing.T) {
 		want string
 	}{
 		{"ok", withCase, []scan.Section{subj, cases}, ""},
+		{"provides only", &ast.Document{}, []scan.Section{subj, provides}, ""},
+		{"internal only", &ast.Document{}, []scan.Section{subj, internal}, ""},
 		{"no subject", withCase, []scan.Section{cases}, "t.md:1: tangl:주제 section is required"},
-		{"no cases", withCase, []scan.Section{subj}, "t.md:1: tangl:사안 section is required"},
-		{"empty cases", &ast.Document{}, []scan.Section{subj, cases}, "t.md:6: tangl:사안 requires at least one '`이름` 의 경우에' item"},
+		{"none of 사안/업무/내부", withCase, []scan.Section{subj}, "t.md:1: at least one of tangl:사안, tangl:업무, tangl:내부 sections is required"},
+		{"empty cases", &ast.Document{}, []scan.Section{subj, cases, provides}, "t.md:6: tangl:사안 requires at least one '`이름` 의 경우에' item"},
 	}
 	for _, c := range tests {
 		err := requiredSectionsKo(c.a, c.secs, "t.md")

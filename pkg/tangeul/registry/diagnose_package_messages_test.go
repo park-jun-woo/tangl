@@ -12,7 +12,7 @@ func TestDiagnosePackageMessages(t *testing.T) {
 		"dupes":     `testdata/dupes/b.md:5: definition "limit" is also declared by testdata/dupes/a.md of the same package`,
 		"sibcycle":  `testdata/sibcycle/b.md:7: checking cycle detected at "p": "p" -> "q" -> "p"`,
 		"cyc_a":     `testdata/cyc_a/a.md:8: checking cycle across documents at "testdata/cyc_a/a.md#x": "testdata/cyc_a/a.md#x" -> "testdata/cyc_b/b.md#y" -> "testdata/cyc_a/a.md#x"`,
-		"brokenref": `testdata/brokenref/a.md:5: see "b": cannot read TANGL package "testdata/broken": document cannot be read: testdata/broken/x.md:1: tangl:Cases section is required`,
+		"brokenref": `testdata/brokenref/a.md:5: see "b": cannot read TANGL package "testdata/broken": document cannot be read: testdata/broken/x.md:1: at least one of tangl:Cases, tangl:Provides, tangl:Internal sections is required`,
 	}
 	for dir, want := range cases {
 		if got := DiagnosePackage("testdata/" + dir)[0].Error(); got != want {

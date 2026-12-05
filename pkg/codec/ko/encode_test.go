@@ -16,7 +16,7 @@ func TestKoCodecEncode(t *testing.T) {
 	cases := []struct{ src, want string }{
 		{"##tangl:주제\n## tangl:모름\n", "t.md:1: malformed tangl section header \"##tangl:주제\": expected `## tangl:<이름>`\nt.md:2: unknown tangl section: \"모름\""},
 		{"## tangl:주제\n* x\n## tangl:사안\n## tangl:사안\n", "t.md:4: duplicate tangl:사안 section (first declared at line 3)"},
-		{"## tangl:주제\n- 이 문서는 `p` 의 `t` 이다\n", "t.md:1: tangl:사안 section is required"},
+		{"## tangl:주제\n- 이 문서는 `p` 의 `t` 이다\n", "t.md:1: at least one of tangl:사안, tangl:업무, tangl:내부 sections is required"},
 		{"## tangl:주제\n* x\n", "t.md:1: tangl:주제 requires '이 문서는 `패키지` 의 `이름` 이다'\nt.md:2: unreadable line in tangl section"},
 	}
 	for _, c := range cases {
